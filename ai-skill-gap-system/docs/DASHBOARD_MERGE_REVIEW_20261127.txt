@@ -1,0 +1,135 @@
+SKILLLED LAB — NGHIỆM THU HỢP NHẤT DASHBOARD
+Ngày: 27/11/2026. Trạng thái: Đã triển khai và kiểm thử các mục bên dưới; chờ người dùng nghiệm thu.
+
+1. Phạm vi và kiểm kê trước khi sửa
+Đã đọc DOM hai trang, router navigate/handleRouting/switchPage/initPage, menu public/sidebar,
+applyRegionalIndustryData, initIndustry, getFilteredIndustrySkills, các hàm render biểu đồ/bảng,
+loadDynamicLocationsFromAPI, loadReportingPeriodsFromAPI và applyGlobalLocationQuarterUpdate.
+Không viết lại Analytics, taxonomy, dữ liệu lịch sử hoặc pipeline crawler.
+
+Chức năng tìm thấy và đã chuyển nguyên khối DOM/handlers:
+- Bốn tab ngành IT, Du lịch, Logistics, Kinh tế.
+- Bốn tab HARD, TOOL, KNOWLEDGE, CERTIFICATION.
+- Ba KPI: JP ngành, mức lương, kỹ năng thiếu nhất.
+- Biểu đồ Top 10 theo ngành, legend và cấu hình tooltip hiện có.
+- Bảng bảy cột: hạng, kỹ năng/phân loại, Demand và số JD, Supply và số CV,
+  Gap/trạng thái thiếu hụt hoặc dư thừa, xu hướng, khóa học.
+- Nút mở rộng/thu gọn ở đầu và cuối bảng.
+- Popup khóa học và liên kết tìm kiếm/chuyển tới thư viện hiện có.
+- Popup Phân Tích Chuyên Sâu: KPI, chọn ngành/chức vụ hiện hành, nhóm kỹ năng,
+  tìm kiếm, sắp xếp, bảng đầy đủ, khóa học và xuất CSV (nút có nhãn Xuất Excel).
+Giữ cả 15 ID con của khu vực phân tích gốc; không nhân đôi component.
+Không chuyển tiêu đề trang cũ hoặc toolbar lọc cũ.
+
+2. Cấu trúc Dashboard sau khi gộp
+Header → toolbar publicLocationSelect/publicQuarterSelect → bốn ngành → bốn loại kỹ năng
+→ ba KPI ngành → Top 10, bảng và hành động chi tiết → biểu đồ tròn bốn ngành
+→ KPI quản trị đã có (vẫn ẩn theo vai trò như trước) → toàn bộ module Xu hướng cũ.
+overviewPartialDataNotice được giữ ngoài biểu đồ Top 5 để không mất thông báo dữ liệu.
+Phần cardYearShiftTrend so sánh DOM trước/sau giống hệt nhau.
+SOFT/LANGUAGE, CV, Chatbox, Crawler và trang nghiệp vụ khác không bị chuyển vào module mới.
+
+Đã bỏ:
+- page-industry và heading độc lập.
+- public menu pubNavIndustry và sidebar nav-industry.
+- Toolbar ngành với industryLocationSelect/industryQuarterSelect cùng badge địa bàn trùng.
+- Card Top 5 Tổng quan: tiêu đề, canvas overviewGapChart, legend, nút Cột/Ngang,
+  hàng lọc riêng và ô layout. Hàm dựng Top 5 cũ có guard khi canvas không tồn tại;
+  không xóa các phép tính hoặc payload kỹ năng dùng ở chỗ khác.
+
+Route cũ /explore-industries, /industry và các biến thể dưới /admin, /employer được
+chuẩn hóa về Dashboard tương ứng bằng replaceState. switchPage('industry') được giữ
+như alias sang dashboard để các lời gọi cũ không trỏ vào container đã bỏ.
+Không sửa route khóa học, CV hoặc kỹ năng mềm.
+
+3. Nguồn dữ liệu và bộ lọc
+Tái sử dụng GET /api/dashboard/analytics, /api/dashboard/locations và
+/api/dashboard/reporting-datasets; không thêm API.
+Một payload liveDashboardData giữ phân bổ bốn ngành. Tab ngành/loại chỉ chọn phần
+industries_detail tương ứng để render KPI/bảng/Top 10, không khóa biểu đồ tròn theo một ngành.
+currentGlobalQuarter/currentGlobalLocation và cơ chế AbortController/request sequence giữ nguyên.
+Không thêm nguồn dữ liệu mới, không ghi cứng số liệu ngành để thay API.
+Nguồn 2025 vẫn mang nhãn lịch sử tái dựng; nhãn phụ KPI JP cũng phân biệt với crawler 2026.
+Chưa có dữ liệu thì dùng trạng thái thiếu dữ liệu hiện có.
+
+4. File sửa trong nhiệm vụ này
+- apps/admin-web-dashboard/index.html
+  + CSS responsive và print theo phạm vi Dashboard.
+  + dashboardIndustryAnalysis khoảng dòng 3829; overviewIndustryDistribution khoảng 4027.
+  + normalizeMergedDashboardRoute khoảng 12447.
+  + exportDashboardReport khoảng 14018.
+  + initIndustry khoảng 15324; applyGlobalLocationQuarterUpdate khoảng 25225.
+- verification/test_dashboard_merge.py (mới).
+- verification/test_dashboard_merge_handlers.cjs (mới).
+- Báo cáo này và các bằng chứng trong scratch.
+Các thay đổi backend/.env/SQL đã tồn tại trước lượt này không được coi là thay đổi của nhiệm vụ gộp.
+Bản đọc trước khi sửa: scratch/dashboard_before_merge_20261127.txt, không phải index.html mới.
+
+5. Kiểm thử tự động — ĐẠT
+python -m unittest verification.test_dashboard_merge -q: 4/4 kiểm thử đạt.
+node verification/test_dashboard_merge_handlers.cjs: đạt.
+- Hai inline script parse thành công.
+- Không trùng DOM ID; đúng một cặp select trong Dashboard.
+- Đủ các thành phần đã chuyển, đúng thứ tự phân tích → pie → Xu hướng.
+- Route cũ chuyển đúng; route courses/soft-skills được giữ.
+- Đổi ngành không đổi kỳ/địa bàn.
+- Handler in gọi window.print và dọn class sau afterprint (kiểm thử cô lập).
+So sánh snapshot DOM trước/sau: giữ 15 ID chức năng, Xu hướng không đổi.
+
+GET runtime thực tế — đều HTTP 200:
+2025_ALL: 3.000 JP / 1.500 CV; Q1: 690/335; Q2: 815/390; Q3: 725/350; Q4: 770/425.
+Python IT có đúng một dòng ở cả năm và cả bốn quý.
+2026 Q1: 0/0; Q2: 998/500; Q3: 2.000/1.000; Q4: 0/0 trong payload Dashboard hiện hành.
+Q1/2025 theo HN: 208/101; HCM: 221/106; CT: 261/128; all: 690/335.
+Các phạm vi có dữ liệu trên có bốn thành phần phân bổ ngành.
+Đây là số đọc từ runtime, không phải số được ghi vào FE hoặc DB trong nhiệm vụ này.
+HTTP frontend khớp byte với file workspace sau chỉnh sửa.
+Bằng chứng: scratch/dashboard_api_checks_20261127.json.
+
+6. Kiểm thử trực tiếp trên trình duyệt — ĐẠT các mục đã chạy
+- Mở hash cũ /explore-industries chuyển thành /overview và hiển thị Dashboard đã gộp.
+- Public menu không còn Khám phá; chỉ một toolbar kỳ/địa bàn trên trang.
+- Q1/2025 IT toàn quốc: 286 JD; đổi Logistics: 122 JD, vẫn Q1 và toàn quốc.
+- Q1/2025 HCM: đổi bốn ngành ra lần lượt 91, 43, 47, 40 JD; không mất kỳ/địa bàn.
+- Bốn tab loại kỹ năng đổi bảng đúng nhóm; CERTIFICATION không có hàng thì hiện thiếu dữ liệu.
+- IT năm 2025: KPI 1.157 JD; bảng mở rộng 21 dòng, thu gọn 10; Python đúng một dòng.
+- Popup khóa học mở, chứa các liên kết Coursera/Udemy hiện có.
+- Phân Tích Chuyên Sâu mở với đúng mẫu số ngành; tìm MISA ra hai dòng trong ca Kế toán đã kiểm tra.
+- Xuất CSV tải được C:\Users\ADmin\Downloads\Chi_Tiet_Thi_Truong_IT_2026-11-27.csv.
+- Đổi nhanh Q2 → Q3, chờ phản hồi kết thúc: selected Q3, subtitle Q3, KPI IT 500 JD.
+- Pie có bốn ngành, được đặt sau toàn bộ phần chi tiết; đổi tab không đổi payload phân bổ.
+- Không có lỗi JavaScript mức error trong log trình duyệt đã đọc.
+
+Responsive đã chạy: 1440x1000, 1366x768, 768x1024, 390x844.
+scrollWidth bằng clientWidth ở cả bốn kích thước; KPI ba cột trên desktop/laptop,
+một cột trên tablet/mobile; bảng cuộn ngang bên trong; pie luôn nằm dưới phần phân tích.
+Nút Chatbox thu thành biểu tượng 48px riêng trên Dashboard mobile để giảm che nội dung.
+Sau kiểm thử đã reset viewport override.
+Bằng chứng: scratch/dashboard_ui_checks_20261127.json; ảnh toàn trang:
+- scratch/dashboard_merged_1440_20261127.jpg
+- scratch/dashboard_merged_390_20261127.jpg
+
+7. Giới hạn và việc còn lại
+BLOCKED / ngoài phạm vi gộp: console có cảnh báo loadProviderCoursesFromAPI Failed to fetch.
+Popup và liên kết tìm kiếm mở được, nhưng không được kết luận API khóa học hoặc chất lượng
+dữ liệu khóa học đã được sửa. Giữ nguyên logic khóa học hiện có, không tạo thêm khóa học.
+TODO: nghiệm thu hộp thoại in/lưu PDF trên trình duyệt Windows của người dùng.
+Nút Xuất Báo Cáo cũ thực tế chỉ alert 'Đang xuất báo cáo PDF...'; nay đã nối window.print
+với print CSS cho Dashboard đang xem. Handler đã kiểm thử; chưa khẳng định đã xuất PDF thành tệp.
+Tooltip giữ code cũ; chưa tự động nghiệm thu thao tác hover trên từng điểm dữ liệu.
+Các luồng cần đăng nhập/quyền admin và LLM/crawler không được gọi ghi dữ liệu để kiểm thử.
+
+8. Trạng thái bàn giao
+DONE (triển khai + bằng chứng, CHỜ người dùng xác nhận): hợp nhất DOM, menu/routes,
+toolbar duy nhất, bảng/biểu đồ/KPI, responsive, kiểm thử đã liệt kê.
+IN PROGRESS: không có thay đổi code đang chạy dở trong phạm vi hợp nhất.
+BLOCKED: xác nhận đầy đủ dữ liệu khóa học từ backend đang có cảnh báo kết nối.
+PENDING APPROVAL: không có SQL mới cần phê duyệt cho nhiệm vụ giao diện này.
+TODO: người dùng nghiệm thu giao diện, in/lưu PDF và các luồng có đăng nhập.
+Không tự đánh dấu toàn hệ thống DONE hoặc coi nghiệm thu của người dùng đã hoàn thành.
+
+9. Bảo toàn dữ liệu
+Không sửa MySQL Production; không INSERT/UPDATE/DELETE/DDL; không đổi schema, batch,
+Validation/Published; không chạy crawler, cleaning, enrichment hoặc tạo lại lịch sử 2025.
+Không reset Docker volumes. Không commit/push/PR/merge. Không sửa backend Analytics trong lượt này.
+Các số liệu JP/CV, công thức, alias Python và nguồn synthetic/crawler được tái sử dụng nguyên trạng.

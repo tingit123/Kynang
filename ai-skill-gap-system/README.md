@@ -32,7 +32,7 @@ Khi chạy lần đầu với volume trống, MySQL container tự động nạp
   ```bash
   docker compose exec -T mysql-db mysql -u root -p"$MYSQL_ROOT_PASSWORD" skill_intelligence < path/to/snapshot.sql
   ```
-- **Lưu ý khi đã có volume:** Docker sẽ **không** ghi đè database đã tồn tại ở các lần khởi động lại sau.
+- **Lưu ý khi đã có volume:** `git pull` chỉ cập nhật file snapshot trong `database/init_docker/`, **không** tự ghi đè MySQL volume đã tồn tại ở các lần khởi động lại sau.
 
 ## 6. Kiểm tra dữ liệu & sức khỏe dịch vụ
 ```bash

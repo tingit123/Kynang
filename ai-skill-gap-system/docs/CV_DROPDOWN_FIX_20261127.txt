@@ -1,0 +1,128 @@
+SKILLLED LAB — SỬA CV TRONG DROPDOWN TỈNH/THÀNH
+Ngày: 27/11/2026. Đã triển khai và kiểm thử; chờ người dùng nghiệm thu.
+
+1. Nguyên nhân gốc
+GET /api/dashboard/locations đi qua routers/dashboard.py:get_dashboard_locations_by_source
+→ CrawlerDataSource.dashboard_locations trong services/crawler_data_source.py.
+Nhánh 2026 lấy JP qua jobs JOIN jobs_raw, lọc batch bằng job_period_predicate,
+đếm COUNT(DISTINCT j.job_id) theo r.location. Mỗi tỉnh sau đó bị gán cv_count: 0 trực tiếp.
+Chỉ dòng all truy vấn tổng workers theo cohort; không có phép đọc province_id cho dòng tỉnh.
+Do đó COMMIT phân bổ CV thành công vẫn không thể thay các giá trị 0 trong response locations.
+
+GET /api/dashboard/analytics đi qua router cùng file → CrawlerDataSource.analytics
+→ compute_observed_analytics trong services/observed_analytics.py.
+Nhánh này đã đọc workers.province_id JOIN provinces.province_id và lọc tên tỉnh,
+nên có số CV đúng. dashboard_analytics.py là service nguồn ứng dụng cũ, không phải service
+đang phục vụ hai endpoint crawler nêu trên. Không sửa service cũ hoặc database skillgap_db.
+
+Frontend loadDynamicLocationsFromAPI trong index.html đã đọc loc.cv_count từ /locations
+và render trực tiếp; không tự tính lại CV. Không có cache backend trong đường đi này.
+liveLocationsList là state trong trang; request có period và locationRequestId chống phản hồi cũ.
+Đây là lỗi backend response, không phải bằng chứng TxB thất bại hoặc cần chạy lại phân bổ.
+
+2. Xác minh MySQL và mapping
+Chỉ đọc SELECT, transaction READ ONLY. provinces có 35 bản ghi; giữ nguyên ID lịch sử.
+Hà Nội ID 68; TP. Hồ Chí Minh ID 92; Hải Phòng ID 80; Đà Nẵng ID 1; Huế ID 3.
+Các mã HN/HCM/HP/DN_CITY/CT trong Analytics là alias tên địa bàn, không phải province_id.
+normalize_location dùng chung ánh xạ mã → tên, bỏ tiền tố TP./Thành phố và chuẩn hóa khoảng trắng.
+Dropdown crawler tiếp tục dùng tên tỉnh làm value; không đổi ID hoặc cách đếm JP.
+Ví dụ value Hồ Chí Minh khớp province_name TP. Hồ Chí Minh sau chuẩn hóa tên.
+Không tự gộp địa bàn lịch sử hoặc đổi nghĩa JP theo danh mục tỉnh mới.
+
+Manifest reports/SkillLed_LAB_CV_Province_Manifest_2026_V8.csv tồn tại và SHA-256 khớp:
+cd243a5696fabb0b0686d77ad8a5a9882ae773efed5150403decbec098a21bf2
+Toàn bộ 1.500 cvs_raw hiện có batch_id NULL; logic cohort fallback đang có trong Analytics
+được giữ nguyên, không tự gán batch: Q2 worker_id<=500, Q3 worker_id 501..1500,
+ưu tiên batch rõ ràng nếu có. Không suy quý từ ngày phân bổ tỉnh.
+Đây là quy tắc đọc hiện tại, không phải thao tác liên kết hoặc phân bổ mới.
+
+3. Code đã sửa trong lượt này
+- services/core-api-backend/src/services/observed_analytics.py
+  read_period_workers khoảng dòng 48: tách SELECT cohort workers vốn có để tái sử dụng.
+  JOIN workers → cvs_raw theo quy tắc cũ, provinces theo province_id, positions theo target_position_id.
+  worker_industry_id khoảng dòng 65: cùng kiểm tra ngành category/target ngành như Analytics trước đó.
+  worker_location_counts khoảng dòng 70: đếm DISTINCT worker_id đã processed và thuộc bốn ngành;
+  chỉ nhóm theo địa bàn đã lưu. Tổng toàn quốc là tập worker_id phân biệt, không cộng bản ghi JOIN.
+  compute_observed_analytics gọi helper chung; không thay công thức Supply/Gap hoặc phân kỳ.
+- services/core-api-backend/src/services/crawler_data_source.py
+  dashboard_locations khoảng dòng 79; đọc helper chung khoảng dòng 165.
+  Thay số CV cố định bằng counts theo normalize_location(name) khoảng dòng 182.
+  Dùng cùng tập CV để đếm all; hỗ trợ tỉnh chỉ có CV và trạng thái không xác định nếu phát sinh.
+  Giữ nguyên SQL, số JP, thứ tự ưu tiên JP và ID/tên lựa chọn hiện có.
+  Giữ nguyên nhánh lịch sử 2025, nhánh rỗng Q1 và quality/publish gate Q4.
+  Thêm metadata cv_location_type=PROPOSED_ESTIMATE trên lựa chọn 2026 có cohort.
+- apps/admin-web-dashboard/index.html
+  Chỉ thêm tooltip option từ cv_location_type, nêu rõ phân bổ ước tính;
+  không đổi số liệu bằng JS, không thêm filter, không sửa thiết kế.
+- verification/test_cv_dropdown_counts.py: mới, 5 unit test + 1 integration test chỉ SELECT.
+Không sửa router hoặc thêm API. Không thay đổi dữ liệu, schema hoặc pipeline.
+Các thay đổi khác đã có trong workspace trước lượt này được giữ nguyên.
+
+4. Kết quả runtime sau sửa — CV dropdown = Analytics
+Địa bàn       | JP cả năm | CV Q2 | CV Q3 | CV cả năm
+Toàn quốc     | 2.998     | 500   | 1.000 | 1.500
+Hà Nội        | 1.348     | 231   | 421   | 652
+TP.HCM        | 1.265     | 201   | 409   | 610
+Hải Phòng     | 79        | 10    | 28    | 38
+Đà Nẵng       | 64        | 5     | 23    | 28
+Q2 tổng JP 998; Q3 tổng JP 2.000. Q1/Q4 vẫn 0 JP/0 CV theo gate hiện tại.
+Các JP theo từng lựa chọn đều so sánh với snapshot trước sửa và bằng nhau.
+Tất cả lựa chọn CV trong năm bằng tổng Q2+Q3 theo từng ID địa bàn; tổng CV các tỉnh bằng all.
+JP không thể cộng số tỉnh thay all vì JD có thể nêu nhiều nơi, không thay cách tính JP hiện có.
+
+5. SQL kiểm chứng
+Truy vấn tổng năm đơn giản đã xác minh phân bổ vật lý:
+SELECT p.province_id,p.province_name,COUNT(DISTINCT w.worker_id) AS cv_count
+FROM workers w LEFT JOIN provinces p ON p.province_id=w.province_id
+WHERE w.is_active=1 GROUP BY p.province_id,p.province_name;
+
+Truy vấn cohort Q2 (Q3 thay điều kiện batch và khoảng ID theo quy tắc đọc hiện hành):
+SELECT p.province_name,COUNT(DISTINCT w.worker_id) AS cv_count
+FROM workers w
+LEFT JOIN cvs_raw c ON c.cv_id=COALESCE(w.cv_raw_id,w.worker_id)
+LEFT JOIN provinces p ON p.province_id=w.province_id
+LEFT JOIN positions pos ON pos.position_id=w.target_position_id
+WHERE w.is_active=1 AND c.llm_processed=1
+AND (c.batch_id='BATCH_2026_Q2_VERIFIED' OR (c.batch_id IS NULL AND w.worker_id<=500))
+AND CASE c.category WHEN 'Information Technology' THEN 1 WHEN 'Tourism & Services' THEN 2
+    WHEN 'Logistics' THEN 3 WHEN 'Economics' THEN 4 END IS NOT NULL
+AND (pos.industry_id IS NULL OR pos.industry_id=CASE c.category
+    WHEN 'Information Technology' THEN 1 WHEN 'Tourism & Services' THEN 2
+    WHEN 'Logistics' THEN 3 WHEN 'Economics' THEN 4 END)
+GROUP BY p.province_name;
+Test integration chứa truy vấn GROUP BY tương ứng cho cả năm và hai quý để tái kiểm tra mọi lựa chọn.
+Không dùng các con số ví dụ làm dữ liệu FE hoặc hardcode kết quả trong query.
+
+6. Kiểm thử và bảo toàn
+- 15 unit/regression tests đạt: dropdown 5, employer ranking 6, dashboard DOM 4.
+- 1 integration test SELECT-only đạt: mọi lựa chọn Q2/Q3/cả năm khớp SQL GROUP BY province_name,
+  COUNT(DISTINCT worker_id); tổng năm khớp hai quý.
+- 15 đối chiếu GET Analytics tuần tự đạt: 5 địa bàn/mã all/HN/HCM/HP/DN_CITY × 3 kỳ.
+- Locations từng kỳ so snapshot: toàn bộ JP không đổi; payload 2025_ALL không đổi.
+- Node parse hai script frontend và kiểm thử handlers/route Dashboard đạt.
+- Browser: đã đọc option năm, đổi Q2/Q3 và chọn Hà Nội; dòng scope Analytics hiển thị
+  Hà Nội · Năm 2026 (ALL) (1.348 JP · 652 CV), khớp dropdown.
+- Lượt probe nhiều request full Analytics đồng thời gặp ReadTimeout; không đánh dấu đạt.
+  Đã thay bằng đối chiếu SQL mọi tỉnh và 15 request HTTP tuần tự, kết quả lưu riêng.
+  Chưa kết luận đã kiểm thử tải hoặc tối ưu hiệu năng Analytics.
+- SHA-256 toàn bộ workers (SELECT * ORDER BY worker_id) trước/sau bằng nhau.
+  Nội dung SELECT * provinces trước/sau bằng nhau. Không ghi CV, không chạy lại TxA/TxB.
+- APP_STARTUP_DB_WRITES=false đã được xác minh trước reload backend.
+
+7. Bằng chứng
+scratch/cv_dropdown_before_20261127.json: JP/CV trước sửa, provinces, hash workers, hash manifest.
+scratch/cv_dropdown_after_20261127.json: kết quả sau sửa, 15 đối chiếu API,
+  annual_equals_quarters=true, jp_unchanged=true, hash workers và provinces không đổi.
+scratch/cv_dropdown_ui_20261127.json: text dropdown được đọc trên browser theo năm/quý.
+scratch/cv_dropdown_fixed_20261127.jpg: ảnh Dashboard sau sửa.
+
+8. Trạng thái
+DONE: sửa logic đọc/dropdown, chạy các kiểm thử có bằng chứng nêu trên; chờ người dùng nghiệm thu.
+IN PROGRESS: không có thao tác ghi dữ liệu hoặc job nền của nhiệm vụ này đang chạy.
+BLOCKED: không có chặn triển khai cho lỗi cv_count.
+PENDING APPROVAL: không yêu cầu sửa dữ liệu/schema và không có TxA/TxB cần chạy lại.
+TODO giữ nguyên từ trước: xuất đầy đủ kỹ năng năm 2026 ra Excel và các mục chưa được người dùng xác nhận.
+Không coi các mục này hoàn thành chỉ vì đã sửa dropdown.
+
+CV theo tỉnh mang PROPOSED_ESTIMATE, không trình bày thành nơi cư trú đã xác minh.
+Không UPDATE/INSERT/DELETE/DDL, không reset volumes, không commit/push/PR/merge.
