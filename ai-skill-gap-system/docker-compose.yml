@@ -1,19 +1,18 @@
 services:
-  # ─── MySQL Database ────────────────────────
+  # ─── MySQL Database (skillgap_db + skill_intelligence) ───
   mysql-db:
     image: mysql:8.0
-    container_name: skillgap_mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: skillgap_db
-      MYSQL_USER: skillgap_user
-      MYSQL_PASSWORD: skillgap_pass
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-skillgap_db}
+      MYSQL_USER: ${MYSQL_USER:-skillgap_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-skillgap_pass}
     ports:
-      - "3307:3306"
+      - "${MYSQL_HOST_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./database/init_docker:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 10s
@@ -24,10 +23,10 @@ services:
   # ─── Core API Backend (FastAPI) ────────────
   core-api:
     build: ./services/core-api-backend
-    container_name: skillgap_api
+    command: ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "10"]
     restart: always
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     depends_on:
       mysql-db:
         condition: service_healthy
@@ -35,11 +34,12 @@ services:
       - ./services/core-api-backend/src:/app/src
     environment:
       DB_HOST: mysql-db
+      APP_STARTUP_DB_WRITES: ${APP_STARTUP_DB_WRITES:-true}
       DB_PORT: 3306
-      DB_NAME: skillgap_db
-      DB_USER: skillgap_user
-      DB_PASS: skillgap_pass
-      JWT_SECRET: ${JWT_SECRET:-super-secret-key-halloween-2026}
+      DB_NAME: ${MYSQL_DATABASE:-skillgap_db}
+      DB_USER: ${MYSQL_USER:-skillgap_user}
+      DB_PASS: ${MYSQL_PASSWORD:-skillgap_pass}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-env}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:8081}
       DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:8080}
@@ -48,6 +48,13 @@ services:
       EVIDENCE_PROVIDER: ${EVIDENCE_PROVIDER:-auto}
       EVIDENCE_GEMINI_MODEL: ${EVIDENCE_GEMINI_MODEL:-gemini-2.5-flash}
       EVIDENCE_GROQ_MODEL: ${EVIDENCE_GROQ_MODEL:-llama-3.3-70b-versatile}
+      CRAWLER_DB_HOST: ${CRAWLER_DB_HOST:-mysql-db}
+      CRAWLER_DB_PORT: ${CRAWLER_DB_PORT:-3306}
+      CRAWLER_DB_NAME: ${CRAWLER_DB_NAME:-skill_intelligence}
+      CRAWLER_EXTRACTION_MODEL: ${CRAWLER_EXTRACTION_MODEL:-}
+      CRAWLER_DB_USER: ${CRAWLER_DB_USER:-skillgap_user}
+      CRAWLER_DB_PASSWORD: ${CRAWLER_DB_PASSWORD:-skillgap_pass}
+      CRAWLER_ANALYTICS_ENABLED: ${CRAWLER_ANALYTICS_ENABLED:-true}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-}
       SMTP_USER: ${SMTP_USER:-}
@@ -61,12 +68,11 @@ services:
       timeout: 15s
       retries: 10
       interval: 10s
-      start_period: 60s
+      start_period: 40s
 
   # ─── Data Crawler ─────────────────────────
   data-crawler:
     build: ./services/data-crawler
-    container_name: skillgap_crawler
     restart: always
     depends_on:
       core-api:
@@ -78,7 +84,6 @@ services:
   # ─── AI NLP Worker ────────────────────────
   ai-nlp-worker:
     build: ./services/ai-nlp-worker
-    container_name: skillgap_nlp
     restart: always
     depends_on:
       core-api:
@@ -90,27 +95,24 @@ services:
   # ─── Admin Web Dashboard ──────────────────
   dashboard:
     image: nginx:alpine
-    container_name: skillgap_dashboard
     restart: always
+    depends_on:
+      core-api:
+        condition: service_healthy
     ports:
-      - "8080:80"
+      - "${DASHBOARD_PORT:-8080}:80"
     volumes:
       - ./apps/admin-web-dashboard:/usr/share/nginx/html:ro
       - ./apps/admin-web-dashboard/nginx.conf:/etc/nginx/conf.d/default.conf:ro
 
-  # ─── Auth Web (Đăng nhập / Đăng ký Halloween) ─
+  # ─── Auth Web ─────────────────────────────
   auth-web:
     image: nginx:alpine
-    container_name: skillgap_auth_web
     restart: always
     ports:
-      - "8081:80"
+      - "${AUTH_PORT:-8081}:80"
     volumes:
       - ./apps/auth-web:/usr/share/nginx/html:ro
 
 volumes:
   mysql_data:
-
-networks:
-  default:
-    name: skillgap_network
