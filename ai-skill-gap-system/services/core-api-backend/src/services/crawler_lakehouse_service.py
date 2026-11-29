@@ -22,7 +22,7 @@ from src.services.grounded_skill_extraction import extract_grounded_skills
 DB_HOST = os.getenv("CRAWLER_DB_HOST") or os.getenv("MYSQL_HOST") or ("host.docker.internal" if os.path.exists("/.dockerenv") else "127.0.0.1")
 DB_PORT = int(os.getenv("CRAWLER_DB_PORT") or os.getenv("MYSQL_PORT") or 3306)
 DB_USER = os.getenv("CRAWLER_DB_USER") or os.getenv("MYSQL_USER") or "root"
-DB_PASS = os.getenv("CRAWLER_DB_PASSWORD") or os.getenv("MYSQL_PASSWORD") or "Xloc3805no!"
+DB_PASS = os.getenv("CRAWLER_DB_PASSWORD") or os.getenv("MYSQL_PASSWORD") or ""
 DB_NAME = os.getenv("CRAWLER_DB_NAME") or os.getenv("MYSQL_DATABASE") or "skill_intelligence"
 
 ALLOWED_SKILLS_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "allowed_skills.json")
@@ -855,7 +855,7 @@ class CrawlerLakehouseService:
                             state["rejected"] += 1
                             continue
                         # Complete provider extraction BEFORE any mutation of this row.
-                        grounded = extract_grounded_skills(row["title"] or "", row["requirements"] or "", row["category"] or "", self.allowed_skills)
+                        grounded = extract_grounded_skills(row["title"] or "", row["requirements"] or "", row["category"] or "", self.allowed_skills, description=row["description"] or "")
                         for candidate in grounded:
                             cur.execute('SELECT st.type_code FROM skills s JOIN skill_types st USING(skill_type_id) WHERE s.skill_name=%s', (candidate['name'],))
                             known = cur.fetchone()
@@ -887,13 +887,17 @@ class CrawlerLakehouseService:
                             clean_pos = title
                         clean_pos = clean_pos[:145]
 
-                        # 2. Map industry
+                        # 2. Map industry (ưu tiên category gốc hoặc từ khóa chức danh IT trước tên công ty)
+                        cat_l = cat.lower()
+                        title_l = title.lower()
                         ind_id = ind_map.get("IT", 1)
-                        if "du lịch" in cat.lower() or "dịch vụ" in cat.lower() or "khách sạn" in title.lower() or "tour" in title.lower():
+                        if "công nghệ thông tin" in cat_l or "cntt" in cat_l or re.search(r"\b(lập trình|developer|software|tester|qa|devops|sysadmin|backend|frontend|fullstack|data engineer|ai engineer)\b", title_l):
+                            ind_id = ind_map.get("IT", 1)
+                        elif "du lịch" in cat_l or "dịch vụ" in cat_l or "khách sạn" in title_l or "tour" in title_l:
                             ind_id = ind_map.get("TOURISM", 2)
-                        elif "logistics" in cat.lower() or "kho" in title.lower() or "vận tải" in title.lower() or "xuất nhập khẩu" in title.lower():
+                        elif "logistics" in cat_l or "vận tải" in cat_l or "kho" in title_l or "vận tải" in title_l or "xuất nhập khẩu" in title_l:
                             ind_id = ind_map.get("LOGISTICS", 3)
-                        elif "kế toán" in cat.lower() or "tài chính" in title.lower() or "kiểm toán" in title.lower():
+                        elif "kế toán" in cat_l or "tài chính" in cat_l or "kiểm toán" in title_l or "kế toán" in title_l:
                             ind_id = ind_map.get("ACCOUNTING", 4)
 
                         # 3. Normalize Salary & Experience
@@ -938,10 +942,24 @@ class CrawlerLakehouseService:
                         types_by_name = {item["name"]: item["type"] for item in grounded}
 
                         if inserted_job_id:
+                            from src.services.grounded_skill_extraction import (
+                                is_benefit_or_non_skill,
+                                is_geographical_entity,
+                                normalize_skill_name,
+                            )
                             for sk_name, req_lvl, ext_src in extracted_skills:
+                                if is_geographical_entity(sk_name) or is_benefit_or_non_skill(sk_name):
+                                    continue
                                 cur.execute("SELECT skill_id FROM skills WHERE skill_name = %s", (sk_name,))
                                 sk_row = cur.fetchone()
                                 sk_id = sk_row["skill_id"] if sk_row else None
+                                if not sk_id:
+                                    norm_target = normalize_skill_name(sk_name)
+                                    cur.execute("SELECT skill_id, skill_name FROM skills")
+                                    for cand in cur.fetchall():
+                                        if normalize_skill_name(cand["skill_name"]) == norm_target:
+                                            sk_id = cand["skill_id"]
+                                            break
                                 if not sk_id:
                                     cur.execute("SELECT skill_type_id FROM skill_types WHERE type_code=%s", (types_by_name[sk_name],))
                                     type_row = cur.fetchone()
@@ -997,20 +1015,46 @@ class CrawlerLakehouseService:
         return self.start_cleaning_job(batch_code=batch_code, limit=limit)
 
     def _parse_salary_vnd(self, s: str) -> Tuple[Optional[int], Optional[int], int]:
-        if not s or "thỏa thuận" in s.lower() or "thoả thuận" in s.lower() or "cạnh tranh" in s.lower():
+        if not s:
+            return None, None, 0
+        sl = s.lower().strip()
+        if any(k in sl for k in ("thỏa thuận", "thoả thuận", "cạnh tranh", "negotiable")):
             return None, None, 1
-        nums = [int(x) for x in re.findall(r"\d+", s)]
-        if "triệu" in s.lower():
-            if len(nums) >= 2:
-                v1, v2 = nums[0] * 1000000, nums[1] * 1000000
-                return min(v1, v2), max(v1, v2), 0
-            elif len(nums) == 1:
-                return nums[0] * 1000000, nums[0] * 1000000, 0
-        elif "$" in s or "usd" in s.lower():
-            if len(nums) >= 2:
-                v1, v2 = nums[0] * 25000, nums[1] * 25000
-                return min(v1, v2), max(v1, v2), 0
-        return 12000000, 22000000, 0
+        # Hourly/daily salaries cannot be scaled to monthly without working-hour evidence
+        if any(k in sl for k in ("/giờ", "/h", "giờ", "/ngày", "ngày")) and "tháng" not in sl:
+            return None, None, 0
+        raw_nums = re.findall(r"\d+(?:[.,]\d+)?", sl)
+        nums = []
+        for x in raw_nums:
+            # Handle Vietnamese thousand separator (15.000.000) vs decimal (11.1)
+            if re.match(r"^\d{1,3}(?:\.\d{3})+$", x):
+                nums.append(float(x.replace(".", "")))
+            else:
+                nums.append(float(x.replace(",", ".")))
+        if not nums:
+            return None, None, 0
+        is_yearly = any(k in sl for k in ("/năm", "năm")) and "tháng" not in sl
+        if "triệu" in sl or re.search(r"\btr\b", sl):
+            vals = [int(round(n * 1_000_000)) for n in nums[:2]]
+        elif "$" in sl or "usd" in sl:
+            vals = [int(round(n * 25_000)) for n in nums[:2]]
+        elif all(n >= 1_000_000 for n in nums[:2]):
+            vals = [int(round(n)) for n in nums[:2]]
+        else:
+            return None, None, 0
+        if is_yearly:
+            vals = [int(round(v / 12)) for v in vals]
+        # Guard against unit-scaled corruption (e.g. '25000 triệu VND' for 25,000đ/giờ)
+        if any(v > 500_000_000 or v < 500_000 for v in vals):
+            return None, None, 0
+        if len(vals) >= 2:
+            lo, hi = min(vals[0], vals[1]), max(vals[0], vals[1])
+            return lo, hi, 0
+        if any(k in sl for k in ("tối đa", "lên đến", "tới", "up to")):
+            return None, vals[0], 0
+        if any(k in sl for k in ("từ", "trên", "from")):
+            return vals[0], None, 0
+        return vals[0], vals[0], 0
 
     def _parse_experience_years(self, s: str) -> Tuple[Optional[float], Optional[float]]:
         if not s or "không yêu cầu" in s.lower():
@@ -1177,6 +1221,7 @@ class CrawlerLakehouseService:
             SELECT js.job_id, s.skill_name 
             FROM job_skills js 
             JOIN skills s ON s.skill_id = js.skill_id
+            WHERE js.source <> 'SCENARIO_SIMULATED_JP'
             """)
             all_js = cur.fetchall()
             js_map = {}
@@ -1206,6 +1251,7 @@ class CrawlerLakehouseService:
             SELECT ws.worker_id, s.skill_name 
             FROM worker_skills ws 
             JOIN skills s ON s.skill_id = ws.skill_id
+            WHERE ws.extraction_source <> 'SIMULATED_ADDITION'
             """)
             all_ws = cur.fetchall()
             ws_map = {}

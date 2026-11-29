@@ -34,7 +34,7 @@ def measure_skills(catalog, demand, supply, job_ids, worker_ids, supply_ready, k
             continue
         dc = len(demand.get(sid, set()) & job_ids)
         sc = len(supply.get(sid, set()) & worker_ids)
-        if not dc and not sc:
+        if dc <= 0:
             continue
         dp = round_pct(100 * dc / len(job_ids)) if job_ids else None
         sp = round_pct(100 * sc / len(worker_ids)) if supply_ready and worker_ids else None

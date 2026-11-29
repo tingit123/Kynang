@@ -22,6 +22,7 @@
   <script src="/src/employer-quick-hire.js?v=20261116-v3"></script>
   <script src="/src/employer-pipeline.js?v=20261116-v3"></script>
   <script src="/src/employer-evidence.js?v=20261116-v3"></script>
+  <script src="/src/ai-chat-prompts.js?v=20261129-v1" defer></script>
   <style>
     *,
     *::before,
@@ -3056,10 +3057,12 @@
       color: #ffffff !important;
     }
     body.candidate-purple-theme #page-dashboard .page-title,
+    body.candidate-purple-theme #page-employer-ranking .page-title,
     body.candidate-purple-theme #page-cv-upload .page-title {
       color: #ffffff !important;
     }
     body.candidate-purple-theme #page-dashboard .page-sub,
+    body.candidate-purple-theme #page-employer-ranking .page-sub,
     body.candidate-purple-theme #page-cv-upload .page-sub {
       color: #ccfbf1 !important;
     }
@@ -3072,6 +3075,7 @@
     }
 
     body.candidate-purple-theme #page-dashboard .card,
+    body.candidate-purple-theme #page-employer-ranking .card,
     body.candidate-purple-theme #page-cv-upload .card {
       background: #ffffff !important;
       border: none !important;
@@ -3098,7 +3102,6 @@
     }
     body.candidate-purple-theme .page.active,
     body.candidate-purple-theme #page-recommend.active,
-    body.candidate-purple-theme #page-industry.active,
     body.candidate-purple-theme #page-candidate-jobs.active,
     body.candidate-purple-theme #page-dashboard.active,
     body.candidate-purple-theme #page-cv-upload.active,
@@ -3505,6 +3508,39 @@
       background: #f1f5f9;
       color: #64748b;
     }
+
+    /* Integrated Dashboard: existing industry components, one shared toolbar. */
+    #dashboardIndustryAnalysis { min-width:0; max-width:100%; }
+    #dashboardIndustryAnalysis > * { min-width:0; box-sizing:border-box; }
+    #dashboardIndustryAnalysis .industry-kpi-grid > div { min-width:0; overflow-wrap:anywhere; }
+    #dashboardIndustryAnalysis table { min-width:850px; }
+    #overviewIndustryDistribution .chart-wrap { height:360px; max-width:100%; }
+    @media (max-width:900px) {
+      #dashboardIndustryAnalysis .industry-kpi-grid { grid-template-columns:1fr!important; gap:14px!important; }
+      #dashboardIndustryAnalysis .card, #dashboardIndustryAnalysis .explore-filter-card { padding:20px 16px!important; }
+    }
+    @media (max-width:640px) {
+      #page-dashboard .overview-toolbar-banner { padding:16px!important; }
+      #page-dashboard .overview-toolbar-banner > div { min-width:0; width:100%; }
+      #page-dashboard .overview-toolbar-banner > div > div { flex-wrap:wrap; min-width:0; width:100%; }
+      #page-dashboard .overview-toolbar-banner select { min-width:0!important; max-width:100%; width:100%; }
+      #overviewDataProvenanceBadge { white-space:normal; max-width:100%; }
+      #overviewIndustryDistribution .chart-wrap { height:300px; }
+      body:has(#page-dashboard.active) #aiChatboxFloatingBtn { width:48px; height:48px; padding:10px!important; right:12px!important; bottom:12px!important; justify-content:center; box-sizing:border-box; }
+      body:has(#page-dashboard.active) #aiChatboxFloatingBtn > span { display:none!important; }
+    }
+    @media print {
+      body.printing-dashboard { background:white!important; }
+      body.printing-dashboard #sidebar, body.printing-dashboard header,
+      body.printing-dashboard #publicNavbar, body.printing-dashboard .ai-chatbox-float,
+      body.printing-dashboard #aiChatboxFloatingBtn, body.printing-dashboard .modal-overlay,
+      body.printing-dashboard .page:not(#page-dashboard) { display:none!important; }
+      body.printing-dashboard .main { margin:0!important; padding:0!important; width:100%!important; }
+      body.printing-dashboard #page-dashboard { display:block!important; color:#0f172a; }
+      body.printing-dashboard #page-dashboard .page-header button { display:none!important; }
+      body.printing-dashboard #dashboardIndustryAnalysis table { min-width:0; font-size:9px; }
+      body.printing-dashboard .card { break-inside:avoid; box-shadow:none!important; }
+    }
   </style>
 </head>
 
@@ -3541,6 +3577,12 @@
           Tổng Quan
           <span class="nav-badge green">Live</span>
         </div>
+        <div class="nav-item" id="nav-employer-ranking" onclick="switchPage('employer-ranking',this)">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M18 20V10M12 20V4M6 20v-6" />
+          </svg>
+          Bảng Xếp Hạng Nhà Tuyển Dụng
+        </div>
         <div class="nav-item" id="nav-softskills" onclick="switchPage('softskills',this)">
           <svg viewBox="0 0 24 24" fill="none">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -3548,14 +3590,7 @@
           Kỹ Năng Mềm Chung
           <span class="nav-badge">Top10</span>
         </div>
-        <div class="nav-item" id="nav-industry" onclick="switchPage('industry',this)">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
-          </svg>
-          Kỹ Năng Theo Ngành
-        </div>
-        <div class="nav-item" id="nav-recommend" onclick="switchPage('recommend',this)">
+<div class="nav-item" id="nav-recommend" onclick="switchPage('recommend',this)">
           <svg viewBox="0 0 24 24" fill="none">
             <circle cx="11" cy="11" r="8" />
             <path d="M21 21l-4.35-4.35" />
@@ -3642,19 +3677,19 @@
 </select>
             <span class="filter-label" style="margin-left:6px">📅 Kỳ</span>
             <select class="filter-select" id="adminQuarterSelect" onchange="syncQuarterFilter(this.value)" style="min-width:180px;font-weight:700">
-              <optgroup label="DỮ LIỆU CRAWLER THỰC TẾ (2026)">
-                <option value="2026_ALL">Năm 2026 (Các batch đã công bố)</option>
+              <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
+                <option value="2026_ALL">Năm 2026 (2.998 JP - 1.500 CV)</option>
                 <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
-                <option value="2026_Q2" selected>Quý 2/2026 (Crawler · số liệu theo batch)</option>
-                <option value="2026_Q3">Quý 3/2026 (Đã làm sạch · chưa kiểm định)</option>
-                <option value="2026_Q4">Quý 4/2026 (Lakehouse Q4 · Chưa có dữ liệu)</option>
+                <option value="2026_Q2" selected>Quý 2/2026 (998 JP - 500 CV)</option>
+                <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
+                <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
               </optgroup>
-              <optgroup label="DỮ LIỆU LỊCH SỬ TÁI DỰNG (2025)">
-                <option value="2025_ALL">Năm 2025 (Chuẩn hóa 3.000 JP · 1.500 CV)</option>
-                <option value="2025_Q1">Quý 1/2025 (690 JP · 335 CV)</option>
-                <option value="2025_Q2">Quý 2/2025 (815 JP · 390 CV)</option>
-                <option value="2025_Q3">Quý 3/2025 (725 JP · 350 CV)</option>
-                <option value="2025_Q4">Quý 4/2025 (770 JP · 425 CV)</option>
+              <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
+                <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
+                <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
+                <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
+                <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
+                <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
               </optgroup>
             </select>
           </div>
@@ -3740,10 +3775,9 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Dashboard Tổng Quan</h1>
-              <p class="page-sub" id="dashboardSubtitleText">Dữ liệu từ 3,000 Job Postings (TopCV) · 1,500 CV Sinh viên
-                · Hà Nội, TP.HCM, Cần Thơ · AI xử lý tự động</p>
+              <p class="page-sub" id="dashboardSubtitleText">Đang tải dữ liệu của kỳ báo cáo và địa bàn được chọn…</p>
             </div>
-            <button class="btn btn-primary" onclick="alert('Đang xuất báo cáo PDF...')">
+            <button class="btn btn-primary" onclick="exportDashboardReport()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
@@ -3771,19 +3805,19 @@
                 <span style="font-size:13px;font-weight:700;color:#334155">Kỳ báo cáo:</span>
                 <select id="publicQuarterSelect" class="filter-select" onchange="syncQuarterFilter(this.value)"
                   style="min-width:210px;padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
-                  <optgroup label="DỮ LIỆU CRAWLER THỰC TẾ (2026)">
-                    <option value="2026_ALL">Năm 2026 (Các batch đã công bố)</option>
+                  <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
+                    <option value="2026_ALL">Năm 2026 (2.998 JP - 1.500 CV)</option>
                     <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
-                    <option value="2026_Q2" selected>Quý 2/2026 (Crawler · số liệu theo batch)</option>
-                    <option value="2026_Q3">Quý 3/2026 (Đã làm sạch · chưa kiểm định)</option>
-                    <option value="2026_Q4">Quý 4/2026 (Lakehouse Q4 · Chưa có dữ liệu)</option>
+                    <option value="2026_Q2" selected>Quý 2/2026 (998 JP - 500 CV)</option>
+                    <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
+                    <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
                   </optgroup>
-                  <optgroup label="DỮ LIỆU LỊCH SỬ TÁI DỰNG (2025)">
-                    <option value="2025_ALL">Năm 2025 (Chuẩn hóa 3.000 JP · 1.500 CV)</option>
-                    <option value="2025_Q1">Quý 1/2025 (690 JP · 335 CV)</option>
-                    <option value="2025_Q2">Quý 2/2025 (815 JP · 390 CV)</option>
-                    <option value="2025_Q3">Quý 3/2025 (725 JP · 350 CV)</option>
-                    <option value="2025_Q4">Quý 4/2025 (770 JP · 425 CV)</option>
+                  <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
+                    <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
+                    <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
+                    <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
+                    <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
+                    <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
                   </optgroup>
                 </select>
               </div>
@@ -3802,6 +3836,216 @@
             </div>
           </div>
 
+          <section id="dashboardIndustryAnalysis" aria-label="Phân tích kỹ năng theo ngành">
+<div id="overviewPartialDataNotice" style="display:none;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12px;font-weight:600;line-height:1.45"></div>
+          <!-- Card: Selection Filters (Chọn ngành) -->
+          <div class="explore-filter-card"
+            style="background:#ffffff;border-radius:24px;padding:24px 28px;box-shadow:0 16px 40px rgba(0,0,0,0.22);margin-bottom:24px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+            <div>
+              <div
+                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">
+                CHỌN NGÀNH NGHỀ
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px" id="exploreIndustryPills">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Bộ lọc kỹ năng chuyên môn (4 loại duy nhất: HARD, TOOL, KNOWLEDGE, CERTIFICATION) -->
+            <div id="industrySkillFilterSection" style="margin-top:18px;padding-top:16px;border-top:1px dashed #e2e8f0">
+              <div style="font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">
+                LOẠI KỸ NĂNG CHUYÊN MÔN
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px" id="industrySkillFilterPills">
+                <!-- Rendered by JS: 4 nút duy nhất -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: 3 KPI Cards -->
+          <div class="industry-kpi-grid"
+            style="display:grid;grid-template-columns:repeat(3, 1fr);gap:20px;margin-bottom:24px;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+            <!-- KPI 1 -->
+            <div
+              style="background:#ffffff;border-radius:20px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.18);color:#0f172a">
+              <div
+                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">
+                TIN TUYỂN DỤNG
+              </div>
+              <div id="exploreKpiJobs" style="font-size:38px;font-weight:800;color:#0f172a;line-height:1.1">
+                Chưa có dữ liệu
+              </div>
+              <div id="exploreKpiJobsSub" style="margin-top:8px;font-size:13px;font-weight:600;color:#059669">
+                + Từ TopCV
+              </div>
+            </div>
+
+            <!-- KPI 2 -->
+            <div
+              style="background:#ffffff;border-radius:20px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.18);border-top:4px solid #f59e0b;color:#0f172a">
+              <div
+                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">
+                MỨC LƯƠNG TRUNG BÌNH
+              </div>
+              <div id="exploreKpiSalary" style="font-size:38px;font-weight:800;color:#0f172a;line-height:1.1">
+                Chưa có dữ liệu
+              </div>
+              <div style="margin-top:8px;font-size:13px;font-weight:500;color:#64748b">
+                Triệu đồng / tháng
+              </div>
+            </div>
+
+            <!-- KPI 3 -->
+            <div
+              style="background:#ffffff;border-radius:20px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.18);color:#0f172a">
+              <div
+                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">
+                KỸ NĂNG THIẾU NHẤT
+              </div>
+              <div id="exploreKpiMissing" style="font-size:34px;font-weight:900;color:#b91c1c;line-height:1.1">
+                Chưa có dữ liệu
+              </div>
+              <div id="exploreKpiMissingSub" style="margin-top:8px;font-size:13px;font-weight:600;color:#dc2626">
+                Gap cao nhất ngành
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2.5: Biểu đồ cột Top 10 Kỹ Năng Theo Ngành (Khớp ảnh mẫu) -->
+          <div class="card"
+            style="background:#ffffff;border-radius:24px;padding:26px 30px;box-shadow:0 12px 36px rgba(0,0,0,0.18);margin-bottom:24px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+            <div
+              style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #f1f5f9">
+              <div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <span style="font-size:22px">📊</span>
+                  <span style="font-size:18px;font-weight:800;color:#0f172a">Top 10 Kỹ Năng Trọng Điểm Theo Ngành</span>
+                  <span id="industryBarChartBadge"
+                    style="background:#0d5f57;color:#ffffff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:9999px;letter-spacing:0.2px">IT
+                    &amp; Công nghệ</span>
+                </div>
+                <div style="font-size:12.5px;color:#64748b;margin-top:5px;font-weight:500">
+                  Đối sánh trực tiếp giữa Nhu cầu tuyển dụng thực tế, Nguồn cung lao động và Chênh lệch thiếu hụt (Gap)
+                </div>
+              </div>
+
+              <!-- Legend Chú thích biểu đồ khớp ảnh mẫu -->
+              <div style="display:flex;align-items:center;gap:16px;font-size:12.5px;font-weight:700;flex-wrap:wrap">
+                <span style="display:inline-flex;align-items:center;gap:7px;color:#e11d48">
+                  <span style="width:13px;height:13px;border-radius:3px;background:#e11d48"></span> Nhu cầu (Demand)
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:7px;color:#0d9488">
+                  <span style="width:13px;height:13px;border-radius:3px;background:#0d9488"></span> Nguồn cung (Supply)
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:7px;color:#8b5cf6">
+                  <span style="width:13px;height:13px;border-radius:3px;background:#8b5cf6"></span> Chênh lệch (Gap)
+                </span>
+              </div>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="chart-wrap" style="height:380px;position:relative">
+              <canvas id="industryTop10BarChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Row 3: 1 BẢNG DUY NHẤT ĐỐI SÁNH KỸ NĂNG NGÀNH (TOP 10 HOẶC XEM TOÀN BỘ) -->
+          <div
+            style="background:#ffffff;border-radius:24px;padding:26px 30px;box-shadow:0 12px 32px rgba(0,0,0,0.18);margin-bottom:40px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+            <div
+              style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1.5px solid #f1f5f9">
+              <div>
+                <div style="font-size:18px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:10px">
+                  <span>📊</span> Bảng Đối Sánh Kỹ Năng Lao Động Trọng Điểm
+                  <span id="exploreSkillsCountBadge"
+                    style="font-size:12px;font-weight:700;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:3px 10px;border-radius:999px">
+                    Top 10 Kỹ Năng
+                  </span>
+                </div>
+                <div id="exploreSkillsTableSub" style="font-size:13px;color:#64748b;margin-top:4px">
+                  Đang hiển thị Top 10 kỹ năng theo mức độ thiếu hụt (Gap). Bấm "Xem chi tiết" để xem toàn bộ danh sách.
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                <!-- Legend matching UI -->
+                <div style="display:flex;gap:16px;font-size:12px;font-weight:700;color:#475569">
+                  <span style="display:inline-flex;align-items:center;gap:6px">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#0d5f57"></span> Nhu cầu (Demand)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></span> Cung (Supply)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#e11d48"></span> Thiếu hụt (Gap > 0)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#0284c7"></span> Dư cung (Gap < 0)
+                  </span>
+                </div>
+                <!-- Nút chuyển đổi nhanh Top 10 / Toàn bộ -->
+                <button type="button" id="btnToggleIndustrySkillsInline" onclick="toggleExploreIndustrySkillsView()"
+                  style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s ease">
+                  <span id="btnToggleIndustrySkillsInlineText">📋 Xem Toàn Bộ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Table Container -->
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px;text-align:left">
+                <thead>
+                  <tr
+                    style="border-bottom:2px solid #e2e8f0;color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:0.6px;font-weight:700">
+                    <th style="padding:12px 10px;width:55px;text-align:center">#</th>
+                    <th style="padding:12px 14px">Kỹ năng</th>
+                    <th style="padding:12px 14px;width:220px">Nhu cầu (Demand)</th>
+                    <th style="padding:12px 14px;width:220px">Nguồn cung (Supply)</th>
+                    <th style="padding:12px 14px;width:170px">Thiếu hụt (Gap)</th>
+                    <th style="padding:12px 14px;width:130px;text-align:center">Xu hướng</th>
+                    <th style="padding:12px 14px;width:130px;text-align:right">Khóa học</th>
+                  </tr>
+                </thead>
+                <tbody id="exploreUnifiedSkillsTableBody">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Bottom Button Action -->
+            <div
+              style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:22px;padding-top:18px;border-top:1.5px solid #f1f5f9">
+              <div style="font-size:12.5px;color:#64748b">
+                * Số liệu theo kỳ và địa bàn đang chọn; dữ liệu 2025 là dữ liệu mô phỏng năm 2025, tách biệt crawler 2026.
+              </div>
+              <div style="display:flex;gap:10px">
+                <button type="button" id="btnExploreViewAllSkills" onclick="toggleExploreIndustrySkillsView()"
+                  style="padding:10px 20px;background:#ecfdf5;border:1.5px solid #a7f3d0;color:#065f46;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s ease;"
+                  onmouseover="this.style.background='#d1fae5'" onmouseout="this.style.background='#ecfdf5'">
+                  <span id="btnExploreViewAllSkillsText">Xem chi tiết tất cả kỹ năng</span> <span>→</span>
+                </button>
+                <button type="button" onclick="openMarketDetailModal()"
+                  style="padding:10px 18px;background:#0d5f57;border:none;color:#ffffff;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(13,95,87,0.25);transition:all 0.15s ease;"
+                  onmouseover="this.style.background='#0a4b44'" onmouseout="this.style.background='#0d5f57'">
+                  <span>🔍 Phân Tích Chuyên Sâu</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        
+          </section>
+          <div class="charts-grid" id="overviewIndustryDistribution" style="grid-template-columns:minmax(0,1fr)">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Phân Bổ Ngành Nghề</div>
+                  <div class="card-sub" id="industryPieChartSub">Tỷ lệ tin tuyển dụng theo ngành</div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="industryPieChart"></canvas></div>
+            </div>
+          
+          </div>
           <!-- KPI (Hiển thị đồng bộ theo bộ lọc Địa phương & Quý) -->
           <div class="kpi-grid admin-only-kpi" id="dashboardKpiGrid">
             <div class="kpi-card blue">
@@ -3850,54 +4094,6 @@
             </div>
           </div>
 
-          <!-- Charts overview -->
-          <div class="charts-grid">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Top 5 Kỹ Năng Thiếu Hụt Nhiều Nhất</div>
-                  <div class="card-sub" id="overviewGapChartSub">Gap = Demand – Supply (dữ liệu Q3/2026)</div>
-                </div>
-                <div class="tab-row">
-                  <button class="tab-btn active" onclick="setOverviewChartType('bar',this)">Cột</button>
-                  <button class="tab-btn" onclick="setOverviewChartType('horizontal',this)">Ngang</button>
-                </div>
-              </div>
-              <!-- Dãy bộ lọc loại kỹ năng đã được ẩn khỏi biểu đồ Top 5 Tổng quan theo yêu cầu -->
-              <div id="overviewSkillTypeFilterRow" style="display:none!important">
-                <button type="button" class="skill-type-filter-btn active" onclick="setGlobalSkillType('ALL', this)" style="padding:4px 10px;border-radius:18px;font-size:11.5px;font-weight:700;border:1.5px solid #0d5f57;background:#0d5f57;color:#ffffff;cursor:pointer;transition:all 0.15s">Tất cả (860)</button>
-                <button type="button" class="skill-type-filter-btn" onclick="setGlobalSkillType('HARD', this)" style="padding:4px 10px;border-radius:18px;font-size:11.5px;font-weight:600;border:1.5px solid #cbd5e1;background:#ffffff;color:#334155;cursor:pointer;transition:all 0.15s">Chuyên môn (402)</button>
-                <button type="button" class="skill-type-filter-btn" onclick="setGlobalSkillType('TOOL', this)" style="padding:4px 10px;border-radius:18px;font-size:11.5px;font-weight:600;border:1.5px solid #cbd5e1;background:#ffffff;color:#334155;cursor:pointer;transition:all 0.15s">Công cụ (196)</button>
-                <button type="button" class="skill-type-filter-btn" onclick="setGlobalSkillType('KNOWLEDGE', this)" style="padding:4px 10px;border-radius:18px;font-size:11.5px;font-weight:600;border:1.5px solid #cbd5e1;background:#ffffff;color:#334155;cursor:pointer;transition:all 0.15s">Kiến thức (179)</button>
-                <button type="button" class="skill-type-filter-btn" onclick="setGlobalSkillType('LANGUAGE', this)" style="padding:4px 10px;border-radius:18px;font-size:11.5px;font-weight:600;border:1.5px solid #cbd5e1;background:#ffffff;color:#334155;cursor:pointer;transition:all 0.15s">Ngoại ngữ (40)</button>
-                <button type="button" class="skill-type-filter-btn" onclick="setGlobalSkillType('CERTIFICATION', this)" style="padding:4px 10px;border-radius:18px;font-size:11.5px;font-weight:600;border:1.5px solid #cbd5e1;background:#ffffff;color:#334155;cursor:pointer;transition:all 0.15s">Chứng chỉ (33)</button>
-                <button type="button" class="skill-type-filter-btn" onclick="setGlobalSkillType('SOFT', this)" style="padding:4px 10px;border-radius:18px;font-size:11.5px;font-weight:600;border:1.5px solid #cbd5e1;background:#ffffff;color:#334155;cursor:pointer;transition:all 0.15s">Kỹ năng mềm (10)</button>
-              </div>
-              <div id="overviewPartialDataNotice" style="display:none;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12px;font-weight:600;line-height:1.45"></div>
-              <div class="chart-wrap"><canvas id="overviewGapChart"></canvas></div>
-              <div class="legend-row">
-                <div class="leg-item">
-                  <div class="leg-dot" style="background:#dc2626"></div>Nhu cầu (Demand)
-                </div>
-                <div class="leg-item">
-                  <div class="leg-dot" style="background:#0fa39e"></div>Cung lao động (Supply)
-                </div>
-                <div class="leg-item">
-                  <div class="leg-dot" style="background:#7c3aed"></div>Thiếu hụt (Gap)
-                </div>
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Phân Bổ Ngành Nghề</div>
-                  <div class="card-sub" id="industryPieChartSub">Tỷ lệ tin tuyển dụng theo ngành</div>
-                </div>
-              </div>
-              <div class="chart-wrap"><canvas id="industryPieChart"></canvas></div>
-            </div>
-          </div>
-
           <!-- ══ SECTION: XU HƯỚNG CHUYỂN DỊCH NGÀNH NGHỀ QUA CÁC NĂM (2024 - 2027) ══ -->
           <div class="card" id="cardYearShiftTrend"
             style="margin-top:24px; padding:22px 24px; width:100%; max-width:100%; box-sizing:border-box; overflow:hidden">
@@ -3914,20 +4110,16 @@
                     Analytics</span>
                 </div>
                 <p style="font-size:13px; color:var(--text2); margin:0">
-                  Phân tích động thái dịch chuyển thị phần tuyển dụng &amp; nhu cầu nhân lực tại Cần Thơ &amp; ĐBSCL
+                  Phân tích xu hướng chuyển dịch cơ cấu tin tuyển dụng của 4 ngành trên phạm vi toàn quốc.
                 </p>
               </div>
 
               <!-- Time Period Selector Pills -->
               <div
                 style="display:flex; align-items:center; gap:6px; background:var(--bg3); padding:4px; border-radius:9999px; border:1px solid var(--border)">
-                <button class="shift-period-pill" onclick="selectShiftPeriod('2024-2025', this)"
-                  style="padding:6px 14px; border-radius:9999px; border:none; font-size:12px; font-weight:600; cursor:pointer; background:none; color:var(--text2); transition:all 0.15s">
-                  2024 – 2025
-                </button>
                 <button class="shift-period-pill active" onclick="selectShiftPeriod('2025-2026', this)"
                   style="padding:6px 18px; border-radius:9999px; border:none; font-size:12px; font-weight:800; cursor:pointer; background:var(--primary); color:#ffffff; box-shadow:0 2px 8px rgba(15,163,158,0.3); transition:all 0.15s">
-                  2025 – 2026 (Hiện tại)
+                  2025 – 2026 (Dữ liệu hệ thống)
                 </button>
                 <button class="shift-period-pill" onclick="selectShiftPeriod('2026-2027', this)"
                   style="padding:6px 14px; border-radius:9999px; border:none; font-size:12px; font-weight:600; cursor:pointer; background:none; color:var(--text2); transition:all 0.15s">
@@ -3941,10 +4133,14 @@
               style="background:linear-gradient(135deg, rgba(15,163,158,0.08) 0%, rgba(16,185,129,0.04) 100%); border:1.5px solid rgba(15,163,158,0.25); border-radius:18px; padding:18px 22px; margin-bottom:24px">
               <div style="display:flex; align-items:flex-start; gap:12px">
                 <span style="font-size:24px; line-height:1">💡</span>
-                <div style="flex:1">
-                  <div
-                    style="font-size:12.5px; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px">
+                <div style="flex:1; min-width:0">
+                  <div id="shiftBannerTitleWrap"
+                    style="font-size:13px; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px">
                     KẾT LUẬN CHUYỂN DỊCH TỪ HỆ THỐNG AI (<span id="shiftBannerPeriodText">Giai đoạn 2025 – 2026</span>)
+                  </div>
+                  <div id="shiftBannerVersionBadge"
+                    style="display:none; font-size:11px; font-weight:700; color:var(--primary); letter-spacing:0.4px; margin-bottom:8px">
+                    PHIÊN BẢN V1 · CẬP NHẬT 11/2026 · DỰ BÁO THAM KHẢO
                   </div>
                   <div id="shiftBannerDescription"
                     style="font-size:13.5px; color:var(--text); line-height:1.6; font-weight:500">
@@ -3952,49 +4148,86 @@
                       số (+35.1%)</strong> và <strong>Logistics (+26.8%)</strong>, <strong>Du lịch &amp; Khách sạn giữ đà tăng (+3.8%)</strong>. Ngược lại, ngành <strong>Kế toán
                       – Tài chính sụt giảm tỷ trọng (-42.2%)</strong> do tác động của tự động hóa và AI.
                   </div>
+                  <div style="margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px">
+                    <button type="button" id="toggleSourceReportsBtn" onclick="toggleSourceReportsPanel()"
+                      style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1px solid rgba(15,163,158,0.35); background:#ffffff; color:var(--primary); font-size:12px; font-weight:700; cursor:pointer">
+                      📄 Xem 4 báo cáo nguồn
+                    </button>
+                    <button type="button" id="toggleMethodNoteBtn" onclick="toggleMethodNotePanel()"
+                      style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1px solid rgba(15,163,158,0.28); background:rgba(255,255,255,0.85); color:var(--text2); font-size:12px; font-weight:700; cursor:pointer">
+                      ℹ️ Nguồn &amp; phương pháp
+                    </button>
+                  </div>
+                  <div id="methodNotePanel"
+                    style="display:none; margin-top:10px; padding:10px 14px; background:rgba(255,255,255,0.88); border:1px solid rgba(15,163,158,0.2); border-radius:10px; font-size:12px; color:var(--text2); line-height:1.55">
+                    <strong>Nguồn &amp; phương pháp tổng hợp:</strong><br/>
+                    • <strong>2025:</strong> dữ liệu mô phỏng phục vụ nghiên cứu (3.000 JP).<br/>
+                    • <strong>2026:</strong> dữ liệu thu thập, gồm cả bản ghi chưa hoàn tất kiểm định (3.000 JP).<br/>
+                    • <strong>2027:</strong> dự báo tham khảo V1 — mô phỏng theo kịch bản (3.000 JP).
+                  </div>
+                  <div id="sourceReportsPanel"
+                    style="display:none; margin-top:12px; padding:12px 14px; background:rgba(255,255,255,0.85); border:1px solid rgba(15,163,158,0.2); border-radius:12px">
+                    <div style="font-size:12px; font-weight:700; color:var(--text2); margin-bottom:8px">Danh sách 4 báo cáo nghiên cứu nguồn (DOCX):</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:8px">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff">
+                        <span style="font-size:12px; font-weight:600; color:var(--text)">1. Báo cáo IT Việt Nam 2026 và dự báo 2027</span>
+                        <button type="button" onclick="openForecastReportModal('it_2027')" style="flex-shrink:0; padding:4px 10px; border-radius:6px; border:none; background:var(--primary); color:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xem báo cáo</button>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff">
+                        <span style="font-size:12px; font-weight:600; color:var(--text)">2. Báo cáo Logistics 2026 và dự báo 2027</span>
+                        <button type="button" onclick="openForecastReportModal('logistics_2027')" style="flex-shrink:0; padding:4px 10px; border-radius:6px; border:none; background:var(--primary); color:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xem báo cáo</button>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff">
+                        <span style="font-size:12px; font-weight:600; color:var(--text)">3. Báo cáo Du lịch – Khách sạn 2026 và dự báo 2027</span>
+                        <button type="button" onclick="openForecastReportModal('tourism_2027')" style="flex-shrink:0; padding:4px 10px; border-radius:6px; border:none; background:var(--primary); color:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xem báo cáo</button>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff">
+                        <span style="font-size:12px; font-weight:600; color:var(--text)">4. Báo cáo Kinh tế – Tài chính 2026 và dự báo 2027</span>
+                        <button type="button" onclick="openForecastReportModal('finance_2027')" style="flex-shrink:0; padding:4px 10px; border-radius:6px; border:none; background:var(--primary); color:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xem báo cáo</button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- 4 Highlight Stat Cards (4 Ngành Nghiên Cứu Trọng Điểm) -->
+            <!-- 4 Highlight Stat Cards (4 Ngành Nghiên Cứu Trọng Điểm — Chỉ JP) -->
             <div
               style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin-bottom:26px"
               id="shiftStatCardsGrid">
-              <!-- Card 1: Ngành chuyển dịch mạnh nhất -->
+              <!-- Card 1 -->
               <div
                 style="background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between">
-                <div
-                  style="font-size:11px; font-weight:700; color:#059669; text-transform:uppercase; margin-bottom:4px">🚀
-                  DẪN ĐẦU CHUYỂN DỊCH</div>
+                <div id="shiftStatTopWinnerBadge"
+                  style="font-size:11px; font-weight:700; color:#7c3aed; text-transform:uppercase; margin-bottom:4px">📊
+                  BIẾN ĐỘNG CAO NHẤT (JP)</div>
                 <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px"
-                  id="shiftStatTopWinnerName">IT &amp; Công nghệ</div>
+                  id="shiftStatTopWinnerName">Kế toán – Tài chính</div>
                 <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:6px">
-                  <span style="font-size:24px; font-weight:900; color:#059669"
-                    id="shiftStatTopWinnerGrowth">+35.1%</span>
-                  <span style="font-size:12px; color:var(--text3)">tăng trưởng việc làm</span>
+                  <span style="font-size:24px; font-weight:900; color:#7c3aed"
+                    id="shiftStatTopWinnerGrowth">+36.76%</span>
+                  <span style="font-size:12px; color:var(--text3)" id="shiftStatTopWinnerUnit">JP (544 → 744)</span>
                 </div>
-                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatTopWinnerSub">Tỷ trọng tăng từ 29.8% →
-                  38.5% (+8.7 điểm %)</div>
+                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatTopWinnerSub">Tỷ trọng: 18.13% → 24.80% (+6.67 đpt)</div>
               </div>
 
-              <!-- Card 2: Ngành tăng tốc thứ 2 -->
+              <!-- Card 2 -->
               <div
                 style="background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between">
-                <div
+                <div id="shiftStatRunnerUpBadge"
                   style="font-size:11px; font-weight:700; color:#d97706; text-transform:uppercase; margin-bottom:4px">🚢
-                  ĐÓN SÓNG HẠ TẦNG</div>
+                  LOGISTICS &amp; XNK</div>
                 <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px"
                   id="shiftStatRunnerUpName">Logistics &amp; XNK</div>
                 <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:6px">
                   <span style="font-size:24px; font-weight:900; color:#d97706"
-                    id="shiftStatRunnerUpGrowth">+26.8%</span>
-                  <span style="font-size:12px; color:var(--text3)">tăng trưởng</span>
+                    id="shiftStatRunnerUpGrowth">+26.05%</span>
+                  <span style="font-size:12px; color:var(--text3)" id="shiftStatRunnerUpUnit">JP (622 → 784)</span>
                 </div>
-                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatRunnerUpSub">Tỷ trọng tăng từ 19.9% →
-                  24.1% (+4.2 điểm %)</div>
+                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatRunnerUpSub">Tỷ trọng: 20.73% → 26.13% (+5.40 đpt)</div>
               </div>
 
-              <!-- Card 3: Du lịch & Khách sạn (thay thế thẻ Nông nghiệp CNC) -->
+              <!-- Card 3 -->
               <div
                 style="background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between">
                 <div
@@ -4003,41 +4236,38 @@
                 <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px"
                   id="shiftStatAgriName">Du lịch &amp; Khách sạn</div>
                 <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:6px">
-                  <span style="font-size:24px; font-weight:900; color:#14b8a6" id="shiftStatAgriGrowth">+3.8%</span>
-                  <span style="font-size:12px; color:var(--text3)">tăng trưởng ổn định</span>
+                  <span style="font-size:24px; font-weight:900; color:#14b8a6" id="shiftStatAgriGrowth">+9.01%</span>
+                  <span style="font-size:12px; color:var(--text3)" id="shiftStatAgriUnit">JP (677 → 738)</span>
                 </div>
-                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatAgriSub">Tỷ trọng duy trì 22.0% → 21.8% (218 tin)
-                </div>
+                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatAgriSub">Tỷ trọng: 22.57% → 24.60% (+2.03 đpt)</div>
               </div>
 
-              <!-- Card 4: Ngành thu hẹp tỷ trọng -->
+              <!-- Card 4 -->
               <div
                 style="background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between">
-                <div
-                  style="font-size:11px; font-weight:700; color:#dc2626; text-transform:uppercase; margin-bottom:4px">📉
-                  THU HẸP DO TỰ ĐỘNG HÓA</div>
+                <div id="shiftStatDeclinerBadge"
+                  style="font-size:11px; font-weight:700; color:#2563eb; text-transform:uppercase; margin-bottom:4px">💻
+                  IT &amp; CÔNG NGHỆ</div>
                 <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px"
-                  id="shiftStatDeclinerName">Kế toán – Tài chính</div>
+                  id="shiftStatDeclinerName">IT &amp; Công nghệ</div>
                 <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:6px">
                   <span style="font-size:24px; font-weight:900; color:#dc2626"
-                    id="shiftStatDeclinerGrowth">-42.2%</span>
-                  <span style="font-size:12px; color:var(--text3)">sụt giảm tỷ trọng</span>
+                    id="shiftStatDeclinerGrowth">-36.56%</span>
+                  <span style="font-size:12px; color:var(--text3)" id="shiftStatDeclinerUnit">JP (1.157 → 734)</span>
                 </div>
-                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatDeclinerSub">Thị phần giảm từ 28.3% →
-                  15.6% (-12.7 điểm %)</div>
+                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatDeclinerSub">Tỷ trọng: 38.57% → 24.47% (-14.10 đpt)</div>
               </div>
             </div>
 
-            <!-- Charts Row: Left Trend Over Years (2023-2027) + Right Share Comparison Donut/Bar -->
+            <!-- Charts Row: Left Trend Over Years (2025-2027) + Right Share Comparison Bar -->
             <div class="shift-charts-row">
-              <!-- Left Chart: Multi-year Line Chart (2023 - 2027) -->
+              <!-- Left Chart: Multi-year Line Chart (2025 - 2027) -->
               <div class="shift-chart-card">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
                   <div>
                     <h3 style="font-size:15px; font-weight:800; color:var(--text); margin:0 0 2px">Đường Đi Chuyển Dịch
-                      Nhu Cầu Việc Làm (2023 – 2027)</h3>
-                    <div style="font-size:12px; color:var(--text3)">Số lượng tin tuyển dụng theo từng ngành qua các mốc
-                      thời gian</div>
+                      Nhu Cầu Việc Làm (2025–2027)</h3>
+                    <div style="font-size:12px; color:var(--text3)">Số lượng tin tuyển dụng theo bốn ngành trong bộ dữ liệu và kịch bản dự báo.</div>
                   </div>
                 </div>
                 <div style="height:290px; position:relative; width:100%; min-width:0">
@@ -4069,11 +4299,20 @@
                 <div>
                   <h3 style="font-size:15px; font-weight:800; color:var(--text); margin:0 0 2px">Bảng Chi Tiết Mức Độ
                     Dịch Chuyển &amp; Nguyên Nhân Tác Động</h3>
-                  <div style="font-size:12px; color:var(--text3)" id="shiftTableSubText">So sánh đối chiếu chi tiết giữa
-                    năm 2025 và năm 2026</div>
+                  <div style="font-size:12px; color:var(--text3)" id="shiftTableSubText">So sánh cơ cấu tin tuyển dụng 4 ngành trọng điểm trên phạm vi toàn quốc (2025 – 2026)</div>
                 </div>
-                <span class="chip blue" style="font-size:11px; font-weight:700">Dữ liệu chuẩn hóa 1,000+ Job
-                  Postings</span>
+              </div>
+
+              <!-- Formula Explanation Popover (toggled by info icons) -->
+              <div id="shiftFormulaPopover"
+                style="display:none; margin-bottom:14px; padding:12px 16px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; font-size:12.5px; color:#334155; line-height:1.6">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+                  <strong style="color:#0f172a">📐 Giải thích công thức tính tỷ trọng &amp; biến động</strong>
+                  <button type="button" onclick="toggleShiftFormulaPopover()" style="border:none; background:none; color:#64748b; font-weight:700; cursor:pointer; font-size:12px">✕ Đóng</button>
+                </div>
+                <div>• <strong>Tỷ trọng (%)</strong> = (Số JP ngành năm X / Tổng JP 4 ngành năm X) × 100. <em>VD IT 2025: 1.157 / 3.000 × 100 = 38,57%; IT 2026: 734 / 3.000 × 100 = 24,47%.</em></div>
+                <div>• <strong>Biến động JP (%)</strong> = ((JP năm sau − JP năm trước) / JP năm trước) × 100. <em>VD IT: (734 − 1.157) / 1.157 × 100 = −36,56%.</em></div>
+                <div>• <strong>Biến động tỷ trọng (điểm %)</strong> = Tỷ trọng năm sau − Tỷ trọng năm trước. <em>VD IT: 24,47% − 38,57% = −14,10 điểm phần trăm.</em></div>
               </div>
 
               <div style="overflow-x:auto; width:100%; max-width:100%; -webkit-overflow-scrolling:touch">
@@ -4084,8 +4323,8 @@
                       <th style="padding:10px 12px">NGÀNH NGHỀ</th>
                       <th style="padding:10px 12px; text-align:center" id="thYearFrom">NĂM 2025</th>
                       <th style="padding:10px 12px; text-align:center" id="thYearTo">NĂM 2026</th>
-                      <th style="padding:10px 12px; text-align:center">BIẾN ĐỘNG (Δ)</th>
-                      <th style="padding:10px 12px">TRỰC QUAN DỊCH CHUYỂN TỶ TRỌNG</th>
+                      <th style="padding:10px 12px; text-align:center">BIẾN ĐỘNG (Δ) <button type="button" id="formulaBtnDelta" onclick="toggleShiftFormulaPopover()" title="Xem công thức biến động JP (%) và điểm phần trăm" style="border:none; background:#e2e8f0; color:#334155; border-radius:9999px; width:16px; height:16px; font-size:10px; font-weight:800; cursor:pointer; vertical-align:middle; line-height:16px; padding:0">i</button></th>
+                      <th style="padding:10px 12px">TRỰC QUAN DỊCH CHUYỂN TỶ TRỌNG <button type="button" id="formulaBtnShare" onclick="toggleShiftFormulaPopover()" title="Xem công thức tỷ trọng (%) và dịch chuyển tỷ trọng" style="border:none; background:#e2e8f0; color:#334155; border-radius:9999px; width:16px; height:16px; font-size:10px; font-weight:800; cursor:pointer; vertical-align:middle; line-height:16px; padding:0">i</button></th>
                       <th style="padding:10px 12px">XU HƯỚNG</th>
                       <th style="padding:10px 12px">KỸ NĂNG &amp; ĐỘNG LỰC DỊCH CHUYỂN</th>
                     </tr>
@@ -4098,6 +4337,105 @@
             </div>
           </div>
 </div>
+
+      <!-- ══ PAGE: BẢNG XẾP HẠNG NHÀ TUYỂN DỤNG (ĐỘC LẬP) ══ -->
+      <div class="page" id="page-employer-ranking">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Bảng Xếp Hạng Nhà Tuyển Dụng</h1>
+            <p class="page-sub" id="empRankPageSub">Thống kê doanh nghiệp đăng tuyển nhiều nhất theo năm, quý, địa bàn và ngành nghề.</p>
+          </div>
+        </div>
+
+        <!-- Bộ lọc Địa bàn & Kỳ báo cáo (tái sử dụng nguyên bản .overview-toolbar-banner) -->
+        <div class="overview-toolbar-banner"
+          style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:20px;padding:16px 22px;margin-bottom:24px;box-shadow:0 8px 24px rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;color:#0f172a">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">📍</span>
+              <span style="font-size:13px;font-weight:700;color:#334155">Địa bàn / Tỉnh thành:</span>
+              <select id="empRankLocationSelect" class="filter-select" onchange="syncLocationFilter(this.value)"
+                style="min-width:250px;padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+                <option value="all">Đang tải danh sách địa bàn…</option>
+              </select>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">📅</span>
+              <span style="font-size:13px;font-weight:700;color:#334155">Kỳ báo cáo:</span>
+              <select id="empRankQuarterSelect" class="filter-select" onchange="syncQuarterFilter(this.value)"
+                style="min-width:210px;padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+                <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
+                  <option value="2026_ALL">Năm 2026 (2.998 JP - 1.500 CV)</option>
+                  <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
+                  <option value="2026_Q2" selected>Quý 2/2026 (998 JP - 500 CV)</option>
+                  <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
+                  <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
+                </optgroup>
+                <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
+                  <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
+                  <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
+                  <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
+                  <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
+                  <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div style="display:flex;align-items:center;margin-left:auto;gap:10px">
+              <div id="empRankProvenanceBadge"
+                style="font-size:12px;padding:7px 16px;border-radius:24px;border:1.5px solid #059669;background:#ecfdf5;color:#047857;font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(5,150,105,0.12)">
+                <span>🌿</span> <span id="empRankProvenanceText">Đang tải phạm vi…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bộ lọc Ngành nghề (5 lựa chọn: Tất cả ngành + 4 ngành) -->
+        <div class="explore-filter-card"
+          style="background:#ffffff;border-radius:24px;padding:20px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.08);margin-bottom:24px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+          <div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">
+            CHỌN NGÀNH NGHỀ
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px" id="empRankIndustryTabs">
+            <button type="button" class="tab-btn active" data-emp-ind="all" onclick="setEmployerRankingIndustry('all')">Tất cả ngành</button>
+            <button type="button" class="tab-btn" data-emp-ind="IT" onclick="setEmployerRankingIndustry('IT')">💻 IT &amp; Công nghệ</button>
+            <button type="button" class="tab-btn" data-emp-ind="TOURISM" onclick="setEmployerRankingIndustry('TOURISM')">🏨 Du lịch &amp; Khách sạn</button>
+            <button type="button" class="tab-btn" data-emp-ind="LOGISTICS" onclick="setEmployerRankingIndustry('LOGISTICS')">🚚 Logistics &amp; XNK</button>
+            <button type="button" class="tab-btn" data-emp-ind="ACCOUNTING" onclick="setEmployerRankingIndustry('ACCOUNTING')">📊 Kinh tế &amp; Tài chính</button>
+          </div>
+        </div>
+
+        <!-- Biểu đồ Top 10 Nhà Tuyển Dụng Nhiều Nhất -->
+        <div class="card" id="employerRankingChartCard" style="margin-bottom:24px;padding:22px 24px">
+          <div class="card-header" style="flex-wrap:wrap;gap:10px">
+            <div>
+              <div class="card-title">TOP 10 NHÀ TUYỂN DỤNG NHIỀU NHẤT</div>
+              <div class="card-sub">Xếp hạng doanh nghiệp theo số tin tuyển dụng hợp lệ trong kỳ và địa bàn đã chọn.</div>
+            </div>
+            <div class="card-sub" id="employerRankingScope" aria-live="polite" style="font-weight:700;color:#0f766e"></div>
+          </div>
+          <p class="card-sub" id="employerRankingNotice" aria-live="polite" style="margin-bottom:12px"></p>
+          <div id="employerRankingEmptyState" style="display:none;padding:36px 20px;text-align:center;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:16px;color:#475569;font-weight:600;font-size:14px"></div>
+          <div class="chart-wrap" id="employerRankingChartWrap" style="height:360px;position:relative">
+            <canvas id="employerRankingChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Danh sách xếp hạng doanh nghiệp & Xem chi tiết -->
+        <section class="card" id="employerRankingsCard" aria-label="Danh sách xếp hạng nhà tuyển dụng" style="margin-bottom:24px;padding:22px 24px">
+          <div class="card-header" style="flex-wrap:wrap;gap:10px">
+            <div>
+              <div class="card-title">Danh Sách Doanh Nghiệp Top 10</div>
+              <div class="card-sub">Nhấn <strong>Xem chi tiết</strong> hoặc nhấp vào cột trên biểu đồ để xem các tin tuyển dụng hợp lệ trong phạm vi đang lọc.</div>
+            </div>
+          </div>
+          <div id="employerRankingRows" style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+            <div style="padding:18px;text-align:center;color:#64748b">Đang tải dữ liệu nhà tuyển dụng…</div>
+          </div>
+          <p class="card-sub" style="margin-top:14px">Số tin = COUNT(DISTINCT job_id). Đồng hạng được sắp theo Company ID tăng dần. Tỷ trọng tính trên toàn bộ JD hợp lệ trong phạm vi lọc.</p>
+        </section>
+      </div>
 
       <!-- ══ PAGE: KỸ NĂNG MỀM ══ -->
       <div class="page" id="page-softskills">
@@ -4127,6 +4465,26 @@
                 <option value="tourism">✈️ Du lịch &amp; Khách sạn</option>
                 <option value="logistics">🚢 Logistics &amp; XNK</option>
                 <option value="economics">📊 Kinh tế &amp; Tài chính</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">📅</span>
+              <span style="font-size:13px;font-weight:700;color:#334155">Kỳ báo cáo:</span>
+              <select id="softSkillsQuarterSelect" class="filter-select" onchange="syncQuarterFilter(this.value)" style="min-width:210px;padding:7px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+                <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
+                  <option value="2026_ALL">Năm 2026 (2.998 JP - 1.500 CV)</option>
+                  <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
+                  <option value="2026_Q2" selected>Quý 2/2026 (998 JP - 500 CV)</option>
+                  <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
+                  <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
+                </optgroup>
+                <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
+                  <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
+                  <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
+                  <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
+                  <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
+                  <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
+                </optgroup>
               </select>
             </div>
           </div>
@@ -4513,262 +4871,6 @@
       </div>
 
       <!-- ══ PAGE: KHÁM PHÁ NGÀNH NGHỀ (THEME KHỚP ẢNH MẪU 100%) ══ -->
-      <div class="page" id="page-industry">
-          <!-- Hero Header -->
-          <div style="text-align:center;margin-bottom:24px;padding-top:14px">
-            <h1
-              style="font-size:36px;font-weight:800;color:#ffffff;margin-bottom:8px;letter-spacing:-0.5px;font-family:'Be Vietnam Pro', system-ui, sans-serif;line-height:1.25">
-              Khám phá <span style="color:#48e5c2">ngành nghề</span>
-            </h1>
-            <p
-              style="color:#d1fae5;font-size:14px;max-width:680px;margin:0 auto;line-height:1.6;font-weight:500;font-family:'Be Vietnam Pro', system-ui, sans-serif">
-              Chọn ngành nghề để xem kỹ năng được tuyển dụng nhiều nhất và<br>khoảng cách với nguồn cung lao động.
-            </p>
-          </div>
-
-          <!-- ══ THANH BỘ LỌC ĐỊA BÀN / TỈNH THÀNH (KHÁM PHÁ NGÀNH NGHỀ) ══ -->
-          <div class="overview-toolbar-banner"
-            style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:20px;padding:15px 24px;margin-bottom:22px;box-shadow:0 10px 30px rgba(0,0,0,0.12);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-              <div style="display:flex;align-items:center;gap:8px">
-                <span style="font-size:18px">📍</span>
-                <span style="font-size:13px;font-weight:700;color:#334155">Địa bàn / Tỉnh thành:</span>
-                <select id="industryLocationSelect" class="filter-select location-sync-select"
-                  onchange="syncLocationFilter(this.value)"
-                  style="min-width:250px;padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
-<option value="all">Đang tải danh sách địa bàn…</option>
-</select>
-              </div>
-
-              <div style="display:flex;align-items:center;gap:8px">
-                <span style="font-size:17px">📅</span>
-                <span style="font-size:13px;font-weight:700;color:#334155">Kỳ báo cáo:</span>
-                <select id="industryQuarterSelect" class="filter-select"
-                  onchange="syncQuarterFilter(this.value)"
-                  style="min-width:180px;padding:8px 12px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
-                  <optgroup label="DỮ LIỆU CRAWLER THỰC TẾ (2026)">
-                    <option value="2026_ALL">Năm 2026 (Các batch đã công bố)</option>
-                    <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
-                    <option value="2026_Q2" selected>Quý 2/2026 (Crawler · số liệu theo batch)</option>
-                    <option value="2026_Q3">Quý 3/2026 (Đã làm sạch · chưa kiểm định)</option>
-                    <option value="2026_Q4">Quý 4/2026 (Lakehouse Q4 · Chưa có dữ liệu)</option>
-                  </optgroup>
-                  <optgroup label="DỮ LIỆU LỊCH SỬ TÁI DỰNG (2025)">
-                    <option value="2025_ALL">Năm 2025 (Chuẩn hóa 3.000 JP · 1.500 CV)</option>
-                    <option value="2025_Q1">Quý 1/2025 (690 JP · 335 CV)</option>
-                    <option value="2025_Q2">Quý 2/2025 (815 JP · 390 CV)</option>
-                    <option value="2025_Q3">Quý 3/2025 (725 JP · 350 CV)</option>
-                    <option value="2025_Q4">Quý 4/2025 (770 JP · 425 CV)</option>
-                  </optgroup>
-                </select>
-              </div>
-            </div>
-
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-              <span
-                style="font-size:12px;font-weight:700;color:#059669;background:#ecfdf5;border:1px solid #6ee7b7;padding:7px 14px;border-radius:999px"
-                id="industryLocationBadge">
-                📍 Toàn quốc (Cả nước)
-              </span>
-            </div>
-          </div>
-
-          <!-- Card: Selection Filters (Chọn ngành) -->
-          <div class="explore-filter-card"
-            style="background:#ffffff;border-radius:24px;padding:24px 28px;box-shadow:0 16px 40px rgba(0,0,0,0.22);margin-bottom:24px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
-            <div>
-              <div
-                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">
-                CHỌN NGÀNH NGHỀ
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:10px" id="exploreIndustryPills">
-                <!-- Rendered by JS -->
-              </div>
-            </div>
-
-            <!-- Bộ lọc kỹ năng chuyên môn (4 loại duy nhất: HARD, TOOL, KNOWLEDGE, CERTIFICATION) -->
-            <div id="industrySkillFilterSection" style="margin-top:18px;padding-top:16px;border-top:1px dashed #e2e8f0">
-              <div style="font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">
-                LOẠI KỸ NĂNG CHUYÊN MÔN
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px" id="industrySkillFilterPills">
-                <!-- Rendered by JS: 4 nút duy nhất -->
-              </div>
-            </div>
-          </div>
-
-          <!-- Row 2: 3 KPI Cards -->
-          <div
-            style="display:grid;grid-template-columns:repeat(3, 1fr);gap:20px;margin-bottom:24px;font-family:'Be Vietnam Pro', system-ui, sans-serif">
-            <!-- KPI 1 -->
-            <div
-              style="background:#ffffff;border-radius:20px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.18);color:#0f172a">
-              <div
-                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">
-                TIN TUYỂN DỤNG
-              </div>
-              <div id="exploreKpiJobs" style="font-size:38px;font-weight:800;color:#0f172a;line-height:1.1">
-                385
-              </div>
-              <div style="margin-top:8px;font-size:13px;font-weight:600;color:#059669">
-                + Từ TopCV
-              </div>
-            </div>
-
-            <!-- KPI 2 -->
-            <div
-              style="background:#ffffff;border-radius:20px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.18);border-top:4px solid #f59e0b;color:#0f172a">
-              <div
-                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">
-                MỨC LƯƠNG TRUNG BÌNH
-              </div>
-              <div id="exploreKpiSalary" style="font-size:38px;font-weight:800;color:#0f172a;line-height:1.1">
-                15–35tr
-              </div>
-              <div style="margin-top:8px;font-size:13px;font-weight:500;color:#64748b">
-                Triệu đồng / tháng
-              </div>
-            </div>
-
-            <!-- KPI 3 -->
-            <div
-              style="background:#ffffff;border-radius:20px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.18);color:#0f172a">
-              <div
-                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">
-                KỸ NĂNG THIẾU NHẤT
-              </div>
-              <div id="exploreKpiMissing" style="font-size:34px;font-weight:900;color:#b91c1c;line-height:1.1">
-                Python
-              </div>
-              <div style="margin-top:8px;font-size:13px;font-weight:600;color:#dc2626">
-                Gap cao nhất ngành
-              </div>
-            </div>
-          </div>
-
-          <!-- Row 2.5: Biểu đồ cột Top 10 Kỹ Năng Theo Ngành (Khớp ảnh mẫu) -->
-          <div class="card"
-            style="background:#ffffff;border-radius:24px;padding:26px 30px;box-shadow:0 12px 36px rgba(0,0,0,0.18);margin-bottom:24px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
-            <div
-              style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #f1f5f9">
-              <div>
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                  <span style="font-size:22px">📊</span>
-                  <span style="font-size:18px;font-weight:800;color:#0f172a">Top 10 Kỹ Năng Trọng Điểm Theo Ngành</span>
-                  <span id="industryBarChartBadge"
-                    style="background:#0d5f57;color:#ffffff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:9999px;letter-spacing:0.2px">IT
-                    &amp; Công nghệ</span>
-                </div>
-                <div style="font-size:12.5px;color:#64748b;margin-top:5px;font-weight:500">
-                  Đối sánh trực tiếp giữa Nhu cầu tuyển dụng thực tế, Nguồn cung lao động và Chênh lệch thiếu hụt (Gap)
-                </div>
-              </div>
-
-              <!-- Legend Chú thích biểu đồ khớp ảnh mẫu -->
-              <div style="display:flex;align-items:center;gap:16px;font-size:12.5px;font-weight:700;flex-wrap:wrap">
-                <span style="display:inline-flex;align-items:center;gap:7px;color:#e11d48">
-                  <span style="width:13px;height:13px;border-radius:3px;background:#e11d48"></span> Nhu cầu (Demand)
-                </span>
-                <span style="display:inline-flex;align-items:center;gap:7px;color:#0d9488">
-                  <span style="width:13px;height:13px;border-radius:3px;background:#0d9488"></span> Nguồn cung (Supply)
-                </span>
-                <span style="display:inline-flex;align-items:center;gap:7px;color:#8b5cf6">
-                  <span style="width:13px;height:13px;border-radius:3px;background:#8b5cf6"></span> Chênh lệch (Gap)
-                </span>
-              </div>
-            </div>
-
-            <!-- Canvas Container -->
-            <div class="chart-wrap" style="height:380px;position:relative">
-              <canvas id="industryTop10BarChart"></canvas>
-            </div>
-          </div>
-
-          <!-- Row 3: 1 BẢNG DUY NHẤT ĐỐI SÁNH KỸ NĂNG NGÀNH (TOP 10 HOẶC XEM TOÀN BỘ) -->
-          <div
-            style="background:#ffffff;border-radius:24px;padding:26px 30px;box-shadow:0 12px 32px rgba(0,0,0,0.18);margin-bottom:40px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
-            <div
-              style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1.5px solid #f1f5f9">
-              <div>
-                <div style="font-size:18px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:10px">
-                  <span>📊</span> Bảng Đối Sánh Kỹ Năng Lao Động Trọng Điểm
-                  <span id="exploreSkillsCountBadge"
-                    style="font-size:12px;font-weight:700;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:3px 10px;border-radius:999px">
-                    Top 10 Kỹ Năng
-                  </span>
-                </div>
-                <div id="exploreSkillsTableSub" style="font-size:13px;color:#64748b;margin-top:4px">
-                  Đang hiển thị Top 10 kỹ năng theo mức độ thiếu hụt (Gap). Bấm "Xem chi tiết" để xem toàn bộ danh sách.
-                </div>
-              </div>
-
-              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-                <!-- Legend matching UI -->
-                <div style="display:flex;gap:16px;font-size:12px;font-weight:700;color:#475569">
-                  <span style="display:inline-flex;align-items:center;gap:6px">
-                    <span style="width:10px;height:10px;border-radius:50%;background:#0d5f57"></span> Nhu cầu (Demand)
-                  </span>
-                  <span style="display:inline-flex;align-items:center;gap:6px">
-                    <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></span> Cung (Supply)
-                  </span>
-                  <span style="display:inline-flex;align-items:center;gap:6px">
-                    <span style="width:10px;height:10px;border-radius:50%;background:#e11d48"></span> Thiếu hụt (Gap > 0)
-                  </span>
-                  <span style="display:inline-flex;align-items:center;gap:6px">
-                    <span style="width:10px;height:10px;border-radius:50%;background:#0284c7"></span> Dư cung (Gap < 0)
-                  </span>
-                </div>
-                <!-- Nút chuyển đổi nhanh Top 10 / Toàn bộ -->
-                <button type="button" id="btnToggleIndustrySkillsInline" onclick="toggleExploreIndustrySkillsView()"
-                  style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s ease">
-                  <span id="btnToggleIndustrySkillsInlineText">📋 Xem Toàn Bộ</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Table Container -->
-            <div style="overflow-x:auto">
-              <table style="width:100%;border-collapse:collapse;font-size:13.5px;text-align:left">
-                <thead>
-                  <tr
-                    style="border-bottom:2px solid #e2e8f0;color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:0.6px;font-weight:700">
-                    <th style="padding:12px 10px;width:55px;text-align:center">#</th>
-                    <th style="padding:12px 14px">Kỹ năng</th>
-                    <th style="padding:12px 14px;width:220px">Nhu cầu (Demand)</th>
-                    <th style="padding:12px 14px;width:220px">Nguồn cung (Supply)</th>
-                    <th style="padding:12px 14px;width:170px">Thiếu hụt (Gap)</th>
-                    <th style="padding:12px 14px;width:130px;text-align:center">Xu hướng</th>
-                    <th style="padding:12px 14px;width:130px;text-align:right">Khóa học</th>
-                  </tr>
-                </thead>
-                <tbody id="exploreUnifiedSkillsTableBody">
-                  <!-- Rendered by JS -->
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Bottom Button Action -->
-            <div
-              style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:22px;padding-top:18px;border-top:1.5px solid #f1f5f9">
-              <div style="font-size:12.5px;color:#64748b">
-                * Dữ liệu đối sánh được trích xuất từ tin tuyển dụng thực tế và hồ sơ ứng viên năm 2026.
-              </div>
-              <div style="display:flex;gap:10px">
-                <button type="button" id="btnExploreViewAllSkills" onclick="toggleExploreIndustrySkillsView()"
-                  style="padding:10px 20px;background:#ecfdf5;border:1.5px solid #a7f3d0;color:#065f46;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s ease;"
-                  onmouseover="this.style.background='#d1fae5'" onmouseout="this.style.background='#ecfdf5'">
-                  <span id="btnExploreViewAllSkillsText">Xem chi tiết tất cả kỹ năng</span> <span>→</span>
-                </button>
-                <button type="button" onclick="openMarketDetailModal()"
-                  style="padding:10px 18px;background:#0d5f57;border:none;color:#ffffff;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(13,95,87,0.25);transition:all 0.15s ease;"
-                  onmouseover="this.style.background='#0a4b44'" onmouseout="this.style.background='#0d5f57'">
-                  <span>🔍 Phân Tích Chuyên Sâu</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
       <!-- ══ PAGE: GỢI Ý NGHỀ NGHIỆP ══ -->
       <!-- ══ PAGE: GỢI Ý NGHỀ NGHIỆP (THEME TEAL SẪM KHỚP ẢNH MẪU 100%) ══ -->
       <div class="page" id="page-recommend">
@@ -5526,6 +5628,14 @@
                     <div class="card-title">🗺️ Lộ Trình Đào Tạo Bù Đắp Kỹ Năng (Personalized Learning Roadmap)</div>
                   </div>
                   <div id="resCvRoadmapPhases" style="display:flex;flex-direction:column;gap:14px"></div>
+                </div>
+
+                <!-- ĐỀ XUẤT VỊ TRÍ & CÔNG TY PHÙ HỢP -->
+                <div class="card" id="resCvCompaniesCard" hidden>
+                  <div class="card-header" style="margin-bottom:14px">
+                    <div class="card-title">🏢 Đề Xuất Vị Trí &amp; Doanh Nghiệp Phù Hợp (Từ JD Thực Tế)</div>
+                  </div>
+                  <div id="resCvCompanies" style="display:flex;flex-direction:column;gap:10px"></div>
                 </div>
               </div>
             </div>
@@ -7598,10 +7708,10 @@
       <div class="public-navbar-sub-row">
         <nav class="public-nav-center" id="publicNavCenter">
           <button class="pub-nav-link active" id="pubNavOverview" onclick="navigate('/')">Tổng quan</button>
+      <button class="pub-nav-link" id="pubNavEmployerRanking" onclick="navigate('/employer-ranking')">Bảng Xếp Hạng Nhà Tuyển Dụng</button>
           <button class="pub-nav-link" id="pubNavAi" onclick="navigate('/ai-diagnosis')">Chẩn đoán &amp; Lộ trình</button>
           <button class="pub-nav-link" id="pubNavCv" onclick="navigate('/cv-upload')">Phân tích CV (AI)</button>
           <button class="pub-nav-link" id="pubNavJobs" onclick="navigate('/jobs')">Việc làm</button>
-          <button class="pub-nav-link" id="pubNavIndustry" onclick="navigate('/explore-industries')">Khám phá ngành nghề</button>
           <button class="pub-nav-link" id="pubNavCourses" onclick="navigate('/courses')"><span style="display:inline-block; margin-right:4px;">✨</span>Khóa học AI</button>
           <button class="pub-nav-link" id="pubNavNotifications" onclick="navigate('/notifications')">Thông báo <span data-worker-unread hidden></span></button>
           <button class="pub-nav-link" id="pubNavSoft" onclick="navigate('/soft-skills')">Cẩm nang kỹ năng mềm</button>
@@ -8094,6 +8204,14 @@
   </div>
 
   <!-- ══ MODAL: COURSE DETAIL (DIRECT LINKS) ══ -->
+  <div class="modal-overlay" id="employerRankingModal" role="dialog" aria-modal="true" aria-labelledby="employerRankingDetailTitle" onclick="if(event.target===this) closeEmployerRankingDetail()" style="z-index:100010;padding:16px">
+    <div class="modal" style="width:min(1100px,95vw);min-width:0;max-height:90vh;overflow-y:auto;background:#ffffff;color:#0f172a;padding:24px 26px;border-radius:18px">
+      <button type="button" class="modal-close" aria-label="Đóng chi tiết nhà tuyển dụng" onclick="closeEmployerRankingDetail()" style="color:#0f172a">✕</button>
+      <h2 class="modal-title" id="employerRankingDetailTitle" style="padding-right:30px;color:#0f172a">Chi tiết nhà tuyển dụng</h2>
+      <p class="card-sub" id="employerRankingDetailScope" style="color:#475569"></p>
+      <div id="employerRankingDetailBody" style="overflow-x:auto;color:#0f172a;margin-top:10px"></div>
+    </div>
+  </div>
   <div class="modal-overlay" id="courseModal" onclick="if(event.target===this) closeCourseModal()" style="z-index: 100005;">
     <div class="modal" style="width:min(760px,95vw);max-height:90vh;padding:24px 26px">
       <button class="modal-close" onclick="closeCourseModal()"><svg viewBox="0 0 24 24" fill="none">
@@ -9264,12 +9382,12 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       AUTH_URL: window.location.protocol + '//' + _getDashboardApiHost() + ':8081',
       // Ma trận phân quyền hiển thị menu theo chức vụ
       MENU_PERMISSIONS: {
-        admin:           ['nav-dashboard', 'nav-softskills', 'nav-industry', 'nav-recommend', 'nav-cv-upload', 'nav-workers', 'nav-employers', 'nav-courses', 'nav-admin'],
-        worker:          ['nav-dashboard', 'nav-softskills', 'nav-industry', 'nav-recommend', 'nav-cv-upload'],
-        candidate:       ['nav-dashboard', 'nav-softskills', 'nav-industry', 'nav-recommend', 'nav-cv-upload'],
-        employer:        ['nav-dashboard', 'nav-softskills', 'nav-industry', 'nav-employers'],
-        course_provider: ['nav-dashboard', 'nav-softskills', 'nav-industry', 'nav-courses'],
-        provider:        ['nav-dashboard', 'nav-softskills', 'nav-industry', 'nav-courses']
+        admin:           ['nav-dashboard', 'nav-softskills', 'nav-recommend', 'nav-cv-upload', 'nav-workers', 'nav-employers', 'nav-courses', 'nav-admin'],
+        worker:          ['nav-dashboard', 'nav-softskills', 'nav-recommend', 'nav-cv-upload'],
+        candidate:       ['nav-dashboard', 'nav-softskills', 'nav-recommend', 'nav-cv-upload'],
+        employer:        ['nav-dashboard', 'nav-softskills', 'nav-employers'],
+        course_provider: ['nav-dashboard', 'nav-softskills', 'nav-courses'],
+        provider:        ['nav-dashboard', 'nav-softskills', 'nav-courses']
       }
     };
 
@@ -9339,7 +9457,7 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
 
         // Phân quyền hiển thị menu (Phân quyền thực tế được bảo vệ độc lập tại Backend API)
         const allowed = DASHBOARD_AUTH.MENU_PERMISSIONS[user.role] || DASHBOARD_AUTH.MENU_PERMISSIONS.worker;
-        const allNavs = ['nav-dashboard', 'nav-softskills', 'nav-industry', 'nav-recommend', 'nav-cv-upload', 'nav-workers', 'nav-employers', 'nav-courses', 'nav-admin'];
+        const allNavs = ['nav-dashboard', 'nav-softskills', 'nav-recommend', 'nav-cv-upload', 'nav-workers', 'nav-employers', 'nav-courses', 'nav-admin'];
         allNavs.forEach(navId => {
           const el = document.getElementById(navId);
           if (el) {
@@ -12451,7 +12569,7 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
     //  NAVIGATION & DUAL LAYOUT ROUTER (TASK 1 - Micro-task 1.3)
     // ══════════════════════════════════════════════════════
     const PAGE_LABELS = {
-      dashboard: "Tổng Quan", softskills: "Kỹ Năng Mềm Chung",
+      dashboard: "Tổng Quan", "employer-ranking": "Bảng Xếp Hạng Nhà Tuyển Dụng", softskills: "Kỹ Năng Mềm Chung",
       industry: "Kỹ Năng Theo Ngành", recommend: "Gợi Ý Nghề & Khóa Học", "candidate-jobs": "Việc Làm & Tuyển Dụng", "cv-upload": "Phân Tích CV (AI Gemini)", cv_upload: "Phân Tích CV (AI Gemini)",
       workers: "Người Lao Động", employers: "Nhà Tuyển Dụng",
       courses: "Khóa Học", admin: "Quản Trị"
@@ -12494,10 +12612,11 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       });
       let activeId = 'pubNavOverview';
       if (path === '/' || path === '' || path === '/overview' || path.includes('dashboard')) activeId = 'pubNavOverview';
+      else if (path.includes('employer-ranking')) activeId = 'pubNavEmployerRanking';
       else if (path.includes('ai-diagnosis') || path.includes('recommend')) activeId = 'pubNavAi';
       else if (path.includes('cv-upload') || path.includes('cv')) activeId = 'pubNavCv';
       else if (path === '/jobs' || path.startsWith('/jobs')) activeId = 'pubNavJobs';
-      else if (path.includes('explore-industries') || path.includes('industry')) activeId = 'pubNavIndustry';
+      else if (path.includes('explore-industries') || path.includes('industry')) activeId = 'pubNavOverview';
       else if (path.includes('courses') || path.includes('learning')) activeId = 'pubNavCourses';
       else if (path === '/notifications') activeId = 'pubNavNotifications';
       else if (path.includes('soft-skills') || path.includes('softskills')) activeId = 'pubNavSoft';
@@ -12515,8 +12634,18 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       }
     }
 
+    function normalizeMergedDashboardRoute(path) {
+      if (!/^\/(?:admin\/|employer\/)?(?:explore-industries|industry)(?:[/?]|$)/.test(path)) return path;
+      return path.startsWith('/admin/') ? '/admin/dashboard' : path.startsWith('/employer/') ? '/employer/dashboard' : '/overview';
+    }
+
     function handleRouting(customPath, triggerPageSwitch = true) {
       let currentPath = customPath || getNormalizedRoute();
+      const mergedPath = normalizeMergedDashboardRoute(currentPath);
+      if (mergedPath !== currentPath) {
+        currentPath = mergedPath;
+        window.history.replaceState({route: currentPath}, '', '#' + currentPath);
+      }
       
       const userRole = String(currentUser?.role || 'guest').toLowerCase().trim().replace('userrole.', '');
       const isGuest = !currentUser || currentUser.is_guest || userRole === 'guest';
@@ -12682,6 +12811,8 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
         }
         if (currentPath === '/' || currentPath === '' || currentPath === '/overview' || currentPath.includes('dashboard')) {
           switchPage('dashboard', null, false);
+        } else if (currentPath.includes('employer-ranking')) {
+          switchPage('employer-ranking', null, false);
         } else if (currentPath.includes('ai-diagnosis') || currentPath.includes('recommend')) {
           switchPage('recommend', null, false);
         } else if (currentPath.includes('cv-upload') || currentPath.includes('cv')) {
@@ -12834,6 +12965,7 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
     }
 
     function switchPage(name, el, updateRoute = true) {
+      if (name === 'industry') name = 'dashboard';
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       const pg = document.getElementById('page-' + name);
@@ -12855,6 +12987,7 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
         const isCandidate = (document.getElementById('sidebar') && document.getElementById('sidebar').style.display === 'none');
         if (isCandidate) {
           if (name === 'dashboard') navigate('/', true, false);
+          else if (name === 'employer-ranking') navigate('/employer-ranking', true, false);
           else if (name === 'recommend') navigate('/ai-diagnosis', true, false);
           else if (name === 'cv-upload') navigate('/cv-upload', true, false);
           else if (name === 'candidate-jobs') navigate('/jobs', true, false);
@@ -12869,7 +13002,15 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
     }
 
     function initPage(name) {
-      if (name === 'dashboard') initDashboardCharts();
+      if (name === 'dashboard') {
+        applyRegionalIndustryData(currentGlobalLocation);
+        initIndustry(currentIndustry || 'IT');
+        initDashboardCharts();
+      }
+      if (name === 'employer-ranking') {
+        if (typeof syncEmployerRankingFiltersUI === 'function') syncEmployerRankingFiltersUI();
+        if (typeof loadEmployerRankings === 'function') loadEmployerRankings(true);
+      }
       if (name === 'softskills') initSoftSkills();
       if (name === 'industry') {
         applyRegionalIndustryData(currentGlobalLocation);
@@ -14071,6 +14212,240 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       if (box) box.style.display = 'none';
     }
 
+    function exportDashboardReport() {
+      // Print the live Dashboard, including the selected industry's chart/table.
+      document.body.classList.add('printing-dashboard');
+      const cleanup = () => document.body.classList.remove('printing-dashboard');
+      window.addEventListener('afterprint', cleanup, {once: true});
+      try { window.print(); } catch (error) { cleanup(); throw error; }
+    }
+
+    const employerRankingState = {industry:'all', key:null, sequence:0, controller:null, detailSequence:0, detailController:null, chartInst:null};
+    function employerText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function employerLocationLabel(value) {
+      return String(value).replace(/(^|\s)\S/g, c => c.toLocaleUpperCase('vi'));
+    }
+    function syncEmployerRankingFiltersUI() {
+      const locSel = document.getElementById('empRankLocationSelect');
+      const pubLoc = document.getElementById('publicLocationSelect');
+      if (locSel && pubLoc && locSel.options.length <= 1 && pubLoc.options.length > 0) {
+        locSel.innerHTML = pubLoc.innerHTML;
+      }
+      if (locSel) locSel.value = currentGlobalLocation || 'all';
+      const qSel = document.getElementById('empRankQuarterSelect');
+      if (qSel) qSel.value = currentGlobalQuarter || '2026_Q2';
+      document.querySelectorAll('#empRankIndustryTabs .tab-btn').forEach(btn => {
+        const isAct = btn.getAttribute('data-emp-ind') === (employerRankingState.industry || 'all');
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-pressed', String(isAct));
+      });
+    }
+    function employerRankingQuery() {
+      return new URLSearchParams({period:currentGlobalQuarter || '2026_Q2',location_id:currentGlobalLocation || 'all',industry:employerRankingState.industry || 'all'});
+    }
+    function setEmployerRankingIndustry(industry) {
+      employerRankingState.industry = industry || 'all';
+      syncEmployerRankingFiltersUI();
+      loadEmployerRankings(true);
+    }
+    function closeEmployerRankingDetail() {
+      document.getElementById('employerRankingModal')?.classList.remove('open');
+      employerRankingState.detailController?.abort();
+      employerRankingState.detailSequence++;
+    }
+    function renderEmployerRankingChart(items, scopeLabel) {
+      const canvas = document.getElementById('employerRankingChart');
+      const wrap = document.getElementById('employerRankingChartWrap');
+      const emptyEl = document.getElementById('employerRankingEmptyState');
+      if (!canvas || !wrap || !emptyEl) return;
+      if (employerRankingState.chartInst) {
+        employerRankingState.chartInst.destroy();
+        employerRankingState.chartInst = null;
+      }
+      if (!items || !items.length) {
+        wrap.style.display = 'none';
+        emptyEl.style.display = 'block';
+        return;
+      }
+      emptyEl.style.display = 'none';
+      wrap.style.display = 'block';
+      const labels = items.map(r => {
+        const name = String(r.company_name || '');
+        return name.length > 26 ? name.slice(0, 24) + '…' : name;
+      });
+      employerRankingState.chartInst = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Số tin tuyển dụng (JP)',
+            data: items.map(r => Number(r.job_count || 0)),
+            backgroundColor: 'rgba(15, 163, 158, 0.85)',
+            hoverBackgroundColor: 'rgba(13, 148, 136, 1)',
+            borderRadius: 6,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_evt, elements) => {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const target = items[idx];
+              if (target && target.company_id) openEmployerRankingDetail(Number(target.company_id));
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: ctx => {
+                  const idx = ctx[0]?.dataIndex ?? 0;
+                  return items[idx]?.company_name || '';
+                },
+                label: ctx => {
+                  const idx = ctx.dataIndex ?? 0;
+                  const row = items[idx];
+                  if (!row) return '';
+                  return [
+                    ` Số tin tuyển dụng: ${Number(row.job_count).toLocaleString('vi-VN')} JP`,
+                    ` Tỷ trọng: ${Number(row.share_pct || 0).toLocaleString('vi-VN', {maximumFractionDigits:2})}%`,
+                    ` Phạm vi: ${scopeLabel}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#334155', font: { size: 11, weight: '600', family: "'Be Vietnam Pro', system-ui, sans-serif" }, maxRotation: 25, autoSkip: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+              grid: { color: 'rgba(0,0,0,0.06)' }
+            }
+          }
+        }
+      });
+    }
+    async function loadEmployerRankings(force = false) {
+      const listEl = document.getElementById('employerRankingRows');
+      if (!listEl) return;
+      syncEmployerRankingFiltersUI();
+      const query = employerRankingQuery();
+      const key = query.toString();
+      if (!force && employerRankingState.key === key) return;
+      employerRankingState.key = key;
+      employerRankingState.controller?.abort();
+      employerRankingState.controller = new AbortController();
+      const sequence = ++employerRankingState.sequence;
+      closeEmployerRankingDetail();
+      listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b">Đang tải dữ liệu nhà tuyển dụng…</div>';
+      const emptyEl = document.getElementById('employerRankingEmptyState');
+      const wrapEl = document.getElementById('employerRankingChartWrap');
+      if (emptyEl) emptyEl.style.display = 'none';
+      if (wrapEl) wrapEl.style.display = 'block';
+      const scope = document.getElementById('employerRankingScope');
+      const notice = document.getElementById('employerRankingNotice');
+      const badgeText = document.getElementById('empRankProvenanceText');
+      const periodCode = query.get('period');
+      const periodLabel = (document.getElementById('empRankQuarterSelect')?.selectedOptions[0]?.textContent || periodCode).split(' (')[0];
+      const locationLabel = query.get('location_id') === 'all' ? 'Toàn quốc' : (document.getElementById('empRankLocationSelect')?.selectedOptions[0]?.textContent || query.get('location_id'));
+      const indNameMap = {all:'Tất cả ngành', IT:'IT & Công nghệ', TOURISM:'Du lịch & Khách sạn', LOGISTICS:'Logistics & XNK', ACCOUNTING:'Kế toán & Tài chính'};
+      const industryLabel = indNameMap[employerRankingState.industry] || employerRankingState.industry;
+      const scopeBase = `${periodLabel} · ${locationLabel} · ${industryLabel}`;
+      if (scope) scope.textContent = scopeBase;
+      if (badgeText) badgeText.textContent = scopeBase;
+      try {
+        const response = await fetch(`/api/dashboard/employers?${key}`, {signal:employerRankingState.controller.signal});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (sequence !== employerRankingState.sequence) return;
+        const fullScope = `${scopeBase} · ${Number(data.total_scope_jobs).toLocaleString('vi-VN')} JD hợp lệ · ${Number(data.total_companies).toLocaleString('vi-VN')} doanh nghiệp`;
+        if (scope) scope.textContent = fullScope;
+        if (badgeText) badgeText.textContent = `${periodLabel} · ${Number(data.total_scope_jobs).toLocaleString('vi-VN')} JP`;
+        if (notice) {
+          notice.textContent = data.notice + (data.excluded_jobs_missing_identity ? ` Có ${data.excluded_jobs_missing_identity} JD thiếu định danh doanh nghiệp tin cậy, không đưa vào xếp hạng.` : '')
+            + (data.possible_duplicate_company_ids?.length ? ' Có tên doanh nghiệp giống nhau dưới các ID khác nhau; giữ tách biệt để rà soát.' : '');
+        }
+        renderEmployerRankingChart(data.items || [], scopeBase);
+        let emptyMsg = 'Chưa có doanh nghiệp với JD hợp lệ trong phạm vi đã chọn.';
+        if (periodCode === '2026_Q1') emptyMsg = 'Không có dữ liệu tuyển dụng trong Quý 1/2026.';
+        else if (periodCode === '2026_Q4' && (!data.items || data.items.length === 0)) emptyMsg = 'Không có dữ liệu tuyển dụng hợp lệ trong Quý 4/2026.';
+        else if (data.status === 'MISSING_COMPANY_IDENTITY') emptyMsg = 'Dữ liệu lịch sử synthetic/tái dựng 2025 không có tên doanh nghiệp; chưa đủ dữ liệu để xếp hạng.';
+        if (emptyEl && (!data.items || data.items.length === 0)) emptyEl.textContent = emptyMsg;
+        listEl.innerHTML = (data.items && data.items.length) ? data.items.map(row => `
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;border:1.5px solid #e2e8f0;border-radius:14px;background:#f8fafc">
+            <div style="display:flex;align-items:center;gap:14px;min-width:260px;flex:1">
+              <span style="min-width:32px;height:32px;border-radius:10px;background:#0fa39e;color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center">#${row.rank}</span>
+              <div>
+                <div style="font-weight:800;font-size:14.5px;color:#0f172a">${employerText(row.company_name)}</div>
+                <div style="font-size:12.5px;color:#475569;margin-top:2px">${employerText(row.industries.join(' · '))} &nbsp;|&nbsp; 📍 ${employerText(row.locations.map(employerLocationLabel).join(' · ') || 'Chưa rõ địa bàn')}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+              <div style="text-align:right">
+                <div style="font-weight:800;font-size:15px;color:#0f766e">${Number(row.job_count).toLocaleString('vi-VN')} tin</div>
+                <div style="font-size:12px;color:#64748b">Tỷ trọng: ${Number(row.share_pct).toLocaleString('vi-VN',{maximumFractionDigits:2})}%</div>
+              </div>
+              <button type="button" class="action-btn" onclick="openEmployerRankingDetail(${Number(row.company_id)})">Xem chi tiết</button>
+            </div>
+          </div>`).join('')
+          : `<div style="text-align:center;padding:24px;color:#475569;font-weight:600">${employerText(emptyMsg)}</div>`;
+      } catch (error) {
+        if (error.name === 'AbortError' || sequence !== employerRankingState.sequence) return;
+        employerRankingState.key = null;
+        renderEmployerRankingChart([], scopeBase);
+        if (emptyEl) { emptyEl.style.display = 'block'; emptyEl.textContent = 'Không tải được dữ liệu nhà tuyển dụng. Vui lòng thử lại bộ lọc.'; }
+        listEl.innerHTML = '<div style="text-align:center;padding:18px;color:#dc2626">Không tải được dữ liệu nhà tuyển dụng. Vui lòng thử lại bộ lọc.</div>';
+        if (notice) notice.textContent = 'Nguồn dữ liệu không khả dụng; không thay bằng số liệu mô phỏng.';
+      }
+    }
+    async function openEmployerRankingDetail(companyId) {
+      employerRankingState.detailController?.abort();
+      employerRankingState.detailController = new AbortController();
+      const sequence = ++employerRankingState.detailSequence;
+      const modal = document.getElementById('employerRankingModal');
+      const body = document.getElementById('employerRankingDetailBody');
+      document.getElementById('employerRankingDetailTitle').textContent = 'Chi tiết nhà tuyển dụng';
+      document.getElementById('employerRankingDetailScope').textContent = document.getElementById('employerRankingScope').textContent;
+      body.textContent = 'Đang tải danh sách vị trí và kỹ năng yêu cầu…';
+      modal.classList.add('open');
+      try {
+        const response = await fetch(`/api/dashboard/employers/${encodeURIComponent(companyId)}?${employerRankingQuery()}`, {signal:employerRankingState.detailController.signal});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (sequence !== employerRankingState.detailSequence) return;
+        document.getElementById('employerRankingDetailTitle').textContent = data.company_name;
+        const jobListHtml = (data.jobs && data.jobs.length) ? `
+          <h4 style="margin:16px 0 8px;font-size:13.5px;color:#0f172a">Danh sách ${data.jobs.length} tin tuyển dụng trong phạm vi lọc</h4>
+          <table style="width:100%;min-width:760px;text-align:left;font-size:12.5px"><thead><tr><th>ID</th><th>Chức danh</th><th>Cấp bậc</th><th>Ngày đăng</th><th>Nguồn / Batch</th><th>Link gốc</th></tr></thead><tbody>
+          ${data.jobs.map(j => `<tr>
+            <td>#${j.job_id}</td>
+            <td style="font-weight:600">${employerText(j.title)}</td>
+            <td>${employerText(j.chuc_vu || 'N/A')}</td>
+            <td>${employerText(j.posted_date || 'Chưa có dữ liệu')}</td>
+            <td>${employerText(j.batch_id || j.period_code || 'N/A')}</td>
+            <td>${j.job_url && /^https?:\/\//i.test(j.job_url) ? `<a href="${employerText(j.job_url)}" target="_blank" rel="noopener noreferrer" style="color:#0f766e;font-weight:700">Xem tin gốc ↗</a>` : 'Không có URL'}</td>
+          </tr>`).join('')}</tbody></table>` : '';
+        body.innerHTML = `<p style="margin-bottom:10px"><strong>${data.job_count} JD phân biệt</strong> trong phạm vi đang lọc. Ngày đăng được giữ nguyên từ nguồn; kỳ báo cáo xác định theo batch.</p>
+          <table style="width:100%;min-width:850px;text-align:left"><thead><tr><th>Vị trí / Chức danh</th><th>Số JP</th><th>Kỹ năng yêu cầu</th><th>Ngành nghề</th><th>Địa bàn</th><th>Ngày đăng</th></tr></thead><tbody>
+          ${data.positions.map(row => `<tr><td><strong>${employerText(row.position_name || 'Chưa có dữ liệu')}</strong><br>${employerText(row.job_level || '')}
+            ${row.titles.map(t=>`<div>${employerText(t.title)} (${t.job_count} JP)</div>`).join('')}</td>
+            <td>${row.job_count}</td><td>${row.skills.map(s=>`${employerText(s.name)} · ${employerText(s.type)} (${s.job_count} JP)`).join('<br>') || 'Chưa có dữ liệu'}</td>
+            <td>${employerText(row.industry)}</td><td>${employerText(row.locations.map(employerLocationLabel).join(' · ') || 'Chưa có dữ liệu')}</td>
+            <td>${employerText(row.posted_dates.join(' · ') || 'Chưa có dữ liệu')}</td></tr>`).join('')}</tbody></table>${jobListHtml}`;
+      } catch (error) {
+        if (error.name === 'AbortError' || sequence !== employerRankingState.detailSequence) return;
+        body.textContent = 'Không tải được chi tiết doanh nghiệp trong phạm vi này. Vui lòng thử lại.';
+      }
+    }
+
     function initDashboardCharts() {
       if (typeof applyGlobalLocationQuarterUpdate === 'function') {
         applyGlobalLocationQuarterUpdate();
@@ -14122,7 +14497,20 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       clearChartEmptyState(ctx);
 
       const isHoriz = !!overviewHoriz;
-      const labels = topSkills.map(s => (s.skill || '').split('(')[0].trim());
+      const shortIndMap = {
+        IT: 'IT',
+        TOURISM: 'Du lịch',
+        LOGISTICS: 'Logistics',
+        ACCOUNTING: 'Kế toán',
+        ALL: '4 ngành'
+      };
+      const labels = topSkills.map(s => {
+        const baseName = String(s.skill || s.skill_name || '').trim();
+        const tag = (s.industry_code && s.industry_code !== 'ALL')
+          ? ` [${shortIndMap[s.industry_code] || s.industry || s.industry_code}]`
+          : '';
+        return `${baseName}${tag}`;
+      });
 
       const datasets = [
         {
@@ -14198,7 +14586,8 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
                   const item = topSkills[idx];
                   if (!item) return '';
                   const typeVi = item.skill_type_vi ? ` [${item.skill_type_vi}]` : '';
-                  return `${item.skill}${typeVi}`;
+                  const indVi = item.industry ? ` · ${item.industry}` : '';
+                  return `${item.skill}${typeVi}${indVi}`;
                 },
                 label: c => {
                   const raw = c.raw;
@@ -14285,80 +14674,168 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
     }
 
     // ══════════════════════════════════════════════════════
-    //  YEAR-OVER-YEAR INDUSTRY SHIFT & TREND ANALYSIS (XU HƯỚNG CHUYỂN DỊCH NGÀNH)
-    //  MASTER PROMPT V4.1: TIẾP TỤC SỬ DỤNG MOCK CHO 4 NGÀNH NGHIÊN CỨU, LOẠI BỎ HOÀN TOÀN NÔNG NGHIỆP
+    //  YEAR-OVER-YEAR INDUSTRY SHIFT & TREND ANALYSIS (XU HƯỚNG CHUYỂN DỊCH NGÀNH — CHỈ JP 2025–2027)
+    //  2025: 3,000 JP (SYNTHETIC_RECONSTRUCTED_2025) | 2026: 3,000 JP (998 Q2 Published + 2,002 Q3 RAW) | 2027: 3,000 JP (V1 Forecast)
     // ══════════════════════════════════════════════════════
-    const TREND_DATA_MODE = 'mock';
+    const TREND_DATA_MODE = 'jp_mysql_v1_forecast';
 
-    const YEAR_SHIFT_DATA = {
-      '2024-2025': {
-        fromYear: '2024',
-        toYear: '2025',
-        bannerPeriod: 'Giai đoạn 2024 – 2025 (Dữ liệu tham khảo)',
-        summary: 'Thị trường bắt đầu bước vào giai đoạn phục hồi và tăng trưởng số. <strong>IT & Công nghệ (+23.9%)</strong> và <strong>Du lịch & Khách sạn (+16.7%)</strong> là hai điểm sáng lớn, trong khi <strong>Kinh tế – Tài chính (-6.9%)</strong> bắt đầu chững lại.',
-        topWinner: { name: 'IT & Công nghệ', growth: '+23.9%', sub: 'Tỷ trọng tăng từ 26.6% → 29.8% (+3.2 điểm %)' },
-        runnerUp: { name: 'Logistics & XNK', growth: '+15.2%', sub: 'Tỷ trọng tăng từ 19.1% → 19.9% (+0.8 điểm %)' },
-        tourism: { name: 'Du lịch & Khách sạn', growth: '+16.7%', sub: 'Phục hồi tích cực sau dịch, khách quốc tế tăng' },
-        decliner: { name: 'Kinh tế & Kế toán', growth: '-6.9%', sub: 'Thị phần giảm từ 33.5% → 28.3% (-5.2 điểm %)' },
-        industries: [
-          { key: 'IT', name: 'IT & Công nghệ', icon: '💻', countFrom: 230, pctFrom: 26.6, countTo: 285, pctTo: 29.8, growth: 23.9, trend: 'Tăng trưởng nhanh', color: '#3B82F6', drivers: 'Thành lập trung tâm phần mềm vệ tinh, chuyển đổi số doanh nghiệp' },
-          { key: 'logistics', name: 'Logistics & XNK', icon: '🚢', countFrom: 165, pctFrom: 19.1, countTo: 190, pctTo: 19.9, growth: 15.2, trend: 'Tăng trưởng đều', color: '#F59E0B', drivers: 'Mở rộng cao tốc Trung Lương - Mỹ Thuận - Cần Thơ, dịch vụ kho vận' },
-          { key: 'tourism', name: 'Du lịch & Khách sạn', icon: '✈️', countFrom: 180, pctFrom: 20.8, countTo: 210, pctTo: 22.0, growth: 16.7, trend: 'Phục hồi tích cực', color: '#14B8A6', drivers: 'Du lịch MICE & sinh thái miệt vườn đón dòng khách quốc tế trở lại' },
-          { key: 'economics', name: 'Kế toán – Tài chính', icon: '📊', countFrom: 290, pctFrom: 33.5, countTo: 270, pctTo: 28.3, growth: -6.9, trend: 'Bão hòa & Giảm nhẹ', color: '#8B5CF6', drivers: 'Tự động hóa tác vụ nhập liệu, sáp nhập phòng giao dịch ngân hàng' }
-        ]
-      },
-      '2025-2026': {
-        fromYear: '2025',
-        toYear: '2026',
-        bannerPeriod: 'Giai đoạn 2025 – 2026 (Hiện tại · Dữ liệu tham khảo)',
-        summary: 'Thị trường lao động trọng điểm chuyển dịch mạnh mẽ sang <strong>IT & Công nghệ số (+35.1%)</strong> và <strong>Logistics (+26.8%)</strong>, <strong>Du lịch & Khách sạn giữ đà tăng (+3.8%)</strong>. Ngược lại, ngành <strong>Kế toán – Tài chính sụt giảm tỷ trọng (-42.2%)</strong> do tác động của tự động hóa và AI.',
-        topWinner: { name: 'IT & Công nghệ', growth: '+35.1%', sub: 'Tỷ trọng tăng từ 29.8% → 38.5% (+8.7 điểm % thị phần)' },
-        runnerUp: { name: 'Logistics & XNK', growth: '+26.8%', sub: 'Tỷ trọng tăng từ 19.9% → 24.1% (+4.2 điểm % thị phần)' },
-        tourism: { name: 'Du lịch & Khách sạn', growth: '+3.8%', sub: 'Tỷ trọng duy trì ổn định 22.0% → 21.8% (218 tin)' },
-        decliner: { name: 'Kế toán – Tài chính', growth: '-42.2%', sub: 'Thị phần sụt giảm từ 28.3% → 15.6% (-12.7 điểm %)' },
-        industries: [
-          { key: 'IT', name: 'IT & Công nghệ', icon: '💻', countFrom: 285, pctFrom: 29.8, countTo: 385, pctTo: 38.5, growth: 35.1, trend: '🔥 Chuyển dịch trọng tâm', color: '#3B82F6', drivers: 'Sự mở rộng của FPT, TMA, Viettel Digital; nhu cầu Python, Cloud, Fullstack, AI' },
-          { key: 'logistics', name: 'Logistics & XNK', icon: '🚢', countFrom: 190, pctFrom: 19.9, countTo: 241, pctTo: 24.1, growth: 26.8, trend: '🚀 Tăng trưởng mạnh mẽ', color: '#F59E0B', drivers: 'Cảng nước sâu Cái Cui, logistics chuỗi lạnh nông thủy sản xuất khẩu EU, Mỹ' },
-          { key: 'tourism', name: 'Du lịch & Khách sạn', icon: '✈️', countFrom: 210, pctFrom: 22.0, countTo: 218, pctTo: 21.8, growth: 3.8, trend: '⚖️ Ổn định & Chuyên sâu', color: '#14B8A6', drivers: 'Chuyển đổi số du lịch, nâng chuẩn ngoại ngữ & kỹ năng trải nghiệm khách hàng' },
-          { key: 'economics', name: 'Kế toán – Tài chính', icon: '📊', countFrom: 270, pctFrom: 28.3, countTo: 156, pctTo: 15.6, growth: -42.2, trend: '📉 Thu hẹp (Tự động hóa)', color: '#8B5CF6', drivers: 'Ứng dụng GenAI, RPA trong kế toán & thuế, giảm mạnh chỉ tiêu kế toán sơ cấp' }
-        ]
-      },
-      '2026-2027': {
-        fromYear: '2026',
-        toYear: '2027 (Dự báo)',
-        bannerPeriod: 'Dự báo giai đoạn 2026 – 2027 (Minh họa chưa thẩm định)',
-        summary: 'Dự báo lực lượng lao động tiếp tục dịch chuyển mạnh về <strong>Kinh tế số & Dịch vụ hiện đại</strong>. <strong>IT & Công nghệ (+19.5%)</strong> và <strong>Logistics (+20.3%)</strong> là hai trụ cột dẫn dắt tăng trưởng việc làm mới, trong khi <strong>Kế toán – Tài chính (-26.3%)</strong> tiếp tục chuyển dịch sang Fintech.',
-        topWinner: { name: 'Logistics & Cảng biển', growth: '+20.3%', sub: 'Thị phần tăng từ 24.1% → 26.6% (+2.5 điểm %)' },
-        runnerUp: { name: 'IT & Công nghệ', growth: '+19.5%', sub: 'Thị phần tăng từ 38.5% → 42.2% (+3.7 điểm %)' },
-        tourism: { name: 'Du lịch & Khách sạn', growth: '+3.2%', sub: 'Duy trì ổn định với 20.6% thị phần (225 tin)' },
-        decliner: { name: 'Kế toán truyền thống', growth: '-26.3%', sub: 'Thị phần giảm từ 15.6% → 10.6%, dịch chuyển sang Fintech' },
-        industries: [
-          { key: 'IT', name: 'IT & Công nghệ', icon: '💻', countFrom: 385, pctFrom: 38.5, countTo: 460, pctTo: 42.2, growth: 19.5, trend: '👑 Giữ vị thế chủ lực', color: '#3B82F6', drivers: 'Kỹ sư AI Agent, Data Engineer, An toàn thông tin phục vụ đô thị thông minh' },
-          { key: 'logistics', name: 'Logistics & XNK', icon: '🚢', countFrom: 241, pctFrom: 24.1, countTo: 290, pctTo: 26.6, growth: 20.3, trend: '🚀 Tăng trưởng bền vững', color: '#F59E0B', drivers: 'Hạ tầng cao tốc kết nối toàn vùng, hình thành trung tâm logistics liên vùng' },
-          { key: 'tourism', name: 'Du lịch & Khách sạn', icon: '✈️', countFrom: 218, pctFrom: 21.8, countTo: 225, pctTo: 20.6, growth: 3.2, trend: '⚖️ Duy trì ổn định', color: '#14B8A6', drivers: 'Nghỉ dưỡng sinh thái ven sông cao cấp, du lịch kết hợp chăm sóc sức khỏe' },
-          { key: 'economics', name: 'Kế toán – Tài chính', icon: '📊', countFrom: 156, pctFrom: 15.6, countTo: 115, pctTo: 10.6, growth: -26.3, trend: '🔄 Chuyển dịch sang Fintech', color: '#8B5CF6', drivers: 'Vị trí kế toán truyền thống giảm, chỉ tuyển chuyên viên phân tích tài chính số' }
-        ]
+    function computeTrendBadge(growth, sharePp, isForecast = false) {
+      if (sharePp >= 6 || growth >= 30) {
+        return { text: '📈 Tăng tỷ trọng mạnh', color: '#059669', bg: '#ecfdf5', border: '#a7f3d0' };
       }
-    };
+      if (growth >= 15 || sharePp >= 4) {
+        return { text: '🚀 Tăng trưởng mạnh', color: '#059669', bg: '#ecfdf5', border: '#a7f3d0' };
+      }
+      if (growth >= 5 || sharePp >= 1.5) {
+        return { text: isForecast ? '🚀 Tăng trưởng rõ' : '🌱 Tăng trưởng nhẹ', color: '#0d9488', bg: '#f0fdfa', border: '#99f6e4' };
+      }
+      if (growth > -2 && growth < 5) {
+        return { text: isForecast && growth > 0 ? '⚖️ Ổn định / Chọn lọc' : '⚖️ Ổn định', color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' };
+      }
+      if (sharePp <= -5 || growth <= -15) {
+        return { text: '📉 Giảm tỷ trọng', color: '#dc2626', bg: '#fef2f2', border: '#fecdd3' };
+      }
+      return { text: '📉 Giảm nhẹ tỷ trọng', color: '#d97706', bg: '#fffbeb', border: '#fde68a' };
+    }
 
-    const MULTI_YEAR_LINE_DATA = {
-      labels: ['2023', '2024', '2025', '2026', '2027 (Dự báo)'],
-      datasets: [
-        { label: 'IT & Công nghệ', data: [180, 230, 285, 385, 460], borderColor: '#3B82F6', backgroundColor: 'rgba(59,130,246,0.1)', tension: 0.35, borderWidth: 3, pointRadius: 4, pointHoverRadius: 6 },
-        { label: 'Logistics & XNK', data: [140, 165, 190, 241, 290], borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.1)', tension: 0.35, borderWidth: 3, pointRadius: 4, pointHoverRadius: 6 },
-        { label: 'Du lịch & Khách sạn', data: [150, 180, 210, 218, 225], borderColor: '#14B8A6', backgroundColor: 'rgba(20,184,166,0.1)', tension: 0.35, borderWidth: 3, pointRadius: 4, pointHoverRadius: 6 },
-        { label: 'Kế toán – Tài chính', data: [310, 290, 270, 156, 115], borderColor: '#8B5CF6', backgroundColor: 'rgba(139,92,246,0.1)', tension: 0.35, borderWidth: 3, pointRadius: 4, pointHoverRadius: 6 }
+    function buildShiftModelsFromApi(payload) {
+      const inds = payload.industries || [];
+      const byCode = Object.fromEntries(inds.map(i => [i.code, i]));
+      const it = byCode.IT || {};
+      const log = byCode.LOGISTICS || {};
+      const tou = byCode.TOURISM || {};
+      const acc = byCode.ACCOUNTING || {};
+
+      const fmtPct = v => `${v >= 0 ? '+' : ''}${Number(v).toFixed(2).replace('.', ',')}%`;
+
+      return {
+        yearShift: {
+          '2025-2026': {
+            fromYear: '2025',
+            toYear: '2026',
+            bannerTitle: 'KẾT LUẬN XU HƯỚNG TUYỂN DỤNG 2025–2026',
+            bannerPeriod: 'Giai đoạn 2025 – 2026',
+            tableSub: 'So sánh cơ cấu tin tuyển dụng 4 ngành trọng điểm trên phạm vi toàn quốc (2025 – 2026)',
+            summary: `Trong bộ dữ liệu tuyển dụng giai đoạn 2025–2026, <strong>Kế toán – Tài chính (${fmtPct(acc.growth_2025_2026_pct)})</strong> và <strong>Logistics &amp; Xuất nhập khẩu (${fmtPct(log.growth_2025_2026_pct)})</strong> ghi nhận mức tăng số lượng JP rõ rệt. <strong>Du lịch &amp; Khách sạn tăng nhẹ (${fmtPct(tou.growth_2025_2026_pct)})</strong>, trong khi <strong>IT &amp; Công nghệ giảm (${String(it.growth_2025_2026_pct).replace('-', '−').replace('.', ',')}%)</strong> so với năm 2025.`,
+            topWinner: { badge: '📊 KẾ TOÁN – TÀI CHÍNH', name: acc.name, growth: `${acc.growth_2025_2026_pct >= 0 ? '+' : ''}${acc.growth_2025_2026_pct}%`, unit: `JP (${acc.jp_2025.toLocaleString('vi-VN')} → ${acc.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${acc.pct_2025}% → ${acc.pct_2026}% (${acc.share_pp_2025_2026 >= 0 ? '+' : ''}${acc.share_pp_2025_2026} đpt)` },
+            runnerUp: { badge: '🚢 LOGISTICS & XNK', name: log.name, growth: `${log.growth_2025_2026_pct >= 0 ? '+' : ''}${log.growth_2025_2026_pct}%`, unit: `JP (${log.jp_2025.toLocaleString('vi-VN')} → ${log.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${log.pct_2025}% → ${log.pct_2026}% (${log.share_pp_2025_2026 >= 0 ? '+' : ''}${log.share_pp_2025_2026} đpt)` },
+            tourism: { badge: '✈️ DU LỊCH & KHÁCH SẠN', name: tou.name, growth: `${tou.growth_2025_2026_pct >= 0 ? '+' : ''}${tou.growth_2025_2026_pct}%`, unit: `JP (${tou.jp_2025.toLocaleString('vi-VN')} → ${tou.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${tou.pct_2025}% → ${tou.pct_2026}% (${tou.share_pp_2025_2026 >= 0 ? '+' : ''}${tou.share_pp_2025_2026} đpt)` },
+            decliner: { badge: '💻 IT & CÔNG NGHỆ', name: it.name, growth: `${it.growth_2025_2026_pct >= 0 ? '+' : ''}${it.growth_2025_2026_pct}%`, unit: `JP (${it.jp_2025.toLocaleString('vi-VN')} → ${it.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${it.pct_2025}% → ${it.pct_2026}% (${it.share_pp_2025_2026 >= 0 ? '+' : ''}${it.share_pp_2025_2026} đpt)` },
+            industries: inds.map(i => {
+              const badge = computeTrendBadge(i.growth_2025_2026_pct, i.share_pp_2025_2026, false);
+              return {
+                key: i.code === 'LOGISTICS' ? 'logistics' : (i.code === 'TOURISM' ? 'tourism' : (i.code === 'ACCOUNTING' ? 'economics' : 'IT')),
+                name: i.name,
+                icon: i.icon,
+                countFrom: i.jp_2025,
+                pctFrom: i.pct_2025,
+                countTo: i.jp_2026,
+                pctTo: i.pct_2026,
+                growth: i.growth_2025_2026_pct,
+                sharePp: i.share_pp_2025_2026,
+                trend: badge.text,
+                trendColor: badge.color,
+                trendBg: badge.bg,
+                trendBorder: badge.border,
+                color: i.color,
+                drivers: (i.top_explicit_skills && i.top_explicit_skills.length)
+                  ? `Kỹ năng JP nổi bật: ${i.top_explicit_skills.join(', ')}`
+                  : 'Dữ liệu JP kiểm kê từ hệ thống'
+              };
+            })
+          },
+          '2026-2027': {
+            fromYear: '2026',
+            toYear: '2027 (Dự báo)',
+            bannerTitle: 'KẾT LUẬN XU HƯỚNG TUYỂN DỤNG 2026–2027',
+            versionBadge: 'PHIÊN BẢN V1 · CẬP NHẬT 11/2026 · DỰ BÁO THAM KHẢO',
+            bannerPeriod: 'Giai đoạn 2026 – 2027 (Dự báo)',
+            tableSub: 'Đối chiếu cơ cấu 4 ngành năm 2026 với kịch bản dự báo tham khảo V1 năm 2027 (3.000 JP)',
+            summary: '<div style="margin-bottom:6px">Thị trường lao động Việt Nam đang chuyển dịch theo hướng <strong>ưu tiên kỹ năng số, AI và nhân lực chất lượng cao</strong>.</div><div style="margin-bottom:6px"><strong>Logistics</strong> có triển vọng tăng tuyển dụng; <strong>Du lịch – Khách sạn</strong> duy trì nhu cầu cao; <strong>Kinh tế – Tài chính</strong> tăng trưởng chọn lọc, tập trung vào Fintech và dữ liệu; trong khi <strong>IT – Công nghệ</strong> ổn định hoặc tăng nhẹ, ưu tiên AI, Cloud và DevOps.</div><div style="font-style:italic; color:var(--text2); margin-bottom:6px">Dự báo 2027 mang tính tham khảo, tổng hợp từ 4 báo cáo ngành.</div><div style="font-size:12px; color:var(--text3); line-height:1.5"><strong>Nguồn tổng hợp:</strong> TopCV, TopDev, ITviec, VietnamWorks, VietnamNet/VIR và các báo cáo thị trường lao động; Fitch Ratings được sử dụng làm nguồn tham khảo kinh tế vĩ mô.</div>',
+            topWinner: { badge: '🚀 DỰ BÁO · LOGISTICS & XNK', name: log.name, growth: `${log.growth_2026_2027_pct >= 0 ? '+' : ''}${log.growth_2026_2027_pct}%`, unit: `JP dự báo (${log.jp_2026} → ${log.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${log.pct_2026}% → ${log.pct_2027_forecast}% (${log.share_pp_2026_2027 >= 0 ? '+' : ''}${log.share_pp_2026_2027} đpt)` },
+            runnerUp: { badge: '🔄 DỰ BÁO · KẾ TOÁN – TÀI CHÍNH', name: acc.name, growth: `${acc.growth_2026_2027_pct >= 0 ? '+' : ''}${acc.growth_2026_2027_pct}%`, unit: `JP dự báo (${acc.jp_2026} → ${acc.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${acc.pct_2026}% → ${acc.pct_2027_forecast}% (${acc.share_pp_2026_2027 >= 0 ? '+' : ''}${acc.share_pp_2026_2027} đpt)` },
+            tourism: { badge: '✈️ DỰ BÁO · DU LỊCH & KHÁCH SẠN', name: tou.name, growth: `${tou.growth_2026_2027_pct >= 0 ? '+' : ''}${tou.growth_2026_2027_pct}%`, unit: `JP dự báo (${tou.jp_2026} → ${tou.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${tou.pct_2026}% → ${tou.pct_2027_forecast}% (${tou.share_pp_2026_2027 >= 0 ? '+' : ''}${tou.share_pp_2026_2027} đpt)` },
+            decliner: { badge: '💻 DỰ BÁO · IT & CÔNG NGHỆ', name: it.name, growth: `${it.growth_2026_2027_pct >= 0 ? '+' : ''}${it.growth_2026_2027_pct}%`, unit: `JP dự báo (${it.jp_2026} → ${it.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${it.pct_2026}% → ${it.pct_2027_forecast}% (${it.share_pp_2026_2027 >= 0 ? '+' : ''}${it.share_pp_2026_2027} đpt)` },
+            industries: inds.map(i => {
+              const badge = computeTrendBadge(i.growth_2026_2027_pct, i.share_pp_2026_2027, true);
+              return {
+                key: i.code === 'LOGISTICS' ? 'logistics' : (i.code === 'TOURISM' ? 'tourism' : (i.code === 'ACCOUNTING' ? 'economics' : 'IT')),
+                name: i.name,
+                icon: i.icon,
+                countFrom: i.jp_2026,
+                pctFrom: i.pct_2026,
+                countTo: i.jp_2027_forecast,
+                pctTo: i.pct_2027_forecast,
+                growth: i.growth_2026_2027_pct,
+                sharePp: i.share_pp_2026_2027,
+                trend: badge.text,
+                trendColor: badge.color,
+                trendBg: badge.bg,
+                trendBorder: badge.border,
+                color: i.color,
+                drivers: i.forecast_drivers
+              };
+            })
+          }
+        },
+        lineData: {
+          labels: ['2025', '2026', '2027 (Dự báo)'],
+          datasets: inds.map(i => ({
+            label: i.name,
+            data: [i.jp_2025, i.jp_2026, i.jp_2027_forecast],
+            borderColor: i.color,
+            backgroundColor: i.color + '1A',
+            tension: 0.28,
+            borderWidth: 3,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            segment: {
+              borderDash: ctx => ctx.p1DataIndex === 2 ? [6, 5] : undefined
+            }
+          }))
+        }
+      };
+    }
+
+    const _DEFAULT_SHIFT_PAYLOAD = {
+      totals: { '2025': 3000, '2026': 3000, '2026_q2_published': 998, '2026_q3_raw': 2002, '2027_forecast': 3000 },
+      industries: [
+        { code: 'IT', name: 'IT & Công nghệ', icon: '💻', color: '#3B82F6', jp_2025: 1157, pct_2025: 38.57, jp_2026: 734, jp_2026_q2: 233, jp_2026_q3: 501, pct_2026: 24.47, jp_2027_forecast: 730, pct_2027_forecast: 24.33, growth_2025_2026_pct: -36.56, share_pp_2025_2026: -14.1, growth_2026_2027_pct: -0.54, share_pp_2026_2027: -0.14, top_explicit_skills: ['Kiểm thử (186)', 'SQL (144)', 'Python (122)'], forecast_trend: '⚖️ Ổn định, ưu tiên AI/Cloud', forecast_drivers: 'Ưu tiên kỹ sư AI, Cloud, DevOps và An toàn thông tin' },
+        { code: 'LOGISTICS', name: 'Logistics & XNK', icon: '🚢', color: '#F59E0B', jp_2025: 622, pct_2025: 20.73, jp_2026: 784, jp_2026_q2: 277, jp_2026_q3: 507, pct_2026: 26.13, jp_2027_forecast: 850, pct_2027_forecast: 28.33, growth_2025_2026_pct: 26.05, share_pp_2025_2026: 5.4, growth_2026_2027_pct: 8.42, share_pp_2026_2027: 2.2, top_explicit_skills: ['Excel (289)', 'Thu mua/Mua hàng (151)', 'ERP (58)'], forecast_trend: '🚀 Triển vọng tăng tuyển dụng', forecast_drivers: 'Mở rộng hạ tầng logistics, chuỗi lạnh và xuất nhập khẩu' },
+        { code: 'TOURISM', name: 'Du lịch & Khách sạn', icon: '✈️', color: '#14B8A6', jp_2025: 677, pct_2025: 22.57, jp_2026: 738, jp_2026_q2: 238, jp_2026_q3: 500, pct_2026: 24.6, jp_2027_forecast: 675, pct_2027_forecast: 22.5, growth_2025_2026_pct: 9.01, share_pp_2025_2026: 2.03, growth_2026_2027_pct: -8.54, share_pp_2026_2027: -2.1, top_explicit_skills: ['Excel (107)', 'Direct Sales (52)', 'Telesales (34)'], forecast_trend: '⚖️ Duy trì nhu cầu cao', forecast_drivers: 'Duy trì nhu cầu dịch vụ lưu trú, lữ hành và vận hành số' },
+        { code: 'ACCOUNTING', name: 'Kế toán – Tài chính', icon: '📊', color: '#8B5CF6', jp_2025: 544, pct_2025: 18.13, jp_2026: 744, jp_2026_q2: 250, jp_2026_q3: 494, pct_2026: 24.8, jp_2027_forecast: 745, pct_2027_forecast: 24.83, growth_2025_2026_pct: 36.76, share_pp_2025_2026: 6.67, growth_2026_2027_pct: 0.13, share_pp_2026_2027: 0.03, top_explicit_skills: ['Excel (481)', 'Kế toán tổng hợp (462)', 'Hạch toán (443)'], forecast_trend: '🔄 Tăng trưởng rất chọn lọc', forecast_drivers: 'Chọn lọc vị trí Fintech, phân tích dữ liệu tài chính & kiểm soát rủi ro' }
       ]
     };
+
+    let _shiftModels = buildShiftModelsFromApi(_DEFAULT_SHIFT_PAYLOAD);
+    let YEAR_SHIFT_DATA = _shiftModels.yearShift;
+    let MULTI_YEAR_LINE_DATA = _shiftModels.lineData;
 
     let industryTrendLineInst = null;
     let industryShiftCompareInst = null;
     let currentShiftPeriodKey = '2025-2026';
 
-    function initYearShiftSection() {
+    async function initYearShiftSection() {
       renderYearShiftData(currentShiftPeriodKey);
       buildIndustryTrendLineChart();
       buildIndustryShiftCompareChart(currentShiftPeriodKey);
+      try {
+        const apiBase = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : 'http://localhost:8000';
+        const resp = await fetch(`${apiBase}/api/dashboard/industry-shift-jp`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.industries && data.industries.length === 4) {
+            _shiftModels = buildShiftModelsFromApi(data);
+            YEAR_SHIFT_DATA = _shiftModels.yearShift;
+            MULTI_YEAR_LINE_DATA = _shiftModels.lineData;
+            renderYearShiftData(currentShiftPeriodKey);
+            buildIndustryTrendLineChart();
+            buildIndustryShiftCompareChart(currentShiftPeriodKey);
+          }
+        }
+      } catch (e) {
+        console.warn('industry-shift-jp fetch fallback:', e);
+      }
     }
 
     function selectShiftPeriod(periodKey, btnEl) {
@@ -14381,10 +14858,30 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       buildIndustryShiftCompareChart(periodKey);
     }
 
+    function toggleSourceReportsPanel() {
+      const panel = document.getElementById('sourceReportsPanel');
+      if (!panel) return;
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function toggleMethodNotePanel() {
+      const panel = document.getElementById('methodNotePanel');
+      if (!panel) return;
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function toggleShiftFormulaPopover() {
+      const pop = document.getElementById('shiftFormulaPopover');
+      if (!pop) return;
+      pop.style.display = pop.style.display === 'none' ? 'block' : 'none';
+    }
+
     function renderYearShiftData(periodKey) {
       const shiftData = YEAR_SHIFT_DATA[periodKey] || YEAR_SHIFT_DATA['2025-2026'];
       if (!shiftData) return;
 
+      const titleWrapEl = document.getElementById('shiftBannerTitleWrap');
+      const versionBadgeEl = document.getElementById('shiftBannerVersionBadge');
       const periodTextEl = document.getElementById('shiftBannerPeriodText');
       const descEl = document.getElementById('shiftBannerDescription');
       const chartTitleEl = document.getElementById('shiftCompareChartTitle');
@@ -14393,16 +14890,39 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       const tableSub = document.getElementById('shiftTableSubText');
       const tbody = document.getElementById('industryShiftTableBody');
 
-      if (periodTextEl) periodTextEl.textContent = shiftData.bannerPeriod;
+      if (titleWrapEl) {
+        if (shiftData.bannerTitle) {
+          titleWrapEl.textContent = shiftData.bannerTitle;
+        } else {
+          titleWrapEl.innerHTML = `KẾT LUẬN CHUYỂN DỊCH TỪ HỆ THỐNG AI (<span id="shiftBannerPeriodText">${shiftData.bannerPeriod}</span>)`;
+        }
+      }
+      if (versionBadgeEl) {
+        if (shiftData.versionBadge) {
+          versionBadgeEl.textContent = shiftData.versionBadge;
+          versionBadgeEl.style.display = 'block';
+        } else {
+          versionBadgeEl.style.display = 'none';
+        }
+      }
+      if (periodTextEl && !shiftData.bannerTitle) periodTextEl.textContent = shiftData.bannerPeriod;
       if (descEl) descEl.innerHTML = shiftData.summary;
 
       const setCard = (prefix, obj) => {
         if (!obj) return;
+        const badgeEl = document.getElementById(prefix + 'Badge');
         const nameEl = document.getElementById(prefix + 'Name');
         const grEl = document.getElementById(prefix + 'Growth');
+        const unitEl = document.getElementById(prefix + 'Unit');
         const subEl = document.getElementById(prefix + 'Sub');
+        if (badgeEl && obj.badge) badgeEl.textContent = obj.badge;
         if (nameEl) nameEl.textContent = obj.name;
-        if (grEl) grEl.textContent = obj.growth;
+        if (grEl) {
+          grEl.textContent = obj.growth;
+          if (String(obj.growth).startsWith('-')) grEl.style.color = '#dc2626';
+          else if (String(obj.growth).startsWith('+')) grEl.style.color = '#059669';
+        }
+        if (unitEl && obj.unit) unitEl.textContent = obj.unit;
         if (subEl) subEl.textContent = obj.sub;
       };
 
@@ -14413,10 +14933,12 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       setCard('shiftStatTourism', shiftData.tourism);
       setCard('shiftStatDecliner', shiftData.decliner);
 
+      const scopeChipEl = document.getElementById('shiftTableScopeChip');
+      if (scopeChipEl && shiftData.scopeChip) scopeChipEl.textContent = shiftData.scopeChip;
       if (chartTitleEl) chartTitleEl.textContent = `So Sánh Cơ Cấu Tỷ Trọng (${shiftData.fromYear} vs ${shiftData.toYear})`;
       if (thFrom) thFrom.textContent = `NĂM ${shiftData.fromYear}`;
       if (thTo) thTo.textContent = `NĂM ${shiftData.toYear}`;
-      if (tableSub) tableSub.textContent = `Bộ số liệu đối sánh tham khảo 4 ngành kinh tế trọng điểm (${shiftData.fromYear} – ${shiftData.toYear})`;
+      if (tableSub) tableSub.textContent = shiftData.tableSub || `Bộ số liệu đối sánh 4 ngành (${shiftData.fromYear} – ${shiftData.toYear})`;
 
       const iconMap = { IT: '💻', logistics: '🚢', tourism: '✈️', economics: '📊' };
 
@@ -14428,9 +14950,12 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
           const deltaBg = hasGrowth ? (isPos ? '#ecfdf5' : '#fef2f2') : '#f1f5f9';
           const deltaBorder = hasGrowth ? (isPos ? '#a7f3d0' : '#fecdd3') : '#e2e8f0';
           const deltaLabel = hasGrowth ? `${ind.growth > 0 ? '+' : ''}${ind.growth}% ${isPos ? '↗' : '↘'}` : '—';
+          const ppLabel = (ind.sharePp !== null && ind.sharePp !== undefined)
+            ? `<div style="font-size:11px; color:var(--text3); margin-top:3px">${ind.sharePp > 0 ? '+' : ''}${ind.sharePp} đpt</div>`
+            : '';
 
-          const fromCell = `<strong>${ind.countFrom}</strong> tin <br/><span style="font-size:11px; color:var(--text3)">(${ind.pctFrom !== null ? ind.pctFrom + '%' : '—'})</span>`;
-          const toCell = `<strong>${ind.countTo}</strong> tin <br/><span style="font-size:11px; color:var(--primary); font-weight:800">(${ind.pctTo !== null ? ind.pctTo + '%' : '—'})</span>`;
+          const fromCell = `<strong>${Number(ind.countFrom).toLocaleString('vi-VN')}</strong> tin <br/><span style="font-size:11px; color:var(--text3)">(${ind.pctFrom !== null ? ind.pctFrom + '%' : '—'})</span>`;
+          const toCell = `<strong>${Number(ind.countTo).toLocaleString('vi-VN')}</strong> tin <br/><span style="font-size:11px; color:var(--primary); font-weight:800">(${ind.pctTo !== null ? ind.pctTo + '%' : '—'})</span>`;
           const toPct = ind.pctTo !== null ? ind.pctTo : 0;
           const fromPct = ind.pctFrom !== null ? ind.pctFrom : 0;
           const statusText = ind.trend || (ind.growth > 15 ? '🚀 Tăng trưởng mạnh' : (ind.growth >= 0 ? '⚖️ Ổn định' : '📉 Thu hẹp'));
@@ -14448,6 +14973,7 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
                 <span style="background:${deltaBg}; border:1px solid ${deltaBorder}; color:${deltaColor}; padding:4px 10px; border-radius:9999px; font-weight:700; font-size:11.5px; display:inline-flex; align-items:center; gap:4px">
                   ${deltaLabel}
                 </span>
+                ${ppLabel}
               </td>
               <td style="padding:14px 12px; min-width:180px">
                 <div style="font-size:11px; color:var(--text3); margin-bottom:4px; display:flex; justify-content:space-between">
@@ -14459,7 +14985,7 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
                 </div>
               </td>
               <td style="padding:14px 12px">
-                <span style="padding:4px 10px; border-radius:9999px; font-size:11.5px; white-space:nowrap; background:#f1f5f9; color:#334155; font-weight:700">
+                <span style="padding:4px 10px; border-radius:9999px; font-size:11.5px; white-space:nowrap; background:${ind.trendBg || '#f1f5f9'}; border:1px solid ${ind.trendBorder || '#e2e8f0'}; color:${ind.trendColor || '#334155'}; font-weight:700; display:inline-block">
                   ${statusText}
                 </span>
               </td>
@@ -14490,10 +15016,11 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
             data: ds.data,
             borderColor: ds.borderColor,
             backgroundColor: ds.backgroundColor,
-            tension: ds.tension || 0.35,
-            borderWidth: ds.borderWidth || 2.8,
-            pointRadius: ds.pointRadius || 4,
-            pointHoverRadius: ds.pointHoverRadius || 6
+            tension: ds.tension || 0.28,
+            borderWidth: ds.borderWidth || 3,
+            pointRadius: ds.pointRadius || 5,
+            pointHoverRadius: ds.pointHoverRadius || 7,
+            segment: ds.segment
           }))
         },
         options: {
@@ -14507,7 +15034,17 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
             },
             tooltip: {
               callbacks: {
-                label: c => ` ${c.dataset.label}: ${c.parsed.y} tin tuyển dụng`
+                title: items => {
+                  const idx = items && items.length ? items[0].dataIndex : 0;
+                  if (idx === 0) return '2025 — Dữ liệu mô phỏng năm 2025 (3.000 JP)';
+                  if (idx === 1) return '2026 — Dữ liệu thu thập (3.000 JP)';
+                  return '2027 (Dự báo) — Dự báo tham khảo V1 (3.000 JP)';
+                },
+                label: c => {
+                  const idx = c.dataIndex;
+                  const unit = idx === 2 ? 'tin dự báo' : 'tin tuyển dụng';
+                  return ` ${c.dataset.label}: ${Number(c.parsed.y).toLocaleString('vi-VN')} ${unit}`;
+                }
               }
             }
           },
@@ -14518,9 +15055,10 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
             },
             y: {
               beginAtZero: true,
+              suggestedMax: 1400,
               grid: { color: 'var(--grid-color, rgba(0,0,0,0.04))' },
               ticks: { color: '#64748b', font: { size: 10 } },
-              title: { display: true, text: 'Số lượng tin tuyển dụng tham khảo', color: '#64748b', font: { size: 10 } }
+              title: { display: true, text: 'Số lượng tin tuyển dụng (JP)', color: '#64748b', font: { size: 10 } }
             }
           }
         }
@@ -15348,6 +15886,7 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
         currentJobRole = 'all';
       }
       initIndustry(key);
+      if (typeof setEmployerRankingIndustry === 'function') setEmployerRankingIndustry(key);
     }
 
     function selectJobRole(roleId) {
@@ -15407,12 +15946,20 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       if (kpiSalaryEl) kpiSalaryEl.textContent = ind.avgSalary || 'Chưa có dữ liệu';
       if (kpiMissingEl) kpiMissingEl.textContent = isLiveMode ? (getFilteredIndustrySkills(activeKey).find(s => s.gap !== null && s.gap > 0)?.skill || 'Chưa đủ dữ liệu') : (ind.topMissing || 'Chưa có dữ liệu');
       if (kpiJobsSubEl) {
-        kpiJobsSubEl.textContent = isLiveMode ? '↗ Tuyển dụng thực tế (skill_intelligence)' : '+ Từ TopCV';
+        kpiJobsSubEl.textContent = window.liveDashboardData?.is_reconstructed
+          ? 'Dữ liệu mô phỏng năm 2025 (skill_intelligence)'
+          : window.liveDashboardData?.skill_enrichment?.has_simulated_links
+            ? 'JP giữ nguyên · kỹ năng có phần bổ sung theo kịch bản'
+            : isLiveMode ? '↗ Tuyển dụng thực tế (skill_intelligence)' : '+ Từ TopCV';
       }
       if (kpiMissingSubEl) {
         kpiMissingSubEl.textContent = isLiveMode ? 'Thiếu hụt trong nhóm kỹ năng đang chọn' : 'Gap cao nhất ngành';
       }
 
+      const chartSourceNotice = document.getElementById('industryBarChartBadge')?.parentElement?.nextElementSibling;
+      if (chartSourceNotice) chartSourceNotice.textContent = window.liveDashboardData?.skill_enrichment?.has_simulated_links
+        ? 'Đối sánh Demand / Supply / Gap có kỹ năng bổ sung theo kịch bản; không phải toàn bộ đã xác minh từ JP/CV gốc.'
+        : 'Đối sánh trực tiếp giữa Nhu cầu tuyển dụng thực tế, Nguồn cung lao động và Chênh lệch thiếu hụt (Gap)';
       // 4. Render Row 3: Bảng Đối Sánh Kỹ Năng Ngành Duy Nhất (Top 10 / Toàn bộ)
       renderExploreIndustrySkillsTable();
 
@@ -15587,7 +16134,9 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       const inlineText = document.getElementById('btnToggleIndustrySkillsInlineText');
       const bottomBtnText = document.getElementById('btnExploreViewAllSkillsText');
 
-      const modeTitle = isLiveMode ? 'Kỹ Năng Thực Tế (MySQL 3NF)' : 'Kỹ Năng Cứng';
+      const modeTitle = window.liveDashboardData?.skill_enrichment?.has_simulated_links
+        ? 'Kỹ Năng (MySQL · Bổ Sung Theo Kịch Bản)'
+        : isLiveMode ? 'Kỹ Năng Thực Tế (MySQL 3NF)' : 'Kỹ Năng Cứng';
       if (exploreSkillsShowAll) {
         if (countBadge) {
           countBadge.textContent = `Toàn Bộ ${filteredSkills.length} ${modeTitle}`;
@@ -24344,7 +24893,10 @@ KỸ NĂNG:
       // Scroll to result on mobile/desktop
       resArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-      // ── LƯU TRỰC TIẾP CV NGƯỜI DÙNG VÀO DỮ LIỆU LAO ĐỘNG NĂM 2026 ──
+      // ── KHÔNG TỰ GHI CV UPLOAD VÀO BỘ DỮ LIỆU SUPPLY / ANALYTICS ──
+      if (data.analytics_persisted === false) {
+        return;
+      }
       try {
         const detectedSkills = (data.matched_skills && data.matched_skills.length)
           ? data.matched_skills
@@ -24485,6 +25037,7 @@ KỸ NĂNG:
           ]
         },
         options: {
+          animation: window.liveDashboardData?.skill_enrichment?.has_simulated_links ? false : undefined,
           responsive: true,
           maintainAspectRatio: false,
           interaction: {
@@ -24871,7 +25424,7 @@ KỸ NĂNG:
 
     async function loadDynamicLocationsFromAPI() {
       const requestId = window.locationRequestId = (window.locationRequestId || 0) + 1;
-      const filterIds = ['publicLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
+      const filterIds = ['publicLocationSelect', 'empRankLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
       const setLocationMessage = message => filterIds.forEach(id => {
         const sel = document.getElementById(id);
         if (!sel) return;
@@ -24884,7 +25437,7 @@ KỸ NĂNG:
           return { id, name: value.name || id, job_count: Number(String(kpi.jobs || 0).replace(/,/g, '')), cv_count: Number(String(kpi.cvs || 0).replace(/,/g, '')), has_data: true };
         });
         window.liveLocationsList = simulated;
-        const ids = ['publicLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
+        const ids = ['publicLocationSelect', 'empRankLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
         ids.forEach(selectId => { const sel = document.getElementById(selectId); if (!sel) return; sel.innerHTML=''; simulated.forEach(loc => { const opt=document.createElement('option'); opt.value=loc.id; opt.textContent=`${loc.name} (${loc.job_count.toLocaleString('vi-VN')} tin · ${loc.cv_count.toLocaleString('vi-VN')} CV)`; sel.appendChild(opt); }); sel.value=currentGlobalLocation || 'all'; });
         filterIds.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = false; });
         return;
@@ -24900,7 +25453,7 @@ KỸ NĂNG:
         if (!resp.ok) throw new Error(`Location API HTTP ${resp.status}`);
         let locations = await resp.json();
         if (requestId !== window.locationRequestId) return;
-        const allSelectIds = ['publicLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
+        const allSelectIds = ['publicLocationSelect', 'empRankLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
         if (!Array.isArray(locations) || locations.length === 0) {
           locations = [{ id: 'all', name: 'Toàn bộ địa bàn (Chưa có dữ liệu)', job_count: 0, cv_count: 0, has_data: false }];
         }
@@ -24925,6 +25478,9 @@ KỸ NĂNG:
               note = ' (Chưa có dữ liệu)';
             }
             opt.textContent = `${loc.name}${note}`;
+            if (loc.cv_location_type === 'PROPOSED_ESTIMATE') {
+              opt.title = 'Địa bàn CV được phân bổ ước tính (PROPOSED_ESTIMATE), không phải nơi cư trú đã xác minh.';
+            }
             sel.appendChild(opt);
           });
           const validVal = locations.some(x => x.id === currentVal) ? currentVal : 'all';
@@ -24951,7 +25507,7 @@ KỸ NĂNG:
     function syncLocationFilter(locVal) {
       currentGlobalLocation = locVal || 'all';
       // Sync all location dropdowns across all pages
-      const allSelectIds = ['publicLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
+      const allSelectIds = ['publicLocationSelect', 'empRankLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
       allSelectIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = currentGlobalLocation;
@@ -24965,16 +25521,73 @@ KỸ NĂNG:
       applyGlobalLocationQuarterUpdate();
     }
 
+    async function loadReportingPeriodsFromAPI() {
+      try {
+        const apiBase = (typeof DASHBOARD_AUTH !== 'undefined' && DASHBOARD_AUTH.API_BASE) ? DASHBOARD_AUTH.API_BASE : '';
+        const resp = await fetch(`${apiBase}/api/dashboard/reporting-datasets`);
+        if (!resp.ok) return;
+        const datasets = await resp.json();
+        if (!Array.isArray(datasets)) return;
+
+        const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
+        const byId = {};
+        datasets.forEach(d => { byId[d.dataset_id] = d; });
+
+        const buildLabel = (id, prefix) => {
+          const d = byId[id];
+          if (!d) return `${prefix} (Chưa có dữ liệu)`;
+          const j = Number(d.cleaned_jobs_count || 0);
+          const c = Number(d.validated_cvs_count || 0);
+          if (j <= 0 && c <= 0) return `${prefix} (Chưa có dữ liệu)`;
+          return `${prefix} (${fmt(j)} JP - ${fmt(c)} CV)`;
+        };
+
+        const labels = {
+          '2026_ALL': buildLabel('2026_ALL', 'Năm 2026'),
+          '2026_Q1': buildLabel('2026_Q1', 'Quý 1/2026'),
+          '2026_Q2': buildLabel('2026_Q2', 'Quý 2/2026'),
+          '2026_Q3': buildLabel('2026_Q3', 'Quý 3/2026'),
+          '2026_Q4': buildLabel('2026_Q4', 'Quý 4/2026'),
+          '2025_ALL': buildLabel('2025_ALL', 'Năm 2025'),
+          '2025_Q1': buildLabel('2025_Q1', 'Quý 1/2025'),
+          '2025_Q2': buildLabel('2025_Q2', 'Quý 2/2025'),
+          '2025_Q3': buildLabel('2025_Q3', 'Quý 3/2025'),
+          '2025_Q4': buildLabel('2025_Q4', 'Quý 4/2025')
+        };
+
+        ['publicQuarterSelect', 'empRankQuarterSelect', 'adminQuarterSelect', 'industryQuarterSelect', 'softSkillsQuarterSelect'].forEach(selId => {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          Array.from(sel.options).forEach(opt => {
+            if (labels[opt.value]) opt.textContent = labels[opt.value];
+          });
+          if (typeof currentGlobalQuarter !== 'undefined' && currentGlobalQuarter) {
+            sel.value = currentGlobalQuarter;
+          }
+        });
+      } catch (e) {
+        console.warn('loadReportingPeriodsFromAPI error:', e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadReportingPeriodsFromAPI();
+    });
+
     async function syncQuarterFilter(qVal) {
       currentGlobalQuarter = qVal || '2026_Q2';
       try { localStorage.setItem('skillled.reportingPeriod', currentGlobalQuarter); } catch (_) {}
       // Sync all quarter dropdowns
       const pubQ = document.getElementById('publicQuarterSelect');
+      const empRankQ = document.getElementById('empRankQuarterSelect');
       const admQ = document.getElementById('adminQuarterSelect');
       const indQ = document.getElementById('industryQuarterSelect');
+      const softQ = document.getElementById('softSkillsQuarterSelect');
       if (pubQ) pubQ.value = currentGlobalQuarter;
+      if (empRankQ) empRankQ.value = currentGlobalQuarter;
       if (admQ) admQ.value = currentGlobalQuarter;
       if (indQ) indQ.value = currentGlobalQuarter;
+      if (softQ) softQ.value = currentGlobalQuarter;
 
       if (typeof updateAIChatContextBadge === 'function') {
         updateAIChatContextBadge();
@@ -25207,6 +25820,7 @@ KỸ NĂNG:
     async function applyGlobalLocationQuarterUpdate() {
       const locKey = currentGlobalLocation || 'all';
       const periodKey = currentGlobalQuarter || '2026_Q2';
+      if (typeof loadEmployerRankings === 'function') loadEmployerRankings();
 
       if (!window.liveLocationsList) {
         loadDynamicLocationsFromAPI();
@@ -25236,7 +25850,7 @@ KỸ NĂNG:
 
       let data = null;
       try {
-        const resp = await fetch(url, { signal: currentDashboardAbortCtrl.signal });
+        const resp = await fetch(url, { signal: currentDashboardAbortCtrl.signal, cache: 'no-store' });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         data = await resp.json();
       } catch (err) {
@@ -25267,6 +25881,12 @@ KỸ NĂNG:
       const filters = data.filters || {};
       const avail = data.data_availability || {};
       const kpi = data.kpi || {};
+      const analysisNotice = document.getElementById('overviewPartialDataNotice');
+      if (analysisNotice) {
+        const notice = avail.partial_notice || avail.empty_message || '';
+        analysisNotice.textContent = notice;
+        analysisNotice.style.display = notice ? 'block' : 'none';
+      }
       const locName = filters.location_name || locKey;
       const periodLabel = filters.period_label || periodKey;
 
@@ -25347,12 +25967,16 @@ KỸ NĂNG:
 
       if (kpiJobsSub) {
         kpiJobsSub.textContent = avail.has_job_data
-          ? `↗ Dữ liệu thực tế · ${locName} · ${periodLabel}`
+          ? (data.skill_enrichment?.has_simulated_links
+            ? `JP giữ nguyên · kỹ năng bổ sung theo kịch bản · ${periodLabel}`
+            : `↗ Dữ liệu thực tế · ${locName} · ${periodLabel}`)
           : `Chưa có dữ liệu tin tuyển dụng (${periodLabel})`;
       }
       if (kpiCvsSub) {
         kpiCvsSub.textContent = avail.has_survey_data
-          ? `↗ Hồ sơ khảo sát thực tế · ${locName} · ${periodLabel}`
+          ? (data.skill_enrichment?.has_simulated_links
+            ? `Kỹ năng CV gồm phần mô phỏng · ${locName} · ${periodLabel}`
+            : `↗ Hồ sơ khảo sát thực tế · ${locName} · ${periodLabel}`)
           : `Chưa có dữ liệu khảo sát nguồn cung (${periodLabel})`;
       }
       if (kpiGapSub) {
@@ -26204,7 +26828,7 @@ let aiChatboxState = {
 function getAIChatContext() {
       const activePageEl = document.querySelector('.page.active');
       const pageId = activePageEl ? activePageEl.id.replace('page-', '') : 'dashboard';
-      const locSelect = document.getElementById('adminLocationSelect') || document.getElementById('publicLocationSelect');
+      const locSelect = document.getElementById(pageId === 'admin' ? 'adminLocationSelect' : 'publicLocationSelect');
       const quarterSelect = document.getElementById('publicQuarterSelect');
       const indVal = typeof currentIndustry !== 'undefined' ? currentIndustry : 'IT';
 
@@ -26212,7 +26836,8 @@ function getAIChatContext() {
         page: pageId,
         industry: indVal || 'IT',
         location: locSelect ? locSelect.value : 'all',
-        period: quarterSelect ? quarterSelect.value : '2026_Q3',
+        period: quarterSelect ? quarterSelect.value : '2026_ALL',
+        skill_type: window.exploreSkillTypeFilter || window.currentGlobalSkillType || 'ALL',
         role: typeof currentUser !== 'undefined' && currentUser ? (currentUser.role || 'guest') : 'guest',
         data_source: (window.dashboardDataMode === 'mysql') ? 'crawler' : 'demo'
       };
@@ -26222,12 +26847,21 @@ function updateAIChatContextBadge() {
       const badge = document.getElementById('aiChatContextBadge');
       if (!badge) return;
       const ctx = getAIChatContext();
-      const locNames = { all: 'Toàn quốc', CT: 'Cần Thơ', HN: 'Hà Nội', HCM: 'TP.HCM', DN_CITY: 'Đà Nẵng' };
-      const locLabel = locNames[ctx.location] || ctx.location;
-      const isLiveMode = (window.dashboardDataMode === 'mysql');
-      const modeLabel = isLiveMode ? 'MySQL Thật (1.000 JD · 500 CV)' : 'Demo (3.000 JP · 1.500 CV)';
-      const modeDot = isLiveMode ? '#059669' : '#2563eb';
-      badge.innerHTML = `<span style="display:inline-block;width:6px;height:6px;background:${modeDot};border-radius:50%;margin-right:4px"></span>Nguồn: <strong>${modeLabel}</strong> <span style="opacity:0.6;margin:0 4px">|</span> Bộ lọc: <strong>${ctx.industry}</strong> · ${locLabel} · ${ctx.period}`;
+      const locNames = {all:'Toàn quốc', CT:'Cần Thơ', HN:'Hà Nội', HCM:'TP.HCM', DN_CITY:'Đà Nẵng'};
+      const live = window.liveDashboardData;
+      const scope = live && live.filters && live.filters.period_code === ctx.period && live.filters.location_id === ctx.location;
+      const detail = scope && live.industries_detail ? live.industries_detail[ctx.industry] : null;
+      const jobs = detail ? detail.jobs : (scope && !ctx.industry ? live.kpi?.total_jobs : null);
+      const cvs = detail ? detail.surveys : (scope && !ctx.industry ? live.kpi?.total_surveys : null);
+      const counts = Number.isFinite(jobs) && Number.isFinite(cvs) ? `${jobs.toLocaleString('vi-VN')} JP · ${cvs.toLocaleString('vi-VN')} CV` : 'đang đồng bộ số liệu';
+      const asked = aiChatboxState.conversationContext?.filters;
+      let label = `MySQL · Dashboard: ${ctx.industry || 'Tất cả ngành'} · ${locNames[ctx.location] || ctx.location} · ${ctx.period} (${counts})`;
+      if (live?.skill_enrichment?.has_simulated_links) label += ' · có bổ sung theo kịch bản';
+      if (asked) label += ` | Câu hỏi gần nhất: ${asked.industry || 'Tất cả ngành'} · ${asked.location} · ${asked.period} · ${asked.skill_type}`;
+      badge.replaceChildren();
+      const dot = document.createElement('span');
+      dot.style.cssText = 'display:inline-block;width:6px;height:6px;background:#059669;border-radius:50%;margin-right:4px';
+      badge.append(dot, document.createTextNode(label));
     }
 
 function toggleAIChatbox(forceState) {
@@ -26267,6 +26901,7 @@ function resetAIChatbox() {
       ];
       aiChatboxState.isTyping = false;
       aiChatboxState.lastFailedMessage = null;
+      aiChatboxState.conversationContext = null;
       renderAIChatMessages();
       updateAIChatContextBadge();
     }
@@ -26321,7 +26956,7 @@ function renderAIChatMessages() {
             <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(0,0,0,0.06);display:flex;flex-wrap:wrap;gap:5px">
               ${msg.evidence.map(e => `
                 <span style="font-size:10px;background:rgba(15,163,158,0.08);color:var(--primary);padding:2px 8px;border-radius:6px;border:1px solid rgba(15,163,158,0.2);font-weight:700">
-                  📊 ${e.metric}: <strong>${e.value} ${e.unit || ''}</strong>
+                  📊 ${formatMarkdownSafe(String(e.metric))}: <strong>${formatMarkdownSafe(typeof e.value === 'object' ? 'Đã đối chiếu Analytics/MySQL' : String(e.value))} ${formatMarkdownSafe(e.unit || '')}</strong>
                 </span>
               `).join('')}
             </div>
@@ -26390,6 +27025,7 @@ function renderAIChatMessages() {
               <div>${formattedText}</div>
               ${evidenceHtml}
               ${attachmentsHtml}
+              ${msg.companies ? renderChatCompanyCards(msg.companies) : ''}
               <div style="font-size:9.5px;margin-top:6px;display:flex;align-items:center;justify-content:${isAi ? 'space-between' : 'flex-end'};opacity:0.85">
                 ${isAi && msg.engine ? `<span style="color:var(--primary);font-weight:700">🤖 ${msg.engine}</span>` : ''}
                 <span style="opacity:0.75;font-family:monospace">${msg.time}</span>
@@ -26454,7 +27090,8 @@ async function handleSendAIChat(textToSend) {
             message: query,
             conversation_id: aiChatboxState.conversationId,
             context: context,
-            history: historyPayload
+            history: [],
+            conversation_context: aiChatboxState.conversationContext || null
           })
         });
 
@@ -26463,6 +27100,8 @@ async function handleSendAIChat(textToSend) {
         }
 
         const data = await resp.json();
+        aiChatboxState.conversationContext = data.resolved_context || null;
+        updateAIChatContextBadge();
         const aiMsg = {
           id: 'ai_' + Date.now(),
           sender: 'ai',
@@ -26489,6 +27128,56 @@ async function handleSendAIChat(textToSend) {
         if (typingEl) typingEl.style.display = 'none';
         renderAIChatMessages();
       }
+    }
+
+function renderChatCompanyCards(companies) {
+      return companies.slice(0, 2).map(c => `<div style="margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:10px">
+        ${formatMarkdownSafe(`**${c.company_name} — ${c.position}**\nĐịa điểm: ${c.location}\nMức khớp kỹ năng: ${c.match_percentage}%\nĐáp ứng: ${c.matched_skills.join(', ')}\nCần bổ sung: ${c.missing_skills.join(', ') || 'Không có trong tập yêu cầu đã kiểm tra'}\nLợi ích: ${c.benefit}\nCải thiện: ${c.improve.join(' → ')}\n[Tin tuyển dụng gốc](${c.job_url})`)}</div>`).join('');
+    }
+
+function selectChatCV(input) {
+      const file = input.files && input.files[0];
+      document.getElementById('aiChatCVFilename').textContent = file ? file.name : '';
+      document.getElementById('aiChatCVSend').disabled = !file;
+    }
+
+async function uploadChatCV() {
+      if (aiChatboxState.isTyping) return;
+      const input = document.getElementById('aiChatCVFile');
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const status = document.getElementById('aiChatCVStatus');
+      if (file.size > 5 * 1024 * 1024) { status.textContent = 'CV không được vượt quá 5 MB'; return; }
+      const context = getAIChatContext();
+      const form = new FormData();
+      form.append('file', file);
+      form.append('period', context.period);
+      form.append('location', context.location);
+      form.append('target_role', document.getElementById('aiChatCVRole').value.trim() || 'auto');
+      form.append('allow_external_llm', document.getElementById('aiChatCVConsent').checked ? 'true' : 'false');
+      aiChatboxState.isTyping = true;
+      document.getElementById('aiChatCVSend').disabled = true;
+      status.textContent = 'Đang tải CV…';
+      try {
+        const data = await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', `${DASHBOARD_AUTH.API_BASE}/api/insights/cv`);
+          xhr.withCredentials = true;
+          xhr.timeout = 90000;
+          xhr.upload.onprogress = e => { if (e.lengthComputable) status.textContent = `Đang tải CV: ${Math.round(e.loaded * 100 / e.total)}%`; };
+          xhr.upload.onload = () => { status.textContent = 'Đã tải xong; đang đọc và phân tích CV…'; };
+          xhr.onload = () => { try { const d = JSON.parse(xhr.responseText); if (xhr.status >= 200 && xhr.status < 300) resolve(d); else reject(new Error(typeof d.detail === 'string' ? d.detail : 'CV không hợp lệ')); } catch (e) { reject(e); } };
+          xhr.onerror = () => reject(new Error('Không kết nối được máy chủ. Bạn có thể gửi lại CV.'));
+          xhr.ontimeout = () => reject(new Error('Phân tích vượt thời gian chờ; chưa nhận được kết quả.'));
+          xhr.send(form);
+        });
+        const pct = data.match_percentage == null ? 'Chưa đủ dữ liệu để đánh giá' : `${data.match_percentage}% (khớp yêu cầu JD, không phải xác suất tuyển dụng)`;
+        aiChatboxState.messages.push({id:'cv_'+Date.now(),sender:'ai',text:`**Phân tích CV**\nVị trí: ${data.target_role}\nMức khớp: ${pct}\nKỹ năng ghi nhận: ${data.all_detected_skills.join(', ') || 'Chưa nhận diện được kỹ năng chuẩn'}\nCần bổ sung theo JD: ${data.missing_skills.join(', ') || 'Chưa có JD đủ điều kiện đối chiếu'}\n${data.ai_assessment}`,companies:data.companies || [],time:new Date().toLocaleTimeString(),engine:data.ai_engine});
+        status.textContent = 'Đã phân tích. Không lưu CV vào khảo sát hoặc Dashboard.';
+        input.value = ''; document.getElementById('aiChatCVFilename').textContent = '';
+        renderAIChatMessages();
+      } catch (err) { status.textContent = err.message; }
+      finally { aiChatboxState.isTyping = false; document.getElementById('aiChatCVSend').disabled = !input.files.length; }
     }
 
 function retryLastFailedAIChat() {
@@ -26695,6 +27384,53 @@ function toggleAIChatMicrophone() {
     function closeDocumentPreviewModal() {
       const modal = document.getElementById('documentPreviewModal');
       if (modal) modal.style.display = 'none';
+    }
+
+    async function openForecastReportModal(reportKey) {
+      const modal = document.getElementById('documentPreviewModal');
+      if (!modal) return;
+      modal.style.display = 'flex';
+
+      const titleEl = document.getElementById('docPreviewTitle');
+      const fnEl = document.getElementById('docPreviewFilename');
+      const indEl = document.getElementById('docPreviewIndustry');
+      const sizeEl = document.getElementById('docPreviewSize');
+      const srcEl = document.getElementById('docPreviewSource');
+      const sumEl = document.getElementById('docPreviewSummary');
+      const pointsList = document.getElementById('docPreviewKeyPoints');
+      const dlBtn = document.getElementById('docPreviewDownloadBtn');
+
+      if (titleEl) titleEl.textContent = 'Đang tải báo cáo nguồn 2026–2027...';
+      if (sumEl) sumEl.textContent = '';
+      if (pointsList) pointsList.innerHTML = '';
+
+      const res = await fetch(`${DASHBOARD_AUTH.API_BASE}/api/dashboard/forecast-reports/${encodeURIComponent(reportKey)}/preview`);
+      if (!res.ok) {
+        if (titleEl) titleEl.textContent = 'Không tải được báo cáo nguồn';
+        return;
+      }
+      const json = await res.json();
+      const docData = json.document || {};
+      if (titleEl) titleEl.textContent = docData.title || '';
+      if (fnEl) fnEl.textContent = docData.filename || '';
+      if (indEl) indEl.textContent = docData.industry || '';
+      if (sizeEl) sizeEl.textContent = docData.file_size || 'Word (.docx)';
+      if (srcEl) srcEl.textContent = docData.source_reference || '';
+      if (sumEl) sumEl.textContent = docData.summary || '';
+      if (pointsList && Array.isArray(docData.key_points)) {
+        pointsList.innerHTML = '';
+        docData.key_points.forEach(pt => {
+          const li = document.createElement('li');
+          li.style.marginBottom = '6px';
+          li.style.lineHeight = '1.5';
+          li.textContent = pt;
+          pointsList.appendChild(li);
+        });
+      }
+      if (dlBtn) {
+        dlBtn.href = `${DASHBOARD_AUTH.API_BASE}/api/dashboard/forecast-reports/${encodeURIComponent(reportKey)}/download`;
+        dlBtn.setAttribute('download', docData.filename || '');
+      }
     }
 </script>
 
@@ -26956,34 +27692,6 @@ function toggleAIChatMicrophone() {
     <!-- Quick Prompts (4 Card Suggestions) -->
     <div id="aiChatQuickPrompts"
       style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 14px;background:var(--bg3);border-top:1px solid var(--border)">
-      <button type="button" onclick="handleSendAIChat('Giải thích biểu đồ này')"
-        style="background:var(--bg2);border:1px solid rgba(15,163,158,0.25);border-radius:10px;padding:8px 10px;font-size:11px;font-weight:700;color:var(--text);text-align:left;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all 0.15s"
-        onmouseover="this.style.borderColor='var(--primary)';this.style.background='var(--primary-glow)'"
-        onmouseout="this.style.borderColor='rgba(15,163,158,0.25)';this.style.background='var(--bg2)'">
-        <span style="truncate">📊 Giải thích biểu đồ</span>
-        <span>➔</span>
-      </button>
-      <button type="button" onclick="handleSendAIChat('Kỹ năng nào đang tăng nhu cầu?')"
-        style="background:var(--bg2);border:1px solid rgba(15,163,158,0.25);border-radius:10px;padding:8px 10px;font-size:11px;font-weight:700;color:var(--text);text-align:left;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all 0.15s"
-        onmouseover="this.style.borderColor='var(--primary)';this.style.background='var(--primary-glow)'"
-        onmouseout="this.style.borderColor='rgba(15,163,158,0.25)';this.style.background='var(--bg2)'">
-        <span style="truncate">📈 Kỹ năng tăng cầu</span>
-        <span>➔</span>
-      </button>
-      <button type="button" onclick="handleSendAIChat('Có điểm bất thường nào không?')"
-        style="background:var(--bg2);border:1px solid rgba(15,163,158,0.25);border-radius:10px;padding:8px 10px;font-size:11px;font-weight:700;color:var(--text);text-align:left;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all 0.15s"
-        onmouseover="this.style.borderColor='var(--primary)';this.style.background='var(--primary-glow)'"
-        onmouseout="this.style.borderColor='rgba(15,163,158,0.25)';this.style.background='var(--bg2)'">
-        <span style="truncate">🔍 Điểm bất thường?</span>
-        <span>➔</span>
-      </button>
-      <button type="button" onclick="handleSendAIChat('Tôi nên chú ý xu hướng nào?')"
-        style="background:var(--bg2);border:1px solid rgba(15,163,158,0.25);border-radius:10px;padding:8px 10px;font-size:11px;font-weight:700;color:var(--text);text-align:left;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all 0.15s"
-        onmouseover="this.style.borderColor='var(--primary)';this.style.background='var(--primary-glow)'"
-        onmouseout="this.style.borderColor='rgba(15,163,158,0.25)';this.style.background='var(--bg2)'">
-        <span style="truncate">🎯 Xu hướng chú ý</span>
-        <span>➔</span>
-      </button>
     </div>
 
     <!-- Typing Indicator Animation -->
@@ -27003,6 +27711,16 @@ function toggleAIChatMicrophone() {
       </span>
     </div>
 
+    <div style="padding:6px 14px;background:var(--bg2);border-top:1px solid var(--border);font-size:10px;color:#475569;line-height:1.4;flex-shrink:0">
+      <input type="file" id="aiChatCVFile" accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.txt" onchange="selectChatCV(this)" hidden>
+      <button type="button" onclick="document.getElementById('aiChatCVFile').click()" style="font:inherit;border:1px solid var(--border);border-radius:8px;padding:5px 8px;background:var(--bg3);color:#0f766e;cursor:pointer">📎 Đính kèm CV</button>
+      <span id="aiChatCVFilename"></span>
+      <input id="aiChatCVRole" maxlength="160" placeholder="Vị trí mục tiêu (nếu cần)" aria-label="Vị trí mục tiêu CV" style="width:145px;margin:4px 0;font:inherit;color:#334155;border:1px solid var(--border);border-radius:8px;padding:5px;background:var(--bg3)">
+      <label style="display:block;color:#475569"><input type="checkbox" id="aiChatCVConsent"> Cho phép gửi nội dung CV đã che liên hệ tới Gemini/Groq để đối chiếu kỹ năng.</label>
+      <div>CV mặc định xử lý cục bộ, không lưu lâu dài và không tăng Supply.</div>
+      <button type="button" id="aiChatCVSend" onclick="uploadChatCV()" style="font:inherit;border:1px solid var(--border);border-radius:8px;padding:5px 8px;background:var(--bg3);color:#0f766e;cursor:pointer" disabled>Phân tích CV</button>
+      <span id="aiChatCVStatus" role="status" aria-live="polite"></span>
+    </div>
     <!-- Input Area -->
     <div
       style="padding:10px 14px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px">

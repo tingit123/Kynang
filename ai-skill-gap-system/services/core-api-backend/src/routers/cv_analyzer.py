@@ -7,29 +7,19 @@ import os
 import re
 import json
 import logging
-import socket
+import httpx
 from typing import Optional, List, Dict, Any
 
 # Ensure IPv4-only resolution to avoid Docker IPv6 network unreachable error on Windows
-try:
-    _orig_getaddrinfo = socket.getaddrinfo
-    def _ipv4_only_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
-        return [r for r in _orig_getaddrinfo(host, port, socket.AF_INET, type, proto, flags)]
-    socket.getaddrinfo = _ipv4_only_getaddrinfo
-except Exception:
-    pass
+# Keep the original CV flow without changing process-wide socket resolution.
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from datetime import date
-import uuid
 
 from src.database import get_db
 from src.core.security import get_current_user_optional, get_current_user
 from src.models.user import User
-from src.models.survey import SurveyResponse, SurveySkillRating
-from src.models.skill import SkillCatalog
 
 logger = logging.getLogger("cv_analyzer")
 router = APIRouter()
@@ -104,79 +94,9 @@ STANDARD_ROLE_PROFILES = {
 
 
 def save_cv_to_database(db: Session, res: Dict[str, Any], current_user: Optional[User]) -> None:
-    """
-    Lưu trực tiếp hồ sơ CV và kỹ năng của người dùng vào cơ sở dữ liệu của năm 2026.
-    Ghi nhận vào survey_responses và survey_skill_ratings để dữ liệu được phản ánh tức thì.
-    """
-    try:
-        if not isinstance(res, dict):
-            return
-
-        cand_name = res.get("candidate_name") or "Ứng Viên"
-        target_role = res.get("target_role") or "Chuyên viên"
-        
-        # Xác định ngành nghề phù hợp
-        major = "Công nghệ thông tin"
-        for role_name, profile in STANDARD_ROLE_PROFILES.items():
-            if role_name.lower() in target_role.lower() or target_role.lower() in role_name.lower():
-                major = profile.get("industry", "Công nghệ thông tin")
-                break
-        
-        # Mốc ngày và năm 2026 (dữ liệu năm 2026)
-        today = date.today()
-        target_year = 2026 if today.year < 2026 else today.year
-        completed_date = date(target_year, today.month, today.day)
-        
-        student_code = f"CV26-{uuid.uuid4().hex[:6].upper()}"
-        
-        survey = SurveyResponse(
-            user_id=current_user.id if current_user else None,
-            student_code=student_code,
-            full_name=cand_name,
-            major=major,
-            year_of_study=4,
-            institution="Hồ sơ ứng viên thực tế 2026",
-            completed_at=completed_date
-        )
-        db.add(survey)
-        db.commit()
-        db.refresh(survey)
-        
-        # Lưu các kỹ năng thực tế trích xuất từ CV
-        skills = res.get("all_detected_skills") or res.get("matched_skills") or []
-        for sk_name in skills[:15]:
-            sk_clean = str(sk_name).strip()
-            if not sk_clean:
-                continue
-            cat_item = db.query(SkillCatalog).filter(SkillCatalog.skill_name.ilike(sk_clean)).first()
-            if not cat_item:
-                cat_item = SkillCatalog(
-                    skill_name=sk_clean,
-                    industry=major,
-                    demand_pct=75.0,
-                    supply_pct=60.0,
-                    gap_pct=15.0,
-                    trend_pct="+12%"
-                )
-                db.add(cat_item)
-                db.commit()
-                db.refresh(cat_item)
-            
-            db.add(SurveySkillRating(
-                survey_id=survey.id,
-                skill_id=cat_item.id,
-                self_rating=85
-            ))
-        db.commit()
-        
-        res["survey_id"] = survey.id
-        res["student_code"] = survey.student_code
-        res["completed_at"] = completed_date.isoformat()
-        res["major"] = major
-        logger.info(f"Successfully saved candidate CV '{cand_name}' (ID: {survey.id}, Code: {student_code}) to 2026 database!")
-    except Exception as e:
-        db.rollback()
-        logger.error(f"Error saving CV to database: {e}")
+    """Analysis is ephemeral: never change surveys, skills, workers or user snapshots."""
+    if isinstance(res, dict):
+        res["analytics_persisted"] = False
 
 class CVAnalyzeRequest(BaseModel):
     cv_text: str
@@ -411,10 +331,10 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ theo định dạng sau
         gemini_models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
         for gm in gemini_models:
             try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent?key={GEMINI_API_KEY}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent"
                 payload = {"contents": [{"parts": [{"text": prompt}]}]}
                 with httpx.Client(timeout=15.0) as client:
-                    resp = client.post(url, json=payload)
+                    resp = client.post(url, json=payload, headers={"x-goog-api-key": GEMINI_API_KEY})
                     if resp.status_code == 200:
                         raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                         if raw.startswith("```"):
@@ -425,9 +345,9 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ theo định dạng sau
                         logger.info(f"Gemini {gm} analysis completed successfully")
                         return parsed
                     else:
-                        logger.warning(f"Gemini {gm} returned HTTP {resp.status_code}: {resp.text[:120]}")
+                        logger.warning("Gemini %s returned HTTP %s", gm, resp.status_code)
             except Exception as ge:
-                logger.warning(f"Gemini {gm} error: {ge}")
+                logger.warning("CV provider/parser error: %s", type(ge).__name__)
 
     # ── 2. Nếu Gemini hết quota / lỗi billing 403, tự động chuyển sang Groq Cloud AI ──
     if GROQ_API_KEY and len(GROQ_API_KEY) > 10:
@@ -452,9 +372,9 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ theo định dạng sau
                         logger.info(f"Groq {qm} analysis completed successfully")
                         return parsed
                     else:
-                        logger.warning(f"Groq {qm} returned HTTP {resp.status_code}: {resp.text[:120]}")
+                        logger.warning("Groq %s returned HTTP %s", qm, resp.status_code)
             except Exception as qe:
-                logger.warning(f"Groq {qm} error: {qe}")
+                logger.warning("CV provider/parser error: %s", type(qe).__name__)
 
     return None
 
@@ -467,7 +387,7 @@ async def analyze_cv(
     """
     Tự động phân tích toàn diện CV bằng Gemini AI + Groq Cloud LLM kết hợp ESCO Engine.
     Hỗ trợ cả người dùng vãng lai (Public) lẫn người dùng đã đăng nhập (Candidate).
-    Nếu đã đăng nhập, tự động lưu kết quả phân tích vào hồ sơ cá nhân.
+    Kết quả chỉ dùng cho yêu cầu hiện tại; không tự lưu vào thống kê hoặc hồ sơ.
     """
     cv_text = payload.cv_text.strip()
     if not cv_text:
@@ -477,17 +397,9 @@ async def analyze_cv(
     llm_result = call_multi_provider_llm_analyzer(cv_text)
     final_res = llm_result if llm_result else fallback_local_analyzer(cv_text, payload.target_role or "auto", payload.previous_role or "auto")
 
-    # Lưu snapshot CV cho người dùng đã đăng nhập
-    if current_user and isinstance(final_res, dict):
-        final_res["user_id"] = current_user.id
-        try:
-            current_user.latest_cv_analysis = json.dumps(final_res, ensure_ascii=False)
-            db.commit()
-            logger.info(f"Saved latest_cv_analysis for user #{current_user.id}")
-        except Exception as save_err:
-            logger.warning(f"Failed to save CV snapshot: {save_err}")
+    # No implicit user snapshot or Analytics persistence.
 
-    # Lưu trực tiếp vào Database của năm 2026 (bảng survey_responses & survey_skill_ratings)
+    # Compatibility guard only: no database write.
     save_cv_to_database(db, final_res, current_user)
 
     return final_res
@@ -504,8 +416,18 @@ async def upload_cv_file(
     """
     Nhận file CV tải lên (Ảnh chụp CV: PNG, JPG, JPEG, WEBP hoặc PDF, TXT) và TỰ ĐỘNG PHÂN TÍCH.
     """
-    content_bytes = await file.read()
-    filename = file.filename.lower()
+    from src.services.cv_original import MAX_BYTES, validate_extract
+    content_bytes = await file.read(MAX_BYTES + 1)
+    if len(content_bytes) > MAX_BYTES:
+        raise HTTPException(413, "CV không được vượt quá 5 MB")
+    filename = (file.filename or "CV").lower()
+    if filename.endswith(".docx"):
+        _, _, body = validate_extract(file.filename, content_bytes)
+        if not body.strip():
+            raise HTTPException(422, "Không đọc được nội dung CV")
+        result = call_multi_provider_llm_analyzer(body) or fallback_local_analyzer(body, target_role or "auto", previous_role or "auto")
+        save_cv_to_database(db, result, current_user)
+        return result
     
     is_image = any(filename.endswith(ext) for ext in [".png", ".jpg", ".jpeg", ".webp"])
     mime_type = "image/png" if filename.endswith(".png") else "image/webp" if filename.endswith(".webp") else "image/jpeg"
@@ -567,11 +489,12 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
                     res_json = json.loads(raw_text)
                     res_json["ai_engine"] = f"Google Gemini AI ({m} Vision - Trực Tiếp Từ Google Cloud)"
                     logger.info(f"Gemini vision model {m} completed successfully")
+                    res_json["analytics_persisted"] = False
                     return res_json
                 except Exception as vis_err:
-                    logger.warning(f"Gemini vision model {m} failed: {vis_err}")
+                    logger.warning("CV provider/parser error: %s", type(vis_err).__name__)
         except Exception as e:
-            logger.warning(f"Gemini vision error: {e}. Falling back to Tesseract OCR.")
+            logger.warning("CV provider/parser error: %s", type(e).__name__)
 
     # B. Nếu là ảnh và Gemini Cloud không kết nối được -> Dùng Tesseract OCR đọc chữ thực tế
     extracted_text = ""
@@ -586,7 +509,7 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
             extracted_text = pytesseract.image_to_string(img, lang="vie+eng").strip()
             logger.info(f"Tesseract OCR extracted {len(extracted_text)} chars from {file.filename}")
         except Exception as ocr_err:
-            logger.warning(f"Tesseract OCR failed: {ocr_err}")
+            logger.warning("CV provider/parser error: %s", type(ocr_err).__name__)
 
     if not extracted_text:
         if filename.endswith(".pdf"):
@@ -602,7 +525,7 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
                 extracted_text = "\n".join(pdf_texts).strip()
                 logger.info(f"PdfReader extracted {len(extracted_text)} chars from {file.filename}")
             except Exception as pdf_err:
-                logger.warning(f"PDF extraction failed: {pdf_err}")
+                logger.warning("CV provider/parser error: %s", type(pdf_err).__name__)
 
             # Nếu PDF là dạng ảnh scan (pypdf không đọc được chữ), gọi trực tiếp Gemini Document Vision
             if (not extracted_text or len(extracted_text) < 30) and GEMINI_API_KEY and len(GEMINI_API_KEY) > 10:
@@ -612,7 +535,7 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
                     pdf_models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
                     for pm in pdf_models:
                         try:
-                            url = f"https://generativelanguage.googleapis.com/v1beta/models/{pm}:generateContent?key={GEMINI_API_KEY}"
+                            url = f"https://generativelanguage.googleapis.com/v1beta/models/{pm}:generateContent"
                             payload = {
                                 "contents": [{
                                     "parts": [
@@ -622,7 +545,7 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
                                 }]
                             }
                             with httpx.Client(timeout=25.0) as client:
-                                resp = client.post(url, json=payload)
+                                resp = client.post(url, json=payload, headers={"x-goog-api-key": GEMINI_API_KEY})
                                 if resp.status_code == 200:
                                     raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                                     if raw_text.startswith("```"):
@@ -631,33 +554,29 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
                                     res_json = json.loads(raw_text)
                                     res_json["ai_engine"] = f"Google Gemini AI ({pm} Document - Trực Tiếp Từ Google Cloud)"
                                     logger.info(f"Gemini PDF multimodal model {pm} completed successfully")
+                                    res_json["analytics_persisted"] = False
                                     return res_json
                         except Exception as pm_err:
-                            logger.warning(f"Gemini PDF model {pm} failed: {pm_err}")
+                            logger.warning("CV provider/parser error: %s", type(pm_err).__name__)
                 except Exception as pdf_vis_err:
-                    logger.warning(f"Gemini PDF multimodal failed: {pdf_vis_err}")
+                    logger.warning("CV provider/parser error: %s", type(pdf_vis_err).__name__)
         elif not is_image:
             try:
                 extracted_text = content_bytes.decode("utf-8", errors="ignore").strip()
             except Exception:
                 pass
 
-    final_text = extracted_text if extracted_text else (cv_text or "Hồ sơ ứng viên")
+    final_text = extracted_text if extracted_text else (cv_text or "").strip()
+    if not final_text:
+        raise HTTPException(422, "Không đọc được nội dung CV; vui lòng dùng tệp rõ hơn hoặc dán văn bản CV.")
     llm_res = call_multi_provider_llm_analyzer(final_text)
-    res = llm_res if llm_res else fallback_local_analyzer(final_text, target_role="auto", previous_role="auto")
+    res = llm_res if llm_res else fallback_local_analyzer(final_text, target_role or "auto", previous_role or "auto")
     if is_image and not llm_res:
         res["ai_engine"] = "AI Vision OCR & ESCO SkillGap Engine (Tự Động Phân Tích)"
 
-    if current_user and isinstance(res, dict):
-        res["user_id"] = current_user.id
-        try:
-            current_user.latest_cv_analysis = json.dumps(res, ensure_ascii=False)
-            db.commit()
-            logger.info(f"Saved latest_cv_analysis for user #{current_user.id} from upload")
-        except Exception as save_err:
-            logger.warning(f"Failed to save CV snapshot: {save_err}")
+    # No implicit user snapshot or Analytics persistence.
 
-    # Lưu trực tiếp vào Database của năm 2026 (bảng survey_responses & survey_skill_ratings)
+    # Compatibility guard only: no database write.
     save_cv_to_database(db, res, current_user)
 
     return res
