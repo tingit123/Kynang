@@ -161,14 +161,15 @@ class CrawlerDataSource:
                         single_names.add(clean_p)
 
             total_jobs = int(conn.execute(text(f"SELECT COUNT(DISTINCT j.job_id) FROM jobs j {job_period_filter}")).scalar_one())
-            if period_key == "2026_Q4":
-                total_cvs = int(conn.execute(text("SELECT COUNT(DISTINCT w.worker_id) FROM workers w JOIN cvs_raw c ON c.cv_id=w.cv_raw_id WHERE w.is_active=1 AND c.batch_id='BATCH_2026_Q4_INGEST'")).scalar_one())
-            elif period_key == "2026_Q2":
-                total_cvs = int(conn.execute(text("SELECT COUNT(DISTINCT w.worker_id) FROM workers w LEFT JOIN cvs_raw c ON c.cv_id=COALESCE(w.cv_raw_id, w.worker_id) WHERE w.is_active=1 AND (c.batch_id='BATCH_2026_Q2_VERIFIED' OR (c.batch_id IS NULL AND w.worker_id <= 500))")).scalar_one())
-            elif period_key == "2026_Q3":
-                total_cvs = int(conn.execute(text("SELECT COUNT(DISTINCT w.worker_id) FROM workers w LEFT JOIN cvs_raw c ON c.cv_id=COALESCE(w.cv_raw_id, w.worker_id) WHERE w.is_active=1 AND (c.batch_id='BATCH_2026_Q3_RAW' OR (c.batch_id IS NULL AND w.worker_id BETWEEN 501 AND 1500))")).scalar_one())
-            else:
-                total_cvs = int(conn.execute(text("SELECT COUNT(DISTINCT w.worker_id) FROM workers w LEFT JOIN cvs_raw c ON c.cv_id=COALESCE(w.cv_raw_id, w.worker_id) WHERE w.is_active=1 AND c.batch_id IN ('BATCH_2026_Q2_VERIFIED', 'BATCH_2026_Q4_INGEST')")).scalar_one())
+            from src.services.observed_analytics import read_period_workers, worker_location_counts, normalize_location
+            cv_locations = worker_location_counts(read_period_workers(conn, period_key))
+            total_cvs = cv_locations['total']
+            # Keep all existing JP counts/IDs, and include a CV-only province if necessary.
+            existing_names = {normalize_location(name) for name in single_names}
+            for key, name in cv_locations['names'].items():
+                if key not in existing_names:
+                    single_names.add(name)
+                    existing_names.add(key)
 
             loc_list = []
             for name in single_names:
@@ -178,15 +179,21 @@ class CrawlerDataSource:
                     f"JOIN jobs_raw r ON r.job_id = j.raw_job_id "
                     f"WHERE r.location LIKE :loc_pattern {sub_filter}"
                 ), {"loc_pattern": f"%{name}%"}).scalar_one())
-                if cnt > 0:
-                    loc_list.append({"id": name, "name": name, "job_count": cnt, "cv_count": 0, "has_data": True})
+                cv_count = cv_locations['counts'].get(normalize_location(name), 0)
+                if cnt > 0 or cv_count > 0:
+                    loc_list.append({"id": name, "name": name, "job_count": cnt,
+                                     "cv_count": cv_count, "has_data": True,
+                                     "cv_location_type": "PROPOSED_ESTIMATE"})
 
             loc_list.sort(key=lambda x: (-x["job_count"], x["name"]))
             locations = [{"id": "all", "name": "Toàn quốc / Toàn bộ địa bàn",
-                          "job_count": total_jobs, "cv_count": total_cvs, "has_data": True}]
+                          "job_count": total_jobs, "cv_count": total_cvs, "has_data": bool(total_jobs or total_cvs),
+                          "cv_location_type": "PROPOSED_ESTIMATE"}]
             locations.extend(loc_list)
             locations.append({"id": "unknown", "name": "Chưa xác định", "job_count": 0,
-                              "cv_count": 0, "has_data": False})
+                              "cv_count": cv_locations['counts'].get('', 0),
+                              "has_data": bool(cv_locations['counts'].get('', 0)),
+                              "cv_location_type": "PROPOSED_ESTIMATE"})
             return locations
 
     def skill_type_counts(self) -> Dict[str, int]:
@@ -256,15 +263,41 @@ class CrawlerDataSource:
                 "FROM reporting_datasets ORDER BY reporting_year DESC, reporting_quarter ASC"
             )).mappings().all()
             result = [dict(row) for row in rows]
+            q4_batch = conn.execute(text("SELECT quality_gate_passed, published_to_dashboard, cleaned_workers_count FROM crawler_batches WHERE batch_code='BATCH_2026_Q4_INGEST'")).mappings().first()
+            q4_valid = bool(q4_batch and q4_batch["quality_gate_passed"] == 1 and q4_batch["published_to_dashboard"] == 1)
+            q2_j = int(conn.execute(text("SELECT COUNT(DISTINCT j.job_id) FROM jobs j WHERE j.status='active' AND " + job_period_predicate('2026_Q2'))).scalar_one())
+            q2_c = int(conn.execute(text("SELECT COUNT(DISTINCT w.worker_id) FROM workers w LEFT JOIN cvs_raw c ON c.cv_id=COALESCE(w.cv_raw_id, w.worker_id) WHERE w.is_active=1 AND (c.batch_id='BATCH_2026_Q2_VERIFIED' OR (c.batch_id IS NULL AND w.worker_id <= 500))")).scalar_one())
+            q3_j = int(conn.execute(text("SELECT COUNT(DISTINCT j.job_id) FROM jobs j WHERE j.status='active' AND " + job_period_predicate('2026_Q3'))).scalar_one())
+            q3_c = int(conn.execute(text("SELECT COUNT(DISTINCT w.worker_id) FROM workers w LEFT JOIN cvs_raw c ON c.cv_id=COALESCE(w.cv_raw_id, w.worker_id) WHERE w.is_active=1 AND (c.batch_id='BATCH_2026_Q3_RAW' OR (c.batch_id IS NULL AND w.worker_id BETWEEN 501 AND 1500))")).scalar_one())
+            q4_j = int(conn.execute(text("SELECT COUNT(DISTINCT j.job_id) FROM jobs j WHERE j.status='active' AND " + job_period_predicate('2026_Q4'))).scalar_one()) if q4_valid else 0
+            q4_c = int((q4_batch or {}).get("cleaned_workers_count") or 0) if q4_valid else 0
+
             for item in result:
-                if item['dataset_id'] == '2026_Q3':
+                if item['dataset_id'] == '2026_Q2':
+                    item['cleaned_jobs_count'] = q2_j
+                    item['validated_cvs_count'] = q2_c
+                elif item['dataset_id'] == '2026_Q3':
                     item['raw_jobs_count'] = int(conn.execute(text("SELECT COUNT(*) FROM jobs_raw WHERE batch_id='BATCH_2026_Q3_RAW'")).scalar_one())
-                    item['cleaned_jobs_count'] = int(conn.execute(text("SELECT COUNT(DISTINCT j.job_id) FROM jobs j WHERE j.status='active' AND " + job_period_predicate('2026_Q3'))).scalar_one())
-                    if item['cleaned_jobs_count']:
+                    item['cleaned_jobs_count'] = q3_j
+                    item['validated_cvs_count'] = q3_c
+                    if q3_j:
                         item['status'] = 'CLEANED_PREVIEW'
                         item['status_label'] = 'Đã làm sạch · Chưa kiểm định'
                         item['source_type'] = 'CRAWLER_CLEANED_UNVALIDATED'
                         item['provenance'] = 'Số CLEANED tính trực tiếp từ jobs và jobs_raw; chưa chứng nhận Validation.'
+                elif item['dataset_id'] == '2026_Q4':
+                    if not (q4_valid and bool(item.get('is_published'))):
+                        item['status'] = 'NO_DATA'
+                        item['status_label'] = 'Chưa có dữ liệu'
+                        item['is_published'] = 0
+                        item['cleaned_jobs_count'] = 0
+                        item['validated_cvs_count'] = 0
+                    else:
+                        item['cleaned_jobs_count'] = q4_j
+                        item['validated_cvs_count'] = q4_c
+                elif item['dataset_id'] == '2026_ALL':
+                    item['cleaned_jobs_count'] = q2_j + q3_j + q4_j
+                    item['validated_cvs_count'] = q2_c + q3_c + q4_c
             return result
 
     def empty_q1_analytics(self, location: str = "all") -> Dict[str, Any]:
@@ -475,32 +508,76 @@ class CrawlerDataSource:
             ]
             ind_jobs_map = {str(r["key"]): int(r["count"]) for r in ind_rows}
 
+            # Exact DISTINCT CV count per industry from historical_workers_2025 (no proportional estimate)
+            ind_cv_rows = conn.execute(text(
+                "SELECT industry_code, COUNT(DISTINCT worker_id) AS cnt "
+                "FROM historical_workers_2025 "
+                "WHERE (:quarter = 'ALL' OR reporting_quarter = :quarter) "
+                "AND (:loc = 'all' OR location_id = :loc) "
+                "GROUP BY industry_code"
+            ), {"quarter": quarter, "loc": loc_key}).mappings().all()
+            ind_cvs_map = {str(r["industry_code"]): int(r["cnt"]) for r in ind_cv_rows}
+
+            python_aliases = (
+                "Python (AI & Phân tích dữ liệu)",
+                "Python (AI/Backend)",
+                "Python cơ bản",
+            )
+            ind_name_map = {
+                "IT": "IT & Công nghệ",
+                "TOURISM": "Du lịch & Khách sạn",
+                "LOGISTICS": "Logistics & XNK",
+                "ACCOUNTING": "Kế toán & Tài chính",
+                "ALL": "Liên ngành (4 ngành)",
+            }
+
+            def _build_merged_python_entry() -> Optional[Dict[str, Any]]:
+                it_j = int(ind_jobs_map.get("IT", 0))
+                it_w = int(ind_cvs_map.get("IT", 0))
+                if it_j <= 0:
+                    return None
+                py_jd = int(conn.execute(text(
+                    "SELECT COUNT(DISTINCT js.job_id) "
+                    "FROM historical_job_skills_2025 js "
+                    "JOIN historical_jobs_2025 j ON j.job_id = js.job_id "
+                    "WHERE j.industry_code = 'IT' "
+                    "AND (:quarter = 'ALL' OR j.reporting_quarter = :quarter) "
+                    "AND (:loc = 'all' OR j.location_id = :loc) "
+                    "AND js.skill_name IN ('Python (AI & Phân tích dữ liệu)', 'Python (AI/Backend)', 'Python cơ bản')"
+                ), {"quarter": quarter, "loc": loc_key}).scalar_one() or 0)
+                py_cv = int(conn.execute(text(
+                    "SELECT COUNT(DISTINCT ws.worker_id) "
+                    "FROM historical_worker_skills_2025 ws "
+                    "JOIN historical_workers_2025 w ON w.worker_id = ws.worker_id "
+                    "WHERE w.industry_code = 'IT' "
+                    "AND (:quarter = 'ALL' OR w.reporting_quarter = :quarter) "
+                    "AND (:loc = 'all' OR w.location_id = :loc) "
+                    "AND ws.skill_name IN ('Python (AI & Phân tích dữ liệu)', 'Python (AI/Backend)', 'Python cơ bản')"
+                ), {"quarter": quarter, "loc": loc_key}).scalar_one() or 0) if it_w > 0 else 0
+                dp = round((py_jd * 100.0) / it_j, 2)
+                sp = round((py_cv * 100.0) / it_w, 2) if it_w > 0 else None
+                gp = round(dp - sp, 2) if sp is not None else None
+                return {
+                    "skill_id": 0,
+                    "skill": "Python",
+                    "skill_name": "Python",
+                    "type": "HARD",
+                    "skill_type": "HARD",
+                    "type_vi": "Chuyên môn",
+                    "industry": ind_name_map["IT"],
+                    "industry_code": "IT",
+                    "demand": dp,
+                    "supply": sp,
+                    "gap": gp,
+                    "demand_count": py_jd,
+                    "supply_count": py_cv if it_w > 0 else None,
+                    "demand_denom": it_j,
+                    "supply_denom": it_w,
+                }
+
+            merged_python_entry = _build_merged_python_entry()
+
             # 3. Skills (Top shortage & all skills)
-            skill_where = [
-                "reporting_year = :year",
-                "reporting_quarter = :quarter",
-                "location_id = :loc"
-            ]
-            s_params: Dict[str, Any] = {"year": year, "quarter": quarter, "loc": loc_key}
-
-            if ind_code_filter:
-                skill_where.append("industry_code = :ind_code")
-                s_params["ind_code"] = ind_code_filter
-            else:
-                skill_where.append("industry_code = 'ALL'")
-
-            if skill_type and skill_type != "ALL":
-                skill_where.append("skill_type = :stype")
-                s_params["stype"] = skill_type
-
-            s_query = " AND ".join(skill_where)
-            skill_db_rows = conn.execute(text(f"""
-                SELECT skill_name, skill_type, demand_pct, supply_pct, gap_pct, rank_num, is_soft_skill
-                FROM historical_skill_analytics
-                WHERE {s_query}
-                ORDER BY rank_num ASC
-            """), s_params).mappings().all()
-
             tvi_map = {
                 "HARD": "Chuyên môn",
                 "TOOL": "Công cụ",
@@ -511,68 +588,161 @@ class CrawlerDataSource:
             }
 
             skills_list = []
-            for r in skill_db_rows:
-                dp = float(r["demand_pct"]) if r["demand_pct"] is not None else None
-                sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
-                gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 1) if (dp is not None and sp is not None) else None)
-                st_code = str(r["skill_type"])
-                skills_list.append({
-                    "skill_id": int(r["rank_num"]),
-                    "skill": str(r["skill_name"]),
-                    "skill_name": str(r["skill_name"]),
-                    "type": st_code,
-                    "type_vi": tvi_map.get(st_code, st_code),
-                    "demand": dp,
-                    "supply": sp,
-                    "gap": gp,
-                    "demand_count": int(round(dp * total_jobs / 100)) if dp and total_jobs else 0,
-                    "supply_count": int(round(sp * total_cvs / 100)) if sp and total_cvs else None,
-                    "supply_denom": total_cvs,
-                    "demand_denom": total_jobs,
-                })
+            if ind_code_filter:
+                skill_where = [
+                    "reporting_year = :year",
+                    "reporting_quarter = :quarter",
+                    "location_id = :loc",
+                    "industry_code = :ind_code",
+                ]
+                s_params: Dict[str, Any] = {
+                    "year": year, "quarter": quarter, "loc": loc_key, "ind_code": ind_code_filter
+                }
+                if skill_type and skill_type != "ALL":
+                    skill_where.append("skill_type = :stype")
+                    s_params["stype"] = skill_type
+                skill_db_rows = conn.execute(text(f"""
+                    SELECT industry_code, skill_name, skill_type, demand_pct, supply_pct, gap_pct, rank_num, is_soft_skill
+                    FROM historical_skill_analytics
+                    WHERE {' AND '.join(skill_where)}
+                    ORDER BY rank_num ASC
+                """), s_params).mappings().all()
+                d_denom = int(ind_jobs_map.get(ind_code_filter, total_jobs))
+                s_denom = int(ind_cvs_map.get(ind_code_filter, total_cvs))
+                for r in skill_db_rows:
+                    sname = str(r["skill_name"])
+                    if ind_code_filter == "IT" and sname in python_aliases:
+                        continue
+                    dp = float(r["demand_pct"]) if r["demand_pct"] is not None else None
+                    sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
+                    gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 2) if (dp is not None and sp is not None) else None)
+                    st_code = str(r["skill_type"])
+                    skills_list.append({
+                        "skill_id": int(r["rank_num"]),
+                        "skill": sname,
+                        "skill_name": sname,
+                        "type": st_code,
+                        "skill_type": st_code,
+                        "type_vi": tvi_map.get(st_code, st_code),
+                        "industry": ind_name_map.get(ind_code_filter, ind_code_filter),
+                        "industry_code": ind_code_filter,
+                        "demand": dp,
+                        "supply": sp,
+                        "gap": gp,
+                        "demand_count": int(round(dp * d_denom / 100)) if dp and d_denom else 0,
+                        "supply_count": int(round(sp * s_denom / 100)) if sp is not None and s_denom else None,
+                        "supply_denom": s_denom,
+                        "demand_denom": d_denom,
+                    })
+                if ind_code_filter == "IT" and merged_python_entry and (not skill_type or skill_type in ("ALL", "HARD")):
+                    skills_list.append(dict(merged_python_entry))
+            else:
+                # Overview rule:
+                # - Technical / domain skills (non-SOFT): evaluated per industry (IT, TOURISM, LOGISTICS, ACCOUNTING)
+                # - SOFT skills: evaluated across all 4 industries combined (industry_code = 'ALL')
+                if not skill_type or skill_type != "SOFT":
+                    tech_where = [
+                        "reporting_year = :year",
+                        "reporting_quarter = :quarter",
+                        "location_id = :loc",
+                        "industry_code IN ('IT', 'TOURISM', 'LOGISTICS', 'ACCOUNTING')",
+                        "skill_type != 'SOFT'",
+                    ]
+                    t_params: Dict[str, Any] = {"year": year, "quarter": quarter, "loc": loc_key}
+                    if skill_type and skill_type != "ALL":
+                        tech_where.append("skill_type = :stype")
+                        t_params["stype"] = skill_type
+                    tech_rows = conn.execute(text(f"""
+                        SELECT industry_code, skill_name, skill_type, demand_pct, supply_pct, gap_pct, rank_num
+                        FROM historical_skill_analytics
+                        WHERE {' AND '.join(tech_where)}
+                    """), t_params).mappings().all()
+                    for r in tech_rows:
+                        icode = str(r["industry_code"])
+                        sname = str(r["skill_name"])
+                        if icode == "IT" and sname in python_aliases:
+                            continue
+                        d_denom = int(ind_jobs_map.get(icode, 0))
+                        s_denom = int(ind_cvs_map.get(icode, 0))
+                        dp = float(r["demand_pct"]) if r["demand_pct"] is not None else None
+                        sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
+                        gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 2) if (dp is not None and sp is not None) else None)
+                        st_code = str(r["skill_type"])
+                        skills_list.append({
+                            "skill_id": int(r["rank_num"]),
+                            "skill": sname,
+                            "skill_name": sname,
+                            "type": st_code,
+                            "skill_type": st_code,
+                            "type_vi": tvi_map.get(st_code, st_code),
+                            "industry": ind_name_map.get(icode, icode),
+                            "industry_code": icode,
+                            "demand": dp,
+                            "supply": sp,
+                            "gap": gp,
+                            "demand_count": int(round(dp * d_denom / 100)) if dp and d_denom else 0,
+                            "supply_count": int(round(sp * s_denom / 100)) if sp is not None and s_denom else None,
+                            "supply_denom": s_denom,
+                            "demand_denom": d_denom,
+                        })
+                    if merged_python_entry and (not skill_type or skill_type in ("ALL", "HARD")):
+                        skills_list.append(dict(merged_python_entry))
+
+                if not skill_type or skill_type in ("ALL", "SOFT"):
+                    soft_rows = conn.execute(text("""
+                        SELECT skill_name, skill_type, demand_pct, supply_pct, gap_pct, rank_num
+                        FROM historical_skill_analytics
+                        WHERE reporting_year = :year AND reporting_quarter = :quarter
+                          AND location_id = :loc AND industry_code = 'ALL' AND skill_type = 'SOFT'
+                    """), {"year": year, "quarter": quarter, "loc": loc_key}).mappings().all()
+                    for r in soft_rows:
+                        sname = str(r["skill_name"])
+                        dp = float(r["demand_pct"]) if r["demand_pct"] is not None else None
+                        sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
+                        gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 2) if (dp is not None and sp is not None) else None)
+                        skills_list.append({
+                            "skill_id": int(r["rank_num"]),
+                            "skill": sname,
+                            "skill_name": sname,
+                            "type": "SOFT",
+                            "skill_type": "SOFT",
+                            "type_vi": tvi_map["SOFT"],
+                            "industry": ind_name_map["ALL"],
+                            "industry_code": "ALL",
+                            "demand": dp,
+                            "supply": sp,
+                            "gap": gp,
+                            "demand_count": int(round(dp * total_jobs / 100)) if dp and total_jobs else 0,
+                            "supply_count": int(round(sp * total_cvs / 100)) if sp is not None and total_cvs else None,
+                            "supply_denom": total_cvs,
+                            "demand_denom": total_jobs,
+                        })
+
+            skills_list.sort(
+                key=lambda x: (
+                    x["gap"] if x["gap"] is not None else -9999.0,
+                    x["demand"] if x["demand"] is not None else -9999.0,
+                ),
+                reverse=True,
+            )
+            for idx, item in enumerate(skills_list, start=1):
+                item["skill_id"] = idx
 
             top_shortage_skills = skills_list[:5]
             all_skills = skills_list[:100]
+            if total_jobs > 0 and total_cvs > 0 and top_shortage_skills:
+                valid_gaps = [s["gap"] for s in top_shortage_skills if s["gap"] is not None]
+                if valid_gaps:
+                    avg_gap = round(sum(valid_gaps) / len(valid_gaps), 1)
 
-            # 4. Soft Skills
+            # 4. Soft Skills (filter by industry_code so ALL and per-industry never duplicate)
             soft_db_rows = conn.execute(text(
-                "SELECT skill_name, skill_type, demand_pct, supply_pct, gap_pct, rank_num "
+                "SELECT industry_code, skill_name, skill_type, demand_pct, supply_pct, gap_pct, rank_num "
                 "FROM historical_skill_analytics "
                 "WHERE reporting_year = :year AND reporting_quarter = :quarter AND location_id = :loc AND is_soft_skill = 1 "
-                "ORDER BY rank_num ASC"
+                "ORDER BY demand_pct DESC, rank_num ASC"
             ), {"year": year, "quarter": quarter, "loc": loc_key}).mappings().all()
 
-            overall_soft_skills = []
-            for r in soft_db_rows:
-                dp = float(r["demand_pct"]) if r["demand_pct"] is not None else 0.0
-                sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
-                gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 1) if (dp is not None and sp is not None) else None)
-                st_code = str(r["skill_type"])
-                overall_soft_skills.append({
-                    "skill": str(r["skill_name"]),
-                    "skill_name": str(r["skill_name"]),
-                    "type": st_code,
-                    "type_vi": tvi_map.get(st_code, st_code),
-                    "industry": "Liên ngành (Toàn thị trường)",
-                    "shortIndustry": "Liên ngành",
-                    "demand": dp,
-                    "supply": sp,
-                    "gap": gp,
-                    "demand_count": int(round(dp * total_jobs / 100)) if dp and total_jobs else 0,
-                    "supply_count": int(round(sp * total_cvs / 100)) if sp and total_cvs else None,
-                    "demand_denom": total_jobs,
-                    "supply_denom": total_cvs,
-                })
-
-            soft_skills_by_industry: Dict[str, List[Dict[str, Any]]] = {
-                "all": overall_soft_skills,
-                "IT": overall_soft_skills[:8],
-                "tourism": overall_soft_skills[:8],
-                "logistics": overall_soft_skills[:8],
-                "economics": overall_soft_skills[:8]
-            }
-
-            # 5. Industries Detail (Technical skills for 4 industries)
             ind_code_to_key = {"IT": "IT", "TOURISM": "tourism", "LOGISTICS": "logistics", "ACCOUNTING": "economics"}
             ind_labels_map = {
                 "IT": "IT & Công nghệ",
@@ -580,6 +750,60 @@ class CrawlerDataSource:
                 "logistics": "Logistics & Chuỗi cung ứng",
                 "economics": "Kế toán & Tài chính"
             }
+
+            overall_soft_skills = []
+            soft_skills_by_industry: Dict[str, List[Dict[str, Any]]] = {
+                "all": [],
+                "IT": [],
+                "tourism": [],
+                "logistics": [],
+                "economics": []
+            }
+            seen_soft_by_scope: Dict[str, set] = {"all": set(), "IT": set(), "tourism": set(), "logistics": set(), "economics": set()}
+
+            for r in soft_db_rows:
+                db_ind = str(r["industry_code"] or "ALL").upper()
+                scope_key = "all" if db_ind == "ALL" else ind_code_to_key.get(db_ind)
+                if not scope_key:
+                    continue
+                sname = str(r["skill_name"])
+                if sname.lower() in seen_soft_by_scope[scope_key]:
+                    continue
+                seen_soft_by_scope[scope_key].add(sname.lower())
+
+                dp = float(r["demand_pct"]) if r["demand_pct"] is not None else 0.0
+                sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
+                gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 1) if (dp is not None and sp is not None) else None)
+                st_code = str(r["skill_type"])
+
+                scope_jobs = total_jobs if scope_key == "all" else int(ind_jobs_map.get(db_ind, 0))
+                scope_cvs = total_cvs if scope_key == "all" else int(ind_cvs_map.get(db_ind, 0))
+                ind_label = "Liên ngành (Toàn thị trường)" if scope_key == "all" else ind_labels_map.get(scope_key, scope_key)
+                short_label = "Liên ngành" if scope_key == "all" else ind_labels_map.get(scope_key, scope_key)
+
+                item = {
+                    "skill": sname,
+                    "skill_name": sname,
+                    "skill_type": st_code,
+                    "type": st_code,
+                    "type_vi": tvi_map.get(st_code, st_code),
+                    "industry": ind_label,
+                    "shortIndustry": short_label,
+                    "demand": dp,
+                    "supply": sp,
+                    "gap": gp,
+                    "demand_count": int(round(dp * scope_jobs / 100)) if dp and scope_jobs else 0,
+                    "supply_count": int(round(sp * scope_cvs / 100)) if sp and scope_cvs else None,
+                    "demand_denom": scope_jobs,
+                    "supply_denom": scope_cvs,
+                }
+                if scope_key == "all":
+                    overall_soft_skills.append(item)
+                    soft_skills_by_industry["all"].append(item)
+                else:
+                    soft_skills_by_industry[scope_key].append(item)
+
+            # 5. Industries Detail (Technical skills for 4 industries)
             ind_salary_map = {
                 "IT": "18–45tr",
                 "tourism": "12–25tr",
@@ -598,18 +822,21 @@ class CrawlerDataSource:
                 ), {"year": year, "quarter": quarter, "loc": loc_key, "ind": db_ind_code}).mappings().all()
 
                 ind_jobs = int(ind_jobs_map.get(db_ind_code, 0))
-                ind_cvs = int(round(total_cvs * (ind_jobs / total_jobs))) if (total_jobs > 0 and total_cvs > 0) else 0
+                ind_cvs = int(ind_cvs_map.get(db_ind_code, 0))
 
                 ind_skills_list = []
                 for r in ind_skills_rows:
+                    sname = str(r["skill_name"])
+                    if db_ind_code == "IT" and sname in python_aliases:
+                        continue
                     dp = float(r["demand_pct"]) if r["demand_pct"] is not None else 0.0
                     sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
-                    gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 1) if (dp is not None and sp is not None) else None)
+                    gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 2) if (dp is not None and sp is not None) else None)
                     st_code = str(r["skill_type"])
                     ind_skills_list.append({
                         "skill_id": int(r["rank_num"]),
-                        "skill": str(r["skill_name"]),
-                        "skill_name": str(r["skill_name"]),
+                        "skill": sname,
+                        "skill_name": sname,
                         "skill_type": st_code,
                         "type": st_code,
                         "type_vi": tvi_map.get(st_code, st_code),
@@ -617,10 +844,21 @@ class CrawlerDataSource:
                         "supply": sp,
                         "gap": gp,
                         "demand_count": int(round(dp * ind_jobs / 100)) if dp and ind_jobs else 0,
-                        "supply_count": int(round(sp * ind_cvs / 100)) if sp and ind_cvs else None,
+                        "supply_count": int(round(sp * ind_cvs / 100)) if sp is not None and ind_cvs else None,
                         "demand_denom": ind_jobs,
                         "supply_denom": ind_cvs,
                     })
+                if db_ind_code == "IT" and merged_python_entry:
+                    ind_skills_list.append(dict(merged_python_entry))
+                    ind_skills_list.sort(
+                        key=lambda x: (
+                            x["gap"] if x["gap"] is not None else -9999.0,
+                            x["demand"] if x["demand"] is not None else -9999.0,
+                        ),
+                        reverse=True,
+                    )
+                    for idx, item in enumerate(ind_skills_list, start=1):
+                        item["skill_id"] = idx
 
                 industries_detail[key_name] = {
                     "key": key_name,

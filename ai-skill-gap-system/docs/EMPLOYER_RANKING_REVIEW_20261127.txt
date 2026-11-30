@@ -1,0 +1,180 @@
+SKILLLED LAB — BẢNG XẾP HẠNG NHÀ TUYỂN DỤNG
+Ngày kiểm tra: 27/11/2026. Đã triển khai, có bằng chứng kiểm thử; chờ người dùng nghiệm thu.
+
+1. Schema và nguồn dữ liệu đã kiểm tra bằng SELECT / SHOW COLUMNS
+Database: skill_intelligence, MySQL trên host cục bộ cổng 3306 theo cấu hình crawler hiện có.
+- companies: company_id, company_name. Không có mã số thuế hoặc định danh pháp nhân bổ sung.
+- jobs: job_id, raw_job_id, company_id, posted_by_employer_id, position_id, title,
+  chuc_vu, posted_date, status và các trường JP hiện có.
+- jobs_raw: job_id, company_name, location, batch_id, llm_processed, job_url và các trường nguồn.
+- positions/industries: position_id, position_name, industry_id, industry_code, tên ngành.
+- crawler_batches: batch_code, period_code, status, quality_gate_passed, published_to_dashboard.
+- reporting_datasets: dataset_id, status, is_published, source_type.
+- job_skills/skills/skill_types: dùng đọc kỹ năng explicit trong chi tiết, không JOIN vào phép xếp hạng.
+- historical_jobs_2025: job_id, reporting_year, reporting_quarter, industry_id/code,
+  location_id, title, source_type, quality_status, is_published... KHÔNG có company_id/company_name.
+Đã phân biệt doanh nghiệp trong companies với website thu thập trong jobs_raw.job_url.
+Địa bàn dùng địa điểm được nêu trong jobs_raw.location, cùng cách đọc địa bàn của Analytics;
+không dùng job_locations để thay địa bàn nguồn hoặc tự suy thêm các nơi không được nêu rõ.
+Bằng chứng schema: scratch/employer_schema_audit_20261127.json.
+
+2. Định danh và công thức
+Nhóm theo company_id của quan hệ jobs → companies, đối chiếu tên với jobs_raw khi có.
+Không dùng tên nguồn crawler làm khóa nhóm. Không tự gộp hai company_id vì tên giống nhau.
+Chuẩn hóa Unicode NFC, khoảng trắng và chữ hoa/thường chỉ để phát hiện trùng tên có thể có
+và kiểm tra tên RAW khớp danh mục; không UPDATE hoặc chuẩn hóa dữ liệu lưu trong MySQL.
+Nếu một job_id mâu thuẫn nhiều company_id, thiếu ID/tên, tên placeholder, tên nguồn nền tảng
+hoặc tên RAW mâu thuẫn danh mục thì không đưa JD đó vào xếp hạng doanh nghiệp.
+Danh sách tên nền tảng so khớp chính xác; không loại mọi doanh nghiệp có chứa chữ TopCV.
+Ví dụ doanh nghiệp mang tên pháp nhân TopCV vẫn không tự động bị loại chỉ vì có từ TopCV.
+
+Số tin = COUNT(DISTINCT jobs.job_id), thực thi bằng tập job_id phân biệt.
+Không JOIN kỹ năng khi đếm; đã đối chiếu kết quả với SQL COUNT(DISTINCT) độc lập.
+Xếp giảm theo số tin; bằng số tin thì company_id tăng dần. Thứ hạng hiển thị tuần tự 1..10.
+Tỷ trọng = số JD phân biệt của doanh nghiệp / tổng JD hợp lệ thuộc bộ lọc × 100.
+Mẫu số vẫn bao gồm JD không nhận diện được doanh nghiệp; số loại được thông báo rõ.
+Ngành và địa bàn trên từng dòng là các giá trị liên quan của JD trong phạm vi lọc.
+Một JD có thể nêu nhiều địa bàn, nhưng trong cùng phạm vi chỉ được đếm một lần.
+
+3. Gate dữ liệu
+Chỉ lấy jobs.status='active', jobs_raw.llm_processed=1, batch 2026 đúng kỳ,
+crawler_batches.quality_gate_passed=1, published_to_dashboard=1,
+batch.status IN ('VALIDATED','PUBLISHED'), reporting_datasets.is_published=1 và status='PUBLISHED'.
+Năm 2026 dùng tất cả batch Q1..Q4 đủ điều kiện, đếm DISTINCT; không cộng số đã tổng hợp của quý.
+Quý/năm báo cáo theo batch, không suy ra từ ngày làm sạch hoặc tự đổi ngày đăng nguồn.
+Không thay pipeline, không đánh dấu Published hoặc Validation.
+
+Runtime hiện tại:
+- Q2: batch VALIDATED, quality_gate=1, published_to_dashboard=1 → được tính.
+- Q3: batch RAW, quality_gate=0, published_to_dashboard=0 → không tính, dù Dashboard kỹ năng
+  hiện có chế độ xem trước dữ liệu làm sạch. Bảng mới ghi rõ Published-only.
+- Q4: batch REJECTED, quality_gate=0, published_to_dashboard=0 → không tính,
+  dù metadata reporting_datasets của Q4 có is_published=1.
+Do đó xếp hạng năm 2026 hiện dùng 998 JD đã công bố, không phải 2.998 JD gồm cả preview Q3.
+Đây là thực thi điều kiện của chức năng mới; không sửa các số liệu/luồng Analytics cũ.
+
+2025: chỉ kiểm đếm historical_jobs_2025 có is_published=1, quality_status='STANDARDIZED',
+source_type='SYNTHETIC_RECONSTRUCTED_2025' đúng kỳ/ngành/địa bàn. Vì không có định danh doanh nghiệp,
+trả danh sách xếp hạng rỗng và thông báo thiếu dữ liệu. Không JOIN sang jobs theo ID trùng số,
+không lấy tên doanh nghiệp 2026 để gán vào lịch sử và không tạo tên giả.
+Muốn xếp hạng 2025 cần nguồn mapping doanh nghiệp đáng tin cậy; chưa đề xuất ALTER hoặc ghi dữ liệu.
+
+4. Giao diện
+Thêm một card dưới biểu đồ Phân bổ ngành nghề, trước các phần Dashboard còn lại.
+Giữ card/button/font/màu hiện có; không thiết kế lại header/sidebar/phân tích kỹ năng.
+Bảng bảy cột: hạng, doanh nghiệp, số tin, ngành, địa bàn, tỷ trọng, xem chi tiết.
+Popup hiển thị vị trí/chức danh, các tên tin và số JP, kỹ năng explicit và số JP yêu cầu,
+ngành, địa bàn, ngày đăng nếu có. Không có thì hiển thị Chưa có dữ liệu.
+Tái sử dụng toolbar năm/quý/địa bàn hiện có; không thêm select trùng.
+Bốn tab ngành hiện có đồng thời lọc bảng mới; nút Tất cả ngành trên card trả bảng mới về all.
+Nút all không đổi lựa chọn phân tích kỹ năng, quý hoặc địa bàn.
+Bộ lọc loại kỹ năng không làm thay đổi thứ hạng doanh nghiệp, vì thứ hạng đếm JD chứ không đếm skill.
+Request dùng AbortController, sequence và khóa phạm vi để không ghi đè bởi phản hồi cũ hoặc gọi lặp
+cùng phạm vi. Dữ liệu tên/chức danh/skill được escape trước khi chèn vào HTML.
+
+5. File thay đổi trong nhiệm vụ này
+- services/core-api-backend/src/services/employer_rankings.py (mới): repository/logic chỉ đọc.
+- services/core-api-backend/src/routers/dashboard.py: thêm hai GET endpoint, không đổi Analytics cũ.
+- apps/admin-web-dashboard/index.html: card, popup, logic đọc endpoint, hooks đổi ngành/quý/địa bàn.
+- verification/test_employer_rankings.py (mới): 6 kiểm thử công thức/định danh/phạm vi.
+- verification/test_employer_ranking_handlers.cjs (mới): race, chống gọi lặp, escape HTML, giữ bộ lọc.
+- verification/test_dashboard_merge.py: bổ sung kiểm tra thứ tự vị trí card mới.
+- Báo cáo này cùng các file bằng chứng scratch.
+Các thay đổi .env/Analytics/pipeline đã có từ trước nhiệm vụ không được ghi nhận là thay đổi lượt này.
+
+API mới, READ ONLY:
+GET /api/dashboard/employers?period=2026_ALL&location_id=all&industry=all
+GET /api/dashboard/employers/{company_id}?period=2026_ALL&location_id=all&industry=all
+Ngành: all, IT, tourism, logistics, economics (accounting được alias về economics).
+Kỳ: 2025_ALL/Q1..Q4, 2026_ALL/Q1..Q4; sai kỳ/ngành trả 422; công ty ngoài phạm vi trả 404.
+Frontend dùng cùng origin /api/, qua nginx đang có, không thêm URL localhost hardcode.
+
+6. Top 10 năm 2026 — dữ liệu Published thực tế tại thời điểm kiểm tra
+Phạm vi: 998 JD; 810 doanh nghiệp được nhận diện; 1 JD bị loại khỏi xếp hạng vì tên TopCV Search.
+Hạng | Company ID | Doanh nghiệp | Số JD
+1 | 224 | Công ty Cổ phần MISA | 13
+2 | 26 | Công Ty TNHH LG CNS VIỆT NAM | 9
+3 | 303 | Chi nhánh Công ty Cổ phần tầm nhìn Quốc tế Aladdin | 9
+4 | 219 | CÔNG TY TNHH BARTELS | 6
+5 | 263 | CÔNG TY CỔ PHẦN THE SUPRA | 6
+6 | 407 | CÔNG TY TNHH CÔNG NGHỆ PHẦN MỀM NASANI | 6
+7 | 319 | Công ty TNHH Jollibee Việt Nam | 5
+8 | 20 | CÔNG TY CỔ PHẦN HƯƠNG VỊ CHÂU Á | 4
+9 | 136 | CÔNG TY CỔ PHẦN DI CHUYỂN XANH VÀ THÔNG MINH GSM | 4
+10 | 141 | Công ty CP Giải pháp Thanh toán Việt Nam (VNPAY) | 4
+Tỷ trọng MISA: 13/998 = 1,30%. Chi tiết MISA: 13 JD và 9 nhóm vị trí/chức danh.
+Các giá trị này là kết quả truy vấn, không được ghi cứng vào FE.
+
+7. Truy vấn SQL kiểm chứng thứ hạng (chỉ đọc)
+SELECT c.company_id,c.company_name,COUNT(DISTINCT j.job_id) AS job_count
+FROM jobs j
+JOIN jobs_raw r ON r.job_id=j.raw_job_id
+JOIN positions p ON p.position_id=j.position_id
+JOIN companies c ON c.company_id=j.company_id
+JOIN crawler_batches cb ON cb.batch_code=r.batch_id
+JOIN reporting_datasets rd ON rd.dataset_id=cb.period_code
+WHERE j.status='active' AND r.llm_processed=1
+  AND cb.period_code LIKE '2026_Q%' AND p.industry_id IN (1,2,3,4)
+  AND cb.quality_gate_passed=1 AND cb.published_to_dashboard=1
+  AND cb.status IN ('VALIDATED','PUBLISHED')
+  AND rd.is_published=1 AND rd.status='PUBLISHED'
+GROUP BY c.company_id,c.company_name
+ORDER BY job_count DESC,c.company_id ASC LIMIT 10;
+Kết quả top 10 SQL khớp toàn bộ cặp company_id/job_count của API.
+Endpoint bổ sung kiểm tra tên nền tảng/placeholder và xung đột danh tính ở bước đọc kết quả.
+Các truy vấn kiểm kê khác lưu trong scratch/employer_data_audit_20261127.json.
+
+8. Kiểm thử đã thực thi
+10/10 unittest đạt: 6 ranking + 4 hồi quy Dashboard gộp.
+Node: test_employer_ranking_handlers.cjs và test_dashboard_merge_handlers.cjs đều đạt.
+- DISTINCT không đếm trùng khi lặp hàng/quan hệ.
+- Tên chuẩn hóa giống nhau dưới ID khác không bị tự gộp.
+- Loại thiếu ID/tên, nguồn nền tảng, tên RAW mâu thuẫn; giữ đúng mẫu số.
+- Tie-break company_id ổn định, tối đa 10 dòng.
+- Filter sai trả 422, detail MISA ở Q3 chưa Published trả 404.
+- Phản hồi cũ không ghi đè phạm vi cuối; không lặp request cùng phạm vi; escape HTML.
+- Không mất bộ lọc hoặc component Dashboard, không trùng DOM ID.
+
+SQL đối chiếu ngành (JD Published): IT 233; tourism 238; logistics 277; economics 250.
+SQL đối chiếu địa bàn: Hà Nội 477 JD/390 doanh nghiệp; HCM 422/367; Cần Thơ 3/2.
+Tổng tin địa bàn có thể chồng lặp do JD nêu nhiều địa điểm; không cộng để thay mẫu số toàn quốc.
+2025_ALL: 3.000 JD thiếu định danh; Q1/2025: 690 JD thiếu định danh. Không có dòng xếp hạng giả.
+2026 Q3/Q4: 0 JD đủ điều kiện xếp hạng, giữ dữ liệu RAW/REJECTED nguyên trạng trong database.
+
+Browser thực tế:
+- Bảng nằm dưới pie; mở chi tiết MISA, tên/vị trí/kỹ năng/ngày được tải thành công.
+- Chọn Logistics: 277 JD, THE SUPRA đứng đầu 6 tin. Nút all trở về 998 JD/810 doanh nghiệp.
+- Chọn HCM ra 422 JD/367 doanh nghiệp; Cần Thơ ra 3 JD/2 doanh nghiệp.
+- Q3/Q4 hiện thông báo chưa có doanh nghiệp đủ điều kiện Published.
+- 2025 hiện thông báo synthetic/tái dựng thiếu Company ID/tên, không hiển thị dữ liệu 2026 thay thế.
+- Không có lỗi console mức error của chức năng mới. Cảnh báo Failed to fetch của API khóa học
+  đã tồn tại từ trước vẫn còn; không sửa hoặc xác nhận API khóa học trong nhiệm vụ này.
+Responsive 1440x1000, 768x1024, 390x844: scrollWidth=clientWidth; bảng cuộn bên trong ở màn hình nhỏ,
+không tràn ngang toàn trang, card nằm sau pie. Đã reset viewport sau kiểm thử.
+
+9. Bằng chứng
+scratch/employer_schema_audit_20261127.json
+scratch/employer_data_audit_20261127.json
+scratch/employer_runtime_checks_20261127.json
+scratch/employer_sql_verification_20261127.json
+scratch/employer_responsive_20261127.json
+Ảnh: scratch/employer_ranking_desktop_20261127.jpg
+Ảnh: scratch/employer_ranking_mobile_20261127.jpg
+Ảnh: scratch/employer_detail_misa_20261127.jpg
+
+10. Thiếu dữ liệu và trạng thái bàn giao
+DONE: kiểm kê schema, thực thi kiểm thử và lưu bằng chứng đã liệt kê.
+IN PROGRESS: nghiệm thu chức năng mới — code đã triển khai, chờ người dùng xác nhận giao diện/hành vi.
+BLOCKED: xếp hạng năm 2025 không thể có doanh nghiệp thật vì bảng lịch sử thiếu định danh/tên.
+PENDING APPROVAL: không có SQL/schema mới cần phê duyệt trong chức năng này; không đề nghị tạo doanh nghiệp giả.
+TODO, TIẾP TỤC GIỮ: xuất TOÀN BỘ kỹ năng NĂM 2026 ra Excel chưa được người dùng xác nhận hoàn thành.
+Không nhầm việc tải CSV theo ngành/kỹ năng trước đây với xuất đầy đủ năm 2026 ra Excel.
+Các phần việc bàn giao Dashboard trước còn chờ xác nhận được giữ nguyên; không tự tuyên bố toàn hệ thống DONE.
+
+11. Bảo toàn
+Không sửa MySQL Production; mọi kiểm kê dùng SELECT/SHOW và READ ONLY transaction.
+Hai endpoint mới chỉ SELECT. Không INSERT/UPDATE/DELETE/DDL; không tạo bảng/cột/database.
+Không chạy crawler/cleaning/enrichment, không đổi batch/quý/Validation/Published hoặc pipeline.
+Đã xác minh APP_STARTUP_DB_WRITES=false trước khi backend reload.
+Không reset Docker volumes; không commit/push/PR/merge. Không tạo index.html mới hoặc dữ liệu vận hành giả.
+Không sửa công thức Demand/Supply/Gap, taxonomy, dữ liệu lịch sử, module Xu hướng hay chức năng xuất kỹ năng.

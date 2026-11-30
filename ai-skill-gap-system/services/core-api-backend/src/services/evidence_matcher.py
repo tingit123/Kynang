@@ -95,13 +95,13 @@ def keyword_rows(cv, requirements):
     return validate_rows(cv, requirements, rows)
 
 
-def call_llm(provider, prompt):
+def call_llm(provider, prompt, model=None, timeout=25.0):
     key = os.getenv("GEMINI_API_KEY" if provider == "gemini" else "GROQ_API_KEY", "").strip()
     if not key:
         raise ValueError("MISSING_API_KEY")
-    with httpx.Client(timeout=25.0) as client:
+    with httpx.Client(timeout=timeout) as client:
         if provider == "gemini":
-            model = os.getenv("EVIDENCE_GEMINI_MODEL", "gemini-2.5-flash")
+            model = model or os.getenv("EVIDENCE_GEMINI_MODEL", "gemini-2.5-flash")
             response = client.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                 headers={"x-goog-api-key": key},
@@ -110,17 +110,26 @@ def call_llm(provider, prompt):
             response.raise_for_status()
             raw = response.json()["candidates"][0]["content"]["parts"][0]["text"]
         else:
+            payload={"model": model or os.getenv("EVIDENCE_GROQ_MODEL", "llama-3.3-70b-versatile"),
+                     "temperature": 0, "messages": [{"role": "user", "content": prompt}]}
+            if model:
+                # Chat/CV override only: constrain the transport shape, then validate every quote.
+                payload['response_format']={"type":"json_object"}
+                payload['max_completion_tokens']=2048
+                payload['messages'][0]['content']=prompt+'\nBọc mảng kết quả trong JSON object {"rows": [...]}. Không thêm văn bản ngoài JSON.'
+                if model.startswith('openai/gpt-oss'):
+                    payload['reasoning_effort']='low'
             response = client.post("https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {key}"},
-                json={"model": os.getenv("EVIDENCE_GROQ_MODEL", "llama-3.3-70b-versatile"),
-                      "temperature": 0, "messages": [{"role": "user", "content": prompt}]})
+                json=payload)
             response.raise_for_status()
             raw = response.json()["choices"][0]["message"]["content"]
     raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip())
-    return json.loads(raw)
+    parsed=json.loads(raw)
+    return parsed.get('rows') if model and provider=='groq' and isinstance(parsed,dict) else parsed
 
 
-def analyse(cv, requirements, mode=None):
+def analyse(cv, requirements, mode=None, models=None, timeout=25.0):
     mode = (mode or os.getenv("EVIDENCE_PROVIDER", "auto")).strip().lower()
     provider = mode if mode in {"gemini", "groq", "keyword"} else "keyword"
     if len("".join((cv or "").split())) < 40:
@@ -145,7 +154,8 @@ def analyse(cv, requirements, mode=None):
             continue
         attempted_llm = True
         try:
-            rows = validate_rows(cv, requirements, call_llm(candidate, prompt))
+            response = call_llm(candidate, prompt, model=models.get(candidate), timeout=timeout) if models else call_llm(candidate, prompt)
+            rows = validate_rows(cv, requirements, response)
             return {"provider": candidate, "status": "done", "error_code": None, "rows": rows}
         except Exception:
             continue  # Do not log exceptions containing CV data or credentials.

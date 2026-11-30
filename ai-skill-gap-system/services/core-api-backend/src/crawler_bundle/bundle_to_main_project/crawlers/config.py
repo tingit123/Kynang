@@ -19,7 +19,7 @@ import os
 MYSQL_CONFIG = {
     "host": os.getenv("CRAWLER_DB_HOST") or os.getenv("MYSQL_HOST") or "127.0.0.1",
     "user": os.getenv("CRAWLER_DB_USER") or os.getenv("MYSQL_USER") or "root",
-    "password": os.getenv("CRAWLER_DB_PASSWORD") or os.getenv("MYSQL_PASSWORD") or "Xloc3805no!",
+    "password": os.getenv("CRAWLER_DB_PASSWORD") or os.getenv("MYSQL_PASSWORD") or "",
     "database": os.getenv("CRAWLER_DB_NAME") or os.getenv("MYSQL_DATABASE") or "skill_intelligence",
     "port": int(os.getenv("CRAWLER_DB_PORT") or os.getenv("MYSQL_PORT") or 3306),
     "charset": "utf8mb4",
