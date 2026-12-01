@@ -17,9 +17,9 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="/src/candidate-applications.js?v=20261130-v1"></script>
   <script src="/src/recruitment-statuses.js?v=20261130-v1"></script>
-  <script src="/src/worker-notifications.js?v=20261130-v1"></script>
+  <script src="/src/worker-notifications.js?v=20261201-v5"></script>
   <script src="/src/skill-options.js?v=20261130-v1"></script>
-  <script src="/src/employer-quick-hire.js?v=20261130-v1"></script>
+  <script src="/src/employer-quick-hire.js?v=20261201-v7"></script>
   <script src="/src/employer-pipeline.js?v=20261130-v1"></script>
   <script src="/src/employer-evidence.js?v=20261130-v1"></script>
   <script src="/src/ai-chat-prompts.js?v=20261129-v1" defer></script>
@@ -24346,6 +24346,7 @@ Hệ thống sẽ tự động gửi tóm tắt bài giảng & link thực hành
       try {
         const res = await fetch(`${API_BASE}/api/auth/login`, {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(target)
         });
@@ -24360,6 +24361,8 @@ Hệ thống sẽ tự động gửi tóm tắt bài giảng & link thực hành
             localStorage.setItem('current_user', JSON.stringify(currentUser));
           }
         } else {
+          localStorage.removeItem('access_token');
+          localStorage.removeItem('token');
           currentUser = profiles[role] || profiles.admin;
           localStorage.setItem('current_user', JSON.stringify(currentUser));
         }

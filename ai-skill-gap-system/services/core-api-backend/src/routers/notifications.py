@@ -1,7 +1,8 @@
 import json
 from datetime import datetime, timedelta, timezone
 from typing import Literal
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from urllib.parse import quote
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, File, Form, Response
 from jose import jwt, JWTError
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from sqlalchemy.exc import IntegrityError
@@ -11,11 +12,12 @@ from src.database import get_db
 from src.core.security import get_current_user, require_role, SECRET_KEY, ALGORITHM
 from src.models.user import User
 from src.models.job import JobApplication
-from src.models.notification import NotificationBatch, NotificationRecipient, UserNotification, NotificationTemplate
+from src.models.notification import NotificationBatch, NotificationRecipient, UserNotification, NotificationTemplate, NotificationAttachment
 from src.routers.quick_hire import owned_job, saved_profile, profile_data, all_results
 from src.services.filter_counts import ContactFilter, select_results
 from src.services.evidence_matcher import digest
 from src.services import notification_delivery as delivery
+from src.services import template_converter as tpl_conv
 
 router = APIRouter()
 allowed_user = require_role(["employer", "admin"])
@@ -74,6 +76,18 @@ def save_template(payload: TemplateRequest, db: Session = Depends(get_db), user:
     return template_data(row)
 
 
+@router.delete("/notification-templates/{template_id}")
+def delete_template(template_id: int, db: Session = Depends(get_db), user: User = Depends(allowed_user)):
+    row = db.get(NotificationTemplate, template_id)
+    if not row:
+        raise HTTPException(404, "Không tìm thấy mẫu thông báo")
+    if user.role != "admin" and row.owner_id != user.id:
+        raise HTTPException(403, "Bạn không có quyền xóa mẫu thông báo này")
+    db.delete(row)
+    db.commit()
+    return {"deleted_id": template_id, "message": "Đã xóa mẫu thông báo"}
+
+
 class Filters(BaseModel):
     xs: list[StrictInt] = Field(default_factory=list, max_length=31)
     min_x: int | None = Field(default=None, ge=0)
@@ -103,6 +117,10 @@ class PreviewRequest(BaseModel):
     fields: MessageFields = Field(default_factory=MessageFields)
     title_template: str | None = Field(default=None, max_length=300)
     body_template: str | None = Field(default=None, max_length=6000)
+    include_company_logo: bool = False
+    logo_attachment_id: StrictInt | None = None
+    logo_url: str | None = Field(default=None, max_length=500)
+    attachment_id: StrictInt | None = None
 
 
 class BatchRequest(PreviewRequest):
@@ -115,24 +133,54 @@ class RetryRequest(BaseModel):
     include_unknown: bool = False
 
 
+ALLOWED_LOGO_EXTS = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "svg": "image/svg+xml"}
+ALLOWED_FILE_EXTS = {
+    "pdf": "application/pdf",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "doc": "application/msword",
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+    "txt": "text/plain; charset=utf-8",
+}
+
+
+def serialize_attachment(att):
+    if not att:
+        return None
+    return {"id": att.id, "kind": att.kind, "filename": att.filename, "content_type": att.content_type,
+            "size_bytes": att.size_bytes, "url": f"/notification-attachments/{att.id}/file"}
+
+
 def content_data(payload):
     return {key: getattr(payload, key) if key != "fields" else payload.fields.model_dump()
-            for key in ("action_type", "channels", "fields", "title_template", "body_template", "direct_application")}
+            for key in ("action_type", "channels", "fields", "title_template", "body_template", "direct_application",
+                        "include_company_logo", "logo_attachment_id", "logo_url", "attachment_id")}
 
 
 def render_message(job, row, payload):
     import re
-    if payload.action_type == "invite" and not all(value.strip() for value in payload.fields.model_dump().values()):
-        raise HTTPException(422, "Mời phỏng vấn cần thời gian, địa điểm/đường dẫn và liên hệ phản hồi")
+    has_file = payload.attachment_id is not None
+    if payload.action_type == "invite" and not has_file and not all(value.strip() for value in payload.fields.model_dump().values()):
+        raise HTTPException(422, "Mời phỏng vấn cần thời gian, địa điểm/đường dẫn và liên hệ phản hồi (hoặc đính kèm tệp mẫu có sẵn)")
     values = {"candidate_name": row["candidate_name"], "job_title": job.title, "company_name": job.company,
               **payload.fields.model_dump()}
-    if payload.title_template is not None and not payload.title_template.strip(): raise HTTPException(422, "Tiêu đề không được rỗng")
-    if payload.body_template is not None and not payload.body_template.strip(): raise HTTPException(422, "Nội dung không được rỗng")
+    if payload.title_template is not None and not payload.title_template.strip():
+        raise HTTPException(422, "Tiêu đề không được rỗng")
+    if payload.body_template is not None and not payload.body_template.strip() and not has_file:
+        raise HTTPException(422, "Nội dung không được rỗng")
     title = payload.title_template if payload.title_template is not None else DEFAULT_MESSAGES[payload.action_type]["title_template"]
-    body = payload.body_template if payload.body_template is not None else DEFAULT_MESSAGES[payload.action_type]["body_template"]
+    if has_file and (payload.body_template is None or not payload.body_template.strip()):
+        body = "Chào {{candidate_name}},\n{{company_name}} gửi đính kèm thư thông báo cho vị trí {{job_title}}. Vui lòng mở tệp đính kèm bên dưới để xem chi tiết."
+    else:
+        body = payload.body_template if payload.body_template is not None else DEFAULT_MESSAGES[payload.action_type]["body_template"]
     def replace(match):
-        value = values.get(match.group(1))
+        key = match.group(1)
+        value = values.get(key)
         if not value:
+            if has_file and key in ("interview_time", "interview_location", "reply_contact"):
+                return "(Xem trong tệp đính kèm)"
             raise HTTPException(422, "Còn biến chưa được thay hoặc thiếu thông tin cá nhân hóa")
         return str(value)
     title, body = [re.sub(r"\{\{\s*(\w+)\s*\}\}", replace, text) for text in (title, body)]
@@ -189,7 +237,8 @@ def prepare(db, job, payload, lock=False):
                                       candidate.email if candidate else None, application.candidate_id, active, duplicate]))
         prepared.append({"application_id": application_id, "candidate_name": row["candidate_name"], "is_demo": row["is_demo"],
             "x": row["x"], "y": row["y"], "missing_must": row["missing_must"], "counts": row["counts"],
-            "title": title, "body": body, "address": candidate.email if candidate else None,
+            "title": title, "body": body, "body_html": delivery.render_preview_body_html(body),
+            "address": candidate.email if candidate else None,
             "user_id": candidate.id if active else None, "missing_in_app": not active,
             "missing_email": not delivery.valid_email(candidate.email if candidate else None),
             "already_notified": duplicate, "signature": signature})
@@ -208,6 +257,118 @@ def serialize_batch(db, batch, detailed=True):
     return data
 
 
+def _extract_pdf_text(data: bytes) -> str:
+    import io
+    from pypdf import PdfReader
+    reader = PdfReader(io.BytesIO(data))
+    parts = []
+    for page in reader.pages:
+        t = (page.extract_text() or "").strip()
+        if t:
+            parts.append(t)
+    return "\n\n".join(parts)
+
+
+@router.post("/notification-templates/import-file")
+async def import_template_file(
+    file: UploadFile = File(...),
+    user: User = Depends(allowed_user),
+):
+    """Trích xuất Tiêu đề và Nội dung (ký hiệu đơn giản) từ tệp mẫu có sẵn (.docx, .pdf, .txt)."""
+    raw_name = (file.filename or "mau-thong-bao.txt").strip().replace("\\", "/").split("/")[-1][:240]
+    ext = raw_name.rsplit(".", 1)[-1].lower() if "." in raw_name else ""
+    if ext not in {"docx", "pdf", "txt"}:
+        raise HTTPException(422, "Chỉ hỗ trợ nạp nội dung tự động từ tệp Word (.docx), PDF (.pdf) hoặc văn bản (.txt). Nếu là ảnh/tệp khác, hãy dùng mục Đính kèm tệp.")
+    data = await file.read(5 * 1024 * 1024 + 1)
+    await file.close()
+    if not data:
+        raise HTTPException(422, "Tệp mẫu đang rỗng")
+    if len(data) > 5 * 1024 * 1024:
+        raise HTTPException(422, "Tệp mẫu không được vượt quá 5 MB")
+    try:
+        if ext == "docx":
+            text = tpl_conv.extract_docx_template(data)
+        elif ext == "pdf":
+            text = _extract_pdf_text(data)
+        else:
+            text = tpl_conv.extract_txt_template(data)
+    except Exception as exc:
+        raise HTTPException(422, f"Không đọc được nội dung tệp mẫu: {exc}") from exc
+    if len("".join(text.split())) < 5:
+        raise HTTPException(422, "Không trích xuất được văn bản từ tệp (có thể là PDF dạng ảnh scan). Hãy dùng tệp Word/PDF có chữ hoặc gửi qua mục Đính kèm tệp.")
+    title, body = tpl_conv.split_title_and_body(text, raw_name)
+    return {"filename": raw_name, "title_template": title, "body_template": body, "extracted_chars": len(body)}
+
+
+@router.post("/notification-attachments", status_code=201)
+async def upload_attachment(
+    file: UploadFile = File(...),
+    kind: Literal["logo", "template_file"] = Form("template_file"),
+    db: Session = Depends(get_db),
+    user: User = Depends(allowed_user),
+):
+    """Tải lên logo công ty (PNG/JPG/WEBP/SVG) hoặc tệp mẫu thông báo có sẵn (Word/PDF/PNG/JPG)."""
+    raw_name = (file.filename or "file").strip().replace("\\", "/").split("/")[-1][:240]
+    ext = raw_name.rsplit(".", 1)[-1].lower() if "." in raw_name else ""
+    allowed_map = ALLOWED_LOGO_EXTS if kind == "logo" else ALLOWED_FILE_EXTS
+    if ext not in allowed_map:
+        allowed_str = ", ".join(sorted(allowed_map.keys())).upper()
+        raise HTTPException(422, f"Định dạng không hỗ trợ. Chỉ chấp nhận: {allowed_str}")
+    max_bytes = 2 * 1024 * 1024 if kind == "logo" else 5 * 1024 * 1024
+    data = await file.read(max_bytes + 1)
+    await file.close()
+    if not data:
+        raise HTTPException(422, "Tệp tải lên đang rỗng")
+    if len(data) > max_bytes:
+        raise HTTPException(422, f"Tệp vượt quá giới hạn {'2 MB' if kind == 'logo' else '5 MB'}")
+    att = NotificationAttachment(
+        owner_id=user.id, kind=kind, filename=raw_name,
+        content_type=allowed_map[ext], size_bytes=len(data), file_blob=data,
+    )
+    db.add(att)
+    db.commit()
+    db.refresh(att)
+    return serialize_attachment(att)
+
+
+@router.get("/notification-attachments/{attachment_id}/file")
+def download_attachment(
+    attachment_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Tải hoặc xem tệp logo / mẫu thông báo đã đính kèm (cho nhà tuyển dụng sở hữu hoặc ứng viên nhận thông báo)."""
+    att = db.get(NotificationAttachment, attachment_id)
+    if not att:
+        raise HTTPException(404, "Không tìm thấy tệp đính kèm")
+    allowed_access = (user.role == "admin" or att.owner_id == user.id)
+    if not allowed_access:
+        # Cho phép ứng viên xem nếu có thông báo thuộc batch chứa attachment_id này
+        notifs = (
+            db.query(NotificationBatch.content)
+            .join(NotificationRecipient, NotificationRecipient.batch_id == NotificationBatch.id)
+            .join(UserNotification, UserNotification.recipient_id == NotificationRecipient.id)
+            .filter(UserNotification.user_id == user.id)
+            .all()
+        )
+        for (content,) in notifs:
+            msg = (content or {}).get("message") or {}
+            if msg.get("attachment_id") == attachment_id or msg.get("logo_attachment_id") == attachment_id:
+                allowed_access = True
+                break
+    if not allowed_access:
+        raise HTTPException(403, "Bạn không có quyền truy cập tệp đính kèm này")
+    return Response(
+        content=att.file_blob,
+        media_type=att.content_type or "application/octet-stream",
+        headers={
+            "Content-Disposition": "inline; filename*=UTF-8''" + quote(att.filename or "file", safe=""),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, max-age=300",
+        },
+    )
+
+
 @router.get("/notifications/capabilities")
 def capabilities(user: User = Depends(allowed_user)):
     return {"email_enabled": delivery.smtp_enabled(), "email_error": delivery.smtp_configuration_error(),
@@ -217,6 +378,16 @@ def capabilities(user: User = Depends(allowed_user)):
 @router.post("/jobs/{job_id}/notification-batches/preview")
 def preview(job_id: int, payload: PreviewRequest, db: Session = Depends(get_db), user: User = Depends(allowed_user)):
     job = owned_job(db, job_id, user)
+    logo_att = None
+    file_att = None
+    if payload.logo_attachment_id is not None:
+        logo_att = db.get(NotificationAttachment, payload.logo_attachment_id)
+        if not logo_att or (user.role != "admin" and logo_att.owner_id != user.id):
+            raise HTTPException(404, "Không tìm thấy tệp logo đã tải lên")
+    if payload.attachment_id is not None:
+        file_att = db.get(NotificationAttachment, payload.attachment_id)
+        if not file_att or (user.role != "admin" and file_att.owner_id != user.id):
+            raise HTTPException(404, "Không tìm thấy tệp mẫu đính kèm đã tải lên")
     profile, rows = prepare(db, job, payload)
     content_hash = digest(json.dumps(content_data(payload), sort_keys=True, ensure_ascii=False))
     token = jwt.encode({"purpose": "notification-preview", "sub": str(user.id), "job_id": job.id,
@@ -224,7 +395,10 @@ def preview(job_id: int, payload: PreviewRequest, db: Session = Depends(get_db),
                        "rows": {str(row["application_id"]): row["signature"] for row in rows},
                        "exp": datetime.now(timezone.utc) + timedelta(minutes=10)}, PREVIEW_KEY, algorithm=ALGORITHM)
     return {"profile": profile_data(profile), "applications": rows, "preview_token": token,
-            "simulated": delivery.simulated(), "warnings": {
+            "simulated": delivery.simulated(),
+            "logo": serialize_attachment(logo_att) if payload.include_company_logo and logo_att else ({"url": payload.logo_url} if payload.include_company_logo and payload.logo_url else None),
+            "attachment": serialize_attachment(file_att),
+            "warnings": {
                 "missing_contact": sum((row["missing_in_app"] and "in_app" in payload.channels) or (row["missing_email"] and "email" in payload.channels) for row in rows),
                 "already_notified": sum(row["already_notified"] for row in rows)}}
 
@@ -318,8 +492,40 @@ def retry(batch_id: int, payload: RetryRequest, background: BackgroundTasks, db:
 
 @router.get("/me/notifications")
 def worker_notifications(db: Session = Depends(get_db), user: User = Depends(worker_user)):
-    rows = db.query(UserNotification).filter_by(user_id=user.id).order_by(UserNotification.id.desc()).limit(100).all()
-    return {"notifications": [{key: getattr(row, key) for key in ("id", "title", "body", "created_at", "read_at", "simulated")} for row in rows],
+    rows = (
+        db.query(UserNotification, NotificationBatch.content)
+        .outerjoin(NotificationRecipient, NotificationRecipient.id == UserNotification.recipient_id)
+        .outerjoin(NotificationBatch, NotificationBatch.id == NotificationRecipient.batch_id)
+        .filter(UserNotification.user_id == user.id)
+        .order_by(UserNotification.id.desc())
+        .limit(100)
+        .all()
+    )
+    att_ids = set()
+    for _, content in rows:
+        msg = (content or {}).get("message") or {}
+        if msg.get("logo_attachment_id"):
+            att_ids.add(int(msg["logo_attachment_id"]))
+        if msg.get("attachment_id"):
+            att_ids.add(int(msg["attachment_id"]))
+    att_map = {a.id: serialize_attachment(a) for a in db.query(NotificationAttachment).filter(NotificationAttachment.id.in_(att_ids)).all()} if att_ids else {}
+    items = []
+    for row, content in rows:
+        msg = (content or {}).get("message") or {}
+        logo = None
+        if msg.get("include_company_logo"):
+            if msg.get("logo_attachment_id") and int(msg["logo_attachment_id"]) in att_map:
+                logo = att_map[int(msg["logo_attachment_id"])]
+            elif msg.get("logo_url"):
+                logo = {"url": msg["logo_url"]}
+        attachment = att_map.get(int(msg["attachment_id"])) if msg.get("attachment_id") else None
+        items.append({
+            "id": row.id, "title": row.title, "body": tpl_conv.render_body_plain(row.body),
+            "body_html": delivery.render_preview_body_html(row.body),
+            "created_at": row.created_at, "read_at": row.read_at, "simulated": row.simulated,
+            "logo": logo, "attachment": attachment,
+        })
+    return {"notifications": items,
             "unread_count": db.query(UserNotification).filter_by(user_id=user.id, read_at=None).count()}
 
 

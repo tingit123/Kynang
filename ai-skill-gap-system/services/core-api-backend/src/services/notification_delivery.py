@@ -7,13 +7,15 @@ import ssl
 from datetime import datetime
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
+from html import escape as html_escape
 
 from sqlalchemy import update
 from src.database import SessionLocal
 from src.models.job import JobApplication
 from src.models.user import User
 from src.models.quick_hire import ApplicationStatusEvent
-from src.models.notification import NotificationBatch, NotificationRecipient, UserNotification
+from src.models.notification import NotificationBatch, NotificationRecipient, UserNotification, NotificationAttachment
+from src.services import template_converter as tpl_conv
 
 SUCCESS = {"sent", "read"}
 TERMINAL = SUCCESS | {"failed", "unknown", "missing_contact"}
@@ -59,7 +61,79 @@ class DeliveryError(Exception):
         self.status, self.kind, self.retryable = status, kind, retryable
 
 
-def send_email(address, title, body):
+def _split_body_and_signature(body: str):
+    lines = (body or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    closing_re = re.compile(r"^(?:\*\*)?(trân trọng|thân mến|kính thư|best regards|regards|sincerely|kind regards|--)\b", re.IGNORECASE)
+    split_idx = -1
+    for i in range(max(0, len(lines) - 10), len(lines)):
+        if closing_re.match(lines[i].strip()):
+            split_idx = i
+            break
+    if split_idx < 0:
+        return "\n".join(lines), []
+    main = "\n".join(lines[:split_idx]).rstrip("\n")
+    sig = []
+    for ln in (l.strip() for l in lines[split_idx:] if l.strip()):
+        plain_ln = tpl_conv.render_body_plain(ln)
+        if sig and tpl_conv.render_body_plain(sig[-1]).casefold() == plain_ln.casefold():
+            continue
+        if sig and closing_re.match(sig[0]) and plain_ln.casefold() in tpl_conv.render_body_plain(sig[0]).casefold() and len(plain_ln) > 2:
+            continue
+        sig.append(ln)
+    return main, sig
+
+
+def render_preview_body_html(body: str) -> str:
+    """Shared HTML body (main + separated signature) rendered from single-source body_template."""
+    main_text, sig_lines = _split_body_and_signature(body)
+    body_html = tpl_conv.render_body_html(main_text if main_text.strip() else body)
+    if not sig_lines:
+        return body_html
+    sig_html = tpl_conv.render_body_html("\n".join(sig_lines))
+    return f"{body_html}<div style='margin-top:18px;padding-top:14px;border-top:1px solid #E5E7EB'>{sig_html}</div>"
+
+
+def _build_gmail_html(title, body, *, sender_name="", sender_email="", recipient_email="", logo_src=None, attachment_name=None):
+    content_html = render_preview_body_html(body)
+    display_sender = sender_name or (sender_email.split("@")[0] if sender_email else "Nhà tuyển dụng")
+    parts = [p for p in display_sender.split() if p]
+    init = (parts[0][0] + parts[-1][0] if len(parts) >= 2 else (parts[0][:2] if parts else "HR")).upper()
+    avatar_html = (
+        f"<img src='{logo_src}' alt='Logo' style='max-height:40px;max-width:120px;object-fit:contain;border-radius:8px;border:1px solid #E5E7EB;padding:2px;background:#FFFFFF;display:block'>"
+        if logo_src else
+        f"<div style='width:40px;height:40px;border-radius:50%;background:#4285F4;color:#FFFFFF;font-weight:700;font-size:14px;line-height:40px;text-align:center'>{html_escape(init)}</div>"
+    )
+    att_html = ""
+    if attachment_name:
+        ext = (attachment_name.rsplit(".", 1)[-1].upper() if "." in attachment_name else "FILE")[:4]
+        bg, fg = ("#FEE2E2", "#DC2626") if ext == "PDF" else (("#DBEAFE", "#1D4ED8") if ext in ("DOC", "DOCX") else ("#F1F5F9", "#475569"))
+        att_html = (
+            "<div style='padding:14px 22px;background:#F8FAFC;border-top:1px solid #E5E7EB'>"
+            "<div style='font-size:12px;font-weight:700;color:#6B7280;margin-bottom:8px'>Tệp đính kèm</div>"
+            f"<div style='display:inline-block;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:10px;padding:8px 12px;font-size:13px;color:#202124'>"
+            f"<span style='display:inline-block;padding:2px 6px;border-radius:6px;background:{bg};color:{fg};font-size:11px;font-weight:800;margin-right:8px'>{html_escape(ext)}</span>"
+            f"<strong>{html_escape(attachment_name)}</strong></div></div>"
+        )
+    sender_email_html = (
+        f" <span style='color:#6B7280;font-size:13px'>&lt;{html_escape(sender_email)}&gt;</span>"
+        if sender_email else ""
+    )
+    return (
+        "<!doctype html><html><body style='margin:0;padding:16px;background:#F8FAFC;font-family:Arial,Helvetica,sans-serif;color:#202124'>"
+        "<div style='max-width:640px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden'>"
+        f"<div style='padding:18px 22px 14px;border-bottom:1px solid #E5E7EB;background:#F8FAFC'><div style='font-size:18px;font-weight:700;color:#202124;line-height:1.35'>{html_escape(title)}</div></div>"
+        "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' style='border-bottom:1px solid #F1F5F9'><tr>"
+        f"<td style='padding:14px 12px 14px 22px;width:44px;vertical-align:middle'>{avatar_html}</td>"
+        f"<td style='padding:14px 22px 14px 4px;vertical-align:middle'><div style='font-size:14px;color:#202124'><strong>{html_escape(display_sender)}</strong>{sender_email_html}</div>"
+        f"<div style='font-size:12.5px;color:#6B7280;margin-top:2px'>Đến: {html_escape(recipient_email)}</div></td>"
+        "</tr></table>"
+        f"<div style='padding:20px 22px;font-size:14px'>{content_html}</div>"
+        f"{att_html}"
+        "</div></body></html>"
+    )
+
+
+def send_email(address, title, body, *, logo_attachment=None, logo_url=None, file_attachment=None, sender_name=""):
     if not smtp_enabled():
         raise DeliveryError(smtp_configuration_error(), kind="configuration", retryable=False)
     if not valid_email(address) or "\r" in title or "\n" in title:
@@ -71,7 +145,26 @@ def send_email(address, title, body):
         message["Subject"] = title
         message["Date"] = formatdate(localtime=False, usegmt=True)
         message["Message-ID"] = make_msgid(domain=os.environ["SMTP_FROM"].split("@")[-1])
-        message.set_content(body)
+        message.set_content(tpl_conv.render_body_plain(body))
+        logo_cid = make_msgid(domain=os.environ["SMTP_FROM"].split("@")[-1]) if logo_attachment else None
+        logo_src = f"cid:{logo_cid[1:-1]}" if logo_cid else (html_escape(str(logo_url)) if logo_url else None)
+        html_doc = _build_gmail_html(
+            title, body,
+            sender_name=sender_name,
+            sender_email=os.environ.get("SMTP_FROM", ""),
+            recipient_email=address,
+            logo_src=logo_src,
+            attachment_name=file_attachment[0] if file_attachment else None,
+        )
+        message.add_alternative(html_doc, subtype="html")
+        if logo_attachment and logo_cid:
+            _, logo_mime, logo_bytes = logo_attachment
+            maintype, _, subtype = (logo_mime or "image/png").partition("/")
+            message.get_payload()[-1].add_related(logo_bytes, maintype=maintype or "image", subtype=subtype or "png", cid=logo_cid)
+        if file_attachment:
+            att_name, att_mime, att_bytes = file_attachment
+            maintype, _, subtype = (att_mime or "application/octet-stream").partition("/")
+            message.add_attachment(att_bytes, maintype=maintype or "application", subtype=subtype or "octet-stream", filename=att_name)
     except ValueError:
         raise DeliveryError("Thông tin tiêu đề hoặc người gửi không hợp lệ", kind="configuration", retryable=False)
     attempted = False
@@ -164,7 +257,21 @@ def process_batch(batch_id):
                     if not db.query(UserNotification).filter_by(recipient_id=row.id).first():
                         db.add(UserNotification(user_id=user.id, recipient_id=row.id, title=row.title, body=row.body, simulated=batch.simulated))
                 else:
-                    send_email(row.address, row.title, row.body)
+                    msg_meta = (batch.content or {}).get("message") or {}
+                    logo_att = None
+                    file_att = None
+                    logo_url = msg_meta.get("logo_url") if msg_meta.get("include_company_logo") else None
+                    if msg_meta.get("include_company_logo") and msg_meta.get("logo_attachment_id"):
+                        la = db.get(NotificationAttachment, int(msg_meta["logo_attachment_id"]))
+                        if la:
+                            logo_att = (la.filename, la.content_type, la.file_blob)
+                    if msg_meta.get("attachment_id"):
+                        fa = db.get(NotificationAttachment, int(msg_meta["attachment_id"]))
+                        if fa:
+                            file_att = (fa.filename, fa.content_type, fa.file_blob)
+                    actor = db.get(User, batch.actor_id) if batch.actor_id else None
+                    s_name = (actor.company_name or actor.full_name) if actor else ""
+                    send_email(row.address, row.title, row.body, logo_attachment=logo_att, logo_url=logo_url, file_attachment=file_att, sender_name=s_name)
                 row.status = "sent"
                 row.last_error = None
                 row.error_kind = None

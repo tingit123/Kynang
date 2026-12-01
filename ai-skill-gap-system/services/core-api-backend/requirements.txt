@@ -17,4 +17,5 @@ email-validator>=2.1.0
 pillow>=10.0.0
 pytesseract>=0.3.10
 pypdf>=4.0.0
+nh3>=0.2.18
 

@@ -107,8 +107,8 @@ def get_current_user_optional(
     token: Optional[str] = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> Optional[User]:
-    """Dependency lấy User hiện tại nếu có token hợp lệ trong Cookie hoặc Header."""
-    auth_token = request.cookies.get("access_token") or token
+    """Dependency lấy User hiện tại nếu có token hợp lệ trong Header (ưu tiên) hoặc Cookie."""
+    auth_token = token or request.cookies.get("access_token")
     if not auth_token:
         return None
 
@@ -146,7 +146,7 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    auth_token = request.cookies.get("access_token") or token
+    auth_token = token or request.cookies.get("access_token")
     if not auth_token:
         raise credentials_exception
 
