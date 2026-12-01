@@ -1245,7 +1245,7 @@ def compute_dashboard_locations(db: Session) -> List[Dict[str, Any]]:
     locations = [
         {
             "id": "all",
-            "name": "Toàn quốc / Toàn bộ địa bàn",
+            "name": "Tất cả",
             "job_count": total_jobs,
             "cv_count": total_surveys,
             "has_data": total_jobs > 0 or total_surveys > 0

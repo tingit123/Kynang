@@ -327,20 +327,34 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ theo định dạng sau
 }}
 """
     # ── 1. Thử gọi Google Gemini Cloud API trước ──
-    if GEMINI_API_KEY and len(GEMINI_API_KEY) > 10:
+    gemini_key = os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
+    groq_key = os.getenv("GROQ_API_KEY", GROQ_API_KEY).strip()
+
+    def _parse_llm_json(raw_text: str) -> dict:
+        cleaned = re.sub(r"<think>[\s\S]*?</think>", "", (raw_text or "").strip(), flags=re.IGNORECASE).strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```(?:json)?", "", cleaned)
+            cleaned = re.sub(r"```$", "", cleaned).strip()
+        try:
+            return json.loads(cleaned)
+        except json.JSONDecodeError:
+            start_i = cleaned.find("{")
+            end_i = cleaned.rfind("}")
+            if start_i != -1 and end_i > start_i:
+                return json.loads(cleaned[start_i:end_i + 1])
+            raise
+
+    if gemini_key and len(gemini_key) > 10:
         gemini_models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
         for gm in gemini_models:
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent"
                 payload = {"contents": [{"parts": [{"text": prompt}]}]}
                 with httpx.Client(timeout=15.0) as client:
-                    resp = client.post(url, json=payload, headers={"x-goog-api-key": GEMINI_API_KEY})
+                    resp = client.post(url, json=payload, headers={"x-goog-api-key": gemini_key})
                     if resp.status_code == 200:
                         raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                        if raw.startswith("```"):
-                            raw = re.sub(r"^```(?:json)?", "", raw)
-                            raw = re.sub(r"```$", "", raw).strip()
-                        parsed = json.loads(raw)
+                        parsed = _parse_llm_json(raw)
                         parsed["ai_engine"] = f"Google Gemini AI ({gm} - Cloud API)"
                         logger.info(f"Gemini {gm} analysis completed successfully")
                         return parsed
@@ -349,25 +363,23 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ theo định dạng sau
             except Exception as ge:
                 logger.warning("CV provider/parser error: %s", type(ge).__name__)
 
-    # ── 2. Nếu Gemini hết quota / lỗi billing 403, tự động chuyển sang Groq Cloud AI ──
-    if GROQ_API_KEY and len(GROQ_API_KEY) > 10:
-        groq_models = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]
-        headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
+    # ── 2. Nếu Gemini hết quota / lỗi billing / quá tải, tự động chuyển sang Groq Cloud AI ──
+    if groq_key and len(groq_key) > 10:
+        groq_models = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+        headers = {"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"}
         for qm in groq_models:
             try:
                 payload = {
                     "model": qm,
                     "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.2
+                    "temperature": 0.2,
+                    "response_format": {"type": "json_object"}
                 }
                 with httpx.Client(timeout=20.0) as client:
                     resp = client.post("https://api.groq.com/openai/v1/chat/completions", json=payload, headers=headers)
                     if resp.status_code == 200:
                         raw = resp.json()["choices"][0]["message"]["content"].strip()
-                        if raw.startswith("```"):
-                            raw = re.sub(r"^```(?:json)?", "", raw)
-                            raw = re.sub(r"```$", "", raw).strip()
-                        parsed = json.loads(raw)
+                        parsed = _parse_llm_json(raw)
                         parsed["ai_engine"] = f"Groq Cloud AI ({qm} - Siêu Tốc)"
                         logger.info(f"Groq {qm} analysis completed successfully")
                         return parsed

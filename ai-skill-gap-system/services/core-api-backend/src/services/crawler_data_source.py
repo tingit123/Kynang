@@ -186,7 +186,7 @@ class CrawlerDataSource:
                                      "cv_location_type": "PROPOSED_ESTIMATE"})
 
             loc_list.sort(key=lambda x: (-x["job_count"], x["name"]))
-            locations = [{"id": "all", "name": "Toàn quốc / Toàn bộ địa bàn",
+            locations = [{"id": "all", "name": "Tất cả",
                           "job_count": total_jobs, "cv_count": total_cvs, "has_data": bool(total_jobs or total_cvs),
                           "cv_location_type": "PROPOSED_ESTIMATE"}]
             locations.extend(loc_list)

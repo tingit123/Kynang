@@ -128,8 +128,8 @@ def analyze_text(cv_text,target_role='auto',location='all',period='2026_ALL',all
         from src.services.evidence_matcher import analyse
         llm_attempted=bool(os.getenv('GEMINI_API_KEY') or os.getenv('GROQ_API_KEY'))
         checked=analyse(body,[s['skill_name'] for s in detected.values()],mode='auto',models={
-            'gemini':os.getenv('CHATBOT_GEMINI_MODEL','gemini-2.5-flash'),
-            'groq':os.getenv('CHATBOT_GROQ_MODEL','openai/gpt-oss-120b')},timeout=10.0)
+            'gemini':os.getenv('CHATBOT_GEMINI_MODEL',os.getenv('EVIDENCE_GEMINI_MODEL','gemini-3.8-flash')),
+            'groq':os.getenv('CHATBOT_GROQ_MODEL',os.getenv('EVIDENCE_GROQ_MODEL','qwen/qwen3.8-27b'))},timeout=10.0)
         llm_provider=checked.get('provider');llm_used=llm_provider in ('gemini','groq') and checked.get('status')=='done'
         if llm_used:
             supported={r['requirement_name'] for r in checked['rows'] if r['result']=='supported'}
