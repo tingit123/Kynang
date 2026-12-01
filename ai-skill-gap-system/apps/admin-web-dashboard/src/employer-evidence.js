@@ -7,30 +7,11 @@
   const api = `http://${location.hostname || 'localhost'}:8000/api`;
   let mounted;
   async function request(path, options = {}, kind='json') {
-    let token = localStorage.getItem('access_token') || localStorage.getItem('token');
+    const token = localStorage.getItem('access_token') || localStorage.getItem('token');
     const config = { credentials: 'include', ...options, headers: { ...(options.body instanceof FormData ? {} : {'Content-Type':'application/json'}), ...(token ? {Authorization: `Bearer ${token}`} : {}), ...options.headers } };
     let response = await fetch(api + path, config);
     // A stale cookie must not prevent an otherwise valid existing Bearer session.
     if (response.status === 401 && token) response = await fetch(api + path, {...config, credentials: 'omit'});
-    if (response.status === 401 || response.status === 403) {
-      try {
-        const demoRes = await fetch(api + '/auth/demo/employer', { method: 'POST', credentials: 'include' });
-        if (demoRes.ok) {
-          const demoData = await demoRes.json();
-          if (demoData.access_token) {
-            token = demoData.access_token;
-            localStorage.setItem('access_token', token);
-            localStorage.setItem('token', token);
-            if (demoData.user) {
-              localStorage.setItem('current_user', JSON.stringify(demoData.user));
-              window.currentUser = demoData.user;
-            }
-            config.headers = { ...config.headers, Authorization: `Bearer ${token}` };
-            response = await fetch(api + path, config);
-          }
-        }
-      } catch (_) {}
-    }
     if (!response.ok) {
       let detail; try { detail = (await response.json()).detail; } catch (_) {}
       const error = new Error(typeof detail === 'string' ? detail : 'Không tải được dữ liệu. Thử lại.');
@@ -140,9 +121,10 @@
           #employerPortalLayout:has(:is(#empTabCandidates,#empTabRecruitment)[style*="display: block"]) .emp-sidebar-profile{margin:8px 16px;padding:12px}
           #employerPortalLayout:has(:is(#empTabCandidates,#empTabRecruitment)[style*="display: block"]) .emp-main-content{width:100%;padding:20px 14px}
         }
-      </style><div data-evidence-shell class="ev-shell"><div class="ev-page-title"><div><p class="ev-kicker">Không gian nhà tuyển dụng</p><h1>${s.mode==='quick'?'Tuyển dụng nhanh':'Danh sách ứng viên'}</h1></div><span class="ev-badge">${s.mode==='quick'?'Chọn kỹ năng · Đối chiếu · Liên hệ':'Thông tin · Dẫn chứng · CV gốc'}</span></div><p class="ev-muted">${s.mode==='quick'?'Tìm hồ sơ theo những kỹ năng bạn đang cần.':'Xem hồ sơ, cập nhật trạng thái tuyển dụng và kiểm tra lịch sử thao tác.'}</p>
-      <div class="ev-hotbar"><strong>${s.mode==='quick'?'Tiêu chí tuyển dụng':'Danh sách ứng viên'}</strong><span class="ev-muted">${s.mode==='quick'?'Bộ lọc luôn mở, chỉ chạy khi bạn bấm Lọc.':s.applications.length+' hồ sơ trong tin đã chọn'}</span></div>
+      </style><div data-evidence-shell class="ev-shell"><div class="ev-page-title"><div><p class="ev-kicker">Không gian nhà tuyển dụng</p><h1>${s.mode==='quick'?'Tuyển dụng nhanh':'Danh sách ứng viên'}</h1></div><span class="ev-badge">${s.mode==='quick'?'Chọn kỹ năng · Đối chiếu · Liên hệ':'Thông tin · Dẫn chứng · CV gốc'}</span></div><p class="ev-muted">${s.mode==='quick'?'Tìm hồ sơ theo những kỹ năng bạn đang cần.':'Xem hồ sơ, đối chiếu kỹ năng dẫn chứng và kiểm tra CV gốc.'}</p>
+      <div class="ev-hotbar"><strong>${s.mode==='quick'?'Tiêu chí tuyển dụng':'Hồ sơ đã ứng tuyển'}</strong><span class="ev-muted">${s.mode==='quick'?'Bộ lọc luôn mở, chỉ chạy khi bạn bấm Lọc.':s.loading||s.error||!s.job?'':s.applications.length+' hồ sơ trong tin đã chọn'}</span></div>
       <div class="ev-toolbar"><label for="ev-job">Tin tuyển dụng</label><select id="ev-job" ${s.loading || s.error ? 'disabled' : ''}>${s.jobs.map(j => `<option value="${j.id}" ${String(j.id) === s.job ? 'selected' : ''}>${esc(j.title)}</option>`).join('') || `<option>${s.loading ? 'Đang tải tin tuyển dụng…' : s.error ? 'Chưa tải được danh sách tin' : 'Chưa có tin tuyển dụng'}</option>`}</select>${button('Tải lại', 'reload')}</div>
+      ${s.mode === 'quick' && !candidate ? '<section class="ev-card"><h2>Tìm ứng viên tiềm năng</h2><p>Chưa có nguồn hồ sơ Recruitment được phép tìm theo kỹ năng, chức vụ và kinh nghiệm. Bộ lọc bên dưới áp dụng cho hồ sơ đã nộp vào tin tuyển dụng được chọn.</p></section>' : ''}
       ${s.loading ? '<p role="status">Đang tải dữ liệu…</p>' : ''}
       ${s.error ? `<p role="alert" class="ev-error">Không tải được dữ liệu. Thử lại.</p><p class="ev-muted">${esc(s.error)}</p>` : ''}
       ${s.errorStatus === 401 ? `<div class="ev-warning">Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để xem hồ sơ của bạn. <a class="ev-button" href="http://${location.hostname}:8081/?view=login">Đăng nhập lại</a><p class="ev-muted">Dữ liệu mẫu nằm trong tài khoản evidence.employer@demo.local.</p></div>` : ''}
@@ -322,8 +304,6 @@
   if (window.evidenceMountPending) {
     const tab = typeof window.evidenceMountPending === 'string' ? window.evidenceMountPending : 'candidates';
     window.evidenceMountPending = false;
-    if (typeof window.renderEmployerCandidatesList === 'function') {
-      window.renderEmployerCandidatesList(tab);
-    }
+    if (typeof window.renderEmployerCandidatesList === 'function') window.renderEmployerCandidatesList(tab);
   }
 })();

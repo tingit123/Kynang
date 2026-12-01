@@ -78,6 +78,7 @@ def wait_for_db_and_init(max_retries: int = 15, delay: int = 4):
 
                     # 4. Bổ sung các cột vào course_recommendations
                     ensure_col("course_recommendations", "provider_id", "INT NULL")
+                    ensure_col("course_recommendations", "created_at", "VARCHAR(50) NULL")
                     ensure_col("course_recommendations", "is_deleted", "BOOLEAN DEFAULT FALSE")
                     ensure_col("course_recommendations", "status", "VARCHAR(50) DEFAULT 'pending'")
                     ensure_col("course_recommendations", "click_count", "INT DEFAULT 0")

@@ -34,6 +34,7 @@ services:
       - ./services/core-api-backend/src:/app/src
     environment:
       DB_HOST: mysql-db
+      CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:-}
       APP_STARTUP_DB_WRITES: ${APP_STARTUP_DB_WRITES:-true}
       DB_PORT: 3306
       DB_NAME: ${MYSQL_DATABASE:-skillgap_db}
@@ -80,6 +81,7 @@ services:
     environment:
       API_BASE_URL: http://core-api:8000
       CRAWL_INTERVAL_HOURS: 6
+      CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:-}
 
   # ─── AI NLP Worker ────────────────────────
   ai-nlp-worker:

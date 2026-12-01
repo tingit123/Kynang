@@ -3,6 +3,12 @@
   const api = `http://${location.hostname || 'localhost'}:8000/api`;
   let generation = 0, submitting = false, previewUrl = null;
   const state = {jobs: null, applications: null};
+  function applicationViewer() {
+    const user = typeof currentUser === 'undefined' ? null : currentUser;
+    const role = String(user?.role || '').trim().toLowerCase().replace(/^userrole\./, '');
+    return !user?.is_guest && ['candidate', 'worker', 'admin'].includes(role)
+      && (user.id || user.user_id) ? `${role}:${user.id || user.user_id}` : null;
+  }
   function resetFile() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
@@ -67,6 +73,7 @@
   }
   async function load() {
     const version = ++generation;
+    const viewer = applicationViewer();
     state.applications = null;
     try {
       const jobs = await request('/jobs/?limit=1000');
@@ -75,9 +82,9 @@
       const requested = Number(new URLSearchParams(location.hash.split('?')[1] || '').get('job'));
       if (state.jobs.some(job => job.id === requested)) currentSelectedJobId = requested;
       renderCandidateJobs();
-      if (!isCandidateGuest()) {
+      if (viewer && viewer === applicationViewer()) {
         const applications = await request('/jobs/my-applications');
-        if (version !== generation) return;
+        if (version !== generation || viewer !== applicationViewer()) return;
         state.applications = applications.map(item => ({...item, status:({applied:'Đã ứng tuyển',selected:'Đang xem xét',acknowledged:'Đã xác nhận hồ sơ',invited:'Mời phỏng vấn'})[item.status] || item.status}));
         renderCandidateJobs(); updateAppliedCountBadge(); renderAppliedJobsList();
       }
@@ -98,7 +105,7 @@
     const button = document.getElementById('btnConfirmSubmitApply');
     errorBox.textContent='';
     try {
-      if (isCandidateGuest()) throw Error('Hãy đăng nhập tài khoản người tìm việc.');
+      if (!applicationViewer()) throw Error('Hãy đăng nhập tài khoản người tìm việc.');
       const job = state.jobs?.find(item => item.id === applyingJobId);
       if (!job) throw Error('Đây là tin giao diện mẫu. Hãy chọn tin do nhà tuyển dụng đăng để ứng tuyển.');
       const file = document.getElementById('candApplyFile').files[0];

@@ -1,17 +1,19 @@
 """
 Router: Tin Tuyển Dụng (Job Postings)
 """
+import os
+import secrets
 from typing import Optional, List
 from pydantic import BaseModel
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, UploadFile, File
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, desc
+from sqlalchemy import or_, desc, func
 from datetime import date, datetime
 from src.database import get_db
 from src.models.job import JobPosting, JobApplication
 from src.models.skill import ExtractedSkill
 from src.models.user import User
-from src.core.security import get_current_user_optional, get_current_user, require_role
+from src.core.security import require_role
 
 router = APIRouter()
 
@@ -47,6 +49,7 @@ class JobOut(BaseModel):
     source_platform: Optional[str]
     ai_classified: bool
     skills: List[str] = []
+    applications_count: int = 0
 
     class Config:
         from_attributes = True
@@ -203,32 +206,13 @@ def list_jobs_paged(
 @router.get("/my-jobs", response_model=List[JobOut])
 def get_my_jobs(
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(require_role(["employer", "admin"])),
 ):
-    """Lấy danh sách tin tuyển dụng do chính nhà tuyển dụng tạo hoặc tin tuyển dụng mẫu."""
+    """Lấy danh sách tin tuyển dụng do chính nhà tuyển dụng tạo."""
     query = db.query(JobPosting).filter(JobPosting.is_deleted == False)
-    if current_user and current_user.role == "employer":
-        query = query.filter(
-            or_(
-                JobPosting.employer_id == current_user.id,
-                JobPosting.id == 1020,
-                JobPosting.employer_id.in_([8, 3, 14, 47]),
-            )
-        )
-    elif current_user and current_user.role == "admin":
-        pass
-    else:
-        query = query.filter(
-            or_(
-                JobPosting.id == 1020,
-                JobPosting.employer_id.in_([8, 3, 14, 47]),
-            )
-        )
+    if current_user.role == "employer":
+        query = query.filter(JobPosting.employer_id == current_user.id)
     jobs = query.order_by(desc(JobPosting.id)).all()
-    if not jobs:
-        jobs = db.query(JobPosting).filter(JobPosting.is_deleted == False, JobPosting.id == 1020).all()
-        if not jobs:
-            jobs = db.query(JobPosting).filter(JobPosting.is_deleted == False).limit(10).all()
 
     job_ids = [j.id for j in jobs]
     extracted = (
@@ -240,6 +224,10 @@ def get_my_jobs(
     skills_map = {}
     for es in extracted:
         skills_map.setdefault(es.job_id, []).append(es.skill_name)
+
+    counts = dict(db.query(JobApplication.job_id, func.count(JobApplication.id))
+                  .filter(JobApplication.job_id.in_(job_ids))
+                  .group_by(JobApplication.job_id).all()) if job_ids else {}
 
     results = []
     for j in jobs:
@@ -258,7 +246,8 @@ def get_my_jobs(
             source_url=j.source_url,
             source_platform=j.source_platform,
             ai_classified=bool(j.ai_classified),
-            skills=skills_map.get(j.id, [])
+            skills=skills_map.get(j.id, []),
+            applications_count=counts.get(j.id, 0),
         )
         results.append(out)
     return results
@@ -268,17 +257,38 @@ def get_my_jobs(
 def create_job(
     job: JobCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(require_role(["employer", "admin"])),
 ):
     """
     Thêm tin tuyển dụng mới.
     - Yêu cầu đăng nhập: Role 'employer' hoặc 'admin'.
     - Nếu là 'employer': gán employer_id = current_user.id.
     - Nếu là 'admin': cho phép tạo bình thường (có thể gán employer_id từ payload hoặc current_user.id).
-    - Tự động cho phép bot crawler lưu tin tự động mà không bị chặn.
+    - Không cho phép đăng tin ẩn danh.
     """
-    data = job.model_dump(exclude={"skills"})
-    db_job = JobPosting(**data)
+    owner = current_user.id if current_user.role == "employer" else job.employer_id or current_user.id
+    return persist_job(job, owner, db)
+
+
+@router.post("/crawler-ingest", response_model=JobOut, status_code=201, include_in_schema=False)
+def ingest_crawler_job(
+    job: JobCreate,
+    db: Session = Depends(get_db),
+    crawler_token: Optional[str] = Header(default=None, alias="X-Crawler-Ingest-Token"),
+):
+    expected = os.getenv("CRAWLER_RECRUITMENT_INGEST_TOKEN")
+    if not expected:
+        raise HTTPException(404, "Chưa cấu hình kênh nhập tin crawler")
+    if not crawler_token or not secrets.compare_digest(crawler_token.encode(), expected.encode()):
+        raise HTTPException(401, "Crawler chưa được xác thực")
+    if job.employer_id is not None:
+        raise HTTPException(422, "Tin từ crawler không được gán nhà tuyển dụng")
+    return persist_job(job, None, db)
+
+
+def persist_job(job: JobCreate, employer_id: Optional[int], db: Session) -> JobOut:
+    data = job.model_dump(exclude={"skills", "employer_id"})
+    db_job = JobPosting(**data, employer_id=employer_id)
 
     # Đảm bảo lưu đúng ngày và năm (năm 2026 theo mốc dữ liệu hệ thống)
     if not db_job.posted_date:
@@ -287,25 +297,8 @@ def create_job(
         target_year = 2026 if today.year < 2026 else today.year
         db_job.posted_date = date(target_year, today.month, today.day)
 
-    if current_user:
-        if current_user.role not in ["employer", "admin"]:
-            raise HTTPException(
-                status_code=403,
-                detail="Chỉ Nhà tuyển dụng (employer) hoặc Admin mới có quyền tạo tin tuyển dụng",
-            )
-        if current_user.role == "employer":
-            db_job.employer_id = current_user.id
-        elif current_user.role == "admin":
-            db_job.employer_id = job.employer_id or current_user.id
-    else:
-        # Nếu chưa đăng nhập: cho phép nhà tuyển dụng / doanh nghiệp lưu trực tiếp vào cơ sở dữ liệu
-        db_job.employer_id = job.employer_id or None
-        if not db_job.source_platform or db_job.source_platform.lower() in ["thủ công", "manual"]:
-            db_job.source_platform = "Doanh nghiệp trực tiếp"
-
     db.add(db_job)
-    db.commit()
-    db.refresh(db_job)
+    db.flush()
 
     # Thêm kỹ năng nếu có
     if job.skills:
@@ -316,7 +309,8 @@ def create_job(
                 skill_category=db_job.industry,
                 confidence=0.95
             ))
-        db.commit()
+    db.commit()
+    db.refresh(db_job)
 
     loc = (db_job.location and db_job.location.strip()) or "Cần Thơ"
     return JobOut(
@@ -335,6 +329,28 @@ def create_job(
         ai_classified=bool(db_job.ai_classified),
         skills=job.skills or []
     )
+
+
+@router.put("/{job_id}", response_model=JobOut)
+def update_job(job_id: int, payload: JobCreate, db: Session = Depends(get_db),
+               user: User = Depends(require_role(["employer", "admin"]))):
+    job = db.get(JobPosting, job_id)
+    if not job or job.is_deleted:
+        raise HTTPException(404, "Không tìm thấy tin tuyển dụng")
+    if user.role != "admin" and job.employer_id != user.id:
+        raise HTTPException(403, "Không có quyền sửa tin tuyển dụng")
+    if not payload.title.strip() or not payload.company.strip():
+        raise HTTPException(422, "Thiếu tiêu đề hoặc tên doanh nghiệp")
+    for key, value in payload.model_dump(exclude={"skills", "employer_id"}, exclude_unset=True).items():
+        setattr(job, key, value)
+    if payload.skills is not None and "skills" in payload.model_fields_set:
+        existing_skills = db.query(ExtractedSkill).filter_by(job_id=job_id)
+        if set(payload.skills) != {row.skill_name for row in existing_skills}:
+            existing_skills.delete()
+            for skill in dict.fromkeys(payload.skills):
+                db.add(ExtractedSkill(job_id=job_id, skill_name=skill, skill_category=job.industry, confidence=0.95))
+    db.commit()
+    return get_job(job_id, db)
 
 
 @router.get("/my-applications")
@@ -381,18 +397,15 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
 def delete_job(
     job_id: int,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(require_role(["employer", "admin"])),
 ):
     """Soft delete tin tuyển dụng. Admin có thể xóa mọi tin; Employer chỉ được xóa tin của chính họ."""
     job = db.query(JobPosting).filter(JobPosting.id == job_id, JobPosting.is_deleted == False).first()
     if not job:
         raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng")
 
-    if current_user:
-        if current_user.role == "employer" and job.employer_id != current_user.id:
-            raise HTTPException(status_code=403, detail="Bạn chỉ có thể xóa tin tuyển dụng do chính bạn tạo")
-        elif current_user.role not in ["admin", "employer"]:
-            raise HTTPException(status_code=403, detail="Bạn không có quyền xóa tin tuyển dụng này")
+    if current_user.role == "employer" and job.employer_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Bạn chỉ có thể xóa tin tuyển dụng do chính bạn tạo")
 
     # Soft delete: bảo toàn dữ liệu lịch sử
     job.is_deleted = True
@@ -469,13 +482,13 @@ async def apply_with_cv(job_id: int, file: UploadFile = File(...), db: Session =
 def get_job_applications(
     job_id: int,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(require_role(["employer", "admin"])),
 ):
     """Nhà tuyển dụng xem danh sách ứng viên đã nộp đơn vào tin tuyển dụng của mình."""
     job = db.query(JobPosting).filter(JobPosting.id == job_id).first()
     if not job:
         raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng")
-    if current_user and current_user.role == "employer" and job.employer_id != current_user.id and job.id != 1020 and job.employer_id not in (8, 3, 14, 47):
+    if current_user.role == "employer" and job.employer_id != current_user.id:
         raise HTTPException(status_code=403, detail="Bạn không có quyền xem ứng viên của tin tuyển dụng này")
 
     apps = (
