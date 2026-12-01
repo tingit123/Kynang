@@ -9,10 +9,11 @@ from fastapi import APIRouter, Depends, HTTPException, status, Request, Response
 from sqlalchemy.orm import Session
 
 from src.database import get_db
-from src.models.user import User
+from src.models.user import User, Employer, Worker
 from src.core.security import get_current_user
 from src.schemas.auth import RegisterRequest, LoginRequest, AuthResponse, UserMeResponse
 from src.controllers.auth_controller import AuthController
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger("auth_router")
 router = APIRouter()
@@ -33,7 +34,6 @@ def demo_employer_login(request: Request, response: Response, db: Session = Depe
     user = db.query(User).filter_by(email="evidence.employer@demo.local").first()
     if not user or user.role != "employer" or user.is_deleted or not user.is_active:
         raise HTTPException(409, "Tài khoản employer demo chưa sẵn sàng; hãy chạy seed demo")
-    from src.models.user import Employer
     employer = db.query(Employer).filter_by(user_id=user.id).first()
     if not employer or not employer.is_verified:
         raise HTTPException(403, "Tài khoản employer demo chưa được duyệt")
@@ -46,8 +46,41 @@ def demo_employer_login(request: Request, response: Response, db: Session = Depe
     response.set_cookie("access_token", token, max_age=28800, expires=28800, path="/", httponly=True, samesite="lax", secure=COOKIE_SECURE)
     return AuthResponse(role="employer", display_name=profile.display_name, is_verified=True, access_token=token,
                         user_id=user.id, email=user.email,
+                        company_name=user.company_name,
+                        company_logo_url=user.company_logo_url,
+                        company_description=user.company_description,
                         user={"id": user.id, "user_id": user.id, "email": user.email, "role": "employer",
-                              "full_name": user.full_name, "company_name": user.company_name, "is_verified": True})
+                              "full_name": user.full_name, "company_name": user.company_name,
+                              "company_logo_url": user.company_logo_url,
+                              "company_description": user.company_description, "is_verified": True})
+
+
+class ProfileUpdate(BaseModel):
+    full_name: str = Field(min_length=1, max_length=150)
+    company_name: Optional[str] = Field(default=None, max_length=200)
+    company_logo_url: Optional[str] = Field(default=None, max_length=500)
+    company_description: Optional[str] = Field(default=None, max_length=10000)
+
+
+@router.put("/profile")
+def update_profile(payload: ProfileUpdate, db: Session = Depends(get_db),
+                   user: User = Depends(get_current_user)):
+    if not payload.full_name.strip():
+        raise HTTPException(422, "Vui lòng nhập họ tên")
+    for key, value in payload.model_dump(exclude_unset=True).items():
+        setattr(user, key, value)
+    if user.role == "employer":
+        employer = db.query(Employer).filter_by(user_id=user.id).first()
+        if employer:
+            employer.contact_name = payload.full_name
+    elif user.role in ("worker", "candidate"):
+        worker = db.query(Worker).filter_by(user_id=user.id).first()
+        if worker:
+            worker.full_name = payload.full_name
+    db.commit()
+    return {"full_name": user.full_name, "company_name": user.company_name,
+            "company_logo_url": user.company_logo_url,
+            "company_description": user.company_description}
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)

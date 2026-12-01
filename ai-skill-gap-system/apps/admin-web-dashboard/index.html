@@ -24577,6 +24577,9 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
                 cornerRadius: 10,
                 callbacks: {
                   label: function(context) {
+                    if (context.datasetIndex === 2 && context.raw !== null && Number(context.raw) < 0) {
+                      return `  Thừa (Surplus): ${Math.abs(Number(context.raw))}%`;
+                    }
                     return `  ${context.dataset.label}: ${context.raw}%`;
                   }
                 }
@@ -24624,15 +24627,56 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
             ? `<span style="font-weight:800;color:${s.trend.startsWith('+') ? '#059669' : '#dc2626'};font-size:11.5px">${s.trend.startsWith('+') ? '🔺' : '🔻'} ${s.trend}</span>`
             : '<span style="color:#94a3b8;font-size:11.5px">—</span>';
 
+          const gapNum = (s.gap !== null && s.gap !== undefined && !isNaN(Number(s.gap))) ? Number(s.gap) : null;
+          const absGap = gapNum !== null ? Math.abs(gapNum) : 0;
+          const isSurplus = gapNum !== null && gapNum < 0;
+          const isBalanced = gapNum === 0;
+
           let badgeBg = '#ffe4e6';
           let badgeColor = '#e11d48';
-          if (s.gap < 25) {
+          let barTrackBg = '#ffe4e6';
+          let barFillBg = '#e11d48';
+          let gapLabel = '—';
+
+          if (gapNum === null) {
+            badgeBg = '#f1f5f9';
+            badgeColor = '#64748b';
+            barTrackBg = '#e2e8f0';
+            barFillBg = '#94a3b8';
+            gapLabel = 'Chưa có';
+          } else if (isSurplus) {
             badgeBg = '#dcfce7';
-            badgeColor = '#0f766e';
-          } else if (s.gap < 40) {
-            badgeBg = '#fef3c7';
-            badgeColor = '#b45309';
+            badgeColor = '#047857';
+            barTrackBg = '#dcfce7';
+            barFillBg = '#059669';
+            gapLabel = `Thừa ${absGap}%`;
+          } else if (isBalanced) {
+            badgeBg = '#f1f5f9';
+            badgeColor = '#475569';
+            barTrackBg = '#e2e8f0';
+            barFillBg = '#64748b';
+            gapLabel = 'Cân bằng 0%';
+          } else {
+            gapLabel = `Thiếu ${gapNum}%`;
+            if (gapNum < 25) {
+              badgeBg = '#dcfce7';
+              badgeColor = '#0f766e';
+            } else if (gapNum < 40) {
+              badgeBg = '#fef3c7';
+              badgeColor = '#b45309';
+            }
           }
+
+          const demandVal = (s.demand !== null && s.demand !== undefined && !isNaN(Number(s.demand))) ? Number(s.demand) : null;
+          const supplyVal = (s.supply !== null && s.supply !== undefined && !isNaN(Number(s.supply))) ? Number(s.supply) : null;
+          const demandDenom = s.demand_denom || data.jobs || 0;
+          const supplyDenom = s.supply_denom || (liveInd && liveInd.surveys) || 0;
+          const countDemandHtml = (s.demand_count !== undefined && s.demand_count !== null && demandDenom > 0)
+            ? `<div style="font-size:10.5px;color:#64748b;margin-top:3px;font-weight:600">${s.demand_count} / ${demandDenom} JD</div>`
+            : '';
+          const countSupplyHtml = (s.supply_count !== undefined && s.supply_count !== null && supplyDenom > 0)
+            ? `<div style="font-size:10.5px;color:#64748b;margin-top:3px;font-weight:600">${s.supply_count} / ${supplyDenom} CV</div>`
+            : (supplyDenom === 0 ? '<div style="font-size:10.5px;color:#94a3b8;margin-top:3px;font-weight:600">0 CV</div>' : '');
 
           return `
             <tr style="border-bottom:1px solid #f1f5f9; transition:background 0.15s ease" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
@@ -24645,28 +24689,30 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
               </td>
               <td style="padding:12px 10px">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px">
-                  <span style="font-weight:800; color:#0d5f57; font-size:12.5px">${s.demand}%</span>
+                  <span style="font-weight:800; color:#0d5f57; font-size:12.5px">${demandVal !== null ? demandVal + '%' : '—'}</span>
                 </div>
                 <div style="width:100%; height:7px; background:#e2e8f0; border-radius:4px; overflow:hidden">
-                  <div style="width:${Math.min(s.demand, 100)}%; height:100%; background:#0d5f57; border-radius:4px"></div>
+                  <div style="width:${demandVal !== null ? Math.min(demandVal, 100) : 0}%; height:100%; background:#0d5f57; border-radius:4px"></div>
                 </div>
+                ${countDemandHtml}
               </td>
               <td style="padding:12px 10px">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px">
-                  <span style="font-weight:800; color:#d97706; font-size:12.5px">${s.supply}%</span>
+                  <span style="font-weight:800; color:#d97706; font-size:12.5px">${supplyVal !== null ? supplyVal + '%' : '—'}</span>
                 </div>
                 <div style="width:100%; height:7px; background:#e2e8f0; border-radius:4px; overflow:hidden">
-                  <div style="width:${Math.min(s.supply, 100)}%; height:100%; background:#f59e0b; border-radius:4px"></div>
+                  <div style="width:${supplyVal !== null ? Math.min(supplyVal, 100) : 0}%; height:100%; background:#f59e0b; border-radius:4px"></div>
                 </div>
+                ${countSupplyHtml}
               </td>
               <td style="padding:12px 10px">
                 <div style="margin-bottom:3px">
                   <span style="background:${badgeBg}; color:${badgeColor}; font-size:11px; font-weight:800; padding:2px 8px; border-radius:9999px; display:inline-block">
-                    Thiếu ${s.gap}%
+                    ${gapLabel}
                   </span>
                 </div>
-                <div style="width:100%; height:6px; background:#ffe4e6; border-radius:4px; overflow:hidden">
-                  <div style="width:${Math.min(s.gap * 1.3, 100)}%; height:100%; background:#e11d48; border-radius:4px"></div>
+                <div style="width:100%; height:6px; background:${barTrackBg}; border-radius:4px; overflow:hidden">
+                  <div style="width:${Math.min(absGap * 1.3, 100)}%; height:100%; background:${barFillBg}; border-radius:4px"></div>
                 </div>
               </td>
               <td style="padding:12px 6px; text-align:center">${trendHtml}</td>
