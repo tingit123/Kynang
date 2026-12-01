@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from src.database import get_db
 from src.models.user import User, Employer, Worker
-from src.core.security import get_current_user
+from src.core.security import get_current_user, require_role
 from src.schemas.auth import RegisterRequest, LoginRequest, AuthResponse, UserMeResponse
 from src.controllers.auth_controller import AuthController
 from pydantic import BaseModel, Field
@@ -26,12 +26,43 @@ class ProfileUpdate(BaseModel):
     company_description: Optional[str] = Field(default=None, max_length=10000)
 
 
+class EmployerProfileUpdate(ProfileUpdate):
+    company_name: str = Field(min_length=1, max_length=200)
+    company_phone: Optional[str] = Field(default=None, max_length=50)
+
+
+@router.put("/employer/profile")
+def update_employer_profile(
+    payload: EmployerProfileUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role("employer")),
+):
+    if not payload.full_name.strip() or not payload.company_name.strip():
+        raise HTTPException(422, "Vui lòng nhập họ tên và tên doanh nghiệp")
+    employer = db.query(Employer).filter_by(user_id=user.id).first()
+    if employer is None:
+        raise HTTPException(409, "Tài khoản chưa có hồ sơ nhà tuyển dụng")
+    fields = payload.model_dump(exclude={"company_phone"}, exclude_unset=True)
+    for field, value in fields.items():
+        setattr(user, field, value.strip() if value is not None else None)
+    employer.contact_name = user.full_name
+    if "company_phone" in payload.model_fields_set:
+        employer.phone = (payload.company_phone or "").strip() or None
+    db.commit()
+    return {**{field: getattr(user, field) for field in (
+        "full_name", "company_name", "company_logo_url", "company_description"
+    )}, "company_phone": employer.phone}
+
+
 @router.put("/profile")
 def update_profile(payload: ProfileUpdate, db: Session = Depends(get_db),
                    user: User = Depends(get_current_user)):
     if not payload.full_name.strip():
         raise HTTPException(422, "Vui lòng nhập họ tên")
-    for key, value in payload.model_dump(exclude_unset=True).items():
+    fields = payload.model_dump(exclude_unset=True)
+    if user.role != "employer" and fields.keys() - {"full_name"}:
+        raise HTTPException(403, "Chỉ nhà tuyển dụng được cập nhật hồ sơ công ty")
+    for key, value in fields.items():
         setattr(user, key, value)
     if user.role == "employer":
         employer = db.query(Employer).filter_by(user_id=user.id).first()

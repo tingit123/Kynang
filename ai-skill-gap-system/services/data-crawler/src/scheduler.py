@@ -19,6 +19,7 @@ log = logging.getLogger(__name__)
 
 API_BASE_URL   = os.getenv("API_BASE_URL", "http://localhost:8000")
 CRAWL_INTERVAL = int(os.getenv("CRAWL_INTERVAL_HOURS", "6"))
+INGEST_TOKEN = os.getenv("CRAWLER_RECRUITMENT_INGEST_TOKEN")
 
 
 def send_to_api(jobs: list) -> int:
@@ -27,14 +28,21 @@ def send_to_api(jobs: list) -> int:
     for job in jobs:
         try:
             resp = requests.post(
-                f"{API_BASE_URL}/api/jobs/",
+                f"{API_BASE_URL}/api/jobs/crawler-ingest",
+                headers={"X-Crawler-Ingest-Token": INGEST_TOKEN},
                 json=job,
                 timeout=15,
+                allow_redirects=False,
             )
             if resp.status_code in (200, 201):
                 saved += 1
             elif resp.status_code == 409:
                 log.debug(f"Duplicate skipped: {job.get('title')}")
+            elif resp.status_code in (401, 403, 404):
+                log.error("Kênh nhập tin Recruitment không khả dụng (HTTP %s)", resp.status_code)
+                break
+            else:
+                log.warning("Recruitment từ chối tin (HTTP %s)", resp.status_code)
         except Exception as e:
             log.warning(f"Không gửi được job lên API: {e}")
     return saved
@@ -42,6 +50,9 @@ def send_to_api(jobs: list) -> int:
 
 def run_crawl():
     """Một chu kỳ crawl đầy đủ."""
+    if not INGEST_TOKEN:
+        log.warning("Chưa cấu hình định danh cho crawler Recruitment. Bỏ qua chu kỳ.")
+        return
     log.info("=" * 50)
     log.info("🕷️  BẮT ĐẦU CHU KỲ CÀO DỮ LIỆU")
     log.info("=" * 50)
