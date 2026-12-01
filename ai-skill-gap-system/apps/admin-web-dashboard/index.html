@@ -5818,12 +5818,13 @@
     }
 
     /* ══════════════════════════════════════════════════════════════════ */
-    /* NEW EMPLOYER PORTAL STYLES (MATCHING MOCKUP EXACTLY)               */
+    /* NEW EMPLOYER PORTAL STYLES (UNIFIED TOP-NAVBAR MATCHING LOC)       */
     /* ══════════════════════════════════════════════════════════════════ */
     .employer-portal-layout {
       display: flex;
+      flex-direction: column;
       min-height: 100vh;
-      background-color: #f8fafc;
+      background: linear-gradient(135deg, #063832 0%, #094d44 50%, #05322d 100%);
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #1e293b;
     }
@@ -5839,11 +5840,6 @@
       .employer-portal-layout {
         flex-direction: column !important;
       }
-      .emp-main-content {
-        width: 100% !important;
-        padding: 20px 16px !important;
-        min-height: auto !important;
-      }
       #empTabDashboard > div[style*="grid-template-columns"] {
         grid-template-columns: 1fr !important;
         gap: 16px !important;
@@ -5855,22 +5851,42 @@
     }
 
     .emp-sidebar {
-      width: 260px;
-      background: #0a5146;
+      width: 100%;
+      background: rgba(4, 47, 46, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #ffffff;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      position: sticky;
+      position: fixed;
       top: 0;
-      height: 100vh;
-      box-shadow: 2px 0 16px rgba(0, 0, 0, 0.08);
-      z-index: 100;
+      left: 0;
+      right: 0;
+      height: auto;
+      border-bottom: 1px solid rgba(94, 234, 212, 0.16);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      z-index: 1000;
       user-select: none;
     }
 
+    .emp-top-row {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 24px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
     .emp-sidebar-header {
-      padding: 32px 24px 20px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .emp-logo-title {
@@ -5878,6 +5894,7 @@
       font-weight: 900;
       letter-spacing: -0.5px;
       color: #ffffff;
+      cursor: pointer;
     }
 
     .emp-logo-title span {
@@ -5885,130 +5902,182 @@
     }
 
     .emp-logo-sub {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: rgba(94, 234, 212, 0.85);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #5eead4;
+      background: rgba(94, 234, 212, 0.14);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      padding: 3px 10px;
+      border-radius: 9999px;
       text-transform: uppercase;
-      margin-top: 4px;
+      margin-top: 0;
     }
 
     .emp-sidebar-nav {
-      flex: 1;
-      padding: 12px 16px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 4px 24px 12px;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
       gap: 8px;
-      overflow-y: auto;
+      overflow-x: auto;
     }
 
     .emp-nav-item {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      padding: 12px 18px;
-      border-radius: 16px;
-      color: rgba(255, 255, 255, 0.82);
-      font-size: 14px;
-      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 13px;
+      font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      transition: all 0.18s ease;
+      white-space: nowrap;
+      transition: all 0.16s ease;
     }
 
     .emp-nav-item:hover {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.45);
       color: #ffffff;
     }
 
     .emp-nav-item.active {
-      background: #136659;
-      color: #ffffff;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      background: #ffffff;
+      color: #064e3b;
+      border-color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
     }
 
     .emp-sidebar-profile {
-      margin: 0 16px 24px;
-      background: #063830;
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin: 0;
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .emp-profile-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 9px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 4px 6px 4px 14px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     }
 
     .emp-avatar-circle {
-      width: 42px;
-      height: 42px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      background: #5eead4;
-      color: #0a5146;
-      font-weight: 900;
-      font-size: 17px;
+      background: #0d5f57;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12.5px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      order: 2;
     }
 
     .emp-profile-info {
       min-width: 0;
-      flex: 1;
+      max-width: 170px;
+      order: 1;
     }
 
     .emp-profile-company {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 800;
-      color: #ffffff;
+      color: #0f172a;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .emp-profile-name {
-      font-size: 11.5px;
-      color: rgba(94, 234, 212, 0.85);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 1px;
+      display: none;
     }
 
     .emp-logout-btn {
-      width: 100%;
-      margin-top: 14px;
-      padding: 10px 14px;
-      background: #5eead4;
-      color: #0a5146;
+      width: auto;
+      margin-top: 0;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
       font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0.2px;
       border-radius: 9999px;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.26);
       cursor: pointer;
       text-align: center;
-      transition: all 0.2s ease;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-      display: block;
-    }
-
-    .emp-logout-btn:hover {
-      background: #4ade80;
-      transform: translateY(-1px);
+      transition: all 0.18s ease;
+      box-shadow: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .emp-main-content {
       flex: 1;
-      padding: 36px 48px;
-      overflow-y: auto;
-      min-height: 100vh;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 126px 24px 60px !important;
+      background: transparent !important;
+    }
+
+    #empTabDashboard #page-dashboard {
+      padding: 0;
+      background: transparent;
+    }
+    #empTabDashboard #page-dashboard .page-title {
+      color: #ffffff !important;
+    }
+    #empTabDashboard #page-dashboard .page-title span {
+      color: #5eead4 !important;
+    }
+    #empTabDashboard #page-dashboard .page-sub {
+      color: rgba(226, 250, 245, 0.88) !important;
+    }
+    #empTabDashboard #page-dashboard .u004-file {
+      background: rgba(255, 255, 255, 0.94);
+      color: #16151B;
+    }
+    #empTabJobs, #empTabCandidates, #empTabRecruitment, #empTabSkills, #empTabProfile {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px 32px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+      color: #0f172a;
+    }
+    @media (max-width: 768px) {
+      .emp-main-content { padding: 158px 14px 40px !important; }
+      #empTabJobs, #empTabCandidates, #empTabRecruitment, #empTabSkills, #empTabProfile { padding: 18px 14px; border-radius: 18px; }
+    }
+
+    .emp-logout-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.5);
     }
 
     .emp-kpi-card {
@@ -9164,221 +9233,75 @@
   <!-- THIẾT KẾ ĐỘC LẬP TÔNG DARK TEAL (#0a5146) KHỚP 100% ẢNH MẪU         -->
   <!-- ══════════════════════════════════════════════════════════════════ -->
   <div id="employerPortalLayout" class="employer-portal-layout" style="display:none">
-    <!-- Lucian UX/UI Prompt #417 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#417 -->
-    <div class="ux u417" id="empU417Sidebar">
-      <aside class="u417-sb" aria-label="Thanh điều hướng Nhà Tuyển Dụng">
-        <div class="u417-hd">
-          <span class="u417-mk" aria-hidden="true">
-            <svg viewBox="0 0 17 17"><path d="M3.7 10.8a4.8 4.8 0 0 1 9.6 0"/><path d="M2.2 13.8h12.6"/></svg>
-          </span>
-          <div class="u417-lb">
-            <b>Skill Lens <span style="color:var(--ux-accent)">Lab</span></b>
-            <small>NHÀ TUYỂN DỤNG</small>
-          </div>
+    <!-- Thanh Top Navbar 2 tầng đồng bộ hoàn toàn với giao diện Hệ thống / Ứng viên (nhánh Loc) -->
+    <header class="emp-sidebar">
+      <div class="emp-top-row">
+        <div class="emp-sidebar-header">
+          <div class="emp-logo-title" onclick="switchEmpTab('dashboard')">Skill Lens <span>Lab</span></div>
+          <div class="emp-logo-sub">Nhà tuyển dụng</div>
         </div>
 
-        <ul class="u417-nav" role="navigation" aria-label="Menu Nhà Tuyển Dụng">
-          <li class="u417-pl" aria-hidden="true"></li>
-          <li>
-            <a class="u417-it emp-nav-item active" id="empNavDashboard" href="#/employer/dashboard" aria-current="page" title="Tổng quan" onclick="event.preventDefault(); switchEmpTab('dashboard')">
-              <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 8.2 9 3.2l6 5V15h-3.8v-3.8H6.8V15H3z"/></svg>
-              <span class="u417-lb">Tổng quan</span>
-            </a>
-          </li>
-          <li>
-            <a class="u417-it emp-nav-item" id="empNavJobs" href="#/employer/jobs" title="Tin tuyển dụng" onclick="event.preventDefault(); switchEmpTab('jobs')">
-              <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.6" y="5.5" width="12.8" height="9.5" rx="2"/><path d="M6.4 5.5V4a1.6 1.6 0 0 1 1.6-1.6h2A1.6 1.6 0 0 1 11.6 4v1.5"/></svg>
-              <span class="u417-lb">Tin tuyển dụng</span>
-              <span class="u417-bd" id="empNavJobsBadge" aria-hidden="true">4</span>
-            </a>
-          </li>
-          <li>
-            <a class="u417-it emp-nav-item" id="empNavCandidates" href="#/employer/candidates" title="Ứng viên" onclick="event.preventDefault(); navigate('/employer/candidates')">
-              <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="6.2" r="2.6"/><path d="M2.5 14.8c.4-2.5 2.2-4 4.5-4s4.1 1.5 4.5 4"/><circle cx="13" cy="7" r="2"/><path d="M12.6 11.2c1.6.3 2.8 1.5 3.1 3.6"/></svg>
-              <span class="u417-lb">Ứng viên</span>
-            </a>
-          </li>
-          <li>
-            <a class="u417-it emp-nav-item" id="empNavRecruitment" href="#/employer/recruitment" title="Tuyển dụng nhanh" onclick="event.preventDefault(); navigate('/employer/recruitment')">
-              <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M10 2.2 4.2 10h4.5l-.7 5.8L13.8 8H9.3z"/></svg>
-              <span class="u417-lb">Tuyển dụng nhanh</span>
-            </a>
-          </li>
-          <li>
-            <a class="u417-it emp-nav-item" id="empNavSkills" href="#/employer/skills" title="Kỹ năng thị trường" onclick="event.preventDefault(); switchEmpTab('skills')">
-              <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.2 14.5V9.5M7.1 14.5V6.2M11 14.5V8.4M14.8 14.5V3.5"/></svg>
-              <span class="u417-lb">Kỹ năng thị trường</span>
-            </a>
-          </li>
-          <li>
-            <a class="u417-it emp-nav-item" id="empNavProfile" href="#/employer/profile" title="Hồ sơ công ty" onclick="event.preventDefault(); switchEmpTab('profile')">
-              <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="3.2" y="2.8" width="11.6" height="12.4" rx="2"/><path d="M6.5 6.4h1.6M9.9 6.4h1.6M6.5 9.6h1.6M9.9 9.6h1.6M7.4 15.2v-2.6h3.2v2.6"/></svg>
-              <span class="u417-lb">Hồ sơ công ty</span>
-            </a>
-          </li>
-        </ul>
-
-        <div class="u417-ft">
-          <div class="u417-pr">
-            <div class="u417-av" id="empAvatarInitial">M</div>
-            <div class="u417-lb">
-              <div class="u417-co" id="empSidebarCompanyName">Mekong Tech</div>
-              <div class="u417-nm" id="empSidebarContactName">Nguyễn Minh Khoa</div>
+        <div class="emp-sidebar-profile">
+          <button type="button" onclick="openJobModal()" style="background:rgba(94,234,212,0.16); color:#5eead4; border:1px solid rgba(94,234,212,0.45); border-radius:9999px; padding:7px 14px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px">+ Đăng tin mới</button>
+          <div style="position:relative;">
+            <button type="button" onclick="toggleEmpDemoMenu(event)" style="background:rgba(255,255,255,0.08); color:#5eead4; border:1px solid rgba(94,234,212,0.35); border-radius:9999px; padding:7px 13px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s;" onmouseover="this.style.background='rgba(94,234,212,0.18)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'" title="Chuyển nhanh giữa 3 Role">
+              <span>⚡</span> Đổi Role <span style="font-size:8px;">▼</span>
+            </button>
+            <div id="empDemoRoleDropdown" style="display:none; position:absolute; top:calc(100% + 8px); right:0; background:#0f172a; border:1px solid #334155; border-radius:16px; box-shadow:0 15px 35px rgba(0,0,0,0.5); min-width:245px; z-index:100050; padding:8px; font-family:'Be Vietnam Pro',sans-serif;">
+              <div style="font-size:10.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; padding:6px 12px 8px; border-bottom:1px solid #1e293b; letter-spacing:0.5px;">
+                ⚡ Chuyển Đổi Role Nhanh
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px; margin-top:6px;">
+                <button type="button" onclick="document.getElementById('empDemoRoleDropdown').style.display='none'; quickLoginRole('candidate')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#047857'" onmouseout="this.style.background='#1e293b'">
+                  <span style="font-size:16px;">🎓</span>
+                  <div>
+                    <div style="color:#ffffff; font-weight:800;">Ứng viên (Candidate)</div>
+                    <div style="font-size:10.5px; color:#94a3b8;">Khóa học AI, CV, Việc làm</div>
+                  </div>
+                </button>
+                <button type="button" onclick="document.getElementById('empDemoRoleDropdown').style.display='none'; quickLoginRole('employer')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#1e293b'">
+                  <span style="font-size:16px;">🏢</span>
+                  <div>
+                    <div style="color:#ffffff; font-weight:800;">Nhà Tuyển Dụng (Employer)</div>
+                    <div style="font-size:10.5px; color:#94a3b8;">Đăng tin, Tìm &amp; Lọc hồ sơ</div>
+                  </div>
+                </button>
+                <button type="button" onclick="document.getElementById('empDemoRoleDropdown').style.display='none'; quickLoginRole('admin')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#1e293b'">
+                  <span style="font-size:16px;">👑</span>
+                  <div>
+                    <div style="color:#ffffff; font-weight:800;">Quản Trị Viên (Admin)</div>
+                    <div style="font-size:10.5px; color:#94a3b8;">Toàn quyền Quản trị (/admin)</div>
+                  </div>
+                </button>
+              </div>
             </div>
           </div>
-          <button type="button" class="u417-out" title="Đăng xuất" onclick="handleLogout()">
-            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 15H4.2A1.7 1.7 0 0 1 2.5 13.3V4.7A1.7 1.7 0 0 1 4.2 3H7"/><path d="M11.8 12.2 15.2 9l-3.4-3.2M15 9H6.8"/></svg>
-            <span class="u417-lb">Đăng xuất</span>
-          </button>
+          <div class="emp-profile-row" onclick="switchEmpTab('profile')" style="cursor:pointer" title="Xem hồ sơ công ty">
+            <div class="emp-avatar-circle" id="empAvatarInitial">M</div>
+            <div class="emp-profile-info">
+              <div class="emp-profile-company" id="empSidebarCompanyName">Mekong Tech</div>
+              <div class="emp-profile-name" id="empSidebarContactName">Trần Hoàng Nam</div>
+            </div>
+          </div>
+          <button class="emp-logout-btn" onclick="handleLogout()">Đăng xuất</button>
         </div>
+      </div>
 
-        <button class="u417-tg" type="button" aria-expanded="true" aria-label="Thu gọn thanh bên" title="Thu gọn / Mở rộng menu">
-          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg>
-        </button>
-      </aside>
-    </div>
+      <nav class="emp-sidebar-nav" aria-label="Điều hướng Nhà tuyển dụng">
+        <a class="emp-nav-item active" id="empNavDashboard" onclick="switchEmpTab('dashboard')">Tổng quan</a>
+        <a class="emp-nav-item" id="empNavJobs" onclick="switchEmpTab('jobs')">Tin tuyển dụng</a>
+        <a class="emp-nav-item" id="empNavCandidates" onclick="navigate('/employer/candidates')">Ứng viên</a>
+        <a class="emp-nav-item" id="empNavRecruitment" onclick="navigate('/employer/recruitment')">Tuyển dụng nhanh</a>
+        <a class="emp-nav-item" id="empNavSkills" onclick="switchEmpTab('skills')">Kỹ năng thị trường</a>
+        <a class="emp-nav-item" id="empNavProfile" onclick="switchEmpTab('profile')">Hồ sơ công ty</a>
+      </nav>
+    </header>
 
     <!-- Khu Vực Nội Dung Phải -->
     <main class="emp-main-content">
-      <!-- ── TAB 1: TỔNG QUAN (DASHBOARD - CHÍNH THEO ẢNH MẪU) ── -->
-      <div id="empTabDashboard" class="emp-tab-view" style="max-width:1150px; margin:0 auto">
-        <!-- Header Chào mừng -->
-        <div style="margin-bottom:28px">
-          <h1 style="font-size:30px; font-weight:900; color:#0f172a; letter-spacing:-0.5px; margin-bottom:4px">
-            Xin chào, <span id="empDashboardCompanyName">Mekong Tech</span>
-          </h1>
-          <p style="font-size:14px; color:#64748b">
-            Tình hình tuyển dụng của bạn trong thời gian thực.
-          </p>
-        </div>
-
-        <!-- 3 Thẻ KPI Thống Kê (Top Row) -->
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; margin-bottom:28px">
-          <!-- Card 1: TIN ĐANG MỞ -->
-          <div class="emp-kpi-card teal">
-            <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px">
-              TIN ĐANG MỞ
-            </div>
-            <div style="font-size:42px; font-weight:900; color:#0f172a; margin:10px 0 6px" id="empKpiOpenJobs">
-              4
-            </div>
-            <div style="font-size:12px; color:#64748b; font-weight:500">
-              1 tin sắp hết hạn
-            </div>
-          </div>
-
-          <!-- Card 2: HỒ SƠ NHẬN ĐƯỢC -->
-          <div class="emp-kpi-card amber">
-            <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px">
-              HỒ SƠ NHẬN ĐƯỢC
-            </div>
-            <div style="font-size:42px; font-weight:900; color:#0f172a; margin:10px 0 6px" id="empKpiApplications">
-              148
-            </div>
-            <div style="font-size:12px; color:#64748b; font-weight:500">
-              +22 hồ sơ trong 7 ngày qua
-            </div>
-          </div>
-
-          <!-- Card 3: LƯỢT XEM TIN -->
-          <div class="emp-kpi-card blue">
-            <div style="font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px">
-              LƯỢT XEM TIN
-            </div>
-            <div style="font-size:42px; font-weight:900; color:#0f172a; margin:10px 0 6px" id="empKpiViews">
-              3.250
-            </div>
-            <div style="font-size:12px; color:#64748b; font-weight:500">
-              +12% so với tuần trước
-            </div>
-          </div>
-        </div>
-
-        <!-- 2 Thẻ Hành Động (Action Cards) -->
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:28px">
-          <!-- Card Trái: Đăng tin mới -->
-          <div class="emp-action-card-teal">
-            <div>
-              <h2 style="font-size:21px; font-weight:800; margin-bottom:8px">Đăng tin tuyển dụng mới</h2>
-              <p style="font-size:13.5px; color:rgba(255,255,255,0.9); line-height:1.55; margin-bottom:28px; max-width:440px">
-                Gắn thẻ kỹ năng để AI đối chiếu với hồ sơ ứng viên ngay khi tin được đăng.
-              </p>
-            </div>
-            <div>
-              <button onclick="openJobModal()" style="background:#ffffff; color:#0d5f57; font-weight:900; font-size:11.5px; letter-spacing:0.8px; padding:11px 22px; border-radius:9999px; border:none; cursor:pointer; display:inline-flex; align-items:center; text-transform:uppercase; box-shadow:0 2px 6px rgba(0,0,0,0.1)">
-                ĐĂNG TIN MỚI
-                <span class="emp-circle-arrow" style="background:#0a5146; color:#ffffff">›</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Card Phải: Quản lý ứng viên -->
-          <div class="emp-action-card-white">
-            <div>
-              <h2 style="font-size:21px; font-weight:800; color:#0f172a; margin-bottom:8px">Quản lý ứng viên</h2>
-              <p style="font-size:13.5px; color:#64748b; line-height:1.55; margin-bottom:28px; max-width:440px">
-                Có 22 hồ sơ mới. Xem bản tóm tắt CV do AI phân tích và gửi thư mời phỏng vấn.
-              </p>
-            </div>
-            <div>
-              <button onclick="switchEmpTab('candidates')" style="background:#ffffff; border:2px solid #0d5f57; color:#0d5f57; font-weight:900; font-size:11.5px; letter-spacing:0.8px; padding:10px 22px; border-radius:9999px; cursor:pointer; display:inline-flex; align-items:center; text-transform:uppercase">
-                XEM ỨNG VIÊN
-                <span class="emp-circle-arrow" style="background:#0d5f57; color:#ffffff">›</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bảng Tin Tuyển Dụng Gần Đây (Khớp 100% Mockup) -->
-        <div style="background:#ffffff; border-radius:20px; border:1px solid #e2e8f0; padding:28px 30px; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
-          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:18px; border-bottom:1px solid #f1f5f9; margin-bottom:14px">
-            <h3 style="font-size:17px; font-weight:800; color:#0f172a">Tin tuyển dụng gần đây</h3>
-            <a href="javascript:void(0)" onclick="switchEmpTab('jobs')" style="color:#0d5f57; font-size:13.5px; font-weight:700; text-decoration:none">Xem tất cả</a>
-          </div>
-
-          <table style="width:100%; border-collapse:collapse; text-align:left">
-            <thead>
-              <tr style="border-bottom:1px solid #f1f5f9; font-size:12px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.8px">
-                <th style="padding:12px 10px">VỊ TRÍ</th>
-                <th style="padding:12px 10px">NGÀY ĐĂNG</th>
-                <th style="padding:12px 10px">HỒ SƠ</th>
-                <th style="padding:12px 10px; text-align:right">TRẠNG THÁI</th>
-              </tr>
-            </thead>
-            <tbody id="empRecentJobsTbody" style="font-size:14px">
-              <tr style="border-bottom:1px solid #f8fafc">
-                <td style="padding:16px 10px; font-weight:700; color:#0f172a">Python Backend Developer</td>
-                <td style="padding:16px 10px; color:#64748b">14/10/2026</td>
-                <td style="padding:16px 10px; color:#334155"><strong>34</strong> hồ sơ</td>
-                <td style="padding:16px 10px; text-align:right"><span class="emp-status-badge emp-status-open">Đang mở</span></td>
-              </tr>
-              <tr style="border-bottom:1px solid #f8fafc">
-                <td style="padding:16px 10px; font-weight:700; color:#0f172a">Data Analyst / BI Specialist</td>
-                <td style="padding:16px 10px; color:#64748b">10/10/2026</td>
-                <td style="padding:16px 10px; color:#334155"><strong>21</strong> hồ sơ</td>
-                <td style="padding:16px 10px; text-align:right"><span class="emp-status-badge emp-status-open">Đang mở</span></td>
-              </tr>
-              <tr style="border-bottom:1px solid #f8fafc">
-                <td style="padding:16px 10px; font-weight:700; color:#0f172a">DevOps &amp; Cloud Engineer</td>
-                <td style="padding:16px 10px; color:#64748b">05/10/2026</td>
-                <td style="padding:16px 10px; color:#334155"><strong>40</strong> hồ sơ</td>
-                <td style="padding:16px 10px; text-align:right"><span class="emp-status-badge emp-status-open">Đang mở</span></td>
-              </tr>
-              <tr style="border-bottom:1px solid #f8fafc">
-                <td style="padding:16px 10px; font-weight:700; color:#0f172a">Frontend Developer (React)</td>
-                <td style="padding:16px 10px; color:#64748b">20/09/2026</td>
-                <td style="padding:16px 10px; color:#334155"><strong>18</strong> hồ sơ</td>
-                <td style="padding:16px 10px; text-align:right"><span class="emp-status-badge emp-status-expiring">Sắp hết hạn</span></td>
-              </tr>
-              <tr>
-                <td style="padding:16px 10px; font-weight:700; color:#0f172a">QA / QC Software Tester</td>
-                <td style="padding:16px 10px; color:#64748b">12/09/2026</td>
-                <td style="padding:16px 10px; color:#334155"><strong>35</strong> hồ sơ</td>
-                <td style="padding:16px 10px; text-align:right"><span class="emp-status-badge emp-status-expired">Đã hết hạn</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <!-- ── TAB 1: TỔNG QUAN (DÙNG CHUNG UI DASHBOARD TỔNG QUAN VỚI ADMIN & ỨNG VIÊN) ── -->
+      <div id="empTabDashboard" class="emp-tab-view" style="max-width:1360px; margin:0 auto">
+        <div id="empSystemDashboardHost"></div>
       </div>
 
       <!-- ── TAB 2: QUẢN LÝ TIN TUYỂN DỤNG (KHỚP 100% MOCKUP MEDIA 1) ── -->
@@ -23301,73 +23224,58 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
 
       // Load jobs count into KPI
       loadEmployerPortalJobs();
-      initEmpU417Sidebar();
       initEmpU460NewJobMenu();
 
       // Render dynamic KPI and recent jobs table
       setTimeout(() => {
         renderEmpDashboardKPI();
         renderEmpRecentJobsTable();
-        syncEmpU417Highlight(true);
       }, 300);
     }
 
-    function syncEmpU417Highlight(instant = false) {
-      const root = document.getElementById('empU417Sidebar');
-      if (!root) return;
-      const pl = root.querySelector('.u417-pl');
-      const act = root.querySelector('.u417-it[aria-current="page"]') || root.querySelector('.u417-it.active') || root.querySelector('.u417-it');
-      if (!pl || !act || !act.parentNode) return;
-      if (instant) pl.style.transition = 'none';
-      pl.style.setProperty('--py', act.parentNode.offsetTop + 'px');
-      if (instant) {
-        void pl.offsetWidth;
-        pl.style.transition = '';
+    function toggleEmpDemoMenu(event) {
+      if (event) event.stopPropagation();
+      const dd = document.getElementById('empDemoRoleDropdown');
+      if (!dd) return;
+      dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
+    }
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('empDemoRoleDropdown');
+      if (dd && dd.style.display === 'block' && !e.target.closest('#empDemoRoleDropdown')) {
+        dd.style.display = 'none';
       }
+    });
+
+    function mountSystemDashboardIntoEmployer() {
+      const host = document.getElementById('empSystemDashboardHost');
+      const dashPage = document.getElementById('page-dashboard');
+      if (!host || !dashPage) return;
+      if (dashPage.parentElement !== host) {
+        host.appendChild(dashPage);
+      }
+      dashPage.classList.add('active');
+      dashPage.style.display = 'block';
+      const kpiGrid = document.getElementById('dashboardKpiGrid');
+      if (kpiGrid) kpiGrid.style.display = '';
+      if (typeof renderOverviewPage === 'function') {
+        try { renderOverviewPage(); } catch (_) {}
+      }
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
     }
 
-    /* Lucian UX/UI Prompt #417 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#417 */
-    function initEmpU417Sidebar() {
-      const root = document.getElementById('empU417Sidebar');
-      if (!root || root.dataset.u417Bound === '1') {
-        syncEmpU417Highlight(true);
-        return;
+    function restoreSystemDashboardToMain() {
+      const mainEl = document.getElementById('main');
+      const dashPage = document.getElementById('page-dashboard');
+      if (!mainEl || !dashPage) return;
+      if (dashPage.parentElement !== mainEl) {
+        const header = mainEl.querySelector('header.topbar');
+        if (header && header.nextSibling) {
+          mainEl.insertBefore(dashPage, header.nextSibling);
+        } else {
+          mainEl.prepend(dashPage);
+        }
+        dashPage.style.display = '';
       }
-      root.dataset.u417Bound = '1';
-      const tg = root.querySelector('.u417-tg');
-      const sb = root.querySelector('.u417-sb');
-      const its = Array.from(root.querySelectorAll('.u417-it'));
-      const uid = 'u417-' + Math.random().toString(36).slice(2, 7);
-      if (sb && tg) {
-        sb.id = uid + '-sb';
-        tg.setAttribute('aria-controls', sb.id);
-      }
-      let rail = false;
-      its.forEach((a, i) => {
-        const lb = a.querySelector('.u417-lb');
-        if (lb && !a.getAttribute('title')) a.setAttribute('title', lb.textContent.trim());
-        a.addEventListener('keydown', (e) => {
-          let to = null;
-          if (e.key === 'ArrowDown') to = i + 1;
-          else if (e.key === 'ArrowUp') to = i - 1;
-          else if (e.key === 'Home') to = 0;
-          else if (e.key === 'End') to = its.length - 1;
-          if (to === null) return;
-          const next = its[(to + its.length) % its.length];
-          if (!next) return;
-          e.preventDefault();
-          next.focus();
-        });
-      });
-      if (tg) {
-        tg.addEventListener('click', () => {
-          rail = !rail;
-          root.classList.toggle('is-rail', rail);
-          tg.setAttribute('aria-expanded', String(!rail));
-          tg.setAttribute('aria-label', rail ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên');
-        });
-      }
-      requestAnimationFrame(() => syncEmpU417Highlight(true));
     }
 
     /* Lucian UX/UI Prompt #460 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#460 */
@@ -23511,7 +23419,7 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
 
       const selected = tabMap[tab] || tabMap['dashboard'];
 
-      // Update Nav active classes & #417 aria-current + spring highlight
+      // Update Nav active classes
       document.querySelectorAll('.emp-nav-item').forEach(el => {
         el.classList.remove('active');
         el.removeAttribute('aria-current');
@@ -23521,8 +23429,6 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
         activeNav.classList.add('active');
         activeNav.setAttribute('aria-current', 'page');
       }
-      initEmpU417Sidebar();
-      syncEmpU417Highlight(false);
 
       // Update Views
       document.querySelectorAll('.emp-tab-view').forEach(el => el.style.display = 'none');
@@ -23531,9 +23437,11 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
 
       // Specific tab initializations
       if (tab === 'dashboard') {
-        renderEmpDashboardKPI();
-        renderEmpRecentJobsTable();
-      } else if (tab === 'jobs') {
+        mountSystemDashboardIntoEmployer();
+      } else {
+        restoreSystemDashboardToMain();
+      }
+      if (tab === 'jobs') {
         initEmpU460NewJobMenu();
         renderEmployerPortalJobsTab();
       } else if (tab === 'candidates' || tab === 'recruitment') {
