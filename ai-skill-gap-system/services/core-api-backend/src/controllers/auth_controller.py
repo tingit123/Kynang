@@ -222,10 +222,12 @@ class AuthController:
         is_verified = True
         display_name = user.full_name or email_clean.split("@")[0]
         actual_role = str(user.role)
+        company_phone = None
 
         if actual_role == "employer":
             emp = db.query(Employer).filter(Employer.user_id == user.id).first()
             if emp:
+                company_phone = emp.phone
                 is_verified = bool(emp.is_verified)
                 if emp.contact_name:
                     display_name = emp.contact_name
@@ -272,6 +274,7 @@ class AuthController:
             "company_name": user.company_name,
             "company_logo_url": user.company_logo_url,
             "company_description": user.company_description,
+            "company_phone": company_phone,
         }
 
         return AuthResponse(
@@ -312,10 +315,12 @@ class AuthController:
         is_verified = True
         display_name = current_user.full_name or current_user.email.split("@")[0]
         actual_role = str(current_user.role)
+        company_phone = None
 
         if actual_role == "employer":
             emp = db.query(Employer).filter(Employer.user_id == current_user.id).first()
             if emp:
+                company_phone = emp.phone
                 is_verified = bool(emp.is_verified)
                 if emp.contact_name:
                     display_name = emp.contact_name
@@ -339,4 +344,5 @@ class AuthController:
             company_name=current_user.company_name,
             company_logo_url=current_user.company_logo_url,
             company_description=current_user.company_description,
+            company_phone=company_phone,
         )

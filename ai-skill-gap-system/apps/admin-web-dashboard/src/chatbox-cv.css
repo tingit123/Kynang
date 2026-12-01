@@ -1,0 +1,21 @@
+/* Every rule is confined to the Chatbox. No CV Analyzer or global selectors. */
+#aiChatboxWindow .chatcv-message {margin:10px 0;padding:12px;border-radius:14px;font-size:12.5px;line-height:1.65;overflow-wrap:anywhere;color:#334155;background:#fff;border:1px solid #e2e8f0;}
+#aiChatboxWindow .chatcv-user {margin-left:28px;background:#e6f6f4;border-color:#b9e6df;}
+#aiChatboxWindow .chatcv-analysis h4 {font-size:12.5px;color:#087f79;margin:14px 0 6px;}
+#aiChatboxWindow .chatcv-analysis p,#aiChatboxWindow .chatcv-company p {margin:7px 0;}
+#aiChatboxWindow .chatcv-analysis details {font-size:11px;color:#64748b;margin:4px 0 10px;}
+#aiChatboxWindow .chatcv-skill {display:inline-block;margin:3px 3px 3px 0;padding:3px 7px;background:#e4f6ef;border-radius:8px;color:#11664b;font-size:11px;}
+#aiChatboxWindow .chatcv-company {margin-top:12px;padding:12px;border:1px solid #d7e3e6;border-radius:12px;}
+#aiChatboxWindow .chatcv-source {font-size:11px;color:#815d17;}
+#aiChatboxWindow .chatcv-company a {color:#087f79;text-decoration:underline;}
+#aiChatboxWindow .chatcv-more,#aiChatboxWindow .chatcv-consent-yes,#aiChatboxWindow .chatcv-consent-no,#aiChatboxWindow .chatcv-retry {font:inherit;font-size:12px;margin-top:8px;padding:7px 10px;border:1px solid #b9ddd8;background:#e8f6f3;color:#076b65;border-radius:8px;cursor:pointer;}
+#aiChatboxWindow .chatcv-composer {padding:10px 12px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;color:#475569;}
+#aiChatboxWindow .chatcv-input-row {display:flex;align-items:center;gap:6px;}
+#aiChatboxWindow .chatcv-plus {width:34px;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--bg3);color:#087f79;font-size:23px;cursor:pointer;flex-shrink:0;}
+#aiChatboxWindow #chatcv-file-preview {padding:6px;margin-bottom:7px;border:1px solid #d4e5e1;border-radius:8px;font-size:11px;display:flex;align-items:center;gap:6px;}
+#aiChatboxWindow #chatcv-file-preview[hidden] {display:none;}
+#aiChatboxWindow #chatcv-file-name {flex:1;overflow-wrap:anywhere;}
+#aiChatboxWindow #chatcv-file-image {width:34px;height:38px;object-fit:cover;}
+#aiChatboxWindow #chatcv-file-preview button {border:0;background:transparent;color:#475569;cursor:pointer;}
+#aiChatboxWindow #chatcv-status {font-size:10px;line-height:1.5;margin-top:4px;}
+#aiChatboxWindow #aiChatInputText {min-width:0;}
