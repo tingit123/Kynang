@@ -81,6 +81,9 @@ htmlcov/
 ehthumbs.db
 
 scripts/
+!services/core-api-backend/src/scripts/
+services/core-api-backend/src/scripts/*
+!services/core-api-backend/src/scripts/seed_demo_recruitment.py
 *.bak*
 
 # Local credentials and personal CV uploads

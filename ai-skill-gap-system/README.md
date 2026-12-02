@@ -20,19 +20,41 @@ cp .env.example .env
 ```
 Mặc định `.env.example` kết nối Backend tới MySQL container (`mysql-db:3306`, database `skill_intelligence`).
 
-## 4. Khởi động bằng Docker Compose
+## 4. Kiến trúc 2 Schema & Khởi động bằng Docker Compose
+Hệ thống dùng **1 máy chủ MySQL (`mysql-db`) chứa 2 schema tách biệt theo thiết kế** (không trộn chung):
+- **`skillgap_db`** (OLTP ứng dụng, cấu hình qua `DB_NAME`): Auth/RBAC, Tin tuyển dụng của Nhà tuyển dụng, Hồ sơ ứng tuyển, Đối chiếu CV, Tuyển dụng nhanh, Thông báo/Gmail. Bảng được FastAPI khởi tạo/migrate tự động lúc startup (`Base.metadata.create_all` + `ensure_col` + `recruitment_migrations.migrate` khi `APP_STARTUP_DB_WRITES=true`).
+- **`skill_intelligence`** (Analytics 3NF & Crawler, cấu hình qua `CRAWLER_DB_NAME`): 35 bảng + 7 view phục vụ Dashboard Tổng quan, Bảng xếp hạng Nhà tuyển dụng và AI Chatbox.
+- **Lưu ý quan trọng:** 5 bảng (`users`, `companies`, `workers`, `employers`, `course_providers`) tồn tại ở cả 2 schema với cấu trúc cột khác nhau theo mục đích riêng. **Không đặt `DB_NAME=skill_intelligence` và không đặt `CRAWLER_DB_NAME=skillgap_db`.**
+
+### Trường hợp A — Bản clone sạch (volume mới)
 ```bash
 docker compose up -d --build
 ```
-Khi chạy lần đầu với volume trống, MySQL container tự động nạp schema và bộ dữ liệu đã ẩn danh thông tin cá nhân từ `database/init_docker/01_skill_intelligence.sql.gz` vào `/docker-entrypoint-initdb.d/`.
+Khi volume `mysql_data` chưa tồn tại:
+1. MySQL tự tạo `skillgap_db` (theo `MYSQL_DATABASE`) và tự nạp `database/init_docker/01_skill_intelligence.sql.gz` để tạo `skill_intelligence` kèm `GRANT` cho `skillgap_user`.
+2. `core-api` khởi động, tự tạo đủ bảng của `skillgap_db` và tài khoản quản trị mặc định (`admin@skillgap.com` / `admin123`).
 
-## 5. Khởi tạo / Khôi phục MySQL
-- **Trường hợp 1 — Dữ liệu chia sẻ tích hợp sẵn:** Tự động nạp ở lần `docker compose up` đầu tiên khi volume `mysql_data` chưa tồn tại.
-- **Trường hợp 2 — Khôi phục từ bản snapshot đầy đủ ngoài Git (nếu được cấp riêng):**
+### Seed dữ liệu tuyển dụng tổng hợp (tùy chọn, chạy lại không trùng)
+Bản clone sạch mặc định chỉ tạo tài khoản quản trị (`admin@skillgap.com`) và không tự chèn dữ liệu tuyển dụng. Khi cần sẵn dữ liệu kiểm thử cho luồng Nhà tuyển dụng, Ứng viên và **Tuyển dụng nhanh**, chạy:
+```bash
+docker compose exec core-api python -m src.scripts.seed_demo_recruitment
+```
+- **Nguồn dữ liệu**: Tự tạo mới hoàn toàn và ghi thẳng vào các bảng nghiệp vụ sẵn có trong `skillgap_db` qua SQLAlchemy ORM (không lấy từ `survey_responses`, crawler, dump hay thông tin người thật).
+- **Tài khoản Nhà tuyển dụng riêng biệt**: Tạo tài khoản `hr.mekong@example.com` (mật khẩu `employer123`) tách biệt khỏi các tài khoản doanh nghiệp hiện có.
+- **Create-only & chống đè dữ liệu người dùng**: Dùng email giả không gửi đi được theo RFC 2606 (`@example.com`), gắn cờ nhận diện nội bộ `source_platform = "synthetic_seed"` + `duplicate_hash` cố định. Chạy lại nhiều lần không nhân đôi bản ghi; nếu gặp email trùng thuộc tài khoản thường/không chứng minh được liên kết với bộ seed thì **bỏ qua** (không sửa thông tin và không gắn hồ sơ).
+
+## 5. Nâng cấp Volume cũ (bảo toàn dữ liệu `skillgap_db`) & Khôi phục MySQL
+- **Lưu ý khi đã có volume:** `git pull` không tự chạy lại `/docker-entrypoint-initdb.d/*` trên volume `mysql_data` đã tồn tại.
+- **Cách 1 — Nâng cấp bảo toàn dữ liệu hiện có trong `skillgap_db`:**
+  ```bash
+  python database/upgrade_existing_volume.py
+  docker compose up -d --force-recreate
+  ```
+  Script chỉ kiểm tra và nạp `database/init_docker/01_skill_intelligence.sql.gz` + cấp quyền `GRANT` nếu schema `skill_intelligence` chưa có, **không** đụng tới `skillgap_db`. Sau đó `--force-recreate` cập nhật biến môi trường và mount mới; `core-api` tự bổ sung các cột mới còn thiếu trong `skillgap_db`.
+- **Cách 2 — Khôi phục từ bản snapshot đầy đủ ngoài Git (nếu được cấp riêng):**
   ```bash
   docker compose exec -T mysql-db mysql -u root -p"$MYSQL_ROOT_PASSWORD" skill_intelligence < path/to/snapshot.sql
   ```
-- **Lưu ý khi đã có volume:** `git pull` chỉ cập nhật file snapshot trong `database/init_docker/`, **không** tự ghi đè MySQL volume đã tồn tại ở các lần khởi động lại sau.
 
 ## 6. Kiểm tra dữ liệu & sức khỏe dịch vụ
 ```bash

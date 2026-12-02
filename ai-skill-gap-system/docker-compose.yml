@@ -14,9 +14,9 @@ services:
       - mysql_data:/var/lib/mysql
       - ./database/init_docker:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" -e 'SELECT 1' \"$$MYSQL_DATABASE\" >/dev/null 2>&1"]
       timeout: 10s
-      retries: 10
+      retries: 30
       interval: 5s
       start_period: 30s
 
@@ -24,7 +24,6 @@ services:
   core-api:
     build: ./services/core-api-backend
     command: ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--timeout-graceful-shutdown", "10"]
-    container_name: skillgap_api
     restart: always
     ports:
       - "${API_PORT:-8000}:8000"
@@ -65,13 +64,6 @@ services:
       SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
       NOTIFY_SIMULATE: ${NOTIFY_SIMULATE:-0}
       DEMO_EMPLOYER_LOGIN: ${DEMO_EMPLOYER_LOGIN:-0}
-      CRAWLER_DB_HOST: ${CRAWLER_DB_HOST:-host.docker.internal}
-      CRAWLER_DB_PORT: ${CRAWLER_DB_PORT:-3306}
-      CRAWLER_DB_NAME: ${CRAWLER_DB_NAME:-skill_intelligence}
-      CRAWLER_EXTRACTION_MODEL: ${CRAWLER_EXTRACTION_MODEL:-}
-      CRAWLER_DB_USER: ${CRAWLER_DB_USER:-}
-      CRAWLER_DB_PASSWORD: ${CRAWLER_DB_PASSWORD:-}
-      CRAWLER_ANALYTICS_ENABLED: ${CRAWLER_ANALYTICS_ENABLED:-false}
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
       timeout: 15s

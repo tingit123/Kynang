@@ -18,12 +18,12 @@ from typing import Dict, List, Any, Optional, Tuple
 import pymysql
 from src.services.grounded_skill_extraction import extract_grounded_skills
 
-# Database connection settings
-DB_HOST = os.getenv("CRAWLER_DB_HOST") or os.getenv("MYSQL_HOST") or ("host.docker.internal" if os.path.exists("/.dockerenv") else "127.0.0.1")
-DB_PORT = int(os.getenv("CRAWLER_DB_PORT") or os.getenv("MYSQL_PORT") or 3306)
-DB_USER = os.getenv("CRAWLER_DB_USER") or os.getenv("MYSQL_USER") or "root"
-DB_PASS = os.getenv("CRAWLER_DB_PASSWORD") or os.getenv("MYSQL_PASSWORD") or ""
-DB_NAME = os.getenv("CRAWLER_DB_NAME") or os.getenv("MYSQL_DATABASE") or "skill_intelligence"
+# Database connection settings (dedicated analytics schema: never fall back to MYSQL_DATABASE / skillgap_db)
+DB_HOST = (os.getenv("CRAWLER_DB_HOST") or os.getenv("MYSQL_HOST") or os.getenv("DB_HOST") or ("mysql-db" if os.path.exists("/.dockerenv") else "127.0.0.1")).strip()
+DB_PORT = int(os.getenv("CRAWLER_DB_PORT") or os.getenv("MYSQL_PORT") or os.getenv("DB_PORT") or 3306)
+DB_USER = (os.getenv("CRAWLER_DB_USER") or os.getenv("MYSQL_USER") or os.getenv("DB_USER") or "root").strip()
+DB_PASS = os.getenv("CRAWLER_DB_PASSWORD") or os.getenv("MYSQL_PASSWORD") or os.getenv("DB_PASS") or ""
+DB_NAME = (os.getenv("CRAWLER_DB_NAME") or "").strip() or "skill_intelligence"
 
 ALLOWED_SKILLS_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "allowed_skills.json")
 if not os.path.exists(ALLOWED_SKILLS_PATH):
