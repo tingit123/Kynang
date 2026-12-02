@@ -61,6 +61,7 @@ def wait_for_db_and_init(max_retries: int = 15, delay: int = 4):
                     ensure_col("job_applications", "cv_original_filename", "VARCHAR(255) NULL")
                     ensure_col("job_applications", "cv_original_blob", "MEDIUMBLOB NULL")
                     ensure_col("job_applications", "cv_original_mime", "VARCHAR(80) NULL")
+                    ensure_col("users", "full_name", "VARCHAR(150) NOT NULL DEFAULT ''")
                     ensure_col("users", "is_deleted", "BOOLEAN DEFAULT FALSE")
                     ensure_col("users", "is_active", "BOOLEAN DEFAULT TRUE")
                     ensure_col("users", "last_login_at", "TIMESTAMP NULL")
@@ -68,6 +69,12 @@ def wait_for_db_and_init(max_retries: int = 15, delay: int = 4):
                     ensure_col("users", "company_logo_url", "VARCHAR(500) NULL")
                     ensure_col("users", "company_description", "TEXT NULL")
                     ensure_col("users", "latest_cv_analysis", "TEXT NULL")
+                    ensure_col("companies", "employer_id", "INT UNSIGNED NULL")
+                    ensure_col("companies", "logo_url", "VARCHAR(500) NULL")
+                    ensure_col("companies", "description", "TEXT NULL")
+                    ensure_col("companies", "created_at", "DATETIME DEFAULT CURRENT_TIMESTAMP")
+                    ensure_col("employers", "created_at", "DATETIME DEFAULT CURRENT_TIMESTAMP")
+                    ensure_col("course_providers", "created_at", "DATETIME DEFAULT CURRENT_TIMESTAMP")
 
                     # 2. Bổ sung các cột vào job_postings
                     ensure_col("job_postings", "employer_id", "INT NULL")

@@ -485,7 +485,7 @@ def get_job_applications(
     current_user: User = Depends(require_role(["employer", "admin"])),
 ):
     """Nhà tuyển dụng xem danh sách ứng viên đã nộp đơn vào tin tuyển dụng của mình."""
-    job = db.query(JobPosting).filter(JobPosting.id == job_id).first()
+    job = db.query(JobPosting).filter(JobPosting.id == job_id, JobPosting.is_deleted == False).first()
     if not job:
         raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng")
     if current_user.role == "employer" and job.employer_id != current_user.id:

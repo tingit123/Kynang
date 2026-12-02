@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
 from sqlalchemy.sql import func
-from src.database import Base
+from src.database import Base, UnsignedInt
 
 
 class AnalysisRun(Base):
@@ -29,7 +29,7 @@ class ApplicationEvidence(Base):
     source_start = Column(Integer, nullable=True)
     source_end = Column(Integer, nullable=True)
     ai_result_original = Column(String(20), nullable=False)
-    reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewer_id = Column(UnsignedInt, ForeignKey("users.user_id"), nullable=True)
     review_result = Column(String(20), nullable=True)
     review_reason = Column(Text, nullable=True)
     reviewed_at = Column(DateTime, nullable=True)

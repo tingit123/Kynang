@@ -308,7 +308,7 @@ def _is_verified_seed_employer(db, user: User) -> bool:
 
 def _is_verified_seed_candidate(db, user: User) -> bool:
     """Confirm an existing user is strictly owned by this seed via a linked seed JobApplication."""
-    if user.role != "candidate":
+    if user.role != "worker":
         return False
     linked = (
         db.query(JobApplication.id)
@@ -374,7 +374,7 @@ def seed_demo_recruitment(db=None) -> dict:
             stats["users_created"] += 1
 
         # Create-only Company & Employer profile for the dedicated seed employer
-        company = db.query(Company).filter_by(employer_id=emp_user.id).first()
+        company = db.query(Company).filter_by(name=COMPANY_NAME).first()
         if not company:
             company = Company(
                 employer_id=emp_user.id,
@@ -469,7 +469,7 @@ def seed_demo_recruitment(db=None) -> dict:
                         email=cand["email"],
                         password_hash=_pw("123456"),
                         full_name=cand["full_name"],
-                        role="candidate",
+                        role="worker",
                         is_active=True,
                         is_deleted=False,
                     )

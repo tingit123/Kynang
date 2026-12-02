@@ -49,7 +49,7 @@ class EvaluationRequest(BaseModel):
     application_ids: list[StrictInt] | None = Field(default=None,max_length=50)
 
 def owned_job(db,job_id,user,lock=False):
-    query=db.query(JobPosting).filter_by(id=job_id)
+    query=db.query(JobPosting).filter_by(id=job_id,is_deleted=False)
     job=(query.populate_existing().with_for_update() if lock else query).first()
     if not job: raise HTTPException(404,"Không tìm thấy tin tuyển dụng")
     if user.role != "admin" and job.employer_id != user.id: raise HTTPException(403,"Bạn không có quyền với tin tuyển dụng này")

@@ -2,12 +2,16 @@
 Database connection – SQLAlchemy + MySQL
 """
 import os
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, Integer
+from sqlalchemy.dialects.mysql import INTEGER as MYSQL_INTEGER
 from sqlalchemy.orm import sessionmaker, declarative_base
+
+# Matches `INT UNSIGNED` PKs in unified `skill_intelligence` on MySQL while remaining SQLite-compatible in tests.
+UnsignedInt = Integer().with_variant(MYSQL_INTEGER(unsigned=True), "mysql")
 
 DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = os.getenv("DB_PORT", "3306")
-DB_NAME = os.getenv("DB_NAME", "skillgap_db")
+DB_NAME = os.getenv("DB_NAME", "skill_intelligence")
 DB_USER = os.getenv("DB_USER", "skillgap_user")
 DB_PASS = os.getenv("DB_PASS", "skillgap_pass")
 

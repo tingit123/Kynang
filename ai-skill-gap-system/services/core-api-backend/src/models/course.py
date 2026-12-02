@@ -1,12 +1,12 @@
 from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, Text
-from src.database import Base
+from src.database import Base, UnsignedInt
 
 
 class CourseRecommendation(Base):
     __tablename__ = "course_recommendations"
 
     id          = Column(Integer, primary_key=True, autoincrement=True)
-    provider_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    provider_id = Column(UnsignedInt, ForeignKey("users.user_id"), nullable=True)
     skill_id    = Column(Integer, ForeignKey("skill_catalog.id"), nullable=False)
     course_name = Column(String(300), nullable=False)
     platform    = Column(String(100))

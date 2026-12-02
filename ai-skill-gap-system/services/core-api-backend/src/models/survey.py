@@ -1,13 +1,13 @@
 from sqlalchemy import Column, Integer, String, Date, ForeignKey, TIMESTAMP, CheckConstraint
 from sqlalchemy.sql import func
-from src.database import Base
+from src.database import Base, UnsignedInt
 
 
 class SurveyResponse(Base):
     __tablename__ = "survey_responses"
 
     id           = Column(Integer, primary_key=True, autoincrement=True)
-    user_id      = Column(Integer, ForeignKey("users.id"), nullable=True)
+    user_id      = Column(UnsignedInt, ForeignKey("users.user_id"), nullable=True)
     student_code = Column(String(20), unique=True, nullable=False)
     full_name    = Column(String(100), nullable=False)
     major        = Column(String(100))

@@ -263,7 +263,7 @@ def update_course(
         raise HTTPException(status_code=404, detail="Không tìm thấy khóa học cần cập nhật")
 
     # Kiểm tra phân quyền: Nếu tài khoản là provider thì chỉ được sửa khóa học do mình tạo
-    if current_user and current_user.role == "provider" and db_course.provider_id != current_user.id:
+    if current_user and current_user.role in ("course_provider", "provider") and db_course.provider_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Bạn không có quyền chỉnh sửa khóa học này (Chỉ được sửa khóa học do mình tạo)",
@@ -336,7 +336,7 @@ def delete_course(
         raise HTTPException(status_code=404, detail="Không tìm thấy khóa học")
 
     # Kiểm tra phân quyền: Nếu tài khoản là provider thì chỉ được xóa khóa học do mình tạo
-    if current_user and current_user.role == "provider" and course.provider_id != current_user.id:
+    if current_user and current_user.role in ("course_provider", "provider") and course.provider_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Bạn không có quyền xóa khóa học này (Chỉ được xóa khóa học do mình tạo)",
