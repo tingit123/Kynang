@@ -1,0 +1,97 @@
+      <div class="page" id="page-employer-ranking">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Bảng Xếp Hạng Nhà Tuyển Dụng</h1>
+            <p class="page-sub" id="empRankPageSub">Thống kê doanh nghiệp đăng tuyển nhiều nhất theo năm, quý, địa bàn và ngành nghề.</p>
+          </div>
+        </div>
+
+        <!-- Bộ lọc Địa bàn & Kỳ báo cáo (tái sử dụng nguyên bản .overview-toolbar-banner) -->
+        <div class="overview-toolbar-banner"
+          style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:20px;padding:16px 22px;margin-bottom:24px;box-shadow:0 8px 24px rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;color:#0f172a">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">📍</span>
+              <span style="font-size:13px;font-weight:700;color:#334155">Địa bàn / Tỉnh thành:</span>
+              <select id="empRankLocationSelect" class="filter-select" onchange="syncLocationFilter(this.value)"
+                style="min-width:250px;padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+                <option value="all">Đang tải danh sách địa bàn…</option>
+              </select>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">📅</span>
+              <span style="font-size:13px;font-weight:700;color:#334155">Kỳ báo cáo:</span>
+              <select id="empRankQuarterSelect" class="filter-select" onchange="syncQuarterFilter(this.value)"
+                style="min-width:210px;padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+                <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
+                  <option value="2026_ALL">Năm 2026 (2.998 JP - 1.500 CV)</option>
+                  <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
+                  <option value="2026_Q2" selected>Quý 2/2026 (998 JP - 500 CV)</option>
+                  <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
+                  <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
+                </optgroup>
+                <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
+                  <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
+                  <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
+                  <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
+                  <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
+                  <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div style="display:flex;align-items:center;margin-left:auto;gap:10px">
+              <div id="empRankProvenanceBadge"
+                style="font-size:12px;padding:7px 16px;border-radius:24px;border:1.5px solid #059669;background:#ecfdf5;color:#047857;font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(5,150,105,0.12)">
+                <span>🌿</span> <span id="empRankProvenanceText">Đang tải phạm vi…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bộ lọc Ngành nghề (5 lựa chọn: Tất cả ngành + 4 ngành) -->
+        <div class="explore-filter-card"
+          style="background:#ffffff;border-radius:24px;padding:20px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.08);margin-bottom:24px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+          <div style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">
+            CHỌN NGÀNH NGHỀ
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px" id="empRankIndustryTabs">
+            <button type="button" class="tab-btn active" data-emp-ind="all" onclick="setEmployerRankingIndustry('all')">Tất cả ngành</button>
+            <button type="button" class="tab-btn" data-emp-ind="IT" onclick="setEmployerRankingIndustry('IT')">💻 IT &amp; Công nghệ</button>
+            <button type="button" class="tab-btn" data-emp-ind="TOURISM" onclick="setEmployerRankingIndustry('TOURISM')">🏨 Du lịch &amp; Khách sạn</button>
+            <button type="button" class="tab-btn" data-emp-ind="LOGISTICS" onclick="setEmployerRankingIndustry('LOGISTICS')">🚚 Logistics &amp; XNK</button>
+            <button type="button" class="tab-btn" data-emp-ind="ACCOUNTING" onclick="setEmployerRankingIndustry('ACCOUNTING')">📊 Kinh tế &amp; Tài chính</button>
+          </div>
+        </div>
+
+        <!-- Biểu đồ Top 10 Nhà Tuyển Dụng Nhiều Nhất -->
+        <div class="card" id="employerRankingChartCard" style="margin-bottom:24px;padding:22px 24px">
+          <div class="card-header" style="flex-wrap:wrap;gap:10px">
+            <div>
+              <div class="card-title">TOP 10 NHÀ TUYỂN DỤNG NHIỀU NHẤT</div>
+              <div class="card-sub">Xếp hạng doanh nghiệp theo số tin tuyển dụng hợp lệ trong kỳ và địa bàn đã chọn.</div>
+            </div>
+            <div class="card-sub" id="employerRankingScope" aria-live="polite" style="font-weight:700;color:#0f766e"></div>
+          </div>
+          <p class="card-sub" id="employerRankingNotice" aria-live="polite" style="margin-bottom:12px"></p>
+          <div id="employerRankingEmptyState" style="display:none;padding:36px 20px;text-align:center;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:16px;color:#475569;font-weight:600;font-size:14px"></div>
+          <div class="chart-wrap" id="employerRankingChartWrap" style="height:360px;position:relative">
+            <canvas id="employerRankingChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Danh sách xếp hạng doanh nghiệp & Xem chi tiết -->
+        <section class="card" id="employerRankingsCard" aria-label="Danh sách xếp hạng nhà tuyển dụng" style="margin-bottom:24px;padding:22px 24px">
+          <div class="card-header" style="flex-wrap:wrap;gap:10px">
+            <div>
+              <div class="card-title">Danh Sách Doanh Nghiệp Top 10</div>
+              <div class="card-sub">Nhấn <strong>Xem chi tiết</strong> hoặc nhấp vào cột trên biểu đồ để xem các tin tuyển dụng hợp lệ trong phạm vi đang lọc.</div>
+            </div>
+          </div>
+          <div id="employerRankingRows" style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+            <div style="padding:18px;text-align:center;color:#64748b">Đang tải dữ liệu nhà tuyển dụng…</div>
+          </div>
+          <p class="card-sub" style="margin-top:14px">Số tin = COUNT(DISTINCT job_id). Đồng hạng được sắp theo Company ID tăng dần. Tỷ trọng tính trên toàn bộ JD hợp lệ trong phạm vi lọc.</p>
+        </section>
+      </div>

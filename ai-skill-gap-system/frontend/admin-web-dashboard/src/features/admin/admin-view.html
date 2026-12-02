@@ -1,0 +1,525 @@
+      <div class="page" id="page-admin">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+          <div>
+            <h1 class="page-title">Quản Trị Hệ Thống</h1>
+            <p class="page-sub">Quản lý toàn bộ người dùng, dữ liệu và cài đặt hệ thống</p>
+          </div>
+        </div>
+        <!-- Admin Subtabs Navigation -->
+        <div class="admin-subtabs" style="display:flex;gap:12px;margin:20px 0;border-bottom:2px solid #e2e8f0;padding-bottom:12px;flex-wrap:wrap">
+          <button id="adminTabBtnCrawler" class="admin-tab-btn active" onclick="switchAdminSubtab('crawler')" style="padding:10px 22px;border-radius:12px;font-weight:800;font-size:14px;border:none;cursor:pointer;background:#0d9488;color:#ffffff;display:flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(13,148,136,0.25)">
+            <span>🕷️</span> Quản Lý Auto-Crawler &amp; Lakehouse
+          </button>
+          <button id="adminTabBtnSkills" class="admin-tab-btn" onclick="switchAdminSubtab('skills')" style="padding:10px 22px;border-radius:12px;font-weight:700;font-size:14px;border:none;cursor:pointer;background:#f1f5f9;color:#475569;display:flex;align-items:center;gap:8px">
+            <span>📊</span> Đối Sánh Kỹ Năng Ngành
+          </button>
+          <button id="adminTabBtnUsers" class="admin-tab-btn" onclick="switchAdminSubtab('users')" style="padding:10px 22px;border-radius:12px;font-weight:700;font-size:14px;border:none;cursor:pointer;background:#f1f5f9;color:#475569;display:flex;align-items:center;gap:8px">
+            <span>👥</span> Quản Lý Tài Khoản
+          </button>
+        </div>
+
+        <!-- ══ SUBTAB 1: QUẢN LÝ AUTO-CRAWLER & LAKEHOUSE INGESTION ══ -->
+                <!-- ══ SUBTAB 1: QUẢN LÝ AUTO-CRAWLER & LAKEHOUSE INGESTION (MASTER PROMPT V5.5 - WHITE THEME) ══ -->
+        <div id="adminSubtabViewCrawler" style="display:block">
+          <!-- Header Banner -->
+          <div style="margin-bottom:20px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">⚡</span>
+              <h2 style="font-size:20px;font-weight:900;margin:0;color:#0f172a">Hệ Thống Cào Dữ Liệu Tự Động &amp; Lakehouse (RAW → CLEANED 3NF)</h2>
+            </div>
+            <p style="font-size:13px;color:#64748b;margin:4px 0 0 32px">
+              Thu thập dữ liệu từ TopCV, xử lý làm sạch, chuẩn hóa ESCO &amp; Whitelist, đồng bộ Cloud và xuất bản Dashboard.
+            </p>
+          </div>
+
+          <!-- Top 3 Columns: Control Panel | 5 KPI + Glowing Progress | Live Sync Log -->
+          <div style="display:grid;grid-template-columns: 290px 1.15fr 1.35fr;gap:16px;margin-bottom:24px;align-items:stretch">
+            
+            <!-- Col 1: Cấu hình Cào Dữ Liệu -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 20px rgba(0,0,0,0.04)">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#0f172a;margin-bottom:14px">
+                  <span>⚙️</span> Cấu hình Cào Dữ Liệu
+                </div>
+
+                <!-- Loại dữ liệu muốn cào -->
+                <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:8px">Loại dữ liệu muốn cào:</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+                  <!-- Card JP -->
+                  <div id="crawlerTypeCardJP" onclick="selectCrawlerDataType('JP')" style="background:#ecfdf5;border:2px solid #10b981;border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;transition:all 0.2s ease">
+                    <div style="font-size:20px;margin-bottom:4px">💼</div>
+                    <div style="font-size:16px;font-weight:900;color:#059669">JP</div>
+                    <div style="font-size:11px;color:#047857;font-weight:600">(Tin tuyển dụng)</div>
+                  </div>
+                  <!-- Card CV -->
+                  <div id="crawlerTypeCardCV" onclick="selectCrawlerDataType('CV')" style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;transition:all 0.2s ease">
+                    <div style="font-size:20px;margin-bottom:4px">👤</div>
+                    <div style="font-size:16px;font-weight:900;color:#64748b">CV</div>
+                    <div style="font-size:11px;color:#94a3b8;font-weight:600">(Hồ sơ ứng viên)</div>
+                  </div>
+                </div>
+
+                <!-- Warning Callout khi chọn CV -->
+                <div id="crawlerCvWarningNotice" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;font-size:11.5px;color:#b45309;line-height:1.45;margin-bottom:14px">
+                  <span style="font-weight:800">⚠️ Chưa cấu hình nguồn CV được cấp phép:</span> Hệ thống chỉ thu thập tin tuyển dụng (JP) được phép. Không tự sinh CV giả lập theo quy định Master Prompt V5.4/V5.5.
+                </div>
+
+                <!-- Thời gian chạy -->
+                <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:8px">Thời gian chạy:</label>
+                <div style="position:relative;margin-bottom:14px">
+                  <select id="crawlerDurationSelect" onchange="onCrawlerDurationChange(this.value)" style="width:100%;padding:10px 14px 10px 36px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:700;outline:none;cursor:pointer">
+                    <option value="5">5 phút</option>
+                    <option value="15">15 phút</option>
+                    <option value="30" selected>30 phút</option>
+                    <option value="60">1 giờ</option>
+                    <option value="120">2 giờ</option>
+                    <option value="360">6 giờ</option>
+                    <option value="custom">Tùy chỉnh...</option>
+                  </select>
+                  <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:#64748b">⏱️</span>
+                </div>
+
+                <!-- Custom duration input -->
+                <div id="crawlerCustomDurationWrap" style="display:none;margin-bottom:14px">
+                  <input type="number" id="crawlerCustomDurationInput" min="1" max="720" value="45" placeholder="Nhập số phút..." oninput="onCustomDurationInput(this.value)" style="width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #10b981;background:#ffffff;color:#0f172a;font-size:13px;font-weight:700;box-sizing:border-box">
+                </div>
+
+                <!-- Info callout box -->
+                <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px;font-size:11.5px;color:#0369a1;line-height:1.5;display:flex;gap:8px;align-items:flex-start;margin-bottom:16px">
+                  <span style="color:#0284c7;font-size:14px">ℹ️</span>
+                  <span id="crawlerInfoNoticeText">Hệ thống tự động cào trong 30 phút, phân tích trùng lặp và lưu dữ liệu thô vào jobs_raw.</span>
+                </div>
+              </div>
+
+              <!-- Action buttons -->
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <button id="btnStartCrawler" onclick="startCrawlerJob()" style="width:100%;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg, #059669 0%, #10b981 100%);color:#ffffff;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(16,185,129,0.3);transition:all 0.2s ease">
+                  <span>▶</span> Bắt Đầu Cào
+                </button>
+                <button id="btnStopCrawler" onclick="stopCrawlerJob()" disabled style="width:100%;padding:12px;border-radius:10px;border:1px solid #e2e8f0;background:#f1f5f9;color:#94a3b8;font-size:14px;font-weight:800;cursor:not-allowed;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s ease">
+                  <span>⏹</span> Dừng Cào
+                </button>
+              </div>
+            </div>
+
+            <!-- Col 2: 5 KPI Counters + Glowing Progress Card -->
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <!-- 5 KPI Counters -->
+              <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px">
+                <!-- Đã quét -->
+                <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:12px 6px;text-align:center">
+                  <div style="font-size:16px;color:#0284c7;margin-bottom:2px">🔍</div>
+                  <div id="counterScanned" style="font-size:20px;font-weight:900;color:#0284c7">0</div>
+                  <div style="font-size:10px;font-weight:800;color:#0369a1;letter-spacing:0.5px">ĐÃ QUÉT</div>
+                </div>
+                <!-- Mới -->
+                <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:12px 6px;text-align:center">
+                  <div style="font-size:16px;color:#16a34a;margin-bottom:2px">➕</div>
+                  <div id="counterNew" style="font-size:20px;font-weight:900;color:#16a34a">0</div>
+                  <div style="font-size:10px;font-weight:800;color:#15803d;letter-spacing:0.5px">MỚI</div>
+                </div>
+                <!-- Trùng lặp -->
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 6px;text-align:center">
+                  <div style="font-size:16px;color:#d97706;margin-bottom:2px">📑</div>
+                  <div id="counterDuplicates" style="font-size:20px;font-weight:900;color:#d97706">0</div>
+                  <div style="font-size:10px;font-weight:800;color:#b45309;letter-spacing:0.5px">TRÙNG LẶP</div>
+                </div>
+                <!-- Đã cập nhật -->
+                <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:14px;padding:12px 6px;text-align:center">
+                  <div style="font-size:16px;color:#9333ea;margin-bottom:2px">🔄</div>
+                  <div id="counterUpdated" style="font-size:20px;font-weight:900;color:#9333ea">0</div>
+                  <div style="font-size:10px;font-weight:800;color:#7e22ce;letter-spacing:0.5px">ĐÃ CẬP NHẬT</div>
+                </div>
+                <!-- Lỗi -->
+                <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:12px 6px;text-align:center">
+                  <div style="font-size:16px;color:#dc2626;margin-bottom:2px">⚠️</div>
+                  <div id="counterErrors" style="font-size:20px;font-weight:900;color:#dc2626">0</div>
+                  <div style="font-size:10px;font-weight:800;color:#b91c1c;letter-spacing:0.5px">LỖI</div>
+                </div>
+              </div>
+
+              <!-- Glowing Progress Card (Light Theme) -->
+              <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:20px;flex:1;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 20px rgba(0,0,0,0.04)">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span id="crawlerProgressDot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#94a3b8"></span>
+                      <span id="crawlerProgressTitle" style="font-size:13.5px;font-weight:800;color:#0f172a">Đang cào dữ liệu: JP (Tin tuyển dụng)</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <span id="crawlerStatusBadge" style="background:#f1f5f9;color:#64748b;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid #e2e8f0">IDLE</span>
+                      <span id="crawlerProgressPercentText" style="font-size:16px;font-weight:900;color:#059669">0%</span>
+                    </div>
+                  </div>
+
+                  <!-- Glowing Progress Bar -->
+                  <div style="width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;position:relative;margin-bottom:16px">
+                    <div id="crawlerProgressBarInner" style="width:0%;height:100%;background:linear-gradient(90deg, #10b981 0%, #06b6d4 100%);box-shadow:0 0 10px rgba(16,185,129,0.4);border-radius:999px;transition:width 0.4s ease"></div>
+                  </div>
+                </div>
+
+                <!-- Meta row -->
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:12px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span>⏱️</span> <span id="crawlerMetaElapsed">Đã chạy: 00:00 / 30:00</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span>⏳</span> <span id="crawlerMetaRemaining">Còn lại: 30:00</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span>🆔</span> <span id="crawlerMetaJobId" style="font-family:monospace;color:#334155;font-weight:700">Job ID: CHƯA CHẠY</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Col 3: Live Sync Log Terminal (Light Theme) -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;box-shadow:0 4px 20px rgba(0,0,0,0.04)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#0f172a">
+                  <span style="color:#10b981">●</span> Nhật ký Đồng bộ (Live Sync Log)
+                </div>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <label style="font-size:12px;color:#64748b;cursor:pointer;display:flex;align-items:center;gap:5px">
+                    <input type="checkbox" id="autoScrollLogsCheckbox" checked style="accent-color:#10b981;cursor:pointer"> Tự động cuộn
+                  </label>
+                  <button onclick="clearLiveSyncLogs()" style="background:#f8fafc;border:1px solid #cbd5e1;color:#475569;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;cursor:pointer;transition:all 0.2s ease">Xóa</button>
+                </div>
+              </div>
+
+              <!-- Terminal output container -->
+              <div id="crawlerLogsConsole" style="background:#f8fafc;color:#1e293b;font-family:'JetBrains Mono','Consolas','Courier New',monospace;font-size:11.5px;line-height:1.65;border-radius:12px;padding:14px;height:245px;overflow-y:auto;border:1.5px solid #e2e8f0">
+                <div style="color:#64748b;font-style:italic">Đang chờ khởi chạy tác vụ thu thập dữ liệu...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom: Quy trình xử lý dữ liệu Lakehouse (Sau khi cào xong) -->
+          <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px;margin-bottom:24px;box-shadow:0 4px 20px rgba(0,0,0,0.04)">
+            <div style="font-size:15px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:8px;margin-bottom:16px">
+              <span style="color:#10b981">🔄</span> Quy trình xử lý dữ liệu Lakehouse (Sau khi cào xong)
+            </div>
+
+            <!-- 3-Step Post-Crawl Stepper (Cleaning -> Validation -> Upload Cloud & Auto-Update Dashboard) -->
+            <div style="display:grid;grid-template-columns: 1fr auto 1fr auto 1fr;align-items:center;gap:8px;margin-bottom:20px">
+              <!-- Step 1 -->
+              <div id="procStepBadge1" style="background:#ecfdf5;border:1.5px solid #10b981;border-radius:12px;padding:10px 14px;text-align:center">
+                <div style="font-size:12.5px;font-weight:800;color:#059669">① Làm sạch dữ liệu</div>
+                <div style="font-size:10.5px;color:#047857">(Cleaning &amp; Chuẩn hóa 3NF)</div>
+              </div>
+              <div style="color:#94a3b8;font-weight:bold;font-size:16px">→</div>
+              <!-- Step 2 -->
+              <div id="procStepBadge2" style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 14px;text-align:center">
+                <div style="font-size:12.5px;font-weight:800;color:#334155">② Kiểm tra dữ liệu</div>
+                <div style="font-size:10.5px;color:#64748b">(Validation / Quality Gate)</div>
+              </div>
+              <div style="color:#94a3b8;font-weight:bold;font-size:16px">→</div>
+              <!-- Step 3 -->
+              <div id="procStepBadge3" style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 14px;text-align:center">
+                <div style="font-size:12.5px;font-weight:800;color:#334155">③ Đưa lên Dashboard</div>
+                <div style="font-size:10.5px;color:#64748b">(Công bố dữ liệu đã đạt Validation)</div>
+              </div>
+            </div>
+
+            <!-- Sub-cards: Left (Cleaning progress) and Right (Next info) -->
+            <div style="display:grid;grid-template-columns: 1.8fr 1.1fr;gap:16px;margin-bottom:20px">
+              <!-- Left Subcard: Cleaning -->
+              <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:16px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#0f172a">
+                    <span>🧹</span> Làm sạch dữ liệu (Cleaning)
+                  </div>
+                  <span id="cleanProgressPctText" style="font-size:14px;font-weight:900;color:#059669">0%</span>
+                </div>
+                <div id="cleanProgressSubtext" style="font-size:11.5px;color:#64748b;margin-bottom:10px">
+                  Chưa kích hoạt tiến trình làm sạch lô dữ liệu
+                </div>
+                <!-- Progress bar -->
+                <div style="width:100%;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:14px">
+                  <div id="cleanProgressBarInner" style="width:0%;height:100%;background:linear-gradient(90deg, #10b981 0%, #06b6d4 100%);border-radius:999px"></div>
+                </div>
+                <!-- 5 Metric Chips -->
+                <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px;text-align:center">
+                  <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 4px">
+                    <div id="cleanMetricTotal" style="font-size:15px;font-weight:900;color:#0f172a">0</div>
+                    <div style="font-size:9.5px;color:#64748b;font-weight:700">Tổng bản ghi</div>
+                  </div>
+                  <div style="background:#ffffff;border:1px solid #bae6fd;border-radius:10px;padding:8px 4px">
+                    <div id="cleanMetricProcessed" style="font-size:15px;font-weight:900;color:#0284c7">0</div>
+                    <div style="font-size:9.5px;color:#0369a1;font-weight:700">Đã xử lý</div>
+                  </div>
+                  <div style="background:#ffffff;border:1px solid #bbf7d0;border-radius:10px;padding:8px 4px">
+                    <div id="cleanMetricSuccess" style="font-size:15px;font-weight:900;color:#16a34a">0</div>
+                    <div style="font-size:9.5px;color:#15803d;font-weight:700">Thành công</div>
+                  </div>
+                  <div style="background:#ffffff;border:1px solid #fde68a;border-radius:10px;padding:8px 4px">
+                    <div id="cleanMetricRejected" style="font-size:15px;font-weight:900;color:#d97706">0</div>
+                    <div style="font-size:9.5px;color:#b45309;font-weight:700">Bị loại</div>
+                  </div>
+                  <div style="background:#ffffff;border:1px solid #fecaca;border-radius:10px;padding:8px 4px">
+                    <div id="cleanMetricErrors" style="font-size:15px;font-weight:900;color:#dc2626">0</div>
+                    <div style="font-size:9.5px;color:#b91c1c;font-weight:700">Lỗi</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Subcard: Tiếp theo -->
+              <div style="background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:center">
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#0284c7;margin-bottom:8px">
+                  <span>ℹ️</span> Quy trình công bố
+                </div>
+                <p style="font-size:12px;color:#0369a1;line-height:1.6;margin:0">
+                  Làm sạch → Kiểm tra dữ liệu (PASS) → Đưa lên Dashboard. Dữ liệu sẽ được công bố trực tiếp từ MySQL skill_intelligence lên Dashboard đúng quý.
+                </p>
+              </div>
+            </div>
+
+            <!-- 3 Action Buttons -->
+            <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:12px">
+              <button id="btnCleaningPipeline" class="action-btn" onclick="triggerCleaningPipeline()" style="background:#0d9488;color:#ffffff;font-weight:800;padding:12px;border-radius:10px;font-size:13px;cursor:pointer;border:none;box-shadow:0 2px 8px rgba(13,148,136,0.25)">
+                🧹 Làm Sạch Dữ Liệu
+              </button>
+              <button id="btnQualityGate" class="action-btn" onclick="triggerQualityGate()" style="background:#7c3aed;color:#ffffff;font-weight:800;padding:12px;border-radius:10px;font-size:13px;cursor:pointer;border:none;box-shadow:0 2px 8px rgba(124,58,237,0.25)">
+                🛡️ Kiểm Tra Dữ Liệu
+              </button>
+              <button id="btnCloudSync" class="action-btn" onclick="triggerCloudSync()" style="background:#2563eb;color:#ffffff;font-weight:800;padding:12px;border-radius:10px;font-size:13px;cursor:pointer;border:none;box-shadow:0 2px 8px rgba(37,99,235,0.25)">
+                🚀 Đưa lên Dashboard
+              </button>
+            </div>
+
+            <!-- Inline Pipeline Status Panel (replaces alert popups) -->
+            <div id="lakehouseStatusPanel" style="display:none;margin-top:16px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:14px 16px;font-size:12.5px;color:#0f172a">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <strong id="lakehouseStatusTitle" style="font-size:13.5px;color:#0f172a">Trạng thái Pipeline</strong>
+                <span id="lakehouseStatusTime" style="font-size:11px;color:#64748b"></span>
+              </div>
+              <div id="lakehouseStatusBody" style="line-height:1.6"></div>
+            </div>
+          </div>
+
+          <!-- Crawler Batches Management Table -->
+          <div class="card" style="background:#ffffff;border:1.5px solid #e2e8f0;margin-bottom:24px;border-radius:20px;padding:22px 26px;box-shadow:0 4px 20px rgba(0,0,0,0.04)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div class="card-title" style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:#0f172a">
+                <span>📂</span> Quản Lý Các Lô Dữ Liệu Lakehouse (Batches)
+              </div>
+              <span style="font-size:12px;color:#64748b">Mỗi lô quản lý trạng thái từ RAW → CLEANED → VALIDATED → PUBLISHED</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr style="background:#f8fafc">
+                    <th style="color:#334155">Mã Lô (Batch Code)</th>
+                    <th style="color:#334155">Kỳ Báo Cáo</th>
+                    <th style="color:#334155">Tên Lô Dữ Liệu</th>
+                    <th style="color:#334155;text-align:right">Tin Thô (Raw)</th>
+                    <th style="color:#334155;text-align:right">Tin Sạch (3NF)</th>
+                    <th style="color:#334155;text-align:right">CV Xác Thực</th>
+                    <th style="color:#334155">Trạng Thái</th>
+                    <th style="color:#334155">Chất Lượng</th>
+                    <th style="color:#334155">Hành Động</th>
+                  </tr>
+                </thead>
+                <tbody id="crawlerBatchesTableBody">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div><!-- /adminSubtabViewCrawler -->
+
+<div id="adminSubtabViewSkills" style="display:none">
+          <div class="admin-grid">
+            <div class="admin-stat">
+              <div class="admin-stat-val" id="adminStatWorkersVal" style="color:var(--green)">1,500</div>
+              <div class="admin-stat-label" id="adminStatWorkersLabel">Người Lao Động (Demo 2026: HN, HCM, CT)</div>
+            </div>
+            <div class="admin-stat">
+              <div class="admin-stat-val" id="adminStatJobsVal" style="color:var(--primary)">3,000</div>
+              <div class="admin-stat-label" id="adminStatJobsLabel">Tin Tuyển Dụng (Demo 2026: TopCV Toàn quốc)</div>
+            </div>
+            <div class="admin-stat">
+              <div class="admin-stat-val" id="adminStatEmployersVal" style="color:var(--purple)">261</div>
+              <div class="admin-stat-label" id="adminStatEmployersLabel">Nhà Tuyển Dụng (Demo 3 Đô Thị Điểm)</div>
+            </div>
+          </div>
+
+          <!-- Thanh bộ lọc địa bàn trong admin -->
+          <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px 22px;margin-bottom:20px;box-shadow:0 6px 20px rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:#0f172a">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <span style="font-size:18px">📍</span>
+              <span style="font-size:13px;font-weight:800;color:#334155">Bộ Lọc Tỉnh / Thành Phố (Kỹ Năng Theo Ngành &amp; Kỹ Năng Mềm):</span>
+              <select id="adminPageLocationSelect" class="filter-select location-sync-select" onchange="syncLocationFilter(this.value)" style="min-width:240px;padding:7px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+<option value="all">Đang tải danh sách địa bàn…</option>
+</select>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:12px;font-weight:700;color:var(--primary);background:rgba(15,163,158,0.1);padding:4px 12px;border-radius:999px" id="adminPageLocationBadge">
+                📍 Toàn quốc (Cả nước)
+              </span>
+            </div>
+          </div>
+
+          <!-- Section: Biểu Đồ Cột Top 10 Kỹ Năng Theo Từng Ngành (Quản Trị Admin) -->
+          <div class="card" style="margin-bottom:24px;border-radius:20px;padding:24px 28px;box-shadow:var(--shadow)">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+              <div>
+                <div class="card-title" style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:var(--text)">
+                  <span>📊</span> <span id="adminSkillChartTitle">Đối Sánh Top 10 Kỹ Năng Theo Ngành Toàn Hệ Thống</span>
+                </div>
+
+                <!-- ══ ADMIN COURSE & PAYMENT CONTROL CENTER (ĐỒNG BỘ TOÀN QUYỀN VỚI USER) ══ -->
+        <div id="adminCourseStudio" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:20px; padding:26px 28px; margin-bottom:24px; box-shadow:var(--shadow);">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid #f1f5f9;">
+            <div>
+              <div style="font-size:11px; font-weight:800; color:#0f766e; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Đồng Bộ Thời Gian Thực Với Giao Diện Học Viên</div>
+              <h2 style="font-size:20px; font-weight:900; color:#0f172a; margin:0 0 4px 0;">Quản Trị Toàn Quyền Khóa Học, ZaloPay &amp; Ánh Xạ Kỹ Năng CV</h2>
+              <p style="font-size:13px; color:#64748b; margin:0;">Mọi thao tác Thêm, Sửa đề cương, Mentor, Đặc quyền, Quiz, Giá học phí hoặc Ẩn/Hiện đều cập nhật ngay lập tức sang trang User.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="navigate('/courses')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:9px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Xem trang User Khóa học</button>
+              <button type="button" onclick="resetAdminCourseStore()" style="background:#ffffff; color:#64748b; border:1px solid #e2e8f0; padding:9px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">↺ Khôi phục mặc định</button>
+              <button type="button" onclick="adminOpenCourseEditor(null)" style="background:#0f172a; color:#ffffff; border:none; padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">＋ Tạo Khóa Học Mới</button>
+            </div>
+          </div>
+
+          <!-- 4 Admin Course KPIs -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-bottom:20px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Tổng khóa học</div>
+              <div id="adminCsKpiTotal" style="font-size:24px; font-weight:900; color:#0f172a; margin-top:4px;">8</div>
+              <div id="adminCsKpiBreakdown" style="font-size:11.5px; color:#475569; margin-top:2px;">2 Free · 2 Thực chiến · 4 PRO</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Đang mở bán (Public)</div>
+              <div id="adminCsKpiPublished" style="font-size:24px; font-weight:900; color:#059669; margin-top:4px;">8</div>
+              <div style="font-size:11.5px; color:#475569; margin-top:2px;">Đồng bộ 100% sang User</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Đơn ZaloPay đã duyệt</div>
+              <div id="adminCsKpiOrders" style="font-size:24px; font-weight:900; color:#0068ff; margin-top:4px;">0</div>
+              <div id="adminCsKpiRevenue" style="font-size:11.5px; color:#475569; margin-top:2px;">0 VNĐ</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Gói Hội Viên Hiện Tại</div>
+              <div id="adminCsKpiPlan" style="font-size:16px; font-weight:900; color:#6d28d9; margin-top:6px;">FREE (0đ)</div>
+              <button type="button" onclick="adminTogglePremiumGlobal()" style="margin-top:6px; background:#ffffff; border:1px solid #cbd5e1; padding:3px 9px; border-radius:6px; font-size:11px; font-weight:700; color:#0f172a; cursor:pointer;">Chuyển Free ↔ Premium</button>
+            </div>
+          </div>
+
+          <!-- Admin Studio Sub-Tabs -->
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
+            <button type="button" id="adminCsTabBtn_courses" onclick="adminSwitchCsTab('courses')" style="background:#0f172a; color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">Danh sách &amp; Chỉnh sửa Khóa học</button>
+            <button type="button" id="adminCsTabBtn_orders" onclick="adminSwitchCsTab('orders')" style="background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">Giao dịch ZaloPay &amp; Mở khóa User</button>
+            <button type="button" id="adminCsTabBtn_skillmap" onclick="adminSwitchCsTab('skillmap')" style="background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">Luật Ánh Xạ Kỹ Năng CV → Khóa Học</button>
+          </div>
+
+          <!-- Panel 1: Course CRUD Table -->
+          <div id="adminCsPanel_courses">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="adminCsTierFilter" onchange="renderAdminCourseStudio()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; font-weight:600; background:#ffffff; color:#0f172a;">
+                  <option value="all">Tất cả gói (Free / Thực chiến / PRO)</option>
+                  <option value="free">Chỉ gói Miễn phí (0đ)</option>
+                  <option value="practice">Chỉ gói Thực chiến</option>
+                  <option value="pro">Chỉ gói Chuyên sâu PRO</option>
+                </select>
+                <input type="text" id="adminCsSearchInput" placeholder="Tìm tên khóa học, kỹ năng, ID..." oninput="renderAdminCourseStudio()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; min-width:240px; outline:none;" />
+              </div>
+              <span style="font-size:12px; color:#64748b;" id="adminCsCountLabel">Đang quản lý 8 khóa học</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" style="width:100%;">
+                <thead>
+                  <tr>
+                    <th>Khóa học &amp; Mã ID</th>
+                    <th>Gói</th>
+                    <th>Học phí &amp; Thời lượng</th>
+                    <th>Cấu trúc (Modules / Mentor / Quiz)</th>
+                    <th>Hiển thị User</th>
+                    <th>Hành động Toàn quyền</th>
+                  </tr>
+                </thead>
+                <tbody id="adminCoursesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 2: ZaloPay Orders & Access Control -->
+          <div id="adminCsPanel_orders" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div style="font-size:13px; color:#475569;">Quản lý quyền truy cập từng khóa học và lịch sử giao dịch ZaloPay từ người dùng.</div>
+              <button type="button" onclick="adminClearAllEnrollments()" style="background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Reset toàn bộ quyền trả phí về Free</button>
+            </div>
+            <div id="adminOrdersAndAccessArea"></div>
+          </div>
+
+          <!-- Panel 3: CV Skill Mapping Rules -->
+          <div id="adminCsPanel_skillmap" style="display:none;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0;">
+              <input type="text" id="adminMapKeywordInput" placeholder="Từ khóa kỹ năng thiếu (vd: blockchain, power bi, java...)" style="flex:1; min-width:220px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px;" />
+              <select id="adminMapCourseSelect" style="padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; min-width:240px;"></select>
+              <button type="button" onclick="adminAddSkillMappingRule()" style="background:#0f172a; color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">＋ Thêm / Cập nhật luật gợi ý</button>
+            </div>
+            <div id="adminSkillMapList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+          </div>
+        </div>
+
+                <div class="card-sub" style="font-size:12.5px;color:var(--text3);margin-top:3px">
+                  Giám sát khoảng cách kỹ năng (Gap = Nhu cầu - Nguồn cung) của từng ngành nghề trọng điểm
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px" id="adminIndustryPills">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+              <div id="adminIndustrySummaryText" style="font-size:13px;font-weight:600;color:var(--text2)">
+                Đang xem Top 10 kỹ năng của ngành: <strong style="color:var(--primary)" id="adminIndustryActiveLabel">IT &amp; Công nghệ</strong>
+              </div>
+              <div style="display:flex;align-items:center;gap:16px;font-size:12px;font-weight:700;flex-wrap:wrap">
+                <span style="display:inline-flex;align-items:center;gap:6px;color:#e11d48">
+                  <span style="width:12px;height:12px;border-radius:3px;background:#e11d48"></span> Nhu cầu (Demand)
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:6px;color:#0d9488">
+                  <span style="width:12px;height:12px;border-radius:3px;background:#0d9488"></span> Nguồn cung (Supply)
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:6px;color:#8b5cf6">
+                  <span style="width:12px;height:12px;border-radius:3px;background:#8b5cf6"></span> Chênh lệch (Gap)
+                </span>
+              </div>
+            </div>
+
+            <div class="chart-wrap" style="height:360px;position:relative">
+              <canvas id="adminIndustryTop10BarChart"></canvas>
+            </div>
+          </div>
+        </div><!-- /adminSubtabViewSkills -->
+
+        <!-- ══ SUBTAB 3: QUẢN LÝ TÀI KHOẢN ══ -->
+        <div id="adminSubtabViewUsers" style="display:none">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Quản Lý Tài Khoản Người Dùng</div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Tên</th>
+                    <th>Vai Trò</th>
+                    <th>Ngày Tham Gia</th>
+                    <th>Trạng Thái</th>
+                    <th>Hành Động</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div><!-- /adminSubtabViewUsers -->
+      </div>
+

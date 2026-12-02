@@ -18,10 +18,10 @@ import openpyxl
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'services/core-api-backend'))
+sys.path.insert(0, str(ROOT / 'backend/core-api-backend'))
 from src.services.grounded_skill_extraction import extract_grounded_skills
 
-BASE = ROOT / 'services/core-api-backend/src/crawler_bundle/bundle_to_main_project'
+BASE = ROOT / 'backend/core-api-backend/src/crawler_bundle/bundle_to_main_project'
 EVAL = BASE / 'evaluation_benchmark'
 OUTPUT = ROOT / 'scratch/gold_jd_grounded_20261125.json'
 

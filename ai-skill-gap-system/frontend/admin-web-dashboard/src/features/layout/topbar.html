@@ -1,0 +1,116 @@
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" onclick="toggleSidebar()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div class="breadcrumb">
+            <span style="color:var(--text3)">SkillGapAI</span>
+            <span class="bc-sep">›</span>
+            <span class="bc-cur" id="breadcrumbText">Tổng Quan</span>
+            <a href="/" onclick="event.preventDefault(); navigate('/');" style="font-size:11px;padding:2px 8px;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;text-decoration:none;color:var(--primary);font-weight:700;margin-left:10px;display:inline-flex;align-items:center;gap:4px" title="Quay lại Cổng Người Dùng Public">🌐 Public Portal</a>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-filters" id="topbarFilters">
+            <span class="filter-label">📍 Địa bàn</span>
+            <select class="filter-select" id="adminLocationSelect" onchange="syncLocationFilter(this.value)" style="min-width:210px;font-weight:700">
+<option value="all">Đang tải danh sách địa bàn…</option>
+</select>
+            <span class="filter-label" style="margin-left:6px">📅 Kỳ</span>
+            <select class="filter-select" id="adminQuarterSelect" onchange="syncQuarterFilter(this.value)" style="min-width:180px;font-weight:700">
+              <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
+                <option value="2026_ALL">Năm 2026 (2.998 JP - 1.500 CV)</option>
+                <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
+                <option value="2026_Q2" selected>Quý 2/2026 (998 JP - 500 CV)</option>
+                <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
+                <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
+              </optgroup>
+              <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
+                <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
+                <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
+                <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
+                <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
+                <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
+              </optgroup>
+            </select>
+          </div>
+          <button class="theme-toggle" onclick="toggleTheme()" title="Đổi giao diện">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          </button>
+          <button class="icon-btn" style="position:relative">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 01-3.46 0" />
+            </svg>
+            <span class="notif-dot"></span>
+          </button>
+          <!-- KHU VỰC KHI CHƯA ĐĂNG NHẬP (KHÁCH): CÓ ĐĂNG NHẬP, ĐĂNG KÝ VÀ DEMO ROLE -->
+          <div class="topbar-guest-actions" id="topbarGuestArea" style="display:flex">
+            <button class="btn-auth-action login" id="btnTopbarLogin" onclick="openAuthModal('login')" title="Đăng nhập tài khoản">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+              Đăng Nhập
+            </button>
+            <button class="btn-auth-action register" id="btnTopbarRegister" onclick="openAuthModal('register')" title="Đăng ký tài khoản mới">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              Đăng Ký
+            </button>
+            <div class="demo-selector-wrap">
+              <button class="btn-demo-pill" id="btnDemoRoleQuick" onclick="toggleDemoDropdown(event)" title="Thử nghiệm phân quyền 4 Roles">
+                <span>⚡ Demo</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="demo-dropdown-menu" id="demoDropdownMenu">
+                <div class="demo-drop-header">⚡ TRẢI NGHIỆM DEMO ROLE</div>
+                <button class="demo-drop-item" onclick="quickLoginRole('admin')">👑 Admin (Quản trị)</button>
+                <button class="demo-drop-item" onclick="quickLoginRole('employer')">🏢 Employer (Tuyển dụng)</button>
+                <button class="demo-drop-item" onclick="quickLoginRole('candidate')">🎓 Candidate (Sinh viên)</button>
+                              </div>
+            </div>
+          </div>
+
+          <!-- KHU VỰC KHI ĐÃ ĐĂNG NHẬP (CHỈ HIỂN THỊ KHI ĐÃ CÓ TÀI KHOẢN ĐĂNG NHẬP) -->
+          <div class="user-chip-wrapper" id="topbarUserArea" style="display:none">
+            <div class="user-chip" id="userChipBtn" onclick="toggleUserDropdown(event)" title="Tài khoản">
+              <div class="user-avatar" id="topUserAvatar">AD</div>
+              <div class="user-chip-info">
+                <span class="user-name" id="topUserName">Admin Tổng</span>
+                <span class="user-role-badge" id="topUserRoleBadge">Admin</span>
+              </div>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text3);margin-left:2px"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="user-dropdown-menu" id="userDropdownMenu">
+              <div class="user-dropdown-header">
+                <div class="user-dropdown-name" id="userDropdownName">Admin Tổng</div>
+                <div class="user-dropdown-role" id="userDropdownRole">Quản trị viên (admin)</div>
+              </div>
+              <div class="user-dropdown-divider"></div>
+
+              <div id="authMenuItems" style="display:flex;flex-direction:column;gap:3px">
+                <button class="user-dropdown-item" id="menuMyProfile" onclick="openProfileModal()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  Hồ sơ của tôi
+                </button>
+                <button class="user-dropdown-item" id="menuChangePassword" onclick="openChangePasswordModal()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Đổi mật khẩu
+                </button>
+                <button class="user-dropdown-item" onclick="openAuthModal('demo')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  Chuyển vai trò khác
+                </button>
+                <div class="user-dropdown-divider"></div>
+                <button class="user-dropdown-item danger" onclick="handleLogout()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  Đăng xuất
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>

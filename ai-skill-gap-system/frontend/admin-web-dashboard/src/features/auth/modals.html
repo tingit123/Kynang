@@ -1,0 +1,159 @@
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal" style="width:min(480px,95vw);padding:24px">
+      <button class="modal-close" onclick="closeProfileModal()"><svg viewBox="0 0 24 24" fill="none">
+          <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+        </svg></button>
+      <div class="modal-title" style="margin-bottom:14px;font-size:18px;font-weight:800;color:var(--text)">
+        👤 Hồ Sơ Của Tôi
+      </div>
+      <div class="rec-form">
+        <div class="form-group">
+          <label class="form-label">Tên hiển thị</label>
+          <input class="form-input" id="profileFullName" placeholder="Họ và tên" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="profileEmail" placeholder="Email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số điện thoại</label>
+          <input class="form-input" id="profilePhone" placeholder="Số điện thoại" />
+        </div>
+        <div class="form-group" id="profileCompanyGroup" style="display:none">
+          <label class="form-label">Tên Công Ty</label>
+          <input class="form-input" id="profileCompanyName" placeholder="Tên công ty" />
+        </div>
+        <div class="form-group" id="profileCompanyDescGroup" style="display:none">
+          <label class="form-label">Mô tả công ty</label>
+          <textarea class="form-input" id="profileCompanyDesc" rows="2" placeholder="Mô tả công ty..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="saveProfileChanges()">Lưu Thay Đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: CHANGE PASSWORD ══ -->
+  <div class="modal-overlay" id="changePasswordModal">
+    <div class="modal" style="width:min(420px,95vw);padding:24px">
+      <button class="modal-close" onclick="closeChangePasswordModal()"><svg viewBox="0 0 24 24" fill="none">
+          <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+        </svg></button>
+      <div class="modal-title" style="margin-bottom:14px;font-size:18px;font-weight:800;color:var(--text)">
+        🔒 Đổi Mật Khẩu
+      </div>
+      <div class="rec-form">
+        <div class="form-group">
+          <label class="form-label">Mật khẩu hiện tại</label>
+          <input type="password" class="form-input" id="pwdCurrent" placeholder="Nhập mật khẩu hiện tại" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu mới</label>
+          <input type="password" class="form-input" id="pwdNew" placeholder="Ít nhất 6 ký tự" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Xác nhận mật khẩu mới</label>
+          <input type="password" class="form-input" id="pwdConfirm" placeholder="Nhập lại mật khẩu mới" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="submitChangePassword()">Cập Nhật Mật Khẩu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GIAO DIỆN HALLOWEEN AUTH MODAL (ĐĂNG NHẬP & ĐĂNG KÝ HALLOWEEN) ══ -->
+  <div id="halloweenAuthModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:999999;background:rgba(5,15,15,0.95);backdrop-filter:blur(8px);align-items:center;justify-content:center;transition:all 0.3s ease">
+    <!-- Nút Đóng Modal Halloween (✕) góc trên bên phải -->
+    <button type="button" onclick="closeHalloweenAuthModal()" title="Đóng giao diện Halloween và quay lại Dashboard" style="position:fixed;top:20px;right:25px;z-index:1000000;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);color:#fff;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(0,0,0,0.5);transition:all 0.2s" onmouseover="this.style.background='rgba(239,68,68,0.85)';this.style.borderColor='#ef4444'" onmouseout="this.style.background='rgba(255,255,255,0.15)';this.style.borderColor='rgba(255,255,255,0.3)'">✕</button>
+
+    <!-- Nút chuyển sang modal tiêu chuẩn dự phòng -->
+    <button type="button" onclick="switchToStandardAuthModal()" title="Mở đăng nhập cơ bản" style="position:fixed;bottom:20px;right:25px;z-index:1000000;background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.3);color:#e2e8f0;padding:8px 16px;border-radius:20px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px">
+      <span>Đăng nhập cơ bản</span>
+    </button>
+    <iframe id="halloweenAuthFrame" src="about:blank" style="width:100vw;height:100vh;border:none;display:block"></iframe>
+  </div>
+
+  <!-- ══ MODAL: AUTH (ĐĂNG NHẬP / ĐĂNG KÝ / SWITCH ROLE) ══ -->
+  <div class="modal-overlay" id="authModal" onclick="if(event.target===this) closeAuthModal()" style="z-index: 100020;">
+    <div class="modal" style="width:min(460px,95vw);padding:24px 26px">
+      <button class="modal-close" onclick="closeAuthModal()"><svg viewBox="0 0 24 24" fill="none">
+          <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+        </svg></button>
+      
+      <!-- TABS CHUYỂN ĐỔI -->
+      <div class="auth-tabs" style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:4px">
+          <button class="auth-tab-btn active" id="authTabLoginBtn" onclick="switchAuthTab('login')">🔑 Đăng Nhập</button>
+          <button class="auth-tab-btn" id="authTabRegisterBtn" onclick="switchAuthTab('register')">📝 Đăng Ký</button>
+        </div>
+        <button type="button" onclick="openHalloweenAuthModal()" style="background:rgba(249,115,22,0.12);border:1px solid #f97316;color:#ea580c;padding:5px 12px;border-radius:9999px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px" title="Chuyển sang giao diện Halloween">
+          <span>🎃 Giao diện Halloween</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: FORM ĐĂNG NHẬP -->
+      <div id="authLoginTab">
+        <div class="rec-form">
+          <div class="form-group">
+            <label class="form-label">Tên đăng nhập hoặc Email</label>
+            <input class="form-input" id="authUsername" placeholder="VD: admin hoặc admin@skillgap.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mật khẩu</label>
+            <input type="password" class="form-input" id="authPassword" placeholder="Nhập mật khẩu (VD: admin123 hoặc 123456)" onkeydown="if(event.key==='Enter') submitLogin()" />
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:6px;padding:11px" onclick="submitLogin()">Đăng Nhập Ngay</button>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px;font-size:12px;color:var(--text2)">
+          <span>Chưa có tài khoản? <a href="javascript:void(0)" onclick="switchAuthTab('register')" style="color:var(--primary);font-weight:700">Đăng ký mới</a></span>
+        </div>
+
+        <div style="border-top:1px dashed var(--border);padding-top:12px;margin-top:10px">
+          <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:8px">Hoặc thử nghiệm nhanh với Demo Role:</div>
+          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px">
+            <button type="button" class="btn" style="background:#dcfce7;color:#15803d;font-size:11.5px;padding:8px;font-weight:700" onclick="quickLoginRole('candidate')">🎓 Ứng viên (Hoàng)</button>
+            <button type="button" class="btn" style="background:#fef3c7;color:#b45309;font-size:11.5px;padding:8px;font-weight:700" onclick="quickLoginRole('employer')">🏢 Tuyển dụng</button>
+            <button type="button" class="btn" style="background:#e0f2fe;color:#0369a1;font-size:11.5px;padding:8px;font-weight:700" onclick="quickLoginRole('admin')">👑 Admin Tổng</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: KHÓA HỌC CỦA TÔI -->
+      <div id="authRegisterTab" style="display:none">
+        <div class="rec-form">
+          <div class="form-group">
+            <label class="form-label">Họ và tên</label>
+            <input class="form-input" id="regFullName" placeholder="VD: Nguyễn Văn A" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="regEmail" placeholder="VD: nguyenvana@gmail.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mật khẩu</label>
+            <input type="password" class="form-input" id="regPassword" placeholder="Ít nhất 6 ký tự" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bạn là ai? (Loại tài khoản)</label>
+            <select class="form-input" id="regRole" onchange="toggleRegCompanyInput()">
+              <option value="candidate">🎓 Ứng viên / Sinh viên tìm việc</option>
+              <option value="employer">🏢 Doanh nghiệp / Nhà tuyển dụng</option>
+                          </select>
+          </div>
+          <div class="form-group" id="regCompanyGroup" style="display:none">
+            <label class="form-label" id="regCompanyLabel">Tên Công ty / Doanh nghiệp</label>
+            <input class="form-input" id="regCompanyName" placeholder="VD: Công ty TNHH ABC Cần Thơ" />
+          </div>
+          <div class="form-group" id="regPhoneGroup" style="display:none">
+            <label class="form-label">Số điện thoại liên hệ</label>
+            <input class="form-input" id="regPhone" placeholder="VD: 0901234567" />
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:6px;padding:11px" onclick="submitRegister()">Tạo Tài Khoản Mới</button>
+        </div>
+
+        <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--text2)">
+          Đã có tài khoản? <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color:var(--primary);font-weight:700">Đăng nhập ngay</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
