@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'services/core-api-backend'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backend/core-api-backend'))
 from src.services.skill_metrics import measure_skills, skill_types
 from src.services.grounded_skill_extraction import validate_skills, redact_contacts
 from src.services.grounded_skill_extraction import extract_grounded_skills

@@ -1,0 +1,428 @@
+      <div class="page" id="page-cv-upload">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Phân Tích CV &amp; Kê Đơn Lộ Trình Học (Gemini AI)</h1>
+              <p class="page-sub">Tải lên file CV hoặc dán văn bản · Google Gemini AI phân tích kỹ năng thiếu hụt và
+                thiết
+                kế lộ trình học cá nhân hóa</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <span class="card-badge"
+                style="background:rgba(15,163,158,0.1);color:var(--primary);font-size:12px;font-weight:600">⚡ Google
+                Gemini AI Powered</span>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start">
+            <!-- Cột trái: Nhập hồ sơ & Upload -->
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div class="card">
+                <div class="card-header" style="margin-bottom:12px">
+                  <div class="card-title">📤 Gửi Hồ Sơ / CV Ứng Viên</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Tải lên File CV hoặc Ảnh Chụp CV (PNG, JPG, PDF...)</label>
+                  <div id="cvDropZone"
+                    style="border:2px dashed var(--border2);border-radius:var(--radius-sm);padding:18px 12px;text-align:center;background:var(--bg3);cursor:pointer;transition:var(--transition)"
+                    onclick="document.getElementById('cvFileInput').click()">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"
+                      style="margin-bottom:6px">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    <div style="font-size:12px;font-weight:700;color:var(--text)" id="cvFileNameDisplay">Kéo thả CV /
+                      Ảnh
+                      hoặc click để chọn</div>
+                    <div style="font-size:11px;color:var(--text3);margin-top:2px">Hỗ trợ <strong>Ảnh (PNG, JPG,
+                        WEBP)</strong>, PDF, DOCX, TXT · Hỗ trợ bấm Ctrl+V để dán ảnh</div>
+                  </div>
+                  <input type="file" id="cvFileInput" accept="image/*,.pdf,.docx,.txt" style="display:none"
+                    onchange="onCvFileSelected(event)" />
+
+                  <!-- Khung xem trước ảnh CV -->
+                  <div id="cvImagePreviewArea"
+                    style="display:none;margin-top:10px;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;background:var(--bg2)">
+                    <div
+                      style="display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:var(--bg3);border-bottom:1px solid var(--border);font-size:11px;font-weight:700">
+                      <span style="color:var(--primary)">🖼️ Ảnh Chụp CV Đã Chọn</span>
+                      <button type="button" onclick="removeSelectedCvImage()"
+                        style="background:none;border:none;color:var(--red);cursor:pointer;font-weight:700;font-size:11px">✕
+                        Bỏ ảnh</button>
+                    </div>
+                    <div
+                      style="max-height:180px;overflow:hidden;display:flex;justify-content:center;background:#0001;padding:8px">
+                      <img id="cvImagePreviewTag"
+                        style="max-width:100%;max-height:165px;object-fit:contain;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,0.1)"
+                        alt="Xem trước ảnh CV" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Hoặc Dán Nội Dung Văn Bản CV (Nếu Không Tải Ảnh)</label>
+                  <textarea class="form-input" id="cvTextContent" rows="6"
+                    style="resize:vertical;font-family:inherit;font-size:12px"
+                    placeholder="Dán toàn bộ văn bản CV, quá trình học tập, kinh nghiệm và kỹ năng vào đây nếu bạn không tải ảnh lên..."></textarea>
+
+                  <!-- Thanh chọn nhanh CV mẫu tiện lợi -->
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px">
+                    <span style="font-size:11px;color:var(--text3);font-weight:700">Mẫu CV nhanh:</span>
+                    <button type="button" onclick="loadSampleCv('it')"
+                      style="font-size:11px;padding:3px 10px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;color:var(--text);font-weight:600">💻
+                      CNTT</button>
+                    <button type="button" onclick="loadSampleCv('ketoan')"
+                      style="font-size:11px;padding:3px 10px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;color:var(--text);font-weight:600">📊
+                      Kế toán</button>
+                    <button type="button" onclick="loadSampleCv('logistics')"
+                      style="font-size:11px;padding:3px 10px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;color:var(--text);font-weight:600">🚢
+                      Logistics</button>
+                    <button type="button" onclick="loadSampleCv('image')"
+                      style="font-size:11px;padding:3px 10px;border-radius:12px;background:rgba(15,163,158,0.1);border:1px solid var(--primary);cursor:pointer;color:var(--primary);font-weight:700">🖼️
+                      Ảnh Scan</button>
+                  </div>
+                </div>
+
+                <div
+                  style="background: rgba(15,163,158,0.08); border: 1px dashed var(--primary); border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 12px; color: var(--text2); display: flex; align-items: flex-start; gap: 10px;">
+                  <div style="font-size: 22px; line-height: 1;">🤖</div>
+                  <div>
+                    <div style="font-weight: 700; color: var(--primary); margin-bottom: 3px;">AI Tự Động Phân Tích Toàn
+                      Diện 100%</div>
+                    <div>Bạn chỉ cần gửi CV (Ảnh chụp hoặc Văn bản). AI sẽ tự động đọc tên, nhận diện vị trí hiện tại,
+                      đề
+                      xuất chức vụ mục tiêu tối ưu, bóc tách kỹ năng và kiến tạo lộ trình học.</div>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary" id="btnAnalyzeCv" onclick="submitCvForAiAnalysis()"
+                  style="width:100%;justify-content:center;padding:12px;font-weight:700;font-size:14px">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                  </svg>
+                  ✨ AI Phân Tích CV
+                </button>
+                <div id="cvAuthNotice" style="margin-top:8px;text-align:center;font-size:12px;color:#0d9488;display:none;font-weight:600">
+                  🔒 Yêu cầu đăng nhập tài khoản để sử dụng AI Phân Tích CV
+                </div>
+              </div>
+            </div>
+
+            <!-- Cột phải: Hướng dẫn sử dụng & Kết quả phân tích -->
+            <div>
+              <!-- KHỐI HƯỚNG DẪN CHI TIẾT & TRẠNG THÁI CHỜ HỒ SƠ -->
+              <div id="cvEmptyState" class="card"
+                style="padding:26px;border-radius:20px;border:none;box-shadow:0 8px 30px rgba(0,0,0,0.08);background:var(--bg2)">
+
+                <!-- Tiêu đề Hướng Dẫn -->
+                <div
+                  style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--border);padding-bottom:16px;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <div
+                      style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg, rgba(13,148,136,0.18) 0%, rgba(20,184,166,0.08) 100%);display:flex;align-items:center;justify-content:center;font-size:22px">
+                      📖
+                    </div>
+                    <div>
+                      <div style="font-size:17.5px;font-weight:800;color:var(--text);letter-spacing:-0.3px">
+                        Hướng Dẫn Phân Tích CV &amp; Kê Đơn Lộ Trình Học Bằng Gemini AI
+                      </div>
+                      <div style="font-size:12.5px;color:var(--text2);margin-top:3px">
+                        Hệ thống tự động đọc hiểu hồ sơ, bóc tách kỹ năng và đối chiếu khoảng cách năng lực theo chuẩn
+                        thị trường lao động Cần Thơ.
+                      </div>
+                    </div>
+                  </div>
+                  <span class="card-badge"
+                    style="background:#ccfbf1;color:#0f766e;border:1px solid #5eead4;font-size:11.5px;font-weight:700;padding:4px 14px;border-radius:20px">
+                    💡 Hướng dẫn &amp; Mẫu thử
+                  </span>
+                </div>
+
+                <!-- 3 BƯỚC THỰC HIỆN TRỰC QUAN (GRID 3 CỘT) -->
+                <div
+                  style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:14px;margin-bottom:22px">
+                  <!-- Bước 1 -->
+                  <div
+                    style="background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between">
+                    <div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                        <span style="font-size:24px">📤</span>
+                        <span
+                          style="font-size:10px;font-weight:800;background:var(--primary);color:#fff;padding:2px 8px;border-radius:8px">BƯỚC
+                          1</span>
+                      </div>
+                      <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px">Cung Cấp CV / Hồ
+                        Sơ</div>
+                      <div style="font-size:12px;color:var(--text2);line-height:1.5">
+                        Kéo thả file <strong>PDF, DOCX, TXT</strong> hoặc tải <strong>Ảnh chụp CV</strong> ở khung bên
+                        trái. Hoặc nhấn <kbd
+                          style="background:var(--bg2);padding:1px 5px;border-radius:4px;border:1px solid var(--border);font-size:11px;font-weight:700">Ctrl
+                          + V</kbd> để dán ảnh chụp màn hình CV tức thì.
+                      </div>
+                    </div>
+                    <div
+                      style="margin-top:12px;padding-top:8px;border-top:1px dashed var(--border);font-size:11px;color:var(--primary);font-weight:600">
+                      ✓ Hỗ trợ cả dán văn bản trực tiếp
+                    </div>
+                  </div>
+
+                  <!-- Bước 2 -->
+                  <div
+                    style="background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between">
+                    <div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                        <span style="font-size:24px">⚡</span>
+                        <span
+                          style="font-size:10px;font-weight:800;background:#0f766e;color:#fff;padding:2px 8px;border-radius:8px">BƯỚC
+                          2</span>
+                      </div>
+                      <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px">Gemini AI Quét
+                        Năng Lực</div>
+                      <div style="font-size:12px;color:var(--text2);line-height:1.5">
+                        Bấm nút <strong>"✨ AI Phân Tích CV"</strong>. Trí tuệ nhân tạo sẽ tự động nhận diện
+                        Họ tên, chức danh hiện tại, học vấn và bóc tách danh mục Hard Skills &amp; Soft Skills.
+                      </div>
+                    </div>
+                    <div
+                      style="margin-top:12px;padding-top:8px;border-top:1px dashed var(--border);font-size:11px;color:var(--green);font-weight:600">
+                      ✓ Tự động 100%, không cần cấu hình
+                    </div>
+                  </div>
+
+                  <!-- Bước 3 -->
+                  <div
+                    style="background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between">
+                    <div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                        <span style="font-size:24px">🎯</span>
+                        <span
+                          style="font-size:10px;font-weight:800;background:#0d9488;color:#fff;padding:2px 8px;border-radius:8px">BƯỚC
+                          3</span>
+                      </div>
+                      <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px">Nhận Kết Quả
+                        &amp; Kê Đơn</div>
+                      <div style="font-size:12px;color:var(--text2);line-height:1.5">
+                        Hệ thống đối chiếu <strong>% Phù Hợp</strong> với tiêu chuẩn doanh nghiệp Cần Thơ, chỉ rõ
+                        <strong>kỹ năng còn thiếu (Skill Gap)</strong> và kê đơn lộ trình khóa học bù đắp kèm link học
+                        ngay.
+                      </div>
+                    </div>
+                    <div
+                      style="margin-top:12px;padding-top:8px;border-top:1px dashed var(--border);font-size:11px;color:#d97706;font-weight:600">
+                      ✓ Đơn thuốc đào tạo thực chiến
+                    </div>
+                  </div>
+                </div>
+
+                <!-- KHỐI THỬ NGHIỆM NHANH BẰNG 4 CV MẪU (INTERACTIVE QUICK TRY) -->
+                <div
+                  style="background:linear-gradient(135deg, rgba(13,148,136,0.06) 0%, rgba(20,184,166,0.02) 100%);border:1.5px dashed var(--primary);border-radius:16px;padding:18px 20px;margin-bottom:20px">
+                  <div
+                    style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+                    <div
+                      style="font-size:13.5px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px">
+                      <span>🧪</span> THỬ NGHIỆM NHANH — BẤM ĐỂ NẠP HỒ SƠ MẪU VÀO KHUNG BÊN TRÁI:
+                    </div>
+                    <span style="font-size:11.5px;color:var(--text3)">Trải nghiệm ngay không cần chuẩn bị file</span>
+                  </div>
+
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:10px">
+                    <!-- Mẫu 1: CNTT -->
+                    <div onclick="loadSampleCv('it')"
+                      style="background:#ffffff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 6px rgba(0,0,0,0.03)"
+                      onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-2px)'"
+                      onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+                      <div
+                        style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                        <span>💻</span> Trần Văn An (IT)
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text2);line-height:1.4">Sinh viên CNTT muốn lên Backend
+                        Python Developer</div>
+                      <div style="margin-top:6px;font-size:11px;color:var(--primary);font-weight:700">➔ Bấm để nạp CV
+                        mẫu</div>
+                    </div>
+
+                    <!-- Mẫu 2: Kế toán -->
+                    <div onclick="loadSampleCv('ketoan')"
+                      style="background:#ffffff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 6px rgba(0,0,0,0.03)"
+                      onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-2px)'"
+                      onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+                      <div
+                        style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                        <span>📊</span> Nguyễn Thị Thu Hà
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text2);line-height:1.4">Thực tập sinh Kế toán muốn lên Kế
+                        Toán Tổng Hợp</div>
+                      <div style="margin-top:6px;font-size:11px;color:var(--primary);font-weight:700">➔ Bấm để nạp CV
+                        mẫu</div>
+                    </div>
+
+                    <!-- Mẫu 3: Logistics -->
+                    <div onclick="loadSampleCv('logistics')"
+                      style="background:#ffffff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 6px rgba(0,0,0,0.03)"
+                      onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-2px)'"
+                      onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+                      <div
+                        style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                        <span>🚢</span> Lê Hoàng Nam (Logistics)
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text2);line-height:1.4">Thực tập kho vận muốn lên Chuyên
+                        Viên Xuất Nhập Khẩu</div>
+                      <div style="margin-top:6px;font-size:11px;color:var(--primary);font-weight:700">➔ Bấm để nạp CV
+                        mẫu</div>
+                    </div>
+
+                    <!-- Mẫu 4: Ảnh Scan -->
+                    <div onclick="loadSampleCv('image')"
+                      style="background:#ffffff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 6px rgba(0,0,0,0.03)"
+                      onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-2px)'"
+                      onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+                      <div
+                        style="font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                        <span>🖼️</span> Ảnh Chụp CV (Scan OCR)
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text2);line-height:1.4">Kiểm tra khả năng đọc ảnh trực
+                        tiếp của Gemini Vision</div>
+                      <div style="margin-top:6px;font-size:11px;color:var(--primary);font-weight:700">➔ Bấm để nạp ảnh
+                        mẫu</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- HÀNG 2 CỘT: CÁCH ĐỌC KẾT QUẢ & LƯU Ý BẢO MẬT -->
+                <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px">
+                  <!-- Cách đọc kết quả -->
+                  <div style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:16px">
+                    <div
+                      style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px">
+                      <span>💡</span> Cách Đọc Báo Cáo Phân Tích
+                    </div>
+                    <div
+                      style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text2);line-height:1.5">
+                      <div><strong style="color:var(--green)">✓ Đã có:</strong> Kỹ năng ứng viên đã sở hữu và đáp ứng
+                        chuẩn tuyển dụng.</div>
+                      <div><strong style="color:var(--red)">❌ Đang thiếu (Skill Gap):</strong> Kỹ năng còn khuyết cần
+                        đào tạo bổ sung.</div>
+                      <div><strong style="color:var(--primary)">🎓 Khóa học kê đơn:</strong> Các khóa học chính xác bù
+                        đắp trực tiếp từng kỹ năng thiếu.</div>
+                    </div>
+                  </div>
+
+                  <!-- Tiêu chuẩn & Bảo mật -->
+                  <div style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:16px">
+                    <div
+                      style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px">
+                      <span>🛡️</span> Chuẩn Tuyển Dụng &amp; Bảo Mật
+                    </div>
+                    <div
+                      style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text2);line-height:1.5">
+                      <div><strong>🏢 Chuẩn địa phương:</strong> Đối chiếu trực tiếp với dữ liệu yêu cầu thực tế từ hơn
+                        1.000 doanh nghiệp Cần Thơ.</div>
+                      <div><strong>🔒 Bảo mật 100%:</strong> Dữ liệu CV chỉ được xử lý để bóc tách năng lực, không lưu
+                        trữ thông tin nhạy cảm.</div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div id="cvResultArea" style="display:none">
+                <!-- Thanh điều hướng quay lại hướng dẫn -->
+                <div
+                  style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+                  <button type="button" onclick="resetCvAnalysisView()"
+                    style="background:var(--bg2);border:1.5px solid var(--primary);color:var(--primary);font-weight:700;font-size:12.5px;padding:7px 18px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s">
+                    <span>← Phân Tích Hồ Sơ Khác / Xem Lại Hướng Dẫn</span>
+                  </button>
+                  <button type="button" onclick="window.print()"
+                    style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-weight:600;font-size:12px;padding:7px 16px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+                    <span>🖨️ In Báo Cáo</span>
+                  </button>
+                </div>
+
+                <!-- Header hồ sơ & điểm match -->
+                <div class="card" style="margin-bottom:16px;border-left:4px solid var(--primary)">
+                  <div
+                    style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+                    <div>
+                      <div style="font-size:18px;font-weight:800;color:var(--text)" id="resCvCandidateName">Ứng Viên
+                      </div>
+                      <div style="font-size:12px;color:var(--text2);margin-top:4px">
+                        <span style="color:var(--text3)">Vị trí hiện tại (AI nhận diện):</span> <strong
+                          id="resCvPrevRole">Đang phân tích</strong>
+                        <span style="color:var(--primary);margin:0 6px;font-weight:700">➔</span>
+                        <span style="color:var(--text3)">Mục tiêu tối ưu (AI đề xuất):</span> <strong
+                          id="resCvTargetRole" style="color:var(--primary)">Đang phân tích</strong>
+                      </div>
+                    </div>
+                    <div style="text-align:right">
+                      <div class="card-badge" id="resCvEngineBadge"
+                        style="background:rgba(16,185,129,0.1);color:var(--green);font-size:11px;font-weight:700">🤖
+                        Google Gemini AI</div>
+                      <div style="font-size:24px;font-weight:900;color:var(--primary);margin-top:4px"
+                        id="resCvMatchPct">
+                        65%</div>
+                      <div style="font-size:11px;color:var(--text3)">Độ phù hợp chức vụ</div>
+                    </div>
+                  </div>
+
+                  <!-- Progress bar -->
+                  <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:14px">
+                    <div id="resCvProgressBar"
+                      style="height:100%;width:65%;background:linear-gradient(90deg,var(--primary),var(--green));transition:width 0.6s ease">
+                    </div>
+                  </div>
+
+                  <!-- AI Assessment text -->
+                  <div
+                    style="background:var(--bg3);border-radius:var(--radius-sm);padding:14px;font-size:13px;color:var(--text);line-height:1.7;border:1px solid var(--border)">
+                    <div
+                      style="font-weight:700;color:var(--primary);margin-bottom:4px;display:flex;align-items:center;gap:6px">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <path
+                          d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                      </svg>
+                      Nhận Xét Chuyên Sâu Của AI Về Hồ Sơ:
+                    </div>
+                    <div id="resCvAssessment">Đang tải đánh giá...</div>
+                  </div>
+
+                  <!-- Kỹ năng đã có vs Kỹ năng thiếu -->
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px">
+                    <div
+                      style="background:rgba(16,185,129,0.04);border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius-sm);padding:12px">
+                      <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px">✅ Kỹ Năng Đã Có
+                        (Đáp Ứng)</div>
+                      <div id="resCvMatchedSkills" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+                    </div>
+                    <div
+                      style="background:rgba(239,68,68,0.04);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius-sm);padding:12px">
+                      <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px">❌ Kỹ Năng Còn Thiếu
+                        (Lỗ Hổng Gap)</div>
+                      <div id="resCvMissingSkills" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- LỘ TRÌNH HỌC TẬP ROADMAP -->
+                <div class="card">
+                  <div class="card-header" style="margin-bottom:14px">
+                    <div class="card-title">🗺️ Lộ Trình Đào Tạo Bù Đắp Kỹ Năng (Personalized Learning Roadmap)</div>
+                  </div>
+                  <div id="resCvRoadmapPhases" style="display:flex;flex-direction:column;gap:14px"></div>
+                </div>
+
+                <!-- ĐỀ XUẤT VỊ TRÍ & CÔNG TY PHÙ HỢP -->
+                <div class="card" id="resCvCompaniesCard" hidden>
+                  <div class="card-header" style="margin-bottom:14px">
+                    <div class="card-title">🏢 Đề Xuất Vị Trí &amp; Doanh Nghiệp Phù Hợp (Từ JD Thực Tế)</div>
+                  </div>
+                  <div id="resCvCompanies" style="display:flex;flex-direction:column;gap:10px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+

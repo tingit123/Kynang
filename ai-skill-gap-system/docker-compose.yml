@@ -1,11 +1,11 @@
 services:
-  # ─── MySQL Database (skillgap_db + skill_intelligence) ───
+  # ─── MySQL Database (skill_intelligence) ───
   mysql-db:
     image: mysql:8.0
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-skillgap_db}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-skill_intelligence}
       MYSQL_USER: ${MYSQL_USER:-skillgap_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-skillgap_pass}
     ports:
@@ -22,7 +22,7 @@ services:
 
   # ─── Core API Backend (FastAPI) ────────────
   core-api:
-    build: ./services/core-api-backend
+    build: ./backend/core-api-backend
     command: ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "10"]
     restart: always
     ports:
@@ -31,13 +31,13 @@ services:
       mysql-db:
         condition: service_healthy
     volumes:
-      - ./services/core-api-backend/src:/app/src
+      - ./backend/core-api-backend/src:/app/src
     environment:
       DB_HOST: mysql-db
       CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:-}
       APP_STARTUP_DB_WRITES: ${APP_STARTUP_DB_WRITES:-true}
       DB_PORT: 3306
-      DB_NAME: ${MYSQL_DATABASE:-skillgap_db}
+      DB_NAME: ${MYSQL_DATABASE:-skill_intelligence}
       DB_USER: ${MYSQL_USER:-skillgap_user}
       DB_PASS: ${MYSQL_PASSWORD:-skillgap_pass}
       JWT_SECRET: ${JWT_SECRET:-change-me-in-env}
@@ -73,7 +73,7 @@ services:
 
   # ─── Data Crawler ─────────────────────────
   data-crawler:
-    build: ./services/data-crawler
+    build: ./backend/data-crawler
     restart: always
     depends_on:
       core-api:
@@ -85,7 +85,7 @@ services:
 
   # ─── AI NLP Worker ────────────────────────
   ai-nlp-worker:
-    build: ./services/ai-nlp-worker
+    build: ./backend/ai-nlp-worker
     restart: always
     depends_on:
       core-api:
@@ -104,8 +104,8 @@ services:
     ports:
       - "${DASHBOARD_PORT:-8080}:80"
     volumes:
-      - ./apps/admin-web-dashboard:/usr/share/nginx/html:ro
-      - ./apps/admin-web-dashboard/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend/admin-web-dashboard:/usr/share/nginx/html:ro
+      - ./frontend/admin-web-dashboard/nginx.conf:/etc/nginx/conf.d/default.conf:ro
 
   # ─── Auth Web ─────────────────────────────
   auth-web:
@@ -114,7 +114,7 @@ services:
     ports:
       - "${AUTH_PORT:-8081}:80"
     volumes:
-      - ./apps/auth-web:/usr/share/nginx/html:ro
+      - ./frontend/auth-web:/usr/share/nginx/html:ro
 
 volumes:
   mysql_data:

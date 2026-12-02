@@ -1,0 +1,431 @@
+      <div class="page" id="page-softskills">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Top 10 Kỹ Năng Mềm Chung</h1>
+            <p class="page-sub">Điểm chung của tất cả ngành nghề · Xếp hạng theo Nhu cầu thị trường</p>
+          </div>
+        </div>
+
+        <!-- ══ THANH BỘ LỌC ĐỊA BÀN / TỈNH THÀNH (CẨM NANG KỸ NĂNG MỀM) ══ -->
+        <div class="overview-toolbar-banner" style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px 22px;margin-bottom:20px;box-shadow:0 6px 20px rgba(0,0,0,0.05);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:#0f172a">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">📍</span>
+              <span style="font-size:13px;font-weight:700;color:#334155">Địa bàn / Tỉnh thành:</span>
+              <select id="softSkillsLocationSelect" class="filter-select location-sync-select" onchange="syncLocationFilter(this.value)" style="min-width:240px;padding:7px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+<option value="all">Đang tải danh sách địa bàn…</option>
+</select>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">🏢</span>
+              <span style="font-size:13px;font-weight:700;color:#334155">Phân tích theo ngành:</span>
+              <select id="softSkillsIndustrySelect" onchange="onSoftSkillsIndustryChange(this.value)" style="min-width:200px;padding:7px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+                <option value="all" selected>🌐 Tất cả ngành (Liên ngành)</option>
+                <option value="IT">💻 IT &amp; Công nghệ</option>
+                <option value="tourism">✈️ Du lịch &amp; Khách sạn</option>
+                <option value="logistics">🚢 Logistics &amp; XNK</option>
+                <option value="economics">📊 Kinh tế &amp; Tài chính</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">📅</span>
+              <span style="font-size:13px;font-weight:700;color:#334155">Kỳ báo cáo:</span>
+              <select id="softSkillsQuarterSelect" class="filter-select" onchange="syncQuarterFilter(this.value)" style="min-width:210px;padding:7px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+                <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
+                  <option value="2026_ALL">Năm 2026 (2.998 JP - 1.500 CV)</option>
+                  <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
+                  <option value="2026_Q2" selected>Quý 2/2026 (998 JP - 500 CV)</option>
+                  <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
+                  <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
+                </optgroup>
+                <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
+                  <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
+                  <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
+                  <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
+                  <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
+                  <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:12px;font-weight:700;color:#0d9488;background:#ecfdf5;border:1px solid #a7f3d0;padding:6px 14px;border-radius:999px" id="softSkillsLocationBadge">
+              📍 Toàn quốc (Cả nước)
+            </span>
+          </div>
+        </div>
+
+        <!-- ══ GỘP 3 BIỂU ĐỒ THÀNH 1 BIỂU ĐỒ CỘT + 1 BIỂU ĐỒ ĐƯỜNG XU HƯỚNG ══ -->
+        <div class="charts-grid" style="grid-template-columns:1.2fr 0.8fr;gap:20px;margin-bottom:24px">
+          <!-- CARD 1: BIỂU ĐỒ CỘT GỘP ĐỐI SÁNH 3 CHỈ SỐ -->
+          <div class="card" style="box-shadow:0 4px 20px rgba(0,0,0,0.06);border-radius:16px;border:1px solid rgba(0,0,0,0.06);display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:16px 20px 12px;border-bottom:1px solid #f1f5f9">
+                <div>
+                  <div class="card-title" style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#0f172a">
+                    <span>📊</span> Đối Sánh Kỹ Năng Nghề Theo Ngành
+                  </div>
+                  <div class="card-sub" id="softBarChartSubTitle" style="font-size:12px;color:#64748b;margin-top:2px">
+                    Đang xem Top 5 kỹ năng nghề trọng điểm · Hiện rõ tên ngành tương ứng bên dưới
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <!-- Nút chuyển đổi nhanh Top 5 vs Tất cả -->
+                  <button type="button" id="btnToggleSoftInline" onclick="toggleSoftSkillsInlineCount()" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:11px;font-weight:700;cursor:pointer">
+                    <span id="btnToggleSoftInlineText">⭐ Xem Top 5 (Mặc định)</span>
+                  </button>
+                  <!-- Nút xem chi tiết mở modal rộng rãi -->
+                  <button type="button" onclick="openSoftSkillsDetailModal()" style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:8px;background:#0fa39e;color:#ffffff;font-size:11px;font-weight:700;border:none;cursor:pointer;box-shadow:0 2px 6px rgba(15,163,158,0.25)">
+                    <span>🔍 Xem Chi Tiết Toàn Bộ</span>
+                  </button>
+                  <!-- Nút xoay trục Cột dọc / Thanh ngang -->
+                  <button type="button" id="btnSoftBarAxis" onclick="toggleSoftBarAxis()" style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#475569;font-size:11px;font-weight:600;cursor:pointer">
+                    <span id="softBarAxisIcon">📊 Cột Dọc</span>
+                  </button>
+                </div>
+              </div>
+              <div class="chart-wrap" style="height:330px;padding:12px 14px 6px">
+                <canvas id="softCombinedBarChart"></canvas>
+              </div>
+            </div>
+            <!-- Thanh thông báo trạng thái dưới biểu đồ -->
+            <div style="margin:4px 16px 14px;padding:8px 12px;background:#f0fdfa;border:1px solid #ccfbf1;border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+              <div style="font-size:11.5px;color:#0f766e;font-weight:600;display:flex;align-items:center;gap:6px">
+                <span>🏷️</span>
+                <span id="softBarStatusNote">Hiển thị thoáng <strong>Top 5 kỹ năng</strong> để đọc rõ tên nghề &amp; ngành. Bấm <strong>"Xem Chi Tiết"</strong> để mở toàn cảnh 10 skill.</span>
+              </div>
+              <button type="button" onclick="openSoftSkillsDetailModal()" style="font-size:11px;font-weight:700;color:#0d9488;background:transparent;border:none;cursor:pointer;text-decoration:underline">
+                Mở rộng toàn màn hình ↗
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD 2: BIỂU ĐỒ ĐƯỜNG XU HƯỚNG BIẾN ĐỘNG THEO THỜI GIAN -->
+          <div class="card" style="box-shadow:0 4px 20px rgba(0,0,0,0.06);border-radius:16px;border:1px solid rgba(0,0,0,0.06)">
+            <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:16px 20px 12px;border-bottom:1px solid #f1f5f9">
+              <div>
+                <div class="card-title" style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#0f172a">
+                  <span>📈</span> Xu Hướng Biến Động Theo Quý (2025 – 2026)
+                </div>
+                <div class="card-sub" id="softTrendSubTitle" style="font-size:12px;color:#64748b;margin-top:2px">
+                  Quỹ đạo biến động độ thiếu hụt (Gap %) qua 7 quý gần nhất
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px">
+                <button type="button" id="btnSoftTrendGap" onclick="switchSoftTrendMetric('gap')" style="padding:4px 10px;font-size:11px;font-weight:700;border-radius:20px;border:1px solid #7c3aed;background:#7c3aed;color:#ffffff;cursor:pointer;transition:all 0.2s">
+                  Thiếu Hụt (Gap %)
+                </button>
+                <button type="button" id="btnSoftTrendDemand" onclick="switchSoftTrendMetric('demand')" style="padding:4px 10px;font-size:11px;font-weight:700;border-radius:20px;border:1px solid #cbd5e1;background:#ffffff;color:#64748b;cursor:pointer;transition:all 0.2s">
+                  Nhu Cầu (Demand %)
+                </button>
+              </div>
+            </div>
+            <div class="chart-wrap" style="height:330px;padding:12px 16px 14px">
+              <canvas id="softTrendLineChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng chi tiết -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Bảng Xếp Hạng Chi Tiết – Kỹ Năng Mềm Theo Ngành</div>
+              <div class="card-sub">Sắp xếp theo Demand giảm dần · Gắn liền với các ngành nghề trọng điểm</div>
+            </div>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input type="text" placeholder="Tìm kỹ năng hoặc ngành..." oninput="filterSoftTable(this.value)" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:50px">#</th>
+                  <th>Kỹ Năng Mềm</th>
+                  <th>Ngành Nghề Áp Dụng</th>
+                  <th>Nhu Cầu (Demand)</th>
+                  <th>Cung Hiện Có (Supply)</th>
+                  <th>Thiếu Hụt (Gap)</th>
+                  <th>Xu Hướng</th>
+                  <th>Hành Động</th>
+                </tr>
+              </thead>
+              <tbody id="softSkillTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══ CẨM NANG HƯỚNG DẪN PHÁT TRIỂN 10 NHÓM KỸ NĂNG MỀM TRỌNG ĐIỂM (THEO TAXONOMY MODEL) ══ -->
+        <div class="card" style="margin-top:24px;border-radius:18px;border:1px solid #e2e8f0;box-shadow:0 6px 24px rgba(0,0,0,0.05);overflow:hidden">
+          <div class="card-header" style="background:#f8fafc;padding:18px 24px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <div class="card-title" style="display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;color:#0f172a">
+                <span>📘</span> Cẩm Nang Hướng Dẫn Phát Triển 10 Nhóm Kỹ Năng Mềm Trọng Điểm
+              </div>
+              <div class="card-sub" style="font-size:12.5px;color:#64748b;margin-top:4px">
+                Chuẩn hóa theo Taxonomy 4 ngành nghề trọng điểm · Định hướng rèn luyện và nâng cao năng lực cho ứng viên &amp; sinh viên
+              </div>
+            </div>
+            <span style="font-size:11.5px;font-weight:700;color:#0d9488;background:#ecfdf5;border:1px solid #a7f3d0;padding:5px 12px;border-radius:999px">
+              🌟 Khung Năng Lực Chuẩn Quốc Gia
+            </span>
+          </div>
+
+          <div style="padding:24px;display:grid;grid-template-columns:repeat(auto-fill, minmax(360px, 1fr));gap:20px">
+            <!-- SKILL 1: Chủ động & Trách nhiệm -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">🎯</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">1. Chủ Động &amp; Trách Nhiệm</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#be123c;background:#ffe4e6;border:1px solid #fecdd3;padding:2px 8px;border-radius:6px">Demand #1 (74.9%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Tự giác thiết lập mục tiêu, chủ động báo cáo tiến độ và chịu trách nhiệm 100% đối với kết quả công việc được giao mà không cần đôn đốc.
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Nhận diện sớm nút thắt cổ chai, chủ động đề xuất giải pháp trước khi vấn đề phát sinh.
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Nền tảng cốt lõi</span>
+                <button type="button" onclick="openSkillCoursesModal('Chủ động & Trách nhiệm','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+
+            <!-- SKILL 2: Làm việc nhóm -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">🤝</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">2. Làm Việc Nhóm</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#be123c;background:#ffe4e6;border:1px solid #fecdd3;padding:2px 8px;border-radius:6px">Demand #2 (67.0%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Khả năng phối hợp đa phòng ban, lắng nghe ý kiến đóng góp, xây dựng lòng tin và hướng tới mục tiêu chung của tổ chức.
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Ứng dụng quy trình Agile/Scrum, giao tiếp minh bạch qua Slack/Jira, hỗ trợ đồng đội khi quá tải.
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Nền tảng cốt lõi</span>
+                <button type="button" onclick="openSkillCoursesModal('Làm việc nhóm','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+
+            <!-- SKILL 3: Kỹ năng giao tiếp -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">🗣️</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">3. Kỹ Năng Giao Tiếp</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#be123c;background:#ffe4e6;border:1px solid #fecdd3;padding:2px 8px;border-radius:6px">Demand #3 (56.4%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Truyền đạt thông tin rõ ràng, cô đọng bằng văn bản và lời nói; biết lắng nghe thấu cảm và điều chỉnh phong cách theo đối tượng.
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Trình bày thuyết phục với mô hình Pyramid Principle (nguyên lý kim tự tháp), viết email chuyên nghiệp.
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Nền tảng cốt lõi</span>
+                <button type="button" onclick="openSkillCoursesModal('Kỹ năng giao tiếp','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+
+            <!-- SKILL 4: Đàm phán & Thuyết phục -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">⚖️</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">4. Đàm Phán &amp; Thuyết Phục</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (20.8%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Nắm bắt tâm lý đối tác, xây dựng luận cứ dựa trên dữ liệu thực tế và thương lượng đạt được kết quả đôi bên cùng có lợi (Win-Win).
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Xác định rõ BATNA (Phương án thay thế tốt nhất), thương thuyết hợp đồng thương mại &amp; logistics.
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Chuyên sâu</span>
+                <button type="button" onclick="openSkillCoursesModal('Đàm phán & Thuyết phục','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+
+            <!-- SKILL 5: Chịu áp lực công việc -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">🛡️</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">5. Chịu Áp Lực Công Việc</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (19.2%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Giữ vững bình tĩnh, kiểm soát cảm xúc và duy trì năng suất công việc cao ngay cả trong điều kiện hạn chót gấp rút hoặc sự cố phát sinh.
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Thực hành kỹ thuật tái cấu trúc nhận thức, xử lý khủng hoảng dịch vụ hoặc sự cố hệ thống bình tĩnh.
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Tâm lý ứng dụng</span>
+                <button type="button" onclick="openSkillCoursesModal('Chịu áp lực công việc','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+
+            <!-- SKILL 6: Giải quyết vấn đề -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">🧩</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">6. Giải Quyết Vấn Đề</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (17.0%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Phân tích cấu trúc vấn đề phức tạp, bóc tách nguyên nhân gốc rễ và đưa ra giải pháp thực thi hiệu quả tối ưu về mặt chi phí và thời gian.
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Sử dụng phương pháp 5 Whys, biểu đồ xương cá Ishikawa, tư duy Design Thinking để cải tiến quy trình.
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Năng lực cốt lõi</span>
+                <button type="button" onclick="openSkillCoursesModal('Giải quyết vấn đề','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+
+            <!-- SKILL 7: Chăm sóc khách hàng -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">🌟</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">7. Chăm Sóc Khách Hàng</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (16.9%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Tận tâm phục vụ, thấu hiểu nhu cầu và nỗi đau của khách hàng để mang lại trải nghiệm vượt trội, gia tăng độ hài lòng và lòng trung thành.
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Phản hồi yêu cầu trong thời gian cam kết (SLA), xử lý khiếu nại bằng phương pháp L.A.S.T (Listen, Apologize, Solve, Thank).
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Dịch vụ &amp; Kinh doanh</span>
+                <button type="button" onclick="openSkillCoursesModal('Chăm sóc khách hàng','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+
+            <!-- SKILL 8: Kỹ năng lãnh đạo -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">👑</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">8. Kỹ Năng Lãnh Đạo</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (14.3%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Định hướng tầm nhìn, truyền cảm hứng, ủy quyền hợp lý, tạo động lực cho các thành viên và chịu trách nhiệm cao nhất về kết quả của đội ngũ.
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Huấn luyện 1-on-1 theo mô hình GROW, phản hồi mang tính xây dựng, xây dựng văn hóa tin cậy.
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Quản trị &amp; Dẫn dắt</span>
+                <button type="button" onclick="openSkillCoursesModal('Kỹ năng lãnh đạo','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+
+            <!-- SKILL 9: Quản lý thời gian -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">⏳</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">9. Quản Lý Thời Gian</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (12.9%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Biết phân loại mức độ ưu tiên, sắp xếp lịch trình thông minh, tránh trì hoãn và tối ưu hóa năng suất làm việc của bản thân và nhóm.
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Vận dụng ma trận Eisenhower (Khẩn cấp vs Quan trọng), phương pháp Pomodoro và Time-blocking.
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Năng suất cá nhân</span>
+                <button type="button" onclick="openSkillCoursesModal('Quản lý thời gian','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+
+            <!-- SKILL 10: Tư duy logic & Phản biện -->
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s, box-shadow 0.2s" onmouseover="this.style.boxShadow='0 10px 25px rgba(0,0,0,0.08)';this.style.borderColor='#cbd5e1'" onmouseout="this.style.boxShadow='none';this.style.borderColor='#e2e8f0'">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:20px">💡</span>
+                    <span style="font-size:15px;font-weight:800;color:#0f172a">10. Tư Duy Logic &amp; Phản Biện</span>
+                  </div>
+                  <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (11.2%)</span>
+                </div>
+                <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px">
+                  Đánh giá thông tin một cách khách quan, nhận diện các ngụy biện logic, kiểm chứng dữ liệu trước khi đưa ra kết luận hoặc quyết sách.
+                </p>
+                <div style="font-size:11.5px;color:#0f766e;background:#f0fdfa;border-radius:8px;padding:8px 12px;line-height:1.4">
+                  <strong>Hành vi then chốt:</strong> Phân biệt rõ sự thật (Facts) và ý kiến cá nhân (Opinions), tư duy từ nguyên lý đầu tiên (First Principles).
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:#64748b">Cấp độ: Năng lực tư duy cao cấp</span>
+                <button type="button" onclick="openSkillCoursesModal('Tư duy logic & Phản biện','softskills')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:700;color:#0d9488;cursor:pointer">
+                  Khóa học liên quan →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>

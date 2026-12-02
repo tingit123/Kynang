@@ -1,0 +1,549 @@
+      <div class="page active" id="page-dashboard">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Dashboard Tổng Quan</h1>
+              <p class="page-sub" id="dashboardSubtitleText">Skill Lens Lab giúp khám phá nhu cầu tuyển dụng, nguồn cung kỹ năng và xu hướng việc làm theo ngành nghề, địa bàn và thời gian.</p>
+            </div>
+            <button class="btn btn-primary" onclick="exportDashboardReport()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Xuất Báo Cáo
+            </button>
+          </div>
+
+          <!-- ══ THANH TOOLBAR BỘ LỌC ĐỊA BÀN & QUÝ (CHO TỔNG QUAN BÊN NGOÀI & PUBLIC) ══ -->
+          <div class="overview-toolbar-banner"
+            style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:20px;padding:16px 22px;margin-bottom:24px;box-shadow:0 8px 24px rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;color:#0f172a">
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:18px">📍</span>
+                <span style="font-size:13px;font-weight:700;color:#334155">Địa bàn / Tỉnh thành:</span>
+                <select id="publicLocationSelect" class="filter-select" onchange="syncLocationFilter(this.value)"
+                  style="min-width:250px;padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+<option value="all">Đang tải danh sách địa bàn…</option>
+</select>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:18px">📅</span>
+                <span style="font-size:13px;font-weight:700;color:#334155">Kỳ báo cáo:</span>
+                <select id="publicQuarterSelect" class="filter-select" onchange="syncQuarterFilter(this.value)"
+                  style="min-width:210px;padding:8px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
+                  <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
+                    <option value="2026_ALL">Năm 2026 (2.998 JP - 1.500 CV)</option>
+                    <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
+                    <option value="2026_Q2" selected>Quý 2/2026 (998 JP - 500 CV)</option>
+                    <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
+                    <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
+                  </optgroup>
+                  <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
+                    <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
+                    <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
+                    <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
+                    <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
+                    <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
+                  </optgroup>
+                </select>
+              </div>
+
+            </div>
+
+            <div id="overviewDataScopeBadge" style="display:none">
+              <span>⚡</span> <span id="overviewDataScopeText">Toàn quốc (Cả nước) · Năm 2026 (3,000 JP · 1,500
+                CV)</span>
+            </div>
+          </div>
+
+          <section id="dashboardIndustryAnalysis" aria-label="Phân tích kỹ năng theo ngành">
+<div id="overviewPartialDataNotice" style="display:none;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12px;font-weight:600;line-height:1.45"></div>
+          <!-- Card: Selection Filters (Chọn ngành) -->
+          <div class="explore-filter-card"
+            style="background:#ffffff;border-radius:24px;padding:24px 28px;box-shadow:0 16px 40px rgba(0,0,0,0.22);margin-bottom:24px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+            <div>
+              <div
+                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px">
+                CHỌN NGÀNH NGHỀ
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px" id="exploreIndustryPills">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Bộ lọc kỹ năng chuyên môn (4 loại duy nhất: HARD, TOOL, KNOWLEDGE, CERTIFICATION) -->
+            <div id="industrySkillFilterSection" style="margin-top:18px;padding-top:16px;border-top:1px dashed #e2e8f0">
+              <div style="font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">
+                LOẠI KỸ NĂNG CHUYÊN MÔN
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px" id="industrySkillFilterPills">
+                <!-- Rendered by JS: 4 nút duy nhất -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: 3 KPI Cards -->
+          <div class="industry-kpi-grid"
+            style="display:grid;grid-template-columns:repeat(3, 1fr);gap:20px;margin-bottom:24px;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+            <!-- KPI 1 -->
+            <div
+              style="background:#ffffff;border-radius:20px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.18);color:#0f172a">
+              <div
+                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">
+                TIN TUYỂN DỤNG
+              </div>
+              <div id="exploreKpiJobs" style="font-size:38px;font-weight:800;color:#0f172a;line-height:1.1">
+                Chưa có dữ liệu
+              </div>
+              <div id="exploreKpiJobsSub" style="margin-top:8px;font-size:13px;font-weight:600;color:#059669">
+                Từ TopCV
+              </div>
+            </div>
+
+            <!-- KPI 2 -->
+            <div
+              style="background:#ffffff;border-radius:20px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.18);border-top:4px solid #f59e0b;color:#0f172a">
+              <div
+                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">
+                MỨC LƯƠNG TRUNG BÌNH
+              </div>
+              <div id="exploreKpiSalary" style="font-size:38px;font-weight:800;color:#0f172a;line-height:1.1">
+                Chưa có dữ liệu
+              </div>
+              <div style="margin-top:8px;font-size:13px;font-weight:500;color:#64748b">
+                Triệu đồng / tháng
+              </div>
+            </div>
+
+            <!-- KPI 3 -->
+            <div
+              style="background:#ffffff;border-radius:20px;padding:24px 26px;box-shadow:0 12px 32px rgba(0,0,0,0.18);color:#0f172a">
+              <div
+                style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">
+                KỸ NĂNG THIẾU NHẤT
+              </div>
+              <div id="exploreKpiMissing" style="font-size:34px;font-weight:900;color:#b91c1c;line-height:1.1">
+                Chưa có dữ liệu
+              </div>
+              <div id="exploreKpiMissingSub" style="margin-top:8px;font-size:13px;font-weight:600;color:#dc2626">
+                Gap cao nhất ngành
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2.5: Biểu đồ cột Top 10 Kỹ Năng Theo Ngành (Khớp ảnh mẫu) -->
+          <div class="card"
+            style="background:#ffffff;border-radius:24px;padding:26px 30px;box-shadow:0 12px 36px rgba(0,0,0,0.18);margin-bottom:24px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+            <div
+              style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #f1f5f9">
+              <div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <span style="font-size:22px">📊</span>
+                  <span id="industrySkillChartTitle" style="font-size:18px;font-weight:800;color:#0f172a">Top 10 Kỹ Năng Trọng Điểm Theo Ngành</span>
+                  <span id="industryBarChartBadge"
+                    style="background:#0d5f57;color:#ffffff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:9999px;letter-spacing:0.2px">IT
+                    &amp; Công nghệ</span>
+                </div>
+                <div id="industryMarketSubtitle" style="font-size:12.5px;color:#64748b;margin-top:5px;font-weight:500">
+                  Nhu cầu, nguồn cung và chênh lệch của thị trường
+                </div>
+              </div>
+
+              <!-- Legend Chú thích biểu đồ khớp ảnh mẫu -->
+              <div style="display:flex;align-items:center;gap:16px;font-size:12.5px;font-weight:700;flex-wrap:wrap">
+                <span style="display:inline-flex;align-items:center;gap:7px;color:#e11d48">
+                  <span style="width:13px;height:13px;border-radius:3px;background:#e11d48"></span> Nhu cầu (Demand)
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:7px;color:#0d9488">
+                  <span style="width:13px;height:13px;border-radius:3px;background:#0d9488"></span> Nguồn cung (Supply)
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:7px;color:#8b5cf6">
+                  <span style="width:13px;height:13px;border-radius:3px;background:#8b5cf6"></span> Chênh lệch (Gap)
+                </span>
+              </div>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="chart-wrap" style="height:380px;position:relative">
+              <canvas id="industryTop10BarChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Row 3: 1 BẢNG DUY NHẤT ĐỐI SÁNH KỸ NĂNG NGÀNH (TOP 10 HOẶC XEM TOÀN BỘ) -->
+          <div
+            style="background:#ffffff;border-radius:24px;padding:26px 30px;box-shadow:0 12px 32px rgba(0,0,0,0.18);margin-bottom:40px;color:#0f172a;font-family:'Be Vietnam Pro', system-ui, sans-serif">
+            <div
+              style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1.5px solid #f1f5f9">
+              <div>
+                <div style="font-size:18px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:10px">
+                  <span>📊</span> Bảng Đối Sánh Kỹ Năng Lao Động Trọng Điểm
+                  <span id="exploreSkillsCountBadge"
+                    style="font-size:12px;font-weight:700;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:3px 10px;border-radius:999px">
+                    Top 10 Kỹ Năng
+                  </span>
+                </div>
+                <div id="exploreSkillsTableSub" style="font-size:13px;color:#64748b;margin-top:4px">
+                  Đang hiển thị Top 10 kỹ năng theo mức độ thiếu hụt (Gap). Bấm "Xem chi tiết" để xem toàn bộ danh sách.
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                <!-- Legend matching UI -->
+                <div style="display:flex;gap:16px;font-size:12px;font-weight:700;color:#475569">
+                  <span style="display:inline-flex;align-items:center;gap:6px">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#0d5f57"></span> Nhu cầu (Demand)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></span> Cung (Supply)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#e11d48"></span> Thiếu hụt (Gap > 0)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px">
+                    <span style="width:10px;height:10px;border-radius:50%;background:#0284c7"></span> Dư cung (Gap < 0)
+                  </span>
+                </div>
+                <!-- Nút chuyển đổi nhanh Top 10 / Toàn bộ -->
+                <button type="button" id="btnToggleIndustrySkillsInline" onclick="toggleExploreIndustrySkillsView()"
+                  style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s ease">
+                  <span id="btnToggleIndustrySkillsInlineText">📋 Xem Toàn Bộ</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Table Container -->
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px;text-align:left">
+                <thead>
+                  <tr
+                    style="border-bottom:2px solid #e2e8f0;color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:0.6px;font-weight:700">
+                    <th style="padding:12px 10px;width:55px;text-align:center">#</th>
+                    <th style="padding:12px 14px">Kỹ năng</th>
+                    <th style="padding:12px 14px;width:220px">Nhu cầu (Demand)</th>
+                    <th style="padding:12px 14px;width:220px">Nguồn cung (Supply)</th>
+                    <th style="padding:12px 14px;width:170px">Thiếu hụt (Gap)</th>
+                    <th style="padding:12px 14px;width:130px;text-align:center">Xu hướng</th>
+                    <th style="padding:12px 14px;width:130px;text-align:right">Khóa học</th>
+                  </tr>
+                </thead>
+                <tbody id="exploreUnifiedSkillsTableBody">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Bottom Button Action -->
+            <div
+              style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:22px;padding-top:18px;border-top:1.5px solid #f1f5f9">
+              <div id="dashboardDataNote" style="font-size:12.5px;color:#64748b">
+                Số liệu theo kỳ và địa bàn đang chọn.
+              </div>
+              <div style="display:flex;gap:10px">
+                <button type="button" id="btnExploreViewAllSkills" onclick="toggleExploreIndustrySkillsView()"
+                  style="padding:10px 20px;background:#ecfdf5;border:1.5px solid #a7f3d0;color:#065f46;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s ease;"
+                  onmouseover="this.style.background='#d1fae5'" onmouseout="this.style.background='#ecfdf5'">
+                  <span id="btnExploreViewAllSkillsText">Xem chi tiết tất cả kỹ năng</span> <span>→</span>
+                </button>
+                <button type="button" onclick="openMarketDetailModal()"
+                  style="padding:10px 18px;background:#0d5f57;border:none;color:#ffffff;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(13,95,87,0.25);transition:all 0.15s ease;"
+                  onmouseover="this.style.background='#0a4b44'" onmouseout="this.style.background='#0d5f57'">
+                  <span>🔍 Phân Tích Chuyên Sâu</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        
+          </section>
+          <div class="charts-grid" id="overviewIndustryDistribution" style="grid-template-columns:minmax(0,1fr)">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Phân Bổ Ngành Nghề</div>
+                  <div class="card-sub" id="industryPieChartSub">Tỷ lệ tin tuyển dụng theo ngành</div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="industryPieChart"></canvas></div>
+            </div>
+          
+          </div>
+          <!-- KPI (Hiển thị đồng bộ theo bộ lọc Địa phương & Quý) -->
+          <div class="kpi-grid admin-only-kpi" id="dashboardKpiGrid">
+            <div class="kpi-card blue">
+              <div class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" />
+                </svg></div>
+              <div class="kpi-info">
+                <div class="kpi-label">Tin Tuyển Dụng</div>
+                <div class="kpi-value" id="kpiOverviewJobs">1,006</div>
+                <div class="kpi-change up" id="kpiOverviewJobsSub">↗ 1.006 tin tuyển dụng thực tế (TopCV) · 2026</div>
+              </div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none">
+                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                </svg></div>
+              <div class="kpi-info">
+                <div class="kpi-label">Khảo Sát Ứng Viên</div>
+                <div class="kpi-value" id="kpiOverviewCvs">500</div>
+                <div class="kpi-change up" id="kpiOverviewCvsSub">↗ 500 hồ sơ khảo sát ứng viên thực tế</div>
+              </div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-icon amber"><svg viewBox="0 0 24 24" fill="none">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg></div>
+              <div class="kpi-info">
+                <div class="kpi-label">Gap Trung Bình</div>
+                <div class="kpi-value" id="kpiOverviewGap" style="color:var(--amber)">15.0%</div>
+                <div class="kpi-change down" id="kpiOverviewGapSub">↗ Ngành IT (Khoảng cách trung bình)</div>
+              </div>
+            </div>
+            <div class="kpi-card purple">
+              <div class="kpi-icon purple"><svg viewBox="0 0 24 24" fill="none">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg></div>
+              <div class="kpi-info">
+                <div class="kpi-label">Kỹ Năng Chuẩn Hóa</div>
+                <div class="kpi-value" id="kpiOverviewSkills" style="color:var(--purple)">76</div>
+                <div class="kpi-change up">↗ Danh mục chuẩn hóa ESCO</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══ SECTION: XU HƯỚNG CHUYỂN DỊCH NGÀNH NGHỀ QUA CÁC NĂM (2024 - 2027) ══ -->
+          <div class="card" id="cardYearShiftTrend"
+            style="margin-top:24px; padding:22px 24px; width:100%; max-width:100%; box-sizing:border-box; overflow:hidden">
+            <!-- Header with Title, Subtitle and Year Selector Pills -->
+            <div
+              style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; flex-wrap:wrap; gap:16px">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px">
+                  <span style="font-size:22px">📈</span>
+                  <h2 style="font-size:18px; font-weight:800; color:var(--text); margin:0">
+                    Xu Hướng Chuyển Dịch Ngành Nghề Qua Các Năm
+                  </h2>
+                  <span class="chip green" style="font-size:11px; padding:3px 10px; font-weight:700">AI Shift
+                    Analytics</span>
+                </div>
+                <p style="font-size:13px; color:var(--text2); margin:0">
+                  Phân tích xu hướng chuyển dịch cơ cấu tin tuyển dụng của 4 ngành trên phạm vi toàn quốc.
+                </p>
+              </div>
+
+              <!-- Time Period Selector Pills -->
+              <div
+                style="display:flex; align-items:center; gap:6px; background:var(--bg3); padding:4px; border-radius:9999px; border:1px solid var(--border)">
+                <button class="shift-period-pill active" onclick="selectShiftPeriod('2025-2026', this)"
+                  style="padding:6px 18px; border-radius:9999px; border:none; font-size:12px; font-weight:800; cursor:pointer; background:var(--primary); color:#ffffff; box-shadow:0 2px 8px rgba(15,163,158,0.3); transition:all 0.15s">
+                  2025 – 2026 (Dữ liệu hệ thống)
+                </button>
+                <button class="shift-period-pill" onclick="selectShiftPeriod('2026-2027', this)"
+                  style="padding:6px 14px; border-radius:9999px; border:none; font-size:12px; font-weight:600; cursor:pointer; background:none; color:var(--text2); transition:all 0.15s">
+                  2026 – 2027 (Dự báo)
+                </button>
+              </div>
+            </div>
+
+            <!-- AI Shift Summary Banner (Headline Alert) -->
+            <div id="shiftAiSummaryBanner"
+              style="background:linear-gradient(135deg, rgba(15,163,158,0.08) 0%, rgba(16,185,129,0.04) 100%); border:1.5px solid rgba(15,163,158,0.25); border-radius:18px; padding:18px 22px; margin-bottom:24px">
+              <div style="display:flex; align-items:flex-start; gap:12px">
+                <span style="font-size:24px; line-height:1">💡</span>
+                <div style="flex:1; min-width:0">
+                  <div id="shiftBannerTitleWrap"
+                    style="font-size:13px; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px">
+                    KẾT LUẬN CHUYỂN DỊCH TỪ HỆ THỐNG AI (<span id="shiftBannerPeriodText">Giai đoạn 2025 – 2026</span>)
+                  </div>
+                  <div id="shiftBannerVersionBadge"
+                    style="display:none; font-size:11px; font-weight:700; color:var(--primary); letter-spacing:0.4px; margin-bottom:8px">
+                    PHIÊN BẢN V1 · CẬP NHẬT 11/2026 · DỰ BÁO THAM KHẢO
+                  </div>
+                  <div id="shiftBannerDescription"
+                    style="font-size:13.5px; color:var(--text); line-height:1.6; font-weight:500">
+                    Thị trường lao động trọng điểm chuyển dịch mạnh mẽ sang <strong>IT &amp; Công nghệ
+                      số (+35.1%)</strong> và <strong>Logistics (+26.8%)</strong>, <strong>Du lịch &amp; Khách sạn giữ đà tăng (+3.8%)</strong>. Ngược lại, ngành <strong>Kế toán
+                      – Tài chính sụt giảm tỷ trọng (-42.2%)</strong> do tác động của tự động hóa và AI.
+                  </div>
+                  <div style="margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px">
+                    <button type="button" id="toggleSourceReportsBtn" onclick="toggleSourceReportsPanel()"
+                      style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1px solid rgba(15,163,158,0.35); background:#ffffff; color:var(--primary); font-size:12px; font-weight:700; cursor:pointer">
+                      📄 Xem 4 báo cáo nguồn
+                    </button>
+                  </div>
+                  <div id="sourceReportsPanel"
+                    style="display:none; margin-top:12px; padding:12px 14px; background:rgba(255,255,255,0.85); border:1px solid rgba(15,163,158,0.2); border-radius:12px">
+                    <div style="font-size:12px; font-weight:700; color:var(--text2); margin-bottom:8px">Danh sách 4 báo cáo nghiên cứu nguồn (DOCX):</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:8px">
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff">
+                        <span style="font-size:12px; font-weight:600; color:var(--text)">1. Báo cáo IT Việt Nam 2026 và dự báo 2027</span>
+                        <button type="button" onclick="openForecastReportModal('it_2027')" style="flex-shrink:0; padding:4px 10px; border-radius:6px; border:none; background:var(--primary); color:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xem báo cáo</button>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff">
+                        <span style="font-size:12px; font-weight:600; color:var(--text)">2. Báo cáo Logistics 2026 và dự báo 2027</span>
+                        <button type="button" onclick="openForecastReportModal('logistics_2027')" style="flex-shrink:0; padding:4px 10px; border-radius:6px; border:none; background:var(--primary); color:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xem báo cáo</button>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff">
+                        <span style="font-size:12px; font-weight:600; color:var(--text)">3. Báo cáo Du lịch – Khách sạn 2026 và dự báo 2027</span>
+                        <button type="button" onclick="openForecastReportModal('tourism_2027')" style="flex-shrink:0; padding:4px 10px; border-radius:6px; border:none; background:var(--primary); color:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xem báo cáo</button>
+                      </div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff">
+                        <span style="font-size:12px; font-weight:600; color:var(--text)">4. Báo cáo Kinh tế – Tài chính 2026 và dự báo 2027</span>
+                        <button type="button" onclick="openForecastReportModal('finance_2027')" style="flex-shrink:0; padding:4px 10px; border-radius:6px; border:none; background:var(--primary); color:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xem báo cáo</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Highlight Stat Cards (4 Ngành Nghiên Cứu Trọng Điểm — Chỉ JP) -->
+            <div
+              style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin-bottom:26px"
+              id="shiftStatCardsGrid">
+              <!-- Card 1 -->
+              <div
+                style="background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between">
+                <div id="shiftStatTopWinnerBadge"
+                  style="font-size:11px; font-weight:700; color:#7c3aed; text-transform:uppercase; margin-bottom:4px">📊
+                  BIẾN ĐỘNG CAO NHẤT (JP)</div>
+                <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px"
+                  id="shiftStatTopWinnerName">Kế toán – Tài chính</div>
+                <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:6px">
+                  <span style="font-size:24px; font-weight:900; color:#7c3aed"
+                    id="shiftStatTopWinnerGrowth">+36.76%</span>
+                  <span style="font-size:12px; color:var(--text3)" id="shiftStatTopWinnerUnit">JP (544 → 744)</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatTopWinnerSub">Tỷ trọng: 18.13% → 24.80% (+6.67 đpt)</div>
+              </div>
+
+              <!-- Card 2 -->
+              <div
+                style="background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between">
+                <div id="shiftStatRunnerUpBadge"
+                  style="font-size:11px; font-weight:700; color:#d97706; text-transform:uppercase; margin-bottom:4px">🚢
+                  LOGISTICS &amp; XNK</div>
+                <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px"
+                  id="shiftStatRunnerUpName">Logistics &amp; XNK</div>
+                <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:6px">
+                  <span style="font-size:24px; font-weight:900; color:#d97706"
+                    id="shiftStatRunnerUpGrowth">+26.05%</span>
+                  <span style="font-size:12px; color:var(--text3)" id="shiftStatRunnerUpUnit">JP (622 → 784)</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatRunnerUpSub">Tỷ trọng: 20.73% → 26.13% (+5.40 đpt)</div>
+              </div>
+
+              <!-- Card 3 -->
+              <div
+                style="background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between">
+                <div
+                  style="font-size:11px; font-weight:700; color:#14b8a6; text-transform:uppercase; margin-bottom:4px"
+                  id="shiftStatTourismBadge">✈️ DU LỊCH &amp; KHÁCH SẠN</div>
+                <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px"
+                  id="shiftStatAgriName">Du lịch &amp; Khách sạn</div>
+                <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:6px">
+                  <span style="font-size:24px; font-weight:900; color:#14b8a6" id="shiftStatAgriGrowth">+9.01%</span>
+                  <span style="font-size:12px; color:var(--text3)" id="shiftStatAgriUnit">JP (677 → 738)</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatAgriSub">Tỷ trọng: 22.57% → 24.60% (+2.03 đpt)</div>
+              </div>
+
+              <!-- Card 4 -->
+              <div
+                style="background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between">
+                <div id="shiftStatDeclinerBadge"
+                  style="font-size:11px; font-weight:700; color:#2563eb; text-transform:uppercase; margin-bottom:4px">💻
+                  IT &amp; CÔNG NGHỆ</div>
+                <div style="font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px"
+                  id="shiftStatDeclinerName">IT &amp; Công nghệ</div>
+                <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:6px">
+                  <span style="font-size:24px; font-weight:900; color:#dc2626"
+                    id="shiftStatDeclinerGrowth">-36.56%</span>
+                  <span style="font-size:12px; color:var(--text3)" id="shiftStatDeclinerUnit">JP (1.157 → 734)</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--text2)" id="shiftStatDeclinerSub">Tỷ trọng: 38.57% → 24.47% (-14.10 đpt)</div>
+              </div>
+            </div>
+
+            <!-- Charts Row: Left Trend Over Years (2025-2027) + Right Share Comparison Bar -->
+            <div class="shift-charts-row">
+              <!-- Left Chart: Multi-year Line Chart (2025 - 2027) -->
+              <div class="shift-chart-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
+                  <div>
+                    <h3 style="font-size:15px; font-weight:800; color:var(--text); margin:0 0 2px">Đường Đi Chuyển Dịch
+                      Nhu Cầu Việc Làm (2025–2027)</h3>
+                    <div style="font-size:12px; color:var(--text3)">Số lượng tin tuyển dụng theo bốn ngành trong bộ dữ liệu và kịch bản dự báo.</div>
+                  </div>
+                </div>
+                <div style="height:290px; position:relative; width:100%; min-width:0">
+                  <canvas id="industryTrendLineChart"></canvas>
+                </div>
+              </div>
+
+              <!-- Right Chart: Share Shift Comparison (2025 vs 2026) -->
+              <div class="shift-chart-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
+                  <div>
+                    <h3 style="font-size:15px; font-weight:800; color:var(--text); margin:0 0 2px"
+                      id="shiftCompareChartTitle">So Sánh Cơ Cấu Tỷ Trọng (2025 vs 2026)</h3>
+                    <div style="font-size:12px; color:var(--text3)">Dòng dịch chuyển thị phần giữa các ngành kinh tế
+                      trọng điểm</div>
+                  </div>
+                </div>
+                <div style="height:290px; position:relative; width:100%; min-width:0">
+                  <canvas id="industryShiftCompareChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detailed Comparison Table -->
+            <div
+              style="background:var(--bg2); border:1px solid var(--border); border-radius:18px; padding:20px; width:100%; min-width:0; box-sizing:border-box; overflow:hidden">
+              <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:10px">
+                <div>
+                  <h3 style="font-size:15px; font-weight:800; color:var(--text); margin:0 0 2px">Bảng Chi Tiết Mức Độ
+                    Dịch Chuyển &amp; Nguyên Nhân Tác Động</h3>
+                  <div style="font-size:12px; color:var(--text3)" id="shiftTableSubText">So sánh cơ cấu tin tuyển dụng 4 ngành trọng điểm trên phạm vi toàn quốc (2025 – 2026)</div>
+                </div>
+              </div>
+
+              <!-- Formula Explanation Popover (toggled by info icons) -->
+              <div id="shiftFormulaPopover"
+                style="display:none; margin-bottom:14px; padding:12px 16px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; font-size:12.5px; color:#334155; line-height:1.6">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+                  <strong style="color:#0f172a">📐 Giải thích công thức tính tỷ trọng &amp; biến động</strong>
+                  <button type="button" onclick="toggleShiftFormulaPopover()" style="border:none; background:none; color:#64748b; font-weight:700; cursor:pointer; font-size:12px">✕ Đóng</button>
+                </div>
+                <div>• <strong>Tỷ trọng (%)</strong> = (Số JP ngành năm X / Tổng JP 4 ngành năm X) × 100. <em>VD IT 2025: 1.157 / 3.000 × 100 = 38,57%; IT 2026: 734 / 3.000 × 100 = 24,47%.</em></div>
+                <div>• <strong>Biến động JP (%)</strong> = ((JP năm sau − JP năm trước) / JP năm trước) × 100. <em>VD IT: (734 − 1.157) / 1.157 × 100 = −36,56%.</em></div>
+                <div>• <strong>Biến động tỷ trọng (điểm %)</strong> = Tỷ trọng năm sau − Tỷ trọng năm trước. <em>VD IT: 24,47% − 38,57% = −14,10 điểm phần trăm.</em></div>
+              </div>
+
+              <div style="overflow-x:auto; width:100%; max-width:100%; -webkit-overflow-scrolling:touch">
+                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:13px">
+                  <thead>
+                    <tr
+                      style="border-bottom:1.5px solid var(--border); font-size:11px; font-weight:800; color:var(--text3); text-transform:uppercase; letter-spacing:0.6px">
+                      <th style="padding:10px 12px">NGÀNH NGHỀ</th>
+                      <th style="padding:10px 12px; text-align:center" id="thYearFrom">NĂM 2025</th>
+                      <th style="padding:10px 12px; text-align:center" id="thYearTo">NĂM 2026</th>
+                      <th style="padding:10px 12px; text-align:center">BIẾN ĐỘNG (Δ) <button type="button" id="formulaBtnDelta" onclick="toggleShiftFormulaPopover()" title="Xem công thức biến động JP (%) và điểm phần trăm" style="border:none; background:#e2e8f0; color:#334155; border-radius:9999px; width:16px; height:16px; font-size:10px; font-weight:800; cursor:pointer; vertical-align:middle; line-height:16px; padding:0">i</button></th>
+                      <th style="padding:10px 12px">TRỰC QUAN DỊCH CHUYỂN TỶ TRỌNG <button type="button" id="formulaBtnShare" onclick="toggleShiftFormulaPopover()" title="Xem công thức tỷ trọng (%) và dịch chuyển tỷ trọng" style="border:none; background:#e2e8f0; color:#334155; border-radius:9999px; width:16px; height:16px; font-size:10px; font-weight:800; cursor:pointer; vertical-align:middle; line-height:16px; padding:0">i</button></th>
+                      <th style="padding:10px 12px">XU HƯỚNG</th>
+                      <th style="padding:10px 12px">KỸ NĂNG &amp; ĐỘNG LỰC DỊCH CHUYỂN</th>
+                    </tr>
+                  </thead>
+                  <tbody id="industryShiftTableBody">
+                    <!-- Rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+</div>

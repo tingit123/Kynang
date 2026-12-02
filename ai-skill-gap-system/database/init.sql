@@ -3,8 +3,8 @@
 --  Khởi tạo cơ sở dữ liệu MySQL cho hệ thống phát hiện kỹ năng
 -- ================================================================
 
-CREATE DATABASE IF NOT EXISTS skillgap_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE skillgap_db;
+CREATE DATABASE IF NOT EXISTS skill_intelligence CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE skill_intelligence;
 
 -- ─── BẢNG 0: Người dùng & Phân quyền (Authentication & RBAC) ────
 CREATE TABLE IF NOT EXISTS users (

@@ -1,0 +1,436 @@
+    function openProfileModal() {
+      const modal = document.getElementById('profileModal');
+      if (!modal) return;
+      document.getElementById('profileFullName').value = currentUser.full_name || '';
+      document.getElementById('profileEmail').value = currentUser.email || '';
+      document.getElementById('profilePhone').value = currentUser.phone || '';
+
+      const compGroup = document.getElementById('profileCompanyGroup');
+      const compDescGroup = document.getElementById('profileCompanyDescGroup');
+      if (currentUser.role === 'employer') {
+        if (compGroup) compGroup.style.display = 'block';
+        if (compDescGroup) compDescGroup.style.display = 'block';
+        document.getElementById('profileCompanyName').value = currentUser.company_name || '';
+        document.getElementById('profileCompanyDesc').value = currentUser.company_description || '';
+      } else {
+        if (compGroup) compGroup.style.display = 'none';
+        if (compDescGroup) compDescGroup.style.display = 'none';
+      }
+      modal.classList.add('open');
+      const menu = document.getElementById('userDropdownMenu');
+      if (menu) menu.classList.remove('show');
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('profileModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    async function saveProfileChanges() {
+      const payload = {
+        full_name: document.getElementById('profileFullName').value.trim(),
+        phone: document.getElementById('profilePhone').value.trim()
+      };
+      if (currentUser.role === 'employer') {
+        payload.company_name = document.getElementById('profileCompanyName').value.trim();
+        payload.company_description = document.getElementById('profileCompanyDesc').value.trim();
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/profile`, {
+          method: 'PUT',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          Object.assign(currentUser, await res.json());
+          currentUser.display_name = currentUser.full_name;
+          localStorage.setItem('current_user', JSON.stringify(currentUser));
+          updateUserUI();
+          closeProfileModal();
+          alert('Cập nhật hồ sơ thành công!');
+          return;
+        }
+      } catch(e) {}
+      currentUser.full_name = payload.full_name || currentUser.full_name;
+      if (payload.company_name) currentUser.company_name = payload.company_name;
+      localStorage.setItem('current_user', JSON.stringify(currentUser));
+      updateUserUI();
+      closeProfileModal();
+      alert('Đã cập nhật hồ sơ thành công!');
+    }
+
+    function openChangePasswordModal() {
+      const modal = document.getElementById('changePasswordModal');
+      if (!modal) return;
+      document.getElementById('pwdCurrent').value = '';
+      document.getElementById('pwdNew').value = '';
+      document.getElementById('pwdConfirm').value = '';
+      modal.classList.add('open');
+      const menu = document.getElementById('userDropdownMenu');
+      if (menu) menu.classList.remove('show');
+    }
+
+    function closeChangePasswordModal() {
+      const modal = document.getElementById('changePasswordModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function submitChangePassword() {
+      alert('Đổi mật khẩu chưa khả dụng vì máy chủ chưa có API cho chức năng này.');
+    }
+
+    function switchAuthTab(tab) {
+      const loginTab = document.getElementById('authLoginTab');
+      const regTab = document.getElementById('authRegisterTab');
+      const loginBtn = document.getElementById('authTabLoginBtn');
+      const regBtn = document.getElementById('authTabRegisterBtn');
+
+      if (tab === 'register') {
+        if (loginTab) loginTab.style.display = 'none';
+        if (regTab) regTab.style.display = 'block';
+        if (loginBtn) loginBtn.classList.remove('active');
+        if (regBtn) regBtn.classList.add('active');
+      } else {
+        if (loginTab) loginTab.style.display = 'block';
+        if (regTab) regTab.style.display = 'none';
+        if (loginBtn) loginBtn.classList.add('active');
+        if (regBtn) regBtn.classList.remove('active');
+      }
+    }
+
+    function openHalloweenAuthModal(tab = 'login', role = '') {
+      const halloweenModal = document.getElementById('halloweenAuthModal');
+      const frame = document.getElementById('halloweenAuthFrame');
+      if (halloweenModal && frame) {
+        const viewParam = (tab === 'register') ? 'register' : 'login';
+        const roleParam = role ? `&role=${encodeURIComponent(role)}` : '';
+        frame.src = `http://${location.hostname || 'localhost'}:8081/?view=${viewParam}${roleParam}&t=${Date.now()}`;
+        halloweenModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+      } else {
+        switchToStandardAuthModal(tab, role);
+      }
+    }
+
+    function openAuthModal(tab = 'login', role = '') {
+      openHalloweenAuthModal(tab, role);
+      const menu = document.getElementById('userDropdownMenu');
+      if (menu) menu.classList.remove('show');
+      const demoMenu = document.getElementById('demoDropdownMenu');
+      if (demoMenu) demoMenu.classList.remove('show');
+      const pubMenu = document.getElementById('publicUserDropdown');
+      if (pubMenu) pubMenu.classList.remove('show');
+      const pubDemoMenu = document.getElementById('publicDemoDropdownMenu');
+      if (pubDemoMenu) pubDemoMenu.style.display = 'none';
+      const pubDemoDropdown = document.getElementById('pubDemoRoleDropdown');
+      if (pubDemoDropdown) pubDemoDropdown.style.display = 'none';
+    }
+
+    function closeHalloweenAuthModal() {
+      const modal = document.getElementById('halloweenAuthModal');
+      const frame = document.getElementById('halloweenAuthFrame');
+      if (modal) modal.style.display = 'none';
+      if (frame) frame.src = 'about:blank';
+      document.body.style.overflow = '';
+    }
+
+    function switchToStandardAuthModal(tab = 'login', role = '') {
+      closeHalloweenAuthModal();
+      const modal = document.getElementById('authModal');
+      if (modal) {
+        if (tab === 'register') {
+          switchAuthTab('register');
+          if (role) {
+            const regRole = document.getElementById('regRole');
+            if (regRole) {
+              regRole.value = role;
+              toggleRegCompanyInput();
+            }
+          }
+        } else {
+          switchAuthTab('login');
+        }
+        modal.classList.add('open');
+        modal.style.display = 'flex';
+      }
+      document.body.style.overflow = '';
+    }
+
+    function closeAuthModal() {
+      closeHalloweenAuthModal();
+      const modal = document.getElementById('authModal');
+      if (modal) {
+        modal.classList.remove('open');
+        modal.style.display = 'none';
+      }
+      document.body.style.overflow = '';
+    }
+
+    // Lắng nghe sự kiện đăng nhập / đăng ký thành công từ Giao diện Halloween
+    window.addEventListener('message', async (event) => {
+      if (event.data && event.data.type === 'SKILLGAP_AUTH_SUCCESS') {
+        closeHalloweenAuthModal();
+        const authData = event.data.data || {};
+        if (authData.access_token) {
+          localStorage.setItem('access_token', authData.access_token);
+          localStorage.setItem('token', authData.access_token);
+        }
+        if (authData.user) {
+          currentUser = { ...authData.user, is_guest: false };
+        } else if (authData.role) {
+          currentUser = {
+            id: authData.user_id || 1,
+            user_id: authData.user_id || 1,
+            email: authData.email || '',
+            role: authData.role,
+            full_name: authData.display_name || '',
+            display_name: authData.display_name || '',
+            is_verified: authData.is_verified,
+            is_guest: false
+          };
+        }
+        localStorage.setItem('current_user', JSON.stringify(currentUser));
+        updateUserUI();
+        applyRoleGuards();
+
+        const userRole = String(currentUser.role || 'worker').toLowerCase().trim().replace('userrole.', '');
+        if (userRole === 'admin') {
+          navigate('/admin/dashboard');
+        } else if (userRole === 'employer') {
+          navigate('/employer/dashboard');
+        } else if (userRole === 'course_provider' || userRole === 'provider') {
+          navigate('/provider/gap-analytics');
+        } else {
+          navigate('/');
+        }
+      } else if (event.data && event.data.type === 'CLOSE_HALLOWEEN_MODAL') {
+        closeHalloweenAuthModal();
+      }
+    });
+
+    function toggleRegCompanyInput() {
+      const role = document.getElementById('regRole').value;
+      const compGroup = document.getElementById('regCompanyGroup');
+      const compLabel = document.getElementById('regCompanyLabel');
+      const compInput = document.getElementById('regCompanyName');
+      const phoneGroup = document.getElementById('regPhoneGroup');
+      const webGroup = document.getElementById('regWebsiteGroup');
+
+      if (role === 'employer') {
+        if (compGroup) compGroup.style.display = 'block';
+        if (compLabel) compLabel.textContent = 'Tên Công ty / Doanh nghiệp';
+        if (compInput) compInput.placeholder = 'VD: Công ty TNHH ABC Cần Thơ';
+        if (phoneGroup) phoneGroup.style.display = 'block';
+        if (webGroup) webGroup.style.display = 'none';
+      } else if (role === 'provider' || role === 'course_provider') {
+        if (compGroup) compGroup.style.display = 'block';
+        if (compLabel) compLabel.textContent = 'Tên Trung tâm / Đơn vị đào tạo';
+        if (compInput) compInput.placeholder = 'VD: Học viện Đào tạo Kỹ năng Mekong';
+        if (phoneGroup) phoneGroup.style.display = 'none';
+        if (webGroup) webGroup.style.display = 'block';
+      } else {
+        if (compGroup) compGroup.style.display = 'none';
+        if (phoneGroup) phoneGroup.style.display = 'none';
+        if (webGroup) webGroup.style.display = 'none';
+      }
+    }
+
+    function quickLoginRole(role) {
+      openAuthModal('login', role);
+    }
+
+    async function submitRegister() {
+      const fullName = document.getElementById('regFullName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const role = document.getElementById('regRole').value;
+      const companyName = document.getElementById('regCompanyName') ? document.getElementById('regCompanyName').value.trim() : '';
+      const phone = document.getElementById('regPhone') ? document.getElementById('regPhone').value.trim() : '';
+      const website = document.getElementById('regWebsite') ? document.getElementById('regWebsite').value.trim() : '';
+
+      if (!fullName) {
+        alert('Vui lòng nhập họ và tên.');
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        alert('Vui lòng nhập địa chỉ email hợp lệ.');
+        return;
+      }
+      if (!password || password.length < 8) {
+        alert('Mật khẩu phải có ít nhất 8 ký tự.');
+        return;
+      }
+
+      let backendRole = role;
+      if (role === 'candidate') backendRole = 'worker';
+      if (role === 'provider') backendRole = 'course_provider';
+
+      const payload = {
+        full_name: fullName,
+        email: email,
+        password: password,
+        role: backendRole,
+        company_name: (role === 'employer') ? companyName : undefined,
+        contact_name: (role === 'employer') ? fullName : undefined,
+        phone: (role === 'employer') ? phone : undefined,
+        provider_name: (role === 'provider' || role === 'course_provider') ? (companyName || fullName) : undefined,
+        website: (role === 'provider' || role === 'course_provider') ? website : undefined
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          alert('🎉 Đăng ký tài khoản thành công! Đang tự động đăng nhập...');
+          // Tự động đăng nhập
+          try {
+            const loginRes = await fetch(`${API_BASE}/api/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: email, password: password })
+            });
+            if (loginRes.ok) {
+              const data = await loginRes.json();
+              if (data.access_token) {
+                localStorage.setItem('access_token', data.access_token);
+                localStorage.setItem('token', data.access_token);
+              }
+              if (data.user) {
+                currentUser = { ...data.user, is_guest: false };
+              } else {
+                currentUser = {
+                  id: data.user_id || 1,
+                  user_id: data.user_id || 1,
+                  email: data.email || email,
+                  role: data.role || role,
+                  full_name: data.display_name || fullName,
+                  display_name: data.display_name || fullName,
+                  is_verified: data.is_verified,
+                  is_guest: false
+                };
+              }
+              localStorage.setItem('current_user', JSON.stringify(currentUser));
+              updateUserUI();
+              applyRoleGuards();
+              closeAuthModal();
+              alert(`Chào mừng ${currentUser.full_name || currentUser.display_name}! Bạn đã đăng nhập thành công.`);
+
+              const userRole = String(currentUser.role || 'candidate').toLowerCase().trim().replace('userrole.', '');
+              if (userRole === 'admin') {
+                navigate('/admin/dashboard');
+              } else if (userRole === 'employer') {
+                navigate('/employer/dashboard');
+              } else if (userRole === 'provider' || userRole === 'course_provider') {
+                navigate('/provider/gap-analytics');
+              } else {
+                navigate('/');
+              }
+              return;
+            }
+          } catch (autoErr) {
+            console.warn('Auto login after register failed:', autoErr);
+          }
+          switchAuthTab('login');
+          document.getElementById('authUsername').value = email;
+          document.getElementById('authPassword').value = '';
+          return;
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || 'Đăng ký không thành công. Email này có thể đã được sử dụng.');
+          return;
+        }
+      } catch (e) {
+        console.error('Register error:', e);
+        alert('Lỗi kết nối máy chủ đăng ký: ' + (e.message || e));
+      }
+    }
+
+    async function submitLogin() {
+      const u = document.getElementById('authUsername').value.trim();
+      const p = document.getElementById('authPassword').value;
+      if (!u || !p) {
+        alert('Vui lòng nhập tên đăng nhập hoặc email và mật khẩu.');
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: u, password: p })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.access_token) {
+            localStorage.setItem('access_token', data.access_token);
+            localStorage.setItem('token', data.access_token);
+          }
+          if (data.user) {
+            currentUser = { ...data.user, is_guest: false };
+          } else {
+            currentUser = {
+              id: data.user_id || 1,
+              user_id: data.user_id || 1,
+              email: data.email || u,
+              role: data.role || 'candidate',
+              full_name: data.display_name || u,
+              display_name: data.display_name || u,
+              is_verified: data.is_verified,
+              is_guest: false
+            };
+          }
+          localStorage.setItem('current_user', JSON.stringify(currentUser));
+          updateUserUI();
+          applyRoleGuards();
+          closeAuthModal();
+          alert(`Đăng nhập thành công! Xin chào ${currentUser.full_name || currentUser.username || currentUser.display_name}`);
+
+          const userRole = String(currentUser.role || 'candidate').toLowerCase().trim().replace('userrole.', '');
+          if (userRole === 'admin') {
+            navigate('/admin/dashboard');
+          } else if (userRole === 'employer') {
+            navigate('/employer/dashboard');
+          } else if (userRole === 'provider' || userRole === 'course_provider') {
+            navigate('/provider/gap-analytics');
+          } else {
+            navigate('/');
+          }
+          return;
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || 'Sai tên đăng nhập hoặc mật khẩu.');
+          return;
+        }
+      } catch (e) {
+        console.error('Login error:', e);
+        alert('Lỗi kết nối máy chủ auth: ' + (e.message || e));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initDashboardCharts();
+      initRecommend();
+      fetchLiveDBData();
+      await initAuth();
+      handleRouting();
+      if (typeof updateAppliedCountBadge === 'function') updateAppliedCountBadge();
+      if (typeof updateSavedJobsBadges === 'function') updateSavedJobsBadges();
+      if (typeof updateNotificationBadges === 'function') updateNotificationBadges();
+      if (typeof applyGlobalLocationQuarterUpdate === 'function') {
+        applyGlobalLocationQuarterUpdate();
+      }
+    });
+
+    window.addEventListener('popstate', () => handleRouting());
+    window.addEventListener('hashchange', () => handleRouting());
+
+
+    // ══════════════════════════════════════════════════════
+    //  CV ANALYZER (GEMINI AI + ESCO ROADMAP)
+    // ══════════════════════════════════════════════════════
+    let currentCvFile = null;
+

@@ -1,0 +1,549 @@
+  <div id="employerPortalLayout" class="employer-portal-layout" style="display:none">
+    <!-- Thanh Top Navbar 2 tầng đồng bộ hoàn toàn với giao diện Hệ thống / Ứng viên -->
+    <header class="emp-sidebar">
+      <div class="emp-top-row">
+        <div class="emp-sidebar-header">
+          <div class="emp-logo-title" onclick="switchEmpTab('dashboard')">Skill Lens <span>Lab</span></div>
+          <div class="emp-logo-sub">Nhà tuyển dụng</div>
+        </div>
+
+        <div class="emp-sidebar-profile">
+          <button type="button" onclick="openJobModal()" style="background:rgba(94,234,212,0.16); color:#5eead4; border:1px solid rgba(94,234,212,0.45); border-radius:9999px; padding:7px 14px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px">+ Đăng tin mới</button>
+          <div style="position:relative;">
+            <button type="button" onclick="toggleEmpDemoMenu(event)" style="background:rgba(255,255,255,0.08); color:#5eead4; border:1px solid rgba(94,234,212,0.35); border-radius:9999px; padding:7px 13px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s;" onmouseover="this.style.background='rgba(94,234,212,0.18)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'" title="Chuyển nhanh giữa 3 Role">
+              <span>⚡</span> Đổi Role <span style="font-size:8px;">▼</span>
+            </button>
+            <div id="empDemoRoleDropdown" style="display:none; position:absolute; top:calc(100% + 8px); right:0; background:#0f172a; border:1px solid #334155; border-radius:16px; box-shadow:0 15px 35px rgba(0,0,0,0.5); min-width:245px; z-index:100050; padding:8px; font-family:'Be Vietnam Pro',sans-serif;">
+              <div style="font-size:10.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; padding:6px 12px 8px; border-bottom:1px solid #1e293b; letter-spacing:0.5px;">
+                ⚡ Chuyển Đổi Role Nhanh
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px; margin-top:6px;">
+                <button type="button" onclick="document.getElementById('empDemoRoleDropdown').style.display='none'; quickLoginRole('candidate')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#047857'" onmouseout="this.style.background='#1e293b'">
+                  <span style="font-size:16px;">🎓</span>
+                  <div>
+                    <div style="color:#ffffff; font-weight:800;">Ứng viên (Candidate)</div>
+                    <div style="font-size:10.5px; color:#94a3b8;">Khóa học AI, CV, Việc làm</div>
+                  </div>
+                </button>
+                <button type="button" onclick="document.getElementById('empDemoRoleDropdown').style.display='none'; quickLoginRole('employer')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#1e293b'">
+                  <span style="font-size:16px;">🏢</span>
+                  <div>
+                    <div style="color:#ffffff; font-weight:800;">Nhà Tuyển Dụng (Employer)</div>
+                    <div style="font-size:10.5px; color:#94a3b8;">Đăng tin, Tìm &amp; Lọc hồ sơ</div>
+                  </div>
+                </button>
+                <button type="button" onclick="document.getElementById('empDemoRoleDropdown').style.display='none'; quickLoginRole('admin')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#1e293b'">
+                  <span style="font-size:16px;">👑</span>
+                  <div>
+                    <div style="color:#ffffff; font-weight:800;">Quản Trị Viên (Admin)</div>
+                    <div style="font-size:10.5px; color:#94a3b8;">Toàn quyền Quản trị (/admin)</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="emp-profile-row" onclick="switchEmpTab('profile')" style="cursor:pointer" title="Xem hồ sơ công ty">
+            <div class="emp-avatar-circle" id="empAvatarInitial">M</div>
+            <div class="emp-profile-info">
+              <div class="emp-profile-company" id="empSidebarCompanyName">Mekong Tech</div>
+              <div class="emp-profile-name" id="empSidebarContactName">Trần Hoàng Nam</div>
+            </div>
+          </div>
+          <button class="emp-logout-btn" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+      </div>
+
+      <nav class="emp-sidebar-nav" aria-label="Điều hướng Nhà tuyển dụng">
+        <a class="emp-nav-item active" id="empNavDashboard" onclick="switchEmpTab('dashboard')">Tổng quan</a>
+        <a class="emp-nav-item" id="empNavJobs" onclick="switchEmpTab('jobs')">Tin tuyển dụng</a>
+        <a class="emp-nav-item" id="empNavCandidates" onclick="navigate('/employer/candidates')">Ứng viên</a>
+        <a class="emp-nav-item" id="empNavRecruitment" onclick="navigate('/employer/recruitment')">Tuyển dụng nhanh</a>
+        <a class="emp-nav-item" id="empNavSkills" onclick="switchEmpTab('skills')">Kỹ năng thị trường</a>
+        <a class="emp-nav-item" id="empNavProfile" onclick="switchEmpTab('profile')">Hồ sơ công ty</a>
+      </nav>
+    </header>
+
+    <!-- Khu Vực Nội Dung Phải -->
+    <main class="emp-main-content">
+      <!-- ── TAB 1: TỔNG QUAN (DÙNG CHUNG UI DASHBOARD TỔNG QUAN VỚI ADMIN & ỨNG VIÊN) ── -->
+      <div id="empTabDashboard" class="emp-tab-view" style="max-width:1360px; margin:0 auto">
+        <div id="empSystemDashboardHost"></div>
+      </div>
+
+      <!-- ── TAB 2: QUẢN LÝ TIN TUYỂN DỤNG (KHỚP 100% MOCKUP MEDIA 1) ── -->
+      <div id="empTabJobs" class="emp-tab-view" style="display:none; max-width:1150px; margin:0 auto">
+        <!-- Header -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:28px">
+          <div>
+            <h1 style="font-size:30px; font-weight:900; color:#0f172a; letter-spacing:-0.5px; margin-bottom:4px">
+              Quản lý tin tuyển dụng
+            </h1>
+            <p style="font-size:14px; color:#64748b">
+              Đăng tin mới, gắn thẻ kỹ năng và quản lý các tin đã đăng.
+            </p>
+          </div>
+          <button onclick="openJobModal()" style="background:#0a5146; color:#ffffff; font-weight:900; font-size:11.5px; letter-spacing:0.8px; padding:11px 24px; border-radius:9999px; border:none; cursor:pointer; text-transform:uppercase; box-shadow:0 2px 6px rgba(0,0,0,0.12)">
+            ĐĂNG TIN MỚI
+          </button>
+        </div>
+
+        <!-- 2 Columns Grid -->
+        <div style="display:grid; grid-template-columns:5fr 7fr; gap:28px; align-items:flex-start">
+          <!-- Form Đăng tin mới (Cột trái) -->
+          <div style="background:#ffffff; border-radius:24px; border:1px solid #e2e8f0; padding:28px; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
+            <h2 style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:20px">Đăng tin mới</h2>
+            <form onsubmit="empHandleSubmitJob(event)" style="display:flex; flex-direction:column; gap:16px">
+              <div>
+                <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">TIÊU ĐỀ</label>
+                <input type="text" id="empJobTitleInput" class="form-input" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Python Backend Developer" required />
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">TÊN CÔNG TY</label>
+                  <input type="text" id="empJobCompanyInput" class="form-input" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Mekong Tech" required />
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">ĐỊA ĐIỂM</label>
+                  <select id="empJobLocationInput" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600; background:#fff">
+                    <option value="Cần Thơ">Cần Thơ</option>
+                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                    <option value="Hà Nội">Hà Nội</option>
+                    <option value="Đà Nẵng">Đà Nẵng</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">NGÀNH NGHỀ</label>
+                <select id="empJobIndustryInput" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600; background:#fff">
+                  <option value="Công nghệ thông tin">Công nghệ thông tin</option>
+                  <option value="Du lịch & Khách sạn">Du lịch & Khách sạn</option>
+                  <option value="Logistics & Xuất nhập khẩu">Logistics & Xuất nhập khẩu</option>
+                  <option value="Kinh tế & Tài chính">Kinh tế & Tài chính</option>
+                  <option value="Nông nghiệp công nghệ cao">Nông nghiệp công nghệ cao</option>
+                </select>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">LƯƠNG TỐI THIỂU (TRIỆU)</label>
+                  <input type="number" id="empJobSalaryMinInput" class="form-input" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="15" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">LƯƠNG TỐI ĐA (TRIỆU)</label>
+                  <input type="number" id="empJobSalaryMaxInput" class="form-input" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="25" />
+                </div>
+              </div>
+
+              <div>
+                <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">MÔ TẢ CÔNG VIỆC</label>
+                <textarea id="empJobDescInput" rows="4" style="width:100%; padding:12px 18px; border-radius:18px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:500; font-family:inherit; resize:none; line-height:1.5">Phát triển và bảo trì các dịch vụ backend bằng Python, làm việc cùng nhóm frontend và DevOps...</textarea>
+              </div>
+
+              <div>
+                <label style="display:block; font-size:11px; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px">KỸ NĂNG YÊU CẦU (AI DÙNG ĐỂ ĐỐI CHIẾU ỨNG VIÊN)</label>
+                <div id="empSkillTagsContainer" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+                  <span class="emp-form-skill-tag" style="background:#dcfce7; color:#0f766e; font-size:12px; font-weight:700; padding:4px 12px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px">Python <span onclick="empRemoveTag(this)" style="cursor:pointer; font-weight:900">✕</span></span>
+                  <span class="emp-form-skill-tag" style="background:#dcfce7; color:#0f766e; font-size:12px; font-weight:700; padding:4px 12px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px">Docker <span onclick="empRemoveTag(this)" style="cursor:pointer; font-weight:900">✕</span></span>
+                  <span class="emp-form-skill-tag" style="background:#dcfce7; color:#0f766e; font-size:12px; font-weight:700; padding:4px 12px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px">Tiếng Anh <span onclick="empRemoveTag(this)" style="cursor:pointer; font-weight:900">✕</span></span>
+                  <button type="button" onclick="empPromptAddTag()" style="background:#fff; border:1px dashed #cbd5e1; color:#64748b; font-size:12px; font-weight:700; padding:4px 12px; border-radius:9999px; cursor:pointer">+ Thêm kỹ năng</button>
+                </div>
+              </div>
+
+              <div style="margin-top:8px">
+                <button type="submit" style="width:100%; padding:12px; background:#0a5146; color:#ffffff; font-size:12px; font-weight:900; letter-spacing:1px; text-transform:uppercase; border-radius:9999px; border:none; cursor:pointer; box-shadow:0 2px 8px rgba(10,81,70,0.25)">
+                  ĐĂNG TIN
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Danh sách tin đã đăng (Cột phải) -->
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px">
+              <h2 style="font-size:17px; font-weight:800; color:#0f172a" id="empPostedJobsCountHeader">Tin đã đăng (5)</h2>
+              <span style="font-size:12px; color:#94a3b8; font-weight:500">Xóa tin khi đã tuyển đủ người</span>
+            </div>
+
+            <div id="empJobsListContainer" style="display:flex; flex-direction:column; gap:16px">
+              <!-- Item 1 -->
+              <div class="emp-job-card" style="background:#ffffff; border-radius:22px; border:1px solid #e2e8f0; padding:22px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px">
+                  <h3 style="font-size:16px; font-weight:800; color:#0f172a">Python Backend Developer</h3>
+                  <span class="emp-status-badge emp-status-open">Đang mở</span>
+                </div>
+                <div style="font-size:12px; color:#64748b; margin-bottom:12px">Quận Ninh Kiều, Cần Thơ · 15–25 triệu · Đăng 14/10/2026</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px">
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">Python</span>
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">FastAPI</span>
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">Docker</span>
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">SQL</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid #f8fafc">
+                  <span style="font-size:12.5px; color:#475569"><strong>34</strong> hồ sơ đã nộp</span>
+                  <button onclick="empDeleteJobCard(this)" style="padding:4px 14px; border-radius:9999px; border:1px solid #fecdd3; color:#e11d48; background:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xóa tin</button>
+                </div>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="emp-job-card" style="background:#ffffff; border-radius:22px; border:1px solid #e2e8f0; padding:22px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px">
+                  <h3 style="font-size:16px; font-weight:800; color:#0f172a">Data Analyst / BI Specialist</h3>
+                  <span class="emp-status-badge emp-status-open">Đang mở</span>
+                </div>
+                <div style="font-size:12px; color:#64748b; margin-bottom:12px">Quận Ninh Kiều, Cần Thơ · 15–25 triệu · Đăng 10/10/2026</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px">
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">SQL</span>
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">Power BI</span>
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">Python</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid #f8fafc">
+                  <span style="font-size:12.5px; color:#475569"><strong>21</strong> hồ sơ đã nộp</span>
+                  <button onclick="empDeleteJobCard(this)" style="padding:4px 14px; border-radius:9999px; border:1px solid #fecdd3; color:#e11d48; background:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xóa tin</button>
+                </div>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="emp-job-card" style="background:#ffffff; border-radius:22px; border:1px solid #e2e8f0; padding:22px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px">
+                  <h3 style="font-size:16px; font-weight:800; color:#0f172a">DevOps &amp; Cloud Engineer</h3>
+                  <span class="emp-status-badge emp-status-open">Đang mở</span>
+                </div>
+                <div style="font-size:12px; color:#64748b; margin-bottom:12px">Quận Ninh Kiều, Cần Thơ · 15–25 triệu · Đăng 05/10/2026</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px">
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">Docker</span>
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">Linux</span>
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">CI/CD</span>
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">Cloud</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid #f8fafc">
+                  <span style="font-size:12.5px; color:#475569"><strong>40</strong> hồ sơ đã nộp</span>
+                  <button onclick="empDeleteJobCard(this)" style="padding:4px 14px; border-radius:9999px; border:1px solid #fecdd3; color:#e11d48; background:#fff; font-size:11.5px; font-weight:700; cursor:pointer">Xóa tin</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB 3: QUẢN LÝ ỨNG VIÊN (KHỚP 100% MOCKUP MEDIA 2) ── -->
+      <div id="empTabRecruitment" class="emp-tab-view" style="display:none;max-width:1250px;margin:0 auto"></div>
+      <div id="empTabCandidates" class="emp-tab-view" style="display:none;max-width:1250px;margin:0 auto"></div>
+
+      <div id="empTabSkills" class="emp-tab-view" style="display:none; max-width:1150px; margin:0 auto">
+        <!-- Header & Bộ lọc Tỉnh thành / Vùng miền -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:22px">
+          <div>
+            <h1 style="font-size:28px; font-weight:900; color:#0f172a; letter-spacing:-0.5px; margin-bottom:4px">
+              Kỹ năng theo ngành · Thị trường
+            </h1>
+            <p style="font-size:14px; color:#64748b; margin:0">
+              Đối sánh trực quan cung - cầu lao động và áp dụng gợi ý AI để tối ưu hóa tin tuyển dụng theo từng khu vực.
+            </p>
+          </div>
+
+          <!-- Bộ lọc Vùng miền / Địa bàn đồng bộ -->
+          <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:16px; padding:8px 16px; box-shadow:0 4px 14px rgba(0,0,0,0.05); display:flex; align-items:center; gap:10px; flex-wrap:wrap">
+            <span style="font-size:18px">📍</span>
+            <span style="font-size:13px; font-weight:800; color:#334155">Vùng miền / Địa bàn:</span>
+            <select id="empLocationSelect" class="filter-select location-sync-select" onchange="syncLocationFilter(this.value)" style="min-width:240px; padding:7px 12px; border-radius:10px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-weight:700; font-size:13px; cursor:pointer">
+<option value="all">Đang tải danh sách địa bàn…</option>
+</select>
+            <span style="font-size:12px; font-weight:700; color:#0d5f57; background:#f0fdfa; border:1px solid #99f6e4; padding:4px 12px; border-radius:999px" id="empLocationBadge">
+              📍 Cần Thơ (ĐBSCL)
+            </span>
+          </div>
+        </div>
+
+        <!-- Horizontal Industry Selector -->
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px" id="empSkillsIndustryPills">
+          <button onclick="empSelectSkillsIndustry('IT')" id="empIndBtn-IT" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:700; background:#115e59; color:#fff; border:none; cursor:pointer">
+            IT &amp; Công nghệ
+          </button>
+          <button onclick="empSelectSkillsIndustry('tourism')" id="empIndBtn-tourism" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:600; background:#fff; color:#334155; border:1px solid #e2e8f0; cursor:pointer">
+            Du lịch &amp; Khách sạn
+          </button>
+          <button onclick="empSelectSkillsIndustry('logistics')" id="empIndBtn-logistics" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:600; background:#fff; color:#334155; border:1px solid #e2e8f0; cursor:pointer">
+            Logistics &amp; XNK
+          </button>
+          <button onclick="empSelectSkillsIndustry('economics')" id="empIndBtn-economics" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:600; background:#fff; color:#334155; border:1px solid #e2e8f0; cursor:pointer">
+            Kinh tế &amp; Tài chính
+          </button>
+          <button onclick="empSelectSkillsIndustry('agriculture')" id="empIndBtn-agriculture" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:600; background:#fff; color:#334155; border:1px solid #e2e8f0; cursor:pointer">
+            Nông nghiệp
+          </button>
+        </div>
+
+        <!-- Row 2: 3 KPI Cards (Giống Admin) -->
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; margin-bottom:24px">
+          <!-- KPI 1: TIN TUYỂN DỤNG -->
+          <div style="background:#ffffff; border-radius:20px; padding:22px 24px; box-shadow:0 4px 20px rgba(0,0,0,0.05); border:1px solid #e2e8f0">
+            <div style="font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px">
+              TIN TUYỂN DỤNG THỊ TRƯỜNG
+            </div>
+            <div id="empExploreKpiJobs" style="font-size:36px; font-weight:900; color:#0f172a; line-height:1.1">
+              385
+            </div>
+            <div style="margin-top:6px; font-size:12.5px; font-weight:600; color:#059669">
+              ↗ Dữ liệu TopCV khu vực
+            </div>
+          </div>
+
+          <!-- KPI 2: MỨC LƯƠNG TRUNG BÌNH -->
+          <div style="background:#ffffff; border-radius:20px; padding:22px 24px; box-shadow:0 4px 20px rgba(0,0,0,0.05); border:1px solid #e2e8f0; border-top:4px solid #f59e0b">
+            <div style="font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px">
+              MỨC LƯƠNG BÌNH QUÂN
+            </div>
+            <div id="empExploreKpiSalary" style="font-size:36px; font-weight:900; color:#0f172a; line-height:1.1">
+              15–35tr
+            </div>
+            <div style="margin-top:6px; font-size:12.5px; font-weight:500; color:#64748b">
+              Triệu đồng / tháng
+            </div>
+          </div>
+
+          <!-- KPI 3: KỸ NĂNG THIẾU NHẤT -->
+          <div style="background:#ffffff; border-radius:20px; padding:22px 24px; box-shadow:0 4px 20px rgba(0,0,0,0.05); border:1px solid #e2e8f0">
+            <div style="font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px">
+              KỸ NĂNG THIẾU NHẤT CẦN LƯU Ý
+            </div>
+            <div id="empExploreKpiMissing" style="font-size:30px; font-weight:900; color:#b91c1c; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">
+              Python
+            </div>
+            <div style="margin-top:6px; font-size:12.5px; font-weight:600; color:#dc2626">
+              ⚠️ Khoảng cách Gap cao nhất ngành
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2.5: Biểu đồ cột Top 10 Kỹ Năng Theo Ngành (Giống Admin) -->
+        <div style="background:#ffffff; border-radius:24px; padding:24px 28px; box-shadow:0 4px 20px rgba(0,0,0,0.05); border:1px solid #e2e8f0; margin-bottom:24px">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid #f1f5f9">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
+                <span style="font-size:20px">📊</span>
+                <span id="employerSkillChartTitle" style="font-size:17px; font-weight:800; color:#0f172a">Top 10 Kỹ Năng Trọng Điểm Theo Ngành</span>
+                <span id="empIndustryBarChartBadge" style="background:#0d5f57; color:#ffffff; font-size:11.5px; font-weight:700; padding:3px 12px; border-radius:9999px">IT &amp; Công nghệ</span>
+              </div>
+              <div style="font-size:12.5px; color:#64748b; margin-top:4px">
+                Nhu cầu, nguồn cung và chênh lệch của thị trường
+              </div>
+            </div>
+
+            <!-- Legend chú thích -->
+            <div style="display:flex; align-items:center; gap:16px; font-size:12px; font-weight:700; flex-wrap:wrap">
+              <span style="display:inline-flex; align-items:center; gap:6px; color:#e11d48">
+                <span style="width:12px; height:12px; border-radius:3px; background:#e11d48"></span> Nhu cầu (Demand)
+              </span>
+              <span style="display:inline-flex; align-items:center; gap:6px; color:#0d9488">
+                <span style="width:12px; height:12px; border-radius:3px; background:#0d9488"></span> Nguồn cung (Supply)
+              </span>
+              <span style="display:inline-flex; align-items:center; gap:6px; color:#8b5cf6">
+                <span style="width:12px; height:12px; border-radius:3px; background:#8b5cf6"></span> Chênh lệch (Gap)
+              </span>
+            </div>
+          </div>
+
+          <div class="chart-wrap" style="height:350px; position:relative">
+            <canvas id="empIndustryTop10BarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Row 3: 2 Cột Đối Sánh Kỹ Năng & GỢI Ý TỪ AI (Giữ lại gợi ý từ AI) -->
+        <div style="display:grid; grid-template-columns:7fr 5fr; gap:24px; align-items:flex-start">
+          <!-- Cột Trái: Bảng Đối Sánh Kỹ Năng Lao Động Trọng Điểm -->
+          <div style="background:#ffffff; border-radius:24px; border:1px solid #e2e8f0; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,0.05)">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid #f1f5f9; flex-wrap:wrap; gap:10px">
+              <div>
+                <h2 style="font-size:16.5px; font-weight:800; color:#0f172a; margin:0 0 3px">
+                  📊 Bảng Đối Sánh Kỹ Năng Ngành
+                </h2>
+                <p style="font-size:12px; color:#64748b; margin:0">
+                  Thanh teal: Nhu cầu (%) · Thanh vàng: Nguồn cung (%) · Đỏ: Thiếu hụt
+                </p>
+              </div>
+              <span id="empSkillsCountBadge" style="font-size:11.5px; font-weight:700; background:#f0fdfa; color:#0d5f57; border:1px solid #99f6e4; padding:3px 10px; border-radius:9999px">
+                Top Kỹ Năng Trọng Điểm
+              </span>
+            </div>
+
+            <div style="overflow-x:auto">
+              <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left">
+                <thead>
+                  <tr style="border-bottom:2px solid #e2e8f0; color:#64748b; font-size:11.5px; text-transform:uppercase; letter-spacing:0.5px; font-weight:700">
+                    <th style="padding:10px 6px; width:35px; text-align:center">#</th>
+                    <th style="padding:10px 10px">Kỹ năng</th>
+                    <th style="padding:10px 10px; width:130px">Nhu cầu (Demand)</th>
+                    <th style="padding:10px 10px; width:130px">Nguồn cung (Supply)</th>
+                    <th style="padding:10px 10px; width:110px">Thiếu hụt (Gap)</th>
+                    <th style="padding:10px 6px; width:75px; text-align:center">Xu hướng</th>
+                    <th style="padding:10px 8px; width:95px; text-align:right">Hành động</th>
+                  </tr>
+                </thead>
+                <tbody id="empUnifiedSkillsTableBody">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Cột Phải: GỢI Ý TỪ AI (Giữ lại toàn bộ như yêu cầu của user) -->
+          <div style="background:#ffffff; border-radius:24px; border:1px solid #e2e8f0; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,0.05)">
+            <div style="font-size:11px; font-weight:900; color:#0d5f57; text-transform:uppercase; letter-spacing:0.8px">
+              GỢI Ý TỪ AI
+            </div>
+            <h2 style="font-size:17px; font-weight:800; color:#0f172a; margin-top:4px; margin-bottom:18px">
+              Điều chỉnh tin tuyển dụng để thu hút ứng viên
+            </h2>
+
+            <div id="empAiSuggestionsContainer" style="display:flex; flex-direction:column; gap:16px">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TAB 5: HỒ SƠ CÔNG TY (KHỚP 100% MOCKUP IMAGE 2) ── -->
+      <div id="empTabProfile" class="emp-tab-view" style="display:none; max-width:1150px; margin:0 auto">
+        <!-- Header -->
+        <div style="margin-bottom:24px">
+          <h1 style="font-size:30px; font-weight:900; color:#0f172a; letter-spacing:-0.5px; margin-bottom:4px">
+            Hồ sơ công ty
+          </h1>
+          <p style="font-size:14px; color:#64748b">
+            Thương hiệu tuyển dụng này hiển thị đồng bộ trên mọi tin của công ty.
+          </p>
+        </div>
+
+        <!-- 2 Columns Grid -->
+        <div style="display:grid; grid-template-columns:7fr 5fr; gap:28px; align-items:flex-start">
+          <!-- Cột Trái: Form Thông tin thương hiệu tuyển dụng -->
+          <div style="background:#ffffff; border-radius:24px; border:1px solid #e2e8f0; padding:32px; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
+            <h2 style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:22px">
+              Thông tin thương hiệu tuyển dụng
+            </h2>
+
+            <form onsubmit="empHandleSaveProfile(event)" style="display:flex; flex-direction:column; gap:16px">
+              <label>Số điện thoại liên hệ <input type="tel" id="empProfileInputPhone" class="form-input" maxlength="50" /></label>
+              <p>Địa chỉ, website, quy mô và phúc lợi chỉ dùng để xem trước. Dữ liệu Recruitment hiện chưa có trường lưu những mục này.</p>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">TÊN NGƯỜI ĐẠI DIỆN</label>
+                  <input type="text" id="empProfileInputRepresentative" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Nguyễn Minh Khoa" required />
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">TÊN DOANH NGHIỆP</label>
+                  <input type="text" id="empProfileInputCompanyName" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Mekong Tech" required />
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">QUY MÔ CÔNG TY</label>
+                  <select id="empProfileInputSize" onchange="empSyncProfilePreview()" style="width:100%; padding:11px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13px; font-weight:600; background:#fff">
+                    <option value="1-10 nhân viên">1-10 nhân viên</option>
+                    <option value="11-50 nhân viên">11-50 nhân viên</option>
+                    <option value="51-200 nhân viên" selected>51-200 nhân viên</option>
+                    <option value="201-500 nhân viên">201-500 nhân viên</option>
+                    <option value="500+ nhân viên">500+ nhân viên</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">WEBSITE / LIÊN HỆ</label>
+                  <input type="text" id="empProfileInputWebsite" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="https://mekongtech.vn" />
+                </div>
+              </div>
+
+              <div>
+                <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">ĐỊA CHỈ TRỤ SỞ CHÍNH</label>
+                <input type="text" id="empProfileInputAddress" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Số 123 Đường 30/4, Quận Ninh Kiều, TP. Cần Thơ" />
+              </div>
+
+              <div>
+                <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">LOGO DOANH NGHIỆP</label>
+                <div style="display:flex; gap:10px; align-items:center">
+                  <input type="text" id="empProfileInputLogoUrl" oninput="empSyncProfilePreview()" class="form-input" style="flex:1; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13px; font-weight:600" value="https://mekongtech.vn/logo.png" placeholder="Dán link ảnh hoặc tải lên..." />
+                  <input type="file" id="empProfileLogoFileInput" accept="image/*" style="display:none" onchange="empHandleLogoFileSelect(event)" />
+                  <button type="button" onclick="document.getElementById('empProfileLogoFileInput').click()" style="padding:11px 18px; border-radius:9999px; border:1px solid #0d9488; background:#f0fdfa; color:#0d5f57; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap">📁 Tải ảnh lên</button>
+                </div>
+              </div>
+
+              <div>
+                <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">PHÚC LỢI NỔI BẬT</label>
+                <input type="text" id="empProfileInputPerks" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Thưởng tháng 13, Bảo hiểm PVI, Du lịch hè hàng năm, Đào tạo nội bộ" />
+              </div>
+
+              <div>
+                <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">GIỚI THIỆU VĂN HÓA VÀ MÔI TRƯỜNG LÀM VIỆC</label>
+                <textarea id="empProfileInputCulture" oninput="empSyncProfilePreview()" rows="4" style="width:100%; padding:14px 20px; border-radius:18px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:500; font-family:inherit; resize:none; line-height:1.6">Mekong Tech là công ty phần mềm tại Cần Thơ, hơn 80 kỹ sư, tập trung xây dựng sản phẩm cho thị trường ĐBSCL. Chúng tôi coi trọng đào tạo nội bộ và lộ trình thăng tiến rõ ràng.</textarea>
+              </div>
+
+              <div style="margin-top:6px">
+                <button type="submit" style="padding:12px 32px; background:#0a5146; color:#ffffff; font-size:11.5px; font-weight:900; letter-spacing:0.8px; text-transform:uppercase; border-radius:9999px; border:none; cursor:pointer; box-shadow:0 2px 8px rgba(10,81,70,0.25)">
+                  LƯU THAY ĐỔI
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Cột Phải: Xem trước ứng viên sẽ thấy -->
+          <div style="background:#ffffff; border-radius:24px; border:1px solid #e2e8f0; padding:28px; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
+            <div style="font-size:11px; font-weight:900; color:#0d5f57; text-transform:uppercase; letter-spacing:0.8px">
+              XEM TRƯỚC
+            </div>
+            <h2 style="font-size:16px; font-weight:800; color:#0f172a; margin-top:4px; margin-bottom:20px">
+              Ứng viên sẽ thấy trên mỗi tin tuyển dụng
+            </h2>
+
+            <div style="display:flex; flex-direction:column; gap:16px">
+              <!-- Box 1: Company Profile Snapshot -->
+              <div style="background:#f8fafc; border-radius:20px; border:1px solid #f1f5f9; padding:22px">
+                <div style="display:flex; align-items:center; gap:14px">
+                  <div id="empPreviewLogoBox" style="width:48px; height:48px; border-radius:12px; background:#0d9488; color:#ffffff; font-weight:900; font-size:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0">
+                    M
+                  </div>
+                  <div style="min-width:0; flex:1">
+                    <div id="empPreviewCompanyName" style="font-size:16px; font-weight:900; color:#0f172a">
+                      Mekong Tech
+                    </div>
+                    <div id="empPreviewRepresentative" style="font-size:12px; color:#64748b; font-weight:500; margin-top:2px">
+                      Người đại diện: Nguyễn Minh Khoa
+                    </div>
+                    <div id="empPreviewMeta" style="font-size:11.5px; color:#0d9488; font-weight:600; margin-top:2px">
+                      🏢 51-200 nhân viên · 📍 Cần Thơ
+                    </div>
+                  </div>
+                </div>
+                <p id="empPreviewDescription" style="font-size:12.5px; color:#475569; line-height:1.6; margin:14px 0 0">
+                  Mekong Tech là công ty phần mềm tại Cần Thơ, hơn 80 kỹ sư, tập trung xây dựng sản phẩm cho thị trường ĐBSCL...
+                </p>
+                <div id="empPreviewPerksTags" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:12px">
+                  <span style="background:#f0fdfa; color:#0d5f57; font-size:11px; font-weight:700; padding:3px 10px; border-radius:9999px">🎁 Thưởng tháng 13</span>
+                  <span style="background:#f0fdfa; color:#0d5f57; font-size:11px; font-weight:700; padding:3px 10px; border-radius:9999px">🏥 Bảo hiểm PVI</span>
+                </div>
+              </div>
+
+              <!-- Box 2: Sample Job Card Preview -->
+              <div style="background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 1px 3px rgba(0,0,0,0.02)">
+                <div>
+                  <div style="font-size:14.5px; font-weight:800; color:#0f172a">
+                    Python Backend Developer
+                  </div>
+                  <div id="empPreviewJobSub" style="font-size:12px; color:#64748b; font-weight:500; margin-top:4px">
+                    Mekong Tech · Cần Thơ · 15–25 triệu
+                  </div>
+                </div>
+                <div>
+                  <span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:800; padding:4px 12px; border-radius:9999px">
+                    Đang tuyển
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+

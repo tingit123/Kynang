@@ -1,0 +1,41 @@
+      <div class="page" id="page-employers">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Cổng Nhà Tuyển Dụng</h1>
+              <p class="page-sub" id="jobPageSub">3.007 tin tuyển dụng toàn quốc (Hà Nội: 1.000, TP.HCM: 1.000, Cần Thơ: 1.007) thu thập từ TopCV &amp; đối tác</p>
+            </div>
+            <button class="btn btn-primary" id="btnCreateJobPosting" onclick="openJobModal()"><svg viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>Đăng Tin Mới</button>
+          </div>
+          <div class="admin-grid">
+            <div class="admin-stat">
+              <div class="admin-stat-val" id="jobStatTotal" style="color:var(--primary)">3,007</div>
+              <div class="admin-stat-label">Tổng Tin Tuyển Dụng</div>
+            </div>
+            <div class="admin-stat">
+              <div class="admin-stat-val" id="jobStatActive" style="color:var(--green)">2,526</div>
+              <div class="admin-stat-label">Đang Hiển Thị</div>
+            </div>
+            <div class="admin-stat">
+              <div class="admin-stat-val" id="jobStatExpired" style="color:var(--amber)">481</div>
+              <div class="admin-stat-label">Hết Hạn / Đã Đóng</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div class="search-box"><svg viewBox="0 0 24 24" fill="none">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg><input type="text" id="jobSearchInput" placeholder="Tìm tin tuyển dụng, công ty..."
+                oninput="onJobSearch(this.value)" /></div>
+            <div id="jobCountBadge" style="font-size:12px;font-weight:700;color:var(--primary)">3,007 Tin Tuyển Dụng
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px" id="jobPostsGrid"></div>
+          <div id="jobsPagination"
+            style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:12px;color:var(--text2)">
+          </div>
+        </div>
+

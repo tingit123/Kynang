@@ -1,0 +1,92 @@
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #f0f8f8;
+      --bg2: #ffffff;
+      --bg3: #f5fafa;
+      --border: rgba(0, 0, 0, 0.07);
+      --border2: rgba(0, 0, 0, 0.12);
+      --text: #1e293b;
+      --text2: #64748b;
+      --text3: #94a3b8;
+      --primary: #0fa39e;
+      --primary-light: #14b8b2;
+      --primary-glow: rgba(15, 163, 158, 0.12);
+      --primary-dark: #0d8f8a;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --cyan: #06b6d4;
+      --demand: #dc2626;
+      --supply: #0fa39e;
+      --sidebar-bg: #0fa39e;
+      --sidebar-active-bg: #ffffff;
+      --sidebar-active-text: #0fa39e;
+      --sidebar-hover-bg: rgba(255, 255, 255, 0.12);
+      --sidebar-w: 248px;
+      --topbar-h: 62px;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 8px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.10);
+      --hover-bg: rgba(15, 163, 158, 0.07);
+      --transition: all 0.22s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c1414;
+      --bg2: #132020;
+      --bg3: #1a2a2a;
+      --border: rgba(255, 255, 255, 0.07);
+      --border2: rgba(255, 255, 255, 0.12);
+      --text: #e2e8f0;
+      --text2: #8892a4;
+      --text3: #4b6060;
+      --primary: #0fa39e;
+      --primary-light: #14b8b2;
+      --primary-glow: rgba(15, 163, 158, 0.16);
+      --primary-dark: #0d8f8a;
+      --sidebar-bg: #0b2e2d;
+      --shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.5);
+      --hover-bg: rgba(15, 163, 158, 0.10);
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden
+    }
+
+    button, input, select, textarea {
+      font-family: 'Be Vietnam Pro', inherit;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 4px
+    }
+

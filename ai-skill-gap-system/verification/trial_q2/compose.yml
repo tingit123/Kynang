@@ -1,0 +1,80 @@
+services:
+  mysql-baseline:
+    image: mysql:8.0
+    pull_policy: never
+    container_name: skillled_q2_baseline
+    hostname: skillled-q2-baseline
+    environment:
+      MYSQL_ROOT_PASSWORD: ${TRIAL_ROOT_PASSWORD:?}
+      MYSQL_ROOT_HOST: '%'
+      MYSQL_DATABASE: skill_intelligence
+    ports: ['127.0.0.1:13308:3306']
+    volumes: [baseline_data:/var/lib/mysql]
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 --protocol=tcp --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    command: ['--innodb-buffer-pool-size=128M']
+  mysql-scenario:
+    image: mysql:8.0
+    pull_policy: never
+    container_name: skillled_q2_scenario
+    hostname: skillled-q2-scenario
+    environment:
+      MYSQL_ROOT_PASSWORD: ${TRIAL_ROOT_PASSWORD:?}
+      MYSQL_ROOT_HOST: '%'
+      MYSQL_DATABASE: skill_intelligence
+    ports: ['127.0.0.1:13309:3306']
+    volumes: [scenario_data:/var/lib/mysql]
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 --protocol=tcp --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    command: ['--innodb-buffer-pool-size=128M']
+  mysql-jp-target:
+    image: mysql:8.0
+    pull_policy: never
+    container_name: skillled_q2_jp_target
+    hostname: skillled-q2-jp-target
+    environment:
+      MYSQL_ROOT_PASSWORD: ${TRIAL_ROOT_PASSWORD:?}
+      MYSQL_ROOT_HOST: '%'
+      MYSQL_DATABASE: skill_intelligence
+    ports: ['127.0.0.1:13310:3306']
+    volumes: [jp_target_data:/var/lib/mysql]
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 --protocol=tcp --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    command: ['--innodb-buffer-pool-size=128M']
+  api:
+    image: ai-skill-gap-system-core-api:latest
+    pull_policy: never
+    container_name: skillled_q2_trial_api
+    command: ['uvicorn','trial_api:app','--host','0.0.0.0','--port','8000']
+    environment:
+      TRIAL_READER_PASSWORD: ${TRIAL_READER_PASSWORD:?}
+    volumes:
+      - ../../backend/core-api-backend/src:/app/src:ro
+      - ./trial_api.py:/app/trial_api.py:ro
+    depends_on:
+      mysql-baseline: {condition: service_healthy}
+      mysql-scenario: {condition: service_healthy}
+    ports: ['127.0.0.1:8100:8000']
+  dashboard:
+    image: nginx:alpine
+    pull_policy: never
+    container_name: skillled_q2_trial_dashboard
+    depends_on: [api]
+    volumes:
+      - ../../frontend/admin-web-dashboard:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./:/trial:ro
+    ports: ['127.0.0.1:8180:80']
+volumes:
+  baseline_data:
+  scenario_data:
+  jp_target_data:
