@@ -1,0 +1,126 @@
+  <div class="modal-overlay" id="marketDetailModal" onclick="if(event.target===this) closeMarketDetailModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.68);backdrop-filter:blur(5px);z-index:99999;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#ffffff;width:min(1140px,96vw);max-height:92vh;border-radius:20px;box-shadow:0 25px 60px rgba(0,0,0,0.45);display:flex;flex-direction:column;overflow:hidden;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#0f172a;">
+      
+      <!-- Modal Header (Dark Teal) -->
+      <div style="background:#083e38;padding:22px 28px 20px;color:#ffffff;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+          <div>
+            <div id="marketModalTag" style="font-size:11px;font-weight:800;color:#5eead4;text-transform:uppercase;letter-spacing:0.8px;">
+              IT &amp; CÔNG NGHỆ › DEVOPS &amp; CLOUD ENGINEER
+            </div>
+            <h2 id="marketModalTitle" style="font-size:24px;font-weight:800;color:#ffffff;margin:6px 0 16px;line-height:1.25;">
+              Chi Tiết Thị Trường: nhu cầu · cung · khoảng cách
+            </h2>
+          </div>
+          <button onclick="closeMarketDetailModal()" type="button" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:#ffffff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.28)'" onmouseout="this.style.background='rgba(255,255,255,0.15)'">
+            ✕
+          </button>
+        </div>
+
+        <!-- 5 KPI Summary Boxes -->
+        <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:12px;">
+          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 14px;">
+            <div style="font-size:10px;font-weight:700;color:#a7f3d0;text-transform:uppercase;letter-spacing:0.5px;">TỔNG KỸ NĂNG</div>
+            <div id="modalKpiTotalSkills" style="font-size:24px;font-weight:800;color:#ffffff;margin-top:4px;">14</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 14px;">
+            <div style="font-size:10px;font-weight:700;color:#a7f3d0;text-transform:uppercase;letter-spacing:0.5px;">GAP TRUNG BÌNH</div>
+            <div id="modalKpiAvgGap" style="font-size:24px;font-weight:800;color:#ffffff;margin-top:4px;">24.0%</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 14px;">
+            <div style="font-size:10px;font-weight:700;color:#a7f3d0;text-transform:uppercase;letter-spacing:0.5px;">GAP NGHIÊM TRỌNG (>30 điểm %)</div>
+            <div id="modalKpiSevereGap" style="font-size:24px;font-weight:800;color:#f87171;margin-top:4px;">5 kỹ năng</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 14px;">
+            <div style="font-size:10px;font-weight:700;color:#a7f3d0;text-transform:uppercase;letter-spacing:0.5px;">NHU CẦU CAO NHẤT</div>
+            <div id="modalKpiTopDemand" style="font-size:22px;font-weight:800;color:#ffffff;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Python</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 14px;">
+            <div style="font-size:10px;font-weight:700;color:#a7f3d0;text-transform:uppercase;letter-spacing:0.5px;">TIN TUYỂN DỤNG PHÂN TÍCH</div>
+            <div id="modalKpiAnalyzedJobs" style="font-size:24px;font-weight:800;color:#ffffff;margin-top:4px;">385</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Toolbar -->
+      <div style="padding:16px 28px 12px;background:#ffffff;border-bottom:1px solid #f1f5f9;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <!-- Category Filter Tabs -->
+          <div style="display:flex;gap:6px;" id="modalCategoryTabs">
+            <button type="button" onclick="filterMarketCategory('all')" id="modalTabAll" style="background:#0f172a;color:#ffffff;font-weight:700;border-radius:8px;padding:7px 14px;font-size:12px;border:none;cursor:pointer;">Tất cả (14)</button>
+            <button type="button" onclick="filterMarketCategory('hard')" id="modalTabHard" style="background:#f1f5f9;color:#475569;font-weight:600;border-radius:8px;padding:7px 14px;font-size:12px;border:none;cursor:pointer;">Chuyên môn (11)</button>
+            <button type="button" onclick="filterMarketCategory('soft')" id="modalTabSoft" style="background:#f1f5f9;color:#475569;font-weight:600;border-radius:8px;padding:7px 14px;font-size:12px;border:none;cursor:pointer;">Kỹ năng mềm (3)</button>
+          </div>
+
+          <!-- Select Filters & Search -->
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <select id="modalFilterIndustry" onchange="onMarketModalIndustryChange(this.value)" style="padding:7px 12px;border-radius:8px;border:1.5px solid #e2e8f0;font-size:12px;font-weight:600;color:#334155;background:#ffffff;outline:none;">
+              <option value="IT">IT &amp; Công nghệ</option>
+              <option value="tourism">Du lịch &amp; Khách sạn</option>
+              <option value="logistics">Logistics &amp; XNK</option>
+              <option value="economics">Kinh tế &amp; Tài chính</option>
+              <option value="agriculture">Nông nghiệp</option>
+            </select>
+            <select id="modalFilterRole" onchange="onMarketModalRoleChange(this.value)" style="padding:7px 12px;border-radius:8px;border:1.5px solid #e2e8f0;font-size:12px;font-weight:600;color:#334155;background:#ffffff;outline:none;">
+              <option value="devops_cloud">DevOps &amp; Cloud Engineer</option>
+              <option value="python_backend">Python / Backend Developer</option>
+              <option value="data_analyst">Data Analyst &amp; BI Specialist</option>
+              <option value="ai_ml_eng">AI &amp; Machine Learning Engineer</option>
+              <option value="frontend_dev">Frontend Developer (React / Web)</option>
+              <option value="cybersecurity">Chuyên Viên An Toàn Thông Tin</option>
+              <option value="all">Tất cả chức vụ</option>
+            </select>
+            <select id="modalFilterSort" onchange="renderMarketModalTable()" style="padding:7px 12px;border-radius:8px;border:1.5px solid #e2e8f0;font-size:12px;font-weight:600;color:#334155;background:#ffffff;outline:none;">
+              <option value="gap-desc">Sắp xếp: Gap giảm dần</option>
+              <option value="demand-desc">Sắp xếp: Nhu cầu cao nhất</option>
+              <option value="supply-desc">Sắp xếp: Cung cao nhất</option>
+              <option value="name-asc">Sắp xếp: Tên A-Z</option>
+            </select>
+            <input type="text" id="modalSearchSkill" oninput="renderMarketModalTable()" placeholder="🔍 Tìm kỹ năng..." style="padding:7px 14px;border-radius:8px;border:1.5px solid #e2e8f0;font-size:12px;color:#334155;background:#ffffff;outline:none;width:160px;">
+          </div>
+        </div>
+
+        <!-- Export Excel Button -->
+        <div style="margin-top:10px;">
+          <button type="button" onclick="exportMarketExcel()" style="padding:6px 14px;background:#064e3b;color:#ffffff;font-size:12px;font-weight:700;border-radius:8px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s ease;" onmouseover="this.style.background='#043427'" onmouseout="this.style.background='#064e3b'">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Xuất Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Table Content -->
+      <div style="flex:1;overflow-y:auto;padding:0 28px;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+          <thead style="position:sticky;top:0;background:#ffffff;z-index:2;">
+            <tr style="border-bottom:1.5px solid #e2e8f0;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">
+              <th style="padding:12px 6px;width:36px;">#</th>
+              <th style="padding:12px 12px;">KỸ NĂNG</th>
+              <th style="padding:12px 10px;">LOẠI</th>
+              <th style="padding:12px 12px;">NHU CẦU (DEMAND)</th>
+              <th style="padding:12px 12px;">CUNG (SUPPLY)</th>
+              <th style="padding:12px 12px;">KHOẢNG CÁCH (GAP)</th>
+              <th style="padding:12px 10px;">MỨC ĐỘ</th>
+              <th style="padding:12px 10px;">XU HƯỚNG</th>
+              <th style="padding:12px 10px;text-align:right;">TIN YÊU CẦU</th>
+              <th style="padding:12px 12px;text-align:center;">KHÓA HỌC</th>
+            </tr>
+          </thead>
+          <tbody id="modalMarketTableBody">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer Note -->
+      <div style="background:#f8fafc;padding:12px 28px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#94a3b8;">
+        <div id="marketMetricDefinition">
+          Nhu cầu = % tin tuyển dụng yêu cầu kỹ năng · Cung = % CV hợp lệ có kỹ năng · Gap = Nhu cầu – Cung (điểm phần trăm)
+        </div>
+        <div id="marketScopeNote" style="font-weight:600;color:#64748b;">
+          Theo kỳ báo cáo đang chọn
+        </div>
+      </div>
+    </div>
+  </div>
+

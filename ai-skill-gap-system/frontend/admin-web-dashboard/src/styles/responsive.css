@@ -1,0 +1,37 @@
+    /* ──────────────── RESPONSIVE ──────────────── */
+    @media(max-width:900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr
+      }
+
+      .rec-layout {
+        grid-template-columns: 1fr
+      }
+
+      .course-grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .admin-grid {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media(max-width:600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr
+      }
+
+      .course-grid {
+        grid-template-columns: 1fr
+      }
+
+      .admin-grid {
+        grid-template-columns: 1fr
+      }
+    }
+

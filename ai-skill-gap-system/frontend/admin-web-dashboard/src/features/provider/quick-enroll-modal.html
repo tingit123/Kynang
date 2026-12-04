@@ -1,0 +1,83 @@
+    <div id="provQuickEnrollModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.65); backdrop-filter:blur(6px); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+      <div style="background:#ffffff; width:100%; max-width:520px; border-radius:24px; box-shadow:0 25px 60px rgba(0,0,0,0.25); border:1px solid #e2e8f0; overflow:hidden; animation:modalPopIn 0.2s cubic-bezier(0.16,1,0.3,1);">
+        
+        <!-- Header Modal -->
+        <div style="background:linear-gradient(135deg, #042f2e, #064e3b); padding:20px 24px; color:#ffffff; display:flex; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:36px; height:36px; border-radius:50%; background:#10b981; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              🎁
+            </div>
+            <div>
+              <div style="font-size:17px; font-weight:900;" id="provEnrollModalTitle">Đăng Ký Khóa Học AI Miễn Phí</div>
+              <div style="font-size:11.5px; color:#a7f3d0;">Bù đắp khuyết điểm kỹ năng • Bắt đầu ngay 0đ</div>
+            </div>
+          </div>
+          <button onclick="provCloseQuickEnroll()" style="border:none; background:rgba(255,255,255,0.15); color:#ffffff; border-radius:50%; width:32px; height:32px; cursor:pointer; font-size:16px; font-weight:700;">✕</button>
+        </div>
+
+        <!-- Form Body -->
+        <div id="provEnrollFormArea" style="padding:22px 24px;">
+          <form onsubmit="provSubmitQuickEnroll(event)">
+            <div style="margin-bottom:14px;">
+              <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:6px;">Khóa học bạn chọn:</label>
+              <div id="provEnrollCourseName" style="background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:800; color:#166534;">
+                Generative AI Essentials: Làm Chủ AI Căn Bản (0đ)
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:6px;">Họ và tên của bạn: *</label>
+              <input type="text" id="provEnrollName" required placeholder="VD: Nguyễn Văn An" style="width:100%; padding:10px 14px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:13.5px; outline:none; box-sizing:border-box;" />
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+              <div>
+                <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:6px;">Email nhận tài khoản: *</label>
+                <input type="email" id="provEnrollEmail" required placeholder="an.nguyen@gmail.com" style="width:100%; padding:10px 14px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:13.5px; outline:none; box-sizing:border-box;" />
+              </div>
+              <div>
+                <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:6px;">Số điện thoại (Zalo): *</label>
+                <input type="tel" id="provEnrollPhone" required placeholder="0912 345 678" style="width:100%; padding:10px 14px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:13.5px; outline:none; box-sizing:border-box;" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:18px;">
+              <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:6px;">Mục tiêu chính bạn muốn bù đắp:</label>
+              <select id="provEnrollGoal" style="width:100%; padding:10px 14px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:13.5px; outline:none; box-sizing:border-box; background:#ffffff;">
+                <option value="gap_job">Bù đắp kỹ năng thiếu hụt để tìm việc làm mới</option>
+                <option value="salary">Nâng cao hiệu suất công việc hiện tại để tăng lương</option>
+                <option value="switch">Chuyển ngành sang mảng AI &amp; Công nghệ</option>
+                <option value="lead">Quản lý và muốn đưa AI vào tự động hóa phòng ban</option>
+              </select>
+            </div>
+
+            <div style="background:#f8fafc; border-radius:12px; padding:10px 14px; margin-bottom:18px; font-size:12px; color:#64748b; line-height:1.4;">
+              🔒 <strong>Cam kết bảo mật:</strong> Thông tin của bạn chỉ dùng để cấp quyền vào học và gửi tài liệu độc quyền từ Mekong Skills.
+            </div>
+
+            <button type="submit" style="width:100%; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; border:none; padding:12px; border-radius:14px; font-size:14px; font-weight:900; cursor:pointer; box-shadow:0 4px 14px rgba(16,185,129,0.3); transition:all 0.15s;">
+              🚀 KÍCH HOẠT KHÓA HỌC NGAY (0 VNĐ)
+            </button>
+          </form>
+        </div>
+
+        <!-- Success Area -->
+        <div id="provEnrollSuccessArea" style="display:none; padding:32px 24px; text-align:center;">
+          <div style="width:64px; height:64px; border-radius:50%; background:#dcfce7; color:#16a34a; font-size:32px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px;">
+            🎉
+          </div>
+          <h3 style="font-size:20px; font-weight:900; color:#0f172a; margin:0 0 8px 0;">Đăng Ký Thành Công!</h3>
+          <p style="font-size:13.5px; color:#475569; line-height:1.5; margin:0 0 20px 0;">
+            Chúc mừng bạn đã mở khóa lộ trình học. Hướng dẫn chi tiết và mã kích hoạt LMS đã được gửi tới email của bạn.
+          </p>
+          <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:14px; padding:14px; margin-bottom:20px; font-size:13px; color:#166534; font-weight:700;">
+            Mã học viên: <span style="font-family:monospace; font-size:15px; color:#0f766e;">SKILLGAP-AI-2026</span>
+          </div>
+          <button onclick="provCloseQuickEnroll()" style="background:#0d9488; color:#ffffff; border:none; padding:11px 24px; border-radius:9999px; font-size:13.5px; font-weight:800; cursor:pointer;">
+            Hoàn tất &amp; Khám phá tiếp
+          </button>
+        </div>
+
+      </div>
+    </div>
+

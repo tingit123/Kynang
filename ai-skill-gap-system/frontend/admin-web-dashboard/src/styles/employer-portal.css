@@ -1,0 +1,337 @@
+    /* ══════════════════════════════════════════════════════════════════ */
+    /* NEW EMPLOYER PORTAL STYLES (UNIFIED TOP-NAVBAR MATCHING CANDIDATE UI) */
+    /* ══════════════════════════════════════════════════════════════════ */
+    .employer-portal-layout {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #063832 0%, #094d44 50%, #05322d 100%);
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+    }
+
+    .emp-sidebar {
+      width: 100%;
+      background: rgba(4, 47, 46, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: auto;
+      border-bottom: 1px solid rgba(94, 234, 212, 0.16);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      z-index: 1000;
+      user-select: none;
+    }
+
+    .emp-top-row {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 24px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .emp-sidebar-header {
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .emp-logo-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .emp-logo-title span {
+      color: #5eead4;
+    }
+
+    .emp-logo-sub {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #5eead4;
+      background: rgba(94, 234, 212, 0.14);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      margin-top: 0;
+    }
+
+    .emp-sidebar-nav {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 4px 24px 12px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .emp-nav-item {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .emp-nav-item:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+
+    .emp-nav-item.active {
+      background: #ffffff;
+      color: #064e3b;
+      border-color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .emp-sidebar-profile {
+      margin: 0;
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .emp-profile-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 4px 6px 4px 14px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .emp-avatar-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #0d5f57;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      order: 2;
+    }
+
+    .emp-profile-info {
+      min-width: 0;
+      max-width: 170px;
+      order: 1;
+    }
+
+    .emp-profile-company {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .emp-profile-name {
+      display: none;
+    }
+
+    .emp-logout-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0.2px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+      box-shadow: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .emp-main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 126px 24px 60px !important;
+      background: transparent !important;
+    }
+
+    #empTabDashboard #page-dashboard {
+      padding: 0;
+      background: transparent;
+    }
+    #empTabDashboard #page-dashboard .page-title {
+      color: #ffffff !important;
+    }
+    #empTabDashboard #page-dashboard .page-sub {
+      color: rgba(226, 250, 245, 0.88) !important;
+    }
+    #empTabJobs, #empTabCandidates, #empTabRecruitment, #empTabSkills, #empTabProfile {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px 32px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+      color: #0f172a;
+    }
+    @media (max-width: 768px) {
+      .emp-main-content { padding: 158px 14px 40px !important; }
+      #empTabJobs, #empTabCandidates, #empTabRecruitment, #empTabSkills, #empTabProfile { padding: 18px 14px; border-radius: 18px; }
+    }
+
+    .emp-logout-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .emp-kpi-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      border: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .emp-kpi-card.teal { border-top: 4px solid #0d5f57; }
+    .emp-kpi-card.amber { border-top: 4px solid #f59e0b; }
+    .emp-kpi-card.blue { border-top: 4px solid #2563eb; }
+
+    .emp-action-card-teal {
+      background: #0d5f57;
+      border-radius: 20px;
+      padding: 28px 30px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(13, 95, 87, 0.15);
+    }
+
+    .emp-action-card-white {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 30px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .emp-circle-arrow {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      margin-left: 8px;
+    }
+
+    .emp-status-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .emp-status-open {
+      background: #dcfce7;
+      color: #0f766e;
+    }
+    .emp-status-expiring {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .emp-status-expired {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    /* Integrated Dashboard: existing industry components, one shared toolbar. */
+    #dashboardIndustryAnalysis { min-width:0; max-width:100%; }
+    #dashboardIndustryAnalysis > * { min-width:0; box-sizing:border-box; }
+    #dashboardIndustryAnalysis .industry-kpi-grid > div { min-width:0; overflow-wrap:anywhere; }
+    #dashboardIndustryAnalysis table { min-width:850px; }
+    #overviewIndustryDistribution .chart-wrap { height:360px; max-width:100%; }
+    @media (max-width:900px) {
+      #dashboardIndustryAnalysis .industry-kpi-grid { grid-template-columns:1fr!important; gap:14px!important; }
+      #dashboardIndustryAnalysis .card, #dashboardIndustryAnalysis .explore-filter-card { padding:20px 16px!important; }
+    }
+    @media (max-width:640px) {
+      #page-dashboard .overview-toolbar-banner { padding:16px!important; }
+      #page-dashboard .overview-toolbar-banner > div { min-width:0; width:100%; }
+      #page-dashboard .overview-toolbar-banner > div > div { flex-wrap:wrap; min-width:0; width:100%; }
+      #page-dashboard .overview-toolbar-banner select { min-width:0!important; max-width:100%; width:100%; }
+      #overviewDataProvenanceBadge { white-space:normal; max-width:100%; }
+      #overviewIndustryDistribution .chart-wrap { height:300px; }
+      body:has(#page-dashboard.active) #aiChatboxFloatingBtn { width:48px; height:48px; padding:10px!important; right:12px!important; bottom:12px!important; justify-content:center; box-sizing:border-box; }
+      body:has(#page-dashboard.active) #aiChatboxFloatingBtn > span { display:none!important; }
+    }
+    @media print {
+      body.printing-dashboard { background:white!important; }
+      body.printing-dashboard #sidebar, body.printing-dashboard header,
+      body.printing-dashboard #publicNavbar, body.printing-dashboard .ai-chatbox-float,
+      body.printing-dashboard #aiChatboxFloatingBtn, body.printing-dashboard .modal-overlay,
+      body.printing-dashboard .page:not(#page-dashboard) { display:none!important; }
+      body.printing-dashboard .main { margin:0!important; padding:0!important; width:100%!important; }
+      body.printing-dashboard #page-dashboard { display:block!important; color:#0f172a; }
+      body.printing-dashboard #page-dashboard .page-header button { display:none!important; }
+      body.printing-dashboard #dashboardIndustryAnalysis table { min-width:0; font-size:9px; }
+      body.printing-dashboard .card { break-inside:avoid; box-shadow:none!important; }
+    }

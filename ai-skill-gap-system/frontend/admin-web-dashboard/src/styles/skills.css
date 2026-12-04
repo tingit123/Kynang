@@ -1,0 +1,886 @@
+    /* ──────────────── MODAL OVERLAY ──────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    #authModal {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 100020 !important;
+      background: rgba(0, 0, 0, 0.6) !important;
+      backdrop-filter: blur(4px) !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    #authModal:not(.open) {
+      display: none !important;
+    }
+    #authModal.open {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+
+    .modal {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      padding: 28px;
+      width: min(520px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text3);
+      transition: var(--transition);
+      padding: 4px;
+    }
+
+    .modal-close:hover {
+      color: var(--red)
+    }
+
+    .modal-close svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 18px
+    }
+
+    /* ──────────────── SKILL HIERARCHY ──────────────── */
+    .skill-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .skill-group {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden
+    }
+
+    .skill-group-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .skill-group-header:hover {
+      background: var(--hover-bg)
+    }
+
+    .skill-group-header svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      transition: transform 0.2s;
+      color: var(--text3)
+    }
+
+    .skill-group.open .skill-group-header svg {
+      transform: rotate(90deg)
+    }
+
+    .skill-group-body {
+      display: none;
+      padding: 8px 16px 12px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px
+    }
+
+    .skill-sub {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border2);
+      color: var(--text2)
+    }
+
+    .skill-sub.high {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.05)
+    }
+
+    .skill-sub.mid {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.05)
+    }
+
+    .skill-sub.low {
+      border-color: var(--text3);
+      color: var(--text3)
+    }
+
+    /* ──────────────── EMPTY STATE ──────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text3)
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      stroke: var(--text3);
+      stroke-width: 1.5;
+      margin: 0 auto 12px;
+      display: block
+    }
+
+    /* ──────────────── DIAGNOSIS CARD ──────────────── */
+    .diag-card {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--transition);
+      margin-bottom: 16px;
+    }
+
+    .diag-card:hover {
+      box-shadow: var(--shadow-lg)
+    }
+
+    .diag-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .diag-job-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .diag-match-badge {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .diag-match-badge.high {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green)
+    }
+
+    .diag-match-badge.mid {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber)
+    }
+
+    .diag-match-badge.low {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--red)
+    }
+
+    .diag-progress-wrap {
+      padding: 0 20px;
+      margin: 12px 0 4px
+    }
+
+    .diag-progress-track {
+      height: 8px;
+      background: var(--bg3);
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .diag-progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s ease
+    }
+
+    .diag-section {
+      padding: 14px 20px;
+    }
+
+    .diag-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .diag-section-title.diagnosis {
+      color: var(--red)
+    }
+
+    .diag-section-title.prescription {
+      color: var(--primary)
+    }
+
+    .diag-skill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px
+    }
+
+    .diag-skill-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .diag-skill-item.have {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .diag-skill-item.missing {
+      background: rgba(239, 68, 68, 0.08);
+      color: var(--red);
+      border: 1px dashed rgba(239, 68, 68, 0.4);
+    }
+
+    .prescription-zone {
+      background: linear-gradient(135deg, rgba(15, 163, 158, 0.04), rgba(13, 143, 138, 0.04));
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 14px 20px;
+    }
+
+    .mini-course-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      transition: var(--transition);
+    }
+
+    .mini-course-card:hover {
+      border-color: var(--primary-light);
+      box-shadow: 0 2px 12px var(--primary-glow)
+    }
+
+    .mini-course-card:last-child {
+      margin-bottom: 0
+    }
+
+    .mini-course-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 0
+    }
+
+    .mini-course-skill-tag {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--primary);
+      margin-bottom: 1px;
+    }
+
+    .mini-course-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .mini-course-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: 2px
+    }
+
+    .mini-course-enroll {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .mini-course-enroll:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px var(--primary-glow)
+    }
+
+    .no-gap-msg {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    /* ──────────────── ROLE TOOLBAR & ROLE INSIGHT (EXPERT) ──────────────── */
+    .role-toolbar-card {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .role-toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .role-toolbar-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .role-toolbar-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 12px var(--primary-glow);
+    }
+
+    .role-toolbar-icon svg {
+      width: 18px;
+      height: 18px
+    }
+
+    .role-toolbar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.2px
+    }
+
+    .role-toolbar-desc {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 1px
+    }
+
+    .role-toolbar-quick-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-glow);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .role-chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 25px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--border2);
+      color: var(--text2);
+      background: var(--bg3);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+      position: relative;
+    }
+
+    .role-chip:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+      background: var(--hover-bg);
+      transform: translateY(-1px);
+    }
+
+    .role-chip.active {
+      border-color: var(--primary);
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      box-shadow: 0 4px 14px var(--primary-glow);
+      font-weight: 700;
+    }
+
+    .role-chip-icon {
+      font-size: 14px;
+      line-height: 1
+    }
+
+    .role-chip-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.25);
+      color: inherit;
+      font-weight: 700;
+    }
+
+    .role-chip:not(.active) .role-chip-badge {
+      background: var(--border2);
+      color: var(--text3);
+    }
+
+    /* ──────────────── ROLE INSIGHT PANEL ──────────────── */
+    .role-insight-panel {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(15, 163, 158, 0.04), rgba(13, 143, 138, 0.04));
+      border: 1px solid rgba(15, 163, 158, 0.18);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .role-insight-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .role-insight-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .role-insight-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .role-insight-desc {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .role-insight-skills-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .role-skill-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .role-skill-pill.must {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .role-skill-pill.must:hover {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .role-skill-pill.nice {
+      background: rgba(15, 163, 158, 0.08);
+      color: var(--primary);
+      border: 1px solid rgba(15, 163, 158, 0.2);
+    }
+
+    .role-skill-pill.nice:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .role-insight-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border2);
+    }
+
+    /* ──────────────── MODAL COURSE CARDS & DIRECT LINKS ──────────────── */
+    .skill-course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px
+    }
+
+    .skill-course-card {
+      background: var(--bg3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .skill-course-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 20px var(--primary-glow);
+      transform: translateY(-1px);
+    }
+
+    .skill-course-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .skill-course-platform-badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .platform-coursera {
+      background: rgba(0, 86, 210, 0.12);
+      color: #0056d2
+    }
+
+    .platform-udemy {
+      background: rgba(164, 53, 240, 0.12);
+      color: #a435f0
+    }
+
+    .platform-edx {
+      background: rgba(184, 10, 34, 0.12);
+      color: #b80a22
+    }
+
+    .platform-microsoft {
+      background: rgba(0, 164, 239, 0.12);
+      color: #00a4ef
+    }
+
+    .platform-google {
+      background: rgba(66, 133, 244, 0.12);
+      color: #4285f4
+    }
+
+    .platform-pace {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green)
+    }
+
+    .platform-vcci {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber)
+    }
+
+    .platform-other {
+      background: var(--primary-glow);
+      color: var(--primary)
+    }
+
+    .skill-course-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4
+    }
+
+    .skill-course-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text2);
+    }
+
+    .skill-course-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-course-direct {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff !important;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none !important;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 3px 12px var(--primary-glow);
+    }
+
+    .btn-course-direct:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--primary-glow);
+      opacity: 0.95;
+    }
+
+    .btn-course-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg2);
+      color: var(--text2);
+      border: 1px solid var(--border2);
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-course-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--hover-bg);
+    }
+
+    /* ──────────────── COURSE PAGE FILTER TOOLBAR ──────────────── */
+    .course-filter-toolbar {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 24px !important;
+      padding: 22px 28px !important;
+      margin-bottom: 24px !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06) !important;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .course-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .course-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .course-filter-chip {
+      padding: 7px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .course-filter-chip:hover {
+      border-color: #0d6e64;
+      color: #0d6e64;
+    }
+
+    .course-filter-chip.active {
+      background: #0d6e64 !important;
+      color: #ffffff !important;
+      border-color: #0d6e64 !important;
+      font-weight: 700 !important;
+    }
+
+    .course-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9999px;
+      padding: 6px 14px;
+      min-width: 260px;
+      flex: 1;
+      max-width: 600px;
+    }
+
+    .course-search-wrap input {
+      background: none;
+      border: none;
+      outline: none;
+      font-size: 13.5px;
+      color: #0f172a;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .course-stat-badge {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0284c7;
+      background: #e0f2fe;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+
+    .shift-charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .shift-chart-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      min-width: 0;
+      overflow: hidden;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media(max-width:1150px) {
+      .shift-charts-row {
+        grid-template-columns: 1fr !important;
+        gap: 20px;
+      }
+    }
+
