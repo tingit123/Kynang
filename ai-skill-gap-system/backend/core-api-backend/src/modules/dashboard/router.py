@@ -199,15 +199,18 @@ def download_forecast_2027_report(report_key: str):
 
 
 @router.get('/industry-shift-jp')
-def get_industry_shift_jp():
-    """Read-only JP-only industry shift data (2025 synthetic, 2026 Q2+Q3, 2027 V1 forecast)."""
+def get_industry_shift_jp(year: int = 2026):
+    """Read-only JP-only industry shift data (2025 synthetic, 2026 full-year, 2027 V1 forecast)."""
     from sqlalchemy import text
+    from src.modules.dashboard.observed_analytics import compute_observed_analytics
+
+    target_year = 2025 if year == 2025 else 2026
 
     industries_meta = [
-        ("IT", "IT & Công nghệ", "💻", "#3B82F6"),
-        ("LOGISTICS", "Logistics & XNK", "🚢", "#F59E0B"),
-        ("TOURISM", "Du lịch & Khách sạn", "✈️", "#14B8A6"),
-        ("ACCOUNTING", "Kế toán – Tài chính", "📊", "#8B5CF6"),
+        ("IT", "IT & Công nghệ", "💻", "#3B82F6", "IT"),
+        ("LOGISTICS", "Logistics & XNK", "🚢", "#F59E0B", "logistics"),
+        ("TOURISM", "Du lịch & Khách sạn", "✈️", "#14B8A6", "tourism"),
+        ("ACCOUNTING", "Kế toán – Tài chính", "📊", "#8B5CF6", "economics"),
     ]
     forecast_2027 = {
         "IT": {"count": 730, "trend": "⚖️ Ổn định, ưu tiên AI/Cloud", "drivers": "Ưu tiên kỹ sư AI, Cloud, DevOps và An toàn thông tin"},
@@ -216,7 +219,18 @@ def get_industry_shift_jp():
         "ACCOUNTING": {"count": 745, "trend": "🔄 Tăng trưởng rất chọn lọc", "drivers": "Chọn lọc vị trí Fintech, phân tích dữ liệu tài chính & kiểm soát rủi ro"},
     }
 
-    with CrawlerDataSource().connection() as conn:
+    source = CrawlerDataSource()
+    # Đồng bộ tuyệt đối với phương pháp đếm Skill Gap theo từng năm (toàn năm, không lọc theo quý)
+    obs_2026 = compute_observed_analytics(source, "2026_ALL")
+    obs_details = obs_2026.get("industries_detail", {})
+    top_skills_2026 = {}
+    for code, _, _, _, obs_key in industries_meta:
+        items_2026 = obs_details.get(obs_key, {}).get("skills", [])
+        hard_2026 = [s for s in items_2026 if s.get("main_group") == "Kỹ năng cứng" and int(s.get("demand_count") or 0) > 0]
+        ranked_2026 = sorted(hard_2026, key=lambda x: (-int(x.get("demand_count") or 0), int(x.get("skill_id") or 0)))[:3]
+        top_skills_2026[code] = [s["skill"] for s in ranked_2026]
+
+    with source.connection() as conn:
         rows_2025 = conn.execute(text(
             "SELECT industry_code, COUNT(DISTINCT job_id) AS cnt "
             "FROM historical_jobs_2025 WHERE reporting_year = 2025 GROUP BY industry_code"
@@ -240,27 +254,24 @@ def get_industry_shift_jp():
             else:
                 jp_2026_q3[r["industry_code"]] = int(r["cnt"])
 
-        skill_rows = conn.execute(text(
-            "SELECT i.industry_code, sk.skill_name, COUNT(DISTINCT js.job_id) AS cnt "
-            "FROM job_skills js "
+        skill_rows_2025 = conn.execute(text(
+            "SELECT j.industry_code, sk.skill_id, sk.skill_name, COUNT(DISTINCT js.job_id) AS cnt "
+            "FROM historical_job_skills_2025 js "
+            "JOIN historical_jobs_2025 j ON js.job_id = j.job_id "
             "JOIN skills sk ON js.skill_id = sk.skill_id "
             "JOIN skill_types st ON sk.skill_type_id = st.skill_type_id "
-            "JOIN jobs j ON js.job_id = j.job_id "
-            "JOIN jobs_raw jr ON j.raw_job_id = jr.job_id "
-            "JOIN positions p ON j.position_id = p.position_id "
-            "JOIN industries i ON p.industry_id = i.industry_id "
-            "WHERE j.status = 'active' "
-            "  AND jr.batch_id IN ('BATCH_2026_Q2_VERIFIED', 'BATCH_2026_Q3_RAW') "
-            "  AND js.source = 'explicit' "
-            "  AND st.type_code IN ('HARD', 'TOOL') "
-            "GROUP BY i.industry_code, sk.skill_name "
-            "ORDER BY i.industry_code, cnt DESC"
+            "WHERE j.reporting_year = 2025 "
+            "  AND st.type_code IN ('HARD', 'TOOL', 'KNOWLEDGE', 'CERTIFICATION') "
+            "GROUP BY j.industry_code, sk.skill_id, sk.skill_name "
+            "ORDER BY j.industry_code, cnt DESC, sk.skill_id ASC"
         )).mappings()
-        top_skills = {}
-        for r in skill_rows:
-            lst = top_skills.setdefault(r["industry_code"], [])
+        top_skills_2025 = {}
+        for r in skill_rows_2025:
+            lst = top_skills_2025.setdefault(r["industry_code"], [])
             if len(lst) < 3:
-                lst.append(f"{r['skill_name']} ({int(r['cnt'])})")
+                lst.append(r["skill_name"])
+
+    top_skills = top_skills_2025 if target_year == 2025 else top_skills_2026
 
     tot_2025 = sum(jp_2025.get(code, 0) for code, *_ in industries_meta)
     tot_2026 = sum(jp_2026_q2.get(code, 0) + jp_2026_q3.get(code, 0) for code, *_ in industries_meta)
@@ -269,7 +280,7 @@ def get_industry_shift_jp():
     tot_2027 = sum(forecast_2027[code]["count"] for code, *_ in industries_meta)
 
     items = []
-    for code, name, icon, color in industries_meta:
+    for code, name, icon, color, _ in industries_meta:
         c25 = jp_2025.get(code, 0)
         c26_q2 = jp_2026_q2.get(code, 0)
         c26_q3 = jp_2026_q3.get(code, 0)
@@ -303,6 +314,10 @@ def get_industry_shift_jp():
             "growth_2026_2027_pct": g26_27,
             "share_pp_2026_2027": pp26_27,
             "top_explicit_skills": top_skills.get(code, []),
+            "top_skills_by_year": {
+                "2025": top_skills_2025.get(code, []),
+                "2026": top_skills_2026.get(code, []),
+            },
             "forecast_trend": forecast_2027[code]["trend"],
             "forecast_drivers": forecast_2027[code]["drivers"],
         })

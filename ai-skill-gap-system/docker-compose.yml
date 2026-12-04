@@ -33,13 +33,13 @@ services:
     volumes:
       - ./backend/core-api-backend/src:/app/src
     environment:
-      DB_HOST: mysql-db
+      DB_HOST: ${DB_HOST:-mysql-db}
       CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:-}
       APP_STARTUP_DB_WRITES: ${APP_STARTUP_DB_WRITES:-true}
-      DB_PORT: 3306
-      DB_NAME: ${MYSQL_DATABASE:-skill_intelligence}
-      DB_USER: ${MYSQL_USER:-skillgap_user}
-      DB_PASS: ${MYSQL_PASSWORD:-skillgap_pass}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-${MYSQL_DATABASE:-skill_intelligence}}
+      DB_USER: ${DB_USER:-${MYSQL_USER:-skillgap_user}}
+      DB_PASS: ${DB_PASS:-${MYSQL_PASSWORD:-skillgap_pass}}
       JWT_SECRET: ${JWT_SECRET:-change-me-in-env}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:8081}

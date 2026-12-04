@@ -1,10 +1,10 @@
     function initDashboardCharts() {
+      initYearShiftSection();
       if (typeof applyGlobalLocationQuarterUpdate === 'function') {
         applyGlobalLocationQuarterUpdate();
       } else {
         buildOverviewGapChart();
         buildIndustryPie();
-        initYearShiftSection();
       }
     }
 
@@ -291,7 +291,7 @@
                 trendBorder: badge.border,
                 color: i.color,
                 drivers: (i.top_explicit_skills && i.top_explicit_skills.length)
-                  ? `Kỹ năng JP nổi bật: ${i.top_explicit_skills.join(', ')}`
+                  ? `Kỹ năng JP nổi bật: ${i.top_explicit_skills.map(s => String(s).replace(/\s*\(\d+\)\s*$/, '').trim()).filter(Boolean).join(', ')}`
                   : 'Dữ liệu JP kiểm kê từ hệ thống'
               };
             })
@@ -352,10 +352,10 @@
     const _DEFAULT_SHIFT_PAYLOAD = {
       totals: { '2025': 3000, '2026': 3000, '2026_q2_published': 998, '2026_q3_raw': 2002, '2027_forecast': 3000 },
       industries: [
-        { code: 'IT', name: 'IT & Công nghệ', icon: '💻', color: '#3B82F6', jp_2025: 1157, pct_2025: 38.57, jp_2026: 734, jp_2026_q2: 233, jp_2026_q3: 501, pct_2026: 24.47, jp_2027_forecast: 730, pct_2027_forecast: 24.33, growth_2025_2026_pct: -36.56, share_pp_2025_2026: -14.1, growth_2026_2027_pct: -0.54, share_pp_2026_2027: -0.14, top_explicit_skills: ['Kiểm thử (186)', 'SQL (144)', 'Python (122)'], forecast_trend: '⚖️ Ổn định, ưu tiên AI/Cloud', forecast_drivers: 'Ưu tiên kỹ sư AI, Cloud, DevOps và An toàn thông tin' },
-        { code: 'LOGISTICS', name: 'Logistics & XNK', icon: '🚢', color: '#F59E0B', jp_2025: 622, pct_2025: 20.73, jp_2026: 784, jp_2026_q2: 277, jp_2026_q3: 507, pct_2026: 26.13, jp_2027_forecast: 850, pct_2027_forecast: 28.33, growth_2025_2026_pct: 26.05, share_pp_2025_2026: 5.4, growth_2026_2027_pct: 8.42, share_pp_2026_2027: 2.2, top_explicit_skills: ['Excel (289)', 'Thu mua/Mua hàng (151)', 'ERP (58)'], forecast_trend: '🚀 Triển vọng tăng tuyển dụng', forecast_drivers: 'Mở rộng hạ tầng logistics, chuỗi lạnh và xuất nhập khẩu' },
-        { code: 'TOURISM', name: 'Du lịch & Khách sạn', icon: '✈️', color: '#14B8A6', jp_2025: 677, pct_2025: 22.57, jp_2026: 738, jp_2026_q2: 238, jp_2026_q3: 500, pct_2026: 24.6, jp_2027_forecast: 675, pct_2027_forecast: 22.5, growth_2025_2026_pct: 9.01, share_pp_2025_2026: 2.03, growth_2026_2027_pct: -8.54, share_pp_2026_2027: -2.1, top_explicit_skills: ['Excel (107)', 'Direct Sales (52)', 'Telesales (34)'], forecast_trend: '⚖️ Duy trì nhu cầu cao', forecast_drivers: 'Duy trì nhu cầu dịch vụ lưu trú, lữ hành và vận hành số' },
-        { code: 'ACCOUNTING', name: 'Kế toán – Tài chính', icon: '📊', color: '#8B5CF6', jp_2025: 544, pct_2025: 18.13, jp_2026: 744, jp_2026_q2: 250, jp_2026_q3: 494, pct_2026: 24.8, jp_2027_forecast: 745, pct_2027_forecast: 24.83, growth_2025_2026_pct: 36.76, share_pp_2025_2026: 6.67, growth_2026_2027_pct: 0.13, share_pp_2026_2027: 0.03, top_explicit_skills: ['Excel (481)', 'Kế toán tổng hợp (462)', 'Hạch toán (443)'], forecast_trend: '🔄 Tăng trưởng rất chọn lọc', forecast_drivers: 'Chọn lọc vị trí Fintech, phân tích dữ liệu tài chính & kiểm soát rủi ro' }
+        { code: 'IT', name: 'IT & Công nghệ', icon: '💻', color: '#3B82F6', jp_2025: 1157, pct_2025: 38.57, jp_2026: 734, jp_2026_q2: 233, jp_2026_q3: 501, pct_2026: 24.47, jp_2027_forecast: 730, pct_2027_forecast: 24.33, growth_2025_2026_pct: -36.56, share_pp_2025_2026: -14.1, growth_2026_2027_pct: -0.54, share_pp_2026_2027: -0.14, top_explicit_skills: [], forecast_trend: '⚖️ Ổn định, ưu tiên AI/Cloud', forecast_drivers: 'Ưu tiên kỹ sư AI, Cloud, DevOps và An toàn thông tin' },
+        { code: 'LOGISTICS', name: 'Logistics & XNK', icon: '🚢', color: '#F59E0B', jp_2025: 622, pct_2025: 20.73, jp_2026: 784, jp_2026_q2: 277, jp_2026_q3: 507, pct_2026: 26.13, jp_2027_forecast: 850, pct_2027_forecast: 28.33, growth_2025_2026_pct: 26.05, share_pp_2025_2026: 5.4, growth_2026_2027_pct: 8.42, share_pp_2026_2027: 2.2, top_explicit_skills: [], forecast_trend: '🚀 Triển vọng tăng tuyển dụng', forecast_drivers: 'Mở rộng hạ tầng logistics, chuỗi lạnh và xuất nhập khẩu' },
+        { code: 'TOURISM', name: 'Du lịch & Khách sạn', icon: '✈️', color: '#14B8A6', jp_2025: 677, pct_2025: 22.57, jp_2026: 738, jp_2026_q2: 238, jp_2026_q3: 500, pct_2026: 24.6, jp_2027_forecast: 675, pct_2027_forecast: 22.5, growth_2025_2026_pct: 9.01, share_pp_2025_2026: 2.03, growth_2026_2027_pct: -8.54, share_pp_2026_2027: -2.1, top_explicit_skills: [], forecast_trend: '⚖️ Duy trì nhu cầu cao', forecast_drivers: 'Duy trì nhu cầu dịch vụ lưu trú, lữ hành và vận hành số' },
+        { code: 'ACCOUNTING', name: 'Kế toán – Tài chính', icon: '📊', color: '#8B5CF6', jp_2025: 544, pct_2025: 18.13, jp_2026: 744, jp_2026_q2: 250, jp_2026_q3: 494, pct_2026: 24.8, jp_2027_forecast: 745, pct_2027_forecast: 24.83, growth_2025_2026_pct: 36.76, share_pp_2025_2026: 6.67, growth_2026_2027_pct: 0.13, share_pp_2026_2027: 0.03, top_explicit_skills: [], forecast_trend: '🔄 Tăng trưởng rất chọn lọc', forecast_drivers: 'Chọn lọc vị trí Fintech, phân tích dữ liệu tài chính & kiểm soát rủi ro' }
       ]
     };
 
@@ -373,7 +373,9 @@
       buildIndustryShiftCompareChart(currentShiftPeriodKey);
       try {
         const apiBase = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : 'http://localhost:8000';
-        const resp = await fetch(`${apiBase}/api/dashboard/industry-shift-jp`);
+        const activePeriod = (typeof currentPeriod !== 'undefined' && currentPeriod) ? String(currentPeriod) : '2026_ALL';
+        const shiftYear = activePeriod.startsWith('2025') ? 2025 : 2026;
+        const resp = await fetch(`${apiBase}/api/dashboard/industry-shift-jp?year=${shiftYear}`);
         if (resp.ok) {
           const data = await resp.json();
           if (data && data.industries && data.industries.length === 4) {

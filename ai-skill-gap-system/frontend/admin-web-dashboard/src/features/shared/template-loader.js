@@ -46,7 +46,7 @@
       '/src/features/layout/router.js?v=20261202-v1',
       '/src/features/candidates/jobs-and-notifications.js?v=20261202-v1',
       '/src/features/employers/ranking.js?v=20261202-v1',
-      '/src/features/dashboard/charts-and-shifts.js?v=20261202-v1',
+      '/src/features/dashboard/charts-and-shifts.js?v=20261204-v1',
       '/src/features/skills/soft-skills.js?v=20261202-v1',
       '/src/features/skills/industry-explore.js?v=20261202-v1',
       '/src/features/candidates/recommendation.js?v=20261202-v1',
