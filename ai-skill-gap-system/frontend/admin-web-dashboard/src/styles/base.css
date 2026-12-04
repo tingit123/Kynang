@@ -7,7 +7,7 @@
     }
 
     :root {
-      --bg: #f0f8f8;
+      --bg: #F4F2EE;
       --bg2: #ffffff;
       --bg3: #f5fafa;
       --border: rgba(0, 0, 0, 0.07);
@@ -41,9 +41,9 @@
     }
 
     [data-theme="dark"] {
-      --bg: #0c1414;
-      --bg2: #132020;
-      --bg3: #1a2a2a;
+      --bg: #07080D;
+      --bg2: #13141C;
+      --bg3: #1A1B25;
       --border: rgba(255, 255, 255, 0.07);
       --border2: rgba(255, 255, 255, 0.12);
       --text: #e2e8f0;
@@ -65,11 +65,26 @@
 
     body {
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(ellipse at 50% -10%, rgba(123, 97, 255, 0.15), rgba(61, 139, 255, 0.08) 45%, transparent 75%),
+        radial-gradient(circle at 10% 20%, rgba(31, 184, 154, 0.06), transparent 35%),
+        linear-gradient(180deg, #F8F6F2 0%, #F4F2EE 40%, #EFECE6 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
       color: var(--text);
       font-size: 14px;
       line-height: 1.6;
       overflow-x: hidden
+    }
+
+    [data-theme="dark"] body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(ellipse at 50% -10%, rgba(183, 164, 255, 0.12), rgba(125, 180, 255, 0.06) 45%, transparent 75%),
+        radial-gradient(circle at 10% 20%, rgba(165, 242, 211, 0.04), transparent 35%),
+        linear-gradient(180deg, #090a12 0%, #07080D 40%, #050609 100%);
+      background-attachment: fixed;
     }
 
     button, input, select, textarea {

@@ -27,7 +27,15 @@
           <label class="form-label">Mô tả công ty</label>
           <textarea class="form-input" id="profileCompanyDesc" rows="2" placeholder="Mô tả công ty..."></textarea>
         </div>
-        <button class="btn btn-primary" style="width:100%" onclick="saveProfileChanges()">Lưu Thay Đổi</button>
+        <div class="ux u438" id="profileSaveU438">
+          <button type="button" class="u438-b" data-s="idle" onclick="saveProfileChanges()">
+            <span class="u438-l">Lưu Thay Đổi</span>
+            <i class="u438-sp" aria-hidden="true"></i>
+            <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+            <i class="u438-ring" aria-hidden="true"></i>
+          </button>
+          <p class="u438-live" role="status"></p>
+        </div>
       </div>
     </div>
   </div>

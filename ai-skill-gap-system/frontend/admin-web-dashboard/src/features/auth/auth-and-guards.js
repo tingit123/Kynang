@@ -42,6 +42,7 @@
 
     function updateUserUI() {
       const isGuest = !currentUser || currentUser.is_guest || currentUser.role === 'guest' || currentUser.id === 0;
+      document.querySelectorAll('.u430').forEach(r => r._u430Sync && r._u430Sync());
 
       // Admin Topbar elements
       const guestArea = document.getElementById('topbarGuestArea');
@@ -56,19 +57,11 @@
         if (userArea) userArea.style.display = 'none';
         if (pubGuestArea) pubGuestArea.style.display = 'flex';
         if (pubUserArea) pubUserArea.style.display = 'none';
-        const recNotice = document.getElementById('recAuthNotice');
-        if (recNotice) recNotice.style.display = 'block';
-        const cvNotice = document.getElementById('cvAuthNotice');
-        if (cvNotice) cvNotice.style.display = 'block';
       } else {
         if (guestArea) guestArea.style.display = 'none';
         if (userArea) userArea.style.display = 'flex';
         if (pubGuestArea) pubGuestArea.style.display = 'none';
         if (pubUserArea) pubUserArea.style.display = 'flex';
-        const recNotice = document.getElementById('recAuthNotice');
-        if (recNotice) recNotice.style.display = 'none';
-        const cvNotice = document.getElementById('cvAuthNotice');
-        if (cvNotice) cvNotice.style.display = 'none';
 
         const name = currentUser.full_name || currentUser.username || 'User';
         const initials = name.split(' ').map(p => p.charAt(0)).filter(Boolean).slice(-2).join('').toUpperCase() || 'AD';
@@ -126,6 +119,7 @@
         if (pubMenuProfile) {
           pubMenuProfile.style.display = (currentRole === 'admin') ? 'none' : 'flex';
         }
+        if (typeof initPublicU408AccountMenu === 'function') initPublicU408AccountMenu();
       }
 
       candidateSavedJobIds = getSavedJobIds();
@@ -225,12 +219,83 @@
       if (dd2) dd2.style.display = 'none';
     });
 
+    function initPublicU408AccountMenu() {
+      const root = document.getElementById('publicU408Account');
+      if (!root) return null;
+      const av = root.querySelector('.u408-av');
+      const m = root.querySelector('.u408-m');
+      const w = root.querySelector('.u408-w');
+      if (!av || !m || !w) return null;
+      if (root.dataset.u408Bound === 'true') return root._u408Api;
+      root.dataset.u408Bound = 'true';
+
+      const getItems = () => Array.prototype.slice.call(root.querySelectorAll('.u408-it'))
+        .filter(el => el.style.display !== 'none');
+
+      function isOpen() { return root.classList.contains('is-open'); }
+      function open(focusAt) {
+        const demoMenu = document.getElementById('publicDemoDropdownMenu');
+        if (demoMenu) demoMenu.style.display = 'none';
+        root.classList.add('is-open');
+        av.setAttribute('aria-expanded', 'true');
+        const its = getItems();
+        if (focusAt != null && its.length) {
+          its[(focusAt + its.length) % its.length].focus({ preventScroll: true });
+        }
+      }
+      function close(back) {
+        if (!isOpen()) return;
+        root.classList.remove('is-open');
+        av.setAttribute('aria-expanded', 'false');
+        if (back) av.focus({ preventScroll: true });
+      }
+
+      av.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isOpen()) close(); else open();
+      });
+      av.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          open(e.key === 'ArrowDown' ? 0 : -1);
+        } else if (e.key === 'Escape' && isOpen()) {
+          e.stopPropagation();
+          close();
+        }
+      });
+      m.addEventListener('keydown', (e) => {
+        const its = getItems();
+        if (!its.length) return;
+        const i = its.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') { e.preventDefault(); its[(i + 1) % its.length].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); }
+        else if (e.key === 'Home') { e.preventDefault(); its[0].focus(); }
+        else if (e.key === 'End') { e.preventDefault(); its[its.length - 1].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+        else if (e.key === 'Tab') close();
+      });
+      root.querySelectorAll('.u408-it').forEach((it) => {
+        it.addEventListener('click', () => close(true));
+      });
+      function outside(e) {
+        if (!root.isConnected) {
+          document.removeEventListener('pointerdown', outside, true);
+          return;
+        }
+        if (isOpen() && !w.contains(e.target)) close();
+      }
+      document.addEventListener('pointerdown', outside, true);
+
+      root._u408Api = { open, close, isOpen };
+      return root._u408Api;
+    }
+
     function togglePublicUserDropdown(event) {
       if (event) event.stopPropagation();
-      const menu = document.getElementById('publicUserDropdown');
-      if (menu) menu.classList.toggle('show');
-      const demoMenu = document.getElementById('publicDemoDropdownMenu');
-      if (demoMenu) demoMenu.style.display = 'none';
+      const api = initPublicU408AccountMenu();
+      if (api) {
+        if (api.isOpen()) api.close(); else api.open();
+      }
     }
 
     function togglePublicDemoDropdown(event) {
@@ -313,25 +378,29 @@
       const avatar = document.getElementById('empAvatarInitial');
       if (avatar) avatar.textContent = initial;
 
-      // Inputs on profile tab
-      const inpRep = document.getElementById('empProfileInputRepresentative');
-      if (inpRep) inpRep.value = contact;
+      // Inputs on profile tab (only prefill if user has saved their company profile)
+      if (currentUser.company_profile_saved) {
+        const inpRep = document.getElementById('empProfileInputRepresentative');
+        if (inpRep) inpRep.value = contact;
 
-      const inpComp = document.getElementById('empProfileInputCompanyName');
-      if (inpComp) inpComp.value = compName;
+        const inpComp = document.getElementById('empProfileInputCompanyName');
+        if (inpComp) inpComp.value = compName;
 
-      const inpLogo = document.getElementById('empProfileInputLogoUrl');
-      if (inpLogo) inpLogo.value = currentUser.company_logo_url || '';
+        const inpLogo = document.getElementById('empProfileInputLogoUrl');
+        if (inpLogo) inpLogo.value = currentUser.company_logo_url || '';
 
-      const inpCulture = document.getElementById('empProfileInputCulture');
-      if (inpCulture) inpCulture.value = currentUser.company_description || '';
-      const inpPhone = document.getElementById('empProfileInputPhone');
-      if (inpPhone) inpPhone.value = currentUser.company_phone || '';
+        const inpCulture = document.getElementById('empProfileInputCulture');
+        if (inpCulture) inpCulture.value = currentUser.company_description || '';
+
+        const inpPhone = document.getElementById('empProfileInputPhone');
+        if (inpPhone) inpPhone.value = currentUser.company_phone || '';
+      }
 
       empSyncProfilePreview();
 
       // Load jobs count into KPI
       loadEmployerPortalJobs();
+      initEmpU460NewJobMenu();
 
       // Render dynamic KPI and recent jobs table
       setTimeout(() => {

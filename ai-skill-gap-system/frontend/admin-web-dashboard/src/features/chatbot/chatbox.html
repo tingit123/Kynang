@@ -1,30 +1,36 @@
-  <!-- 1. Nút nổi mở Chatbox (Floating Button) -->
-  <div id="aiChatboxFloatingBtn" onclick="toggleAIChatbox(true)"
-    style="position:fixed;bottom:24px;right:24px;z-index:99999;display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,#0fa39e,#0d8f8a);color:#ffffff;padding:12px 20px;border-radius:50px;box-shadow:0 10px 28px rgba(15,163,158,0.45);cursor:pointer;font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:13.5px;font-weight:800;transition:all 0.25s ease;border:1.5px solid rgba(255,255,255,0.25)"
-    onmouseover="this.style.transform='translateY(-2px) scale(1.03)';this.style.boxShadow='0 14px 34px rgba(15,163,158,0.6)'"
-    onmouseout="this.style.transform='none';this.style.boxShadow='0 10px 28px rgba(15,163,158,0.45)'">
-    <div
-      style="width:24px;height:24px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      </svg>
+  <!-- 1. Back to top + Support AI Chatbox (Element #450) -->
+  <div id="u450RootWrap" class="u450-wrap">
+    <div class="ux u450" id="aiChatboxFloatingBtn">
+      <button type="button" class="u450-top" aria-label="Lên đầu trang" title="Lên đầu trang">
+        <svg class="rg" viewBox="0 0 44 44" aria-hidden="true">
+          <circle class="tr" cx="22" cy="22" r="19.5" />
+          <circle class="pr" cx="22" cy="22" r="19.5" />
+        </svg>
+        <svg class="ar" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M9 14.5V4M4.5 8 9 3.5 13.5 8" />
+        </svg>
+      </button>
+
+      <div class="u450-fab">
+        <button type="button" class="u450-open" aria-label="Mở AI Chatbox" aria-expanded="false" aria-controls="aiChatboxWindow" onclick="if(typeof toggleAIChatbox==='function')toggleAIChatbox(true)">
+          <svg viewBox="0 0 26 26" aria-hidden="true">
+            <path d="M13 3.5c5.8 0 10.5 3.9 10.5 8.8s-4.7 8.8-10.5 8.8c-1.2 0-2.4-.2-3.5-.5L4.6 22.4l1.3-4.3C4 16.5 2.5 14.5 2.5 12.3 2.5 7.4 7.2 3.5 13 3.5z" />
+            <circle cx="8.6" cy="12.4" r="1.4" />
+            <circle cx="13" cy="12.4" r="1.4" />
+            <circle cx="17.4" cy="12.4" r="1.4" />
+          </svg>
+        </button>
+      </div>
     </div>
-    <span>AI Chatbox</span>
-    <span style="position:relative;display:flex;width:8px;height:8px">
-      <span
-        style="position:absolute;display:inline-flex;width:100%;height:100%;border-radius:50%;background:#34d399;opacity:0.75;animation:ping 1.5s cubic-bezier(0,0,0.2,1) infinite"></span>
-      <span
-        style="position:relative;display:inline-flex;width:8px;height:8px;border-radius:50%;background:#10b981"></span>
-    </span>
   </div>
 
-  <!-- 2. Cửa sổ Chatbox mở rộng (Expanded Window) -->
-  <div id="aiChatboxWindow"
-    style="display:none;position:fixed;bottom:24px;right:24px;width:390px;max-width:calc(100vw - 32px);height:570px;max-height:calc(100vh - 80px);background:var(--bg2);border:1.5px solid rgba(15,163,158,0.35);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,0.25);z-index:99999;flex-direction:column;overflow:hidden;font-family:'Be Vietnam Pro',system-ui,sans-serif;animation:aiChatFadeIn 0.22s ease-out">
+  <!-- 2. Cửa sổ Chatbox mở rộng (Expanded Window - Lucian #086) -->
+  <div id="aiChatboxWindow" class="ux u086"
+    style="display:none;position:fixed;bottom:24px;right:24px;width:345px;max-width:calc(100vw - 32px);height:470px;max-height:calc(100vh - 80px);z-index:99999;flex-direction:column;overflow:hidden;font-family:'Be Vietnam Pro',system-ui,sans-serif;animation:aiChatFadeIn 0.22s ease-out">
 
     <!-- Header -->
     <div
-      style="background:linear-gradient(135deg,#0fa39e 0%,#0d8f8a 100%);color:#ffffff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
+      style="background:linear-gradient(135deg,#6A57F2 0%,#5845E0 100%);color:#ffffff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(106,87,242,0.22)">
       <div style="display:flex;align-items:center;gap:10px">
         <div
           style="position:relative;width:34px;height:34px;background:rgba(255,255,255,0.2);border-radius:50%;border:1.5px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#ffffff">
@@ -69,9 +75,9 @@
     </div>
 
     <!-- Chatbox conversation and compact CV composer only -->
-    <div id="aiChatMessagesContainer" style="flex:1;min-height:0;padding:12px;overflow-y:auto;background:var(--bg);box-sizing:border-box"></div>
-    <div id="aiChatQuickPrompts" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 14px;background:var(--bg3);border-top:1px solid var(--border)"></div>
-    <div id="aiChatboxTyping" role="status" style="display:none;padding:6px 14px;color:#475569;font-size:11px;flex-shrink:0">Đang xử lý yêu cầu…</div>
+    <div id="aiChatMessagesContainer" class="u086-log" aria-live="polite"></div>
+    <div id="aiChatQuickPrompts" class="u086-sug" role="group" aria-label="Câu hỏi gợi ý"></div>
+    <div id="aiChatboxTyping" role="status" style="display:none;padding:4px 16px;color:var(--ux-ink-3);font-size:11px;flex-shrink:0">Đang xử lý yêu cầu…</div>
     <div class="chatcv-composer">
       <input type="file" id="chatcv-file-input" accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.txt" onchange="selectChatCV(this)" hidden>
       <div id="chatcv-file-preview" hidden>
@@ -79,22 +85,14 @@
         <span id="chatcv-file-name"></span>
         <button type="button" onclick="removeChatCV()" aria-label="Bỏ tệp đã chọn">✕</button>
       </div>
-      <div class="chatcv-input-row">
-        <button type="button" class="chatcv-plus" onclick="document.getElementById('chatcv-file-input').click()" aria-label="Đính kèm CV hoặc ảnh">+</button>
+      <div class="u086-bar">
+        <button type="button" class="u086-icon-btn u086-plus" onclick="document.getElementById('chatcv-file-input').click()" aria-label="Đính kèm CV hoặc ảnh" title="Đính kèm CV hoặc ảnh">+</button>
         <input type="text" id="aiChatInputText" maxlength="2000" placeholder="Nhập câu hỏi hoặc yêu cầu AI…" aria-label="Tin nhắn Chatbox"
-          style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:9px;font-size:12px;color:var(--text);font-family:inherit;outline:none"
+          oninput="if(typeof updateAIChatControlState==='function')updateAIChatControlState()"
           onkeydown="if(event.key==='Enter'&amp;&amp;!event.shiftKey){event.preventDefault();handleSendAIChat();}">
-      <button type="button" id="aiChatMicBtn" onclick="toggleAIChatMicrophone()"
-        title="Nhập bằng giọng nói (Micro vi-VN)"
-        style="width:36px;height:36px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;flex-shrink:0">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-          <line x1="12" y1="19" x2="12" y2="23" />
-          <line x1="8" y1="23" x2="16" y2="23" />
-        </svg>
-      </button>
-        <button type="button" onclick="handleSendAIChat()" aria-label="Gửi tin nhắn" style="width:34px;height:36px;border:0;border-radius:10px;background:var(--primary);color:white;cursor:pointer;flex-shrink:0">➤</button>
+        <button type="button" id="aiChatCtlBtn" class="u086-ctl" onclick="handleAIChatControlClick()" aria-disabled="true">
+          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 11.5V2.5M3 6.5l4-4 4 4"/></svg>Gửi
+        </button>
       </div>
       <div id="chatcv-status" role="status" aria-live="polite"></div>
     </div>

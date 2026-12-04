@@ -103,7 +103,10 @@
    const hasChanges = draft.length !== s.priorities.size || draft.some(skill => !s.priorities.has(skill));
    return `<section class="pp-priority-row" aria-labelledby="pp-priority-label">
     <div class="pp-priority-heading"><h3 id="pp-priority-label">Ưu tiên hiển thị kỹ năng</h3>
-     <label>Kỹ năng theo ngành <select data-pp-priority-industry>${Object.keys(groups).map(group => `<option value="${esc(group)}" ${group === industry ? 'selected' : ''}>${esc(group)}</option>`).join('')}</select></label>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <label>Kỹ năng theo ngành <select data-pp-priority-industry>${Object.keys(groups).map(group => `<option value="${esc(group)}" ${group === industry ? 'selected' : ''}>${esc(group)}</option>`).join('')}</select></label>
+      ${button('Chọn kỹ năng', 'open-priority-picker')}
+     </div>
     </div>
     <div class="pp-priority-choices" aria-label="Chọn nhanh kỹ năng">
      ${choices.map(skill => `<button type="button" class="pp-priority-chip" data-pp-priority-choice="${esc(skill)}" aria-pressed="${draft.some(label => sameSkill(label, skill))}">${esc(skill)}</button>`).join('')}
@@ -230,7 +233,15 @@
     return;
    }
    const priorityAction = e.target.closest('[data-pp-action]')?.dataset.ppAction;
+   if (priorityAction === 'open-priority-picker') {
+    openPrioritySkillPicker();
+    return;
+   }
    if (priorityAction === 'add-priority') {
+    if (!s.customSkill.trim() && typeof window.openJobModalSkillPicker === 'function') {
+     openPrioritySkillPicker();
+     return;
+    }
     editPriority(s.customSkill, false);
     s.root.querySelector('[data-pp-custom-skill]')?.focus();
     return;
@@ -259,12 +270,27 @@
     s.root.querySelector('#pp-priority-error').textContent = '';
    }
   };
+  function openPrioritySkillPicker(ind) {
+   if (typeof window.openJobModalSkillPicker !== 'function') return;
+   const groups = window.SkillGapSkillOptions || {};
+   const resolved = ind || s.priorityIndustry || (Object.hasOwn(groups, s.data.industry) ? s.data.industry : 'IT');
+   window.openJobModalSkillPicker('custom', {
+    industry: resolved,
+    selected: [...s.priorityDraft],
+    maxCount: 12,
+    onConfirm: skills => {
+     s.priorityDraft = new Set(skills.slice(0, 12));
+     s.skillError = '';
+     render();
+    }
+   });
+  }
   root.onchange = event => {
    const target = event.target;
    if (target.matches('[data-pp-priority-industry]')) {
     s.priorityIndustry = target.value;
     render();
-    s.root.querySelector('[data-pp-priority-industry]').focus();
+    openPrioritySkillPicker(target.value);
    }
   };
   root.onkeydown = event => {

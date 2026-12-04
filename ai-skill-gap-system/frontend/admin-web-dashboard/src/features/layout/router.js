@@ -22,16 +22,21 @@
       handleRouting(routePath, triggerPageSwitch);
     }
 
+    function positionPubNavUnderline(el) {
+      const line = document.getElementById('pubNavUnderline');
+      const nav = document.getElementById('publicNavCenter');
+      if (!line || !el || !nav) return;
+      const pad = 12;
+      const left = el.offsetLeft + pad;
+      const width = Math.max(24, el.offsetWidth - pad * 2);
+      line.style.transform = `translateX(${left.toFixed(1)}px)`;
+      line.style.width = `${width.toFixed(1)}px`;
+    }
+
     function updateCandidateNavLinks(path) {
       document.querySelectorAll('.pub-nav-link').forEach(btn => {
         btn.classList.remove('active');
-        btn.style.background = 'rgba(255, 255, 255, 0.08)';
-        btn.style.color = '#ffffff';
-        btn.style.fontWeight = '500';
-        btn.style.borderRadius = '9999px';
-        btn.style.padding = '6px 14px';
-        btn.style.border = '1px solid rgba(255, 255, 255, 0.22)';
-        btn.style.boxShadow = 'none';
+        btn.style.cssText = '';
       });
       let activeId = 'pubNavOverview';
       if (path === '/' || path === '' || path === '/overview' || path.includes('dashboard')) activeId = 'pubNavOverview';
@@ -47,15 +52,630 @@
       const el = document.getElementById(activeId);
       if (el) {
         el.classList.add('active');
-        el.style.background = '#ffffff';
-        el.style.color = '#042f2e';
-        el.style.fontWeight = '700';
-        el.style.border = '1px solid #ffffff';
-        el.style.padding = '6px 16px';
-        el.style.borderRadius = '9999px';
-        el.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.18)';
+        requestAnimationFrame(() => positionPubNavUnderline(el));
       }
     }
+
+    function triggerProgressExportReport() {
+      const btn = document.getElementById('btnProgressExport');
+      if (btn) {
+        btn.classList.add('is-downloading');
+        setTimeout(() => {
+          btn.classList.remove('is-downloading');
+          exportDashboardReport();
+        }, 550);
+      } else {
+        exportDashboardReport();
+      }
+    }
+
+    let u031CloseTimers = {};
+    let u031SelectTimers = {};
+
+    function setU031Open(box, open, focusTarget) {
+      if (!box) return;
+      if (box.id && u031CloseTimers[box.id]) {
+        clearTimeout(u031CloseTimers[box.id]);
+        delete u031CloseTimers[box.id];
+      }
+      const btn = box.querySelector('.u031-btn');
+      const input = box.querySelector('.u031-q');
+      if (open) {
+        document.querySelectorAll('.u031-f.is-open').forEach(el => {
+          if (el !== box) setU031Open(el, false, false);
+        });
+        document.querySelectorAll('.u430.is-open').forEach(el => el.classList.remove('is-open'));
+        box.classList.remove('is-typing');
+        if (input) {
+          input.value = '';
+          if (typeof box._u031Render === 'function') box._u031Render(false);
+        }
+        box.classList.add('is-open');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        if (input) {
+          input.setAttribute('aria-expanded', 'true');
+          if (focusTarget) input.focus({ preventScroll: true });
+        }
+      } else {
+        box.classList.remove('is-open', 'is-typing');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (input) input.setAttribute('aria-expanded', 'false');
+        if (focusTarget && btn) btn.focus({ preventScroll: true });
+      }
+    }
+
+    function initU031HoverListeners() {
+      document.querySelectorAll('.u031-f').forEach(box => {
+        if (box.dataset.u031HoverBound === 'true') return;
+        box.dataset.u031HoverBound = 'true';
+        const btn = box.querySelector('.u031-btn');
+        if (btn) {
+          btn.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (!box.classList.contains('is-open')) {
+                setU031Open(box, true, true);
+              } else if (typeof box._u031MoveAct === 'function') {
+                box._u031MoveAct(e.key === 'ArrowDown' ? 1 : -1);
+              }
+            } else if (e.key === 'Enter' && box.classList.contains('is-open')) {
+              if (typeof box._u031ChooseActive === 'function') {
+                e.preventDefault();
+                box._u031ChooseActive();
+              }
+            } else if (e.key === 'Escape' && box.classList.contains('is-open')) {
+              e.preventDefault();
+              e.stopPropagation();
+              setU031Open(box, false, true);
+            }
+          });
+        }
+        box.addEventListener('mouseenter', () => {
+          if (box.id && u031CloseTimers[box.id]) {
+            clearTimeout(u031CloseTimers[box.id]);
+            delete u031CloseTimers[box.id];
+          }
+          if (!box.classList.contains('is-open')) {
+            setU031Open(box, true, false);
+          }
+        });
+        box.addEventListener('mouseleave', () => {
+          const input = box.querySelector('.u031-q');
+          if (input && document.activeElement === input) return;
+          u031CloseTimers[box.id] = setTimeout(() => {
+            setU031Open(box, false, false);
+            delete u031CloseTimers[box.id];
+          }, 260);
+        });
+        box.addEventListener('focusout', (e) => {
+          if (box.classList.contains('is-open') && e.relatedTarget && !box.contains(e.relatedTarget)) {
+            setU031Open(box, false, false);
+          }
+        });
+      });
+    }
+
+    if (!window._u031GlobalClickBound) {
+      window._u031GlobalClickBound = true;
+      document.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('.u031-f')) {
+          document.querySelectorAll('.u031-f.is-open').forEach(el => {
+            setU031Open(el, false, false);
+          });
+        }
+      });
+    }
+
+    function toggleCustomListbox(boxId) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const isOpen = box.classList.contains('is-open');
+      setU031Open(box, !isOpen, true);
+    }
+
+    function escHtmlU(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function ensureCustomListboxForSelect(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel || sel.closest('.u031-f')) return;
+      const boxId = 'u031_box_' + selectId;
+      const menuId = 'u031_menu_' + selectId;
+      const labelId = 'u031_lbl_' + selectId;
+      const wrap = document.createElement('div');
+      wrap.className = 'u031-f';
+      wrap.id = boxId;
+      sel.parentNode.insertBefore(wrap, sel);
+      sel.style.display = 'none';
+      wrap.appendChild(sel);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'u031-btn';
+      btn.setAttribute('aria-haspopup', 'listbox');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.onclick = () => toggleCustomListbox(boxId);
+      btn.innerHTML = `<span id="${labelId}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><svg class="u031-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>`;
+      const menu = document.createElement('div');
+      menu.className = 'u031-menu';
+      menu.id = menuId;
+      wrap.appendChild(btn);
+      wrap.appendChild(menu);
+    }
+
+    function selectU031Option(selectId, val, boxId, animateSwap) {
+      const sel = document.getElementById(selectId);
+      const box = document.getElementById(boxId);
+      if (sel) {
+        sel.value = val;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (box) {
+        setU031Open(box, false, false);
+        if (animateSwap) {
+          const btn = box.querySelector('.u031-btn');
+          if (btn) {
+            btn.classList.remove('is-new');
+            void btn.offsetWidth;
+            btn.classList.add('is-new');
+          }
+        }
+      }
+      syncCustomSelectMenus();
+    }
+
+    function syncCustomSelectMenus() {
+      ['candSearchIndustry', 'candSearchLocation', 'courseSkillSelect', 'recMajor', 'recTargetRole', 'recLevel', 'empLocationSelect', 'adminPageLocationSelect', 'jobModalCompanySize', 'jobModalIndustry', 'jobModalCity', 'rc-industry'].forEach(ensureCustomListboxForSelect);
+
+      const pairs = [
+        { selectId: 'publicLocationSelect', menuId: 'customLocMenu', labelId: 'customLocLabel', boxId: 'customLocBox' },
+        { selectId: 'publicQuarterSelect', menuId: 'customQuarterMenu', labelId: 'customQuarterLabel', boxId: 'customQuarterBox' },
+        { selectId: 'publicIndustrySelect', menuId: 'customDashIndMenu', labelId: 'customDashIndLabel', boxId: 'customDashIndBox', searchable: false },
+        { selectId: 'empJobLocationInput', menuId: 'customEmpJobLocMenu', labelId: 'customEmpJobLocLabel', boxId: 'customEmpJobLocBox' },
+        { selectId: 'empJobIndustryInput', menuId: 'customEmpJobIndMenu', labelId: 'customEmpJobIndLabel', boxId: 'customEmpJobIndBox', searchable: false },
+        { selectId: 'empRankLocationSelect', menuId: 'customEmpRankLocMenu', labelId: 'customEmpRankLocLabel', boxId: 'customEmpRankLocBox' },
+        { selectId: 'empRankQuarterSelect', menuId: 'customEmpRankQuarterMenu', labelId: 'customEmpRankQuarterLabel', boxId: 'customEmpRankQuarterBox' },
+        { selectId: 'softSkillsLocationSelect', menuId: 'customSoftLocMenu', labelId: 'customSoftLocLabel', boxId: 'customSoftLocBox' },
+        { selectId: 'softSkillsIndustrySelect', menuId: 'customSoftIndMenu', labelId: 'customSoftIndLabel', boxId: 'customSoftIndBox', searchable: false },
+        { selectId: 'softSkillsQuarterSelect', menuId: 'customSoftQuarterMenu', labelId: 'customSoftQuarterLabel', boxId: 'customSoftQuarterBox' },
+        { selectId: 'candSearchIndustry', menuId: 'u031_menu_candSearchIndustry', labelId: 'u031_lbl_candSearchIndustry', boxId: 'u031_box_candSearchIndustry', searchable: false },
+        { selectId: 'candSearchLocation', menuId: 'u031_menu_candSearchLocation', labelId: 'u031_lbl_candSearchLocation', boxId: 'u031_box_candSearchLocation' },
+        { selectId: 'empLocationSelect', menuId: 'u031_menu_empLocationSelect', labelId: 'u031_lbl_empLocationSelect', boxId: 'u031_box_empLocationSelect' },
+        { selectId: 'adminPageLocationSelect', menuId: 'u031_menu_adminPageLocationSelect', labelId: 'u031_lbl_adminPageLocationSelect', boxId: 'u031_box_adminPageLocationSelect' },
+        { selectId: 'courseSkillSelect', menuId: 'u031_menu_courseSkillSelect', labelId: 'u031_lbl_courseSkillSelect', boxId: 'u031_box_courseSkillSelect' },
+        { selectId: 'recMajor', menuId: 'u031_menu_recMajor', labelId: 'u031_lbl_recMajor', boxId: 'u031_box_recMajor', searchable: false },
+        { selectId: 'recTargetRole', menuId: 'u031_menu_recTargetRole', labelId: 'u031_lbl_recTargetRole', boxId: 'u031_box_recTargetRole' },
+        { selectId: 'recLevel', menuId: 'u031_menu_recLevel', labelId: 'u031_lbl_recLevel', boxId: 'u031_box_recLevel' },
+        { selectId: 'jobModalCompanySize', menuId: 'u031_menu_jobModalCompanySize', labelId: 'u031_lbl_jobModalCompanySize', boxId: 'u031_box_jobModalCompanySize' },
+        { selectId: 'jobModalIndustry', menuId: 'u031_menu_jobModalIndustry', labelId: 'u031_lbl_jobModalIndustry', boxId: 'u031_box_jobModalIndustry', searchable: false },
+        { selectId: 'rc-industry', menuId: 'u031_menu_rc-industry', labelId: 'u031_lbl_rc-industry', boxId: 'u031_box_rc-industry', searchable: false },
+        { selectId: 'jobModalCity', menuId: 'u031_menu_jobModalCity', labelId: 'u031_lbl_jobModalCity', boxId: 'u031_box_jobModalCity' }
+      ];
+      const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      pairs.forEach(({ selectId, menuId, labelId, boxId, searchable = true }) => {
+        const sel = document.getElementById(selectId);
+        const menu = document.getElementById(menuId);
+        const lbl = document.getElementById(labelId);
+        const box = document.getElementById(boxId);
+        if (!sel || !menu || !lbl || !box) return;
+        const selectedOpt = sel.options[sel.selectedIndex] || sel.options[0];
+        if (selectedOpt) {
+          const sub = selectedOpt.getAttribute('data-sub');
+          if (sub) {
+            lbl.style.whiteSpace = 'normal';
+            lbl.innerHTML = `<span style="display:block;font-weight:750;line-height:1.25">${escHtmlU(selectedOpt.textContent.trim())}</span><small style="display:block;font-size:11.5px;font-weight:500;color:var(--ux-ink-3,#8E8A97);margin-top:1px">${escHtmlU(sub)}</small>`;
+          } else {
+            lbl.style.whiteSpace = 'nowrap';
+            lbl.textContent = selectedOpt.textContent.trim();
+          }
+        }
+
+        const lbId = `${menuId}_lb`;
+        menu.removeAttribute('role');
+        menu.innerHTML = `
+          ${searchable ? `
+          <label class="u031-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+            <input class="u031-q" type="text" role="combobox" aria-expanded="${box.classList.contains('is-open')}" aria-autocomplete="list" aria-controls="${lbId}" aria-label="Tìm kiếm nhanh" placeholder="Tìm nhanh..." autocomplete="off" spellcheck="false" />
+          </label>` : ''}
+          <div class="u031-lb" id="${lbId}" role="listbox"></div>
+          <p class="u430-live" role="status"></p>
+        `;
+
+        const input = menu.querySelector('.u031-q');
+        const lb = menu.querySelector('.u031-lb');
+        const live = menu.querySelector('.u430-live');
+        let act = -1;
+
+        const paint = () => {
+          const opts = lb.querySelectorAll('.u031-o');
+          opts.forEach((o, i) => o.classList.toggle('is-act', i === act));
+          const activeEl = opts[act];
+          if (input) {
+            if (activeEl) input.setAttribute('aria-activedescendant', activeEl.id);
+            else input.removeAttribute('aria-activedescendant');
+          }
+        };
+
+        const renderOptions = (isTyping) => {
+          const t = input ? input.value.trim().toLowerCase() : '';
+          box.classList.toggle('is-typing', Boolean(isTyping));
+          let idxCounter = 0;
+          let selectedVisibleIdx = -1;
+          let html = '';
+
+          const buildOpt = (opt) => {
+            const rawText = opt.textContent.trim();
+            const sub = opt.getAttribute('data-sub') || '';
+            const matchIdx = rawText.toLowerCase().indexOf(t);
+            const subIdx = sub.toLowerCase().indexOf(t);
+            if (t && matchIdx < 0 && subIdx < 0) return '';
+
+            const curIdx = idxCounter++;
+            const isSel = opt.value === sel.value;
+            if (isSel) selectedVisibleIdx = curIdx;
+
+            const safeVal = escHtmlU(opt.value);
+            const highlighted = (t && matchIdx >= 0)
+              ? escHtmlU(rawText.slice(0, matchIdx)) + '<mark>' + escHtmlU(rawText.slice(matchIdx, matchIdx + t.length)) + '</mark>' + escHtmlU(rawText.slice(matchIdx + t.length))
+              : escHtmlU(rawText);
+
+            const content = sub
+              ? `<span class="u031-o-txt"><strong style="display:block;font-weight:700">${highlighted}</strong><small style="display:block;font-size:11px;opacity:.72;font-weight:500">${escHtmlU(sub)}</small></span>`
+              : `<span class="u031-o-txt">${highlighted}</span>`;
+
+            return `<button type="button" role="option" id="${lbId}_o_${curIdx}" data-val="${safeVal}" aria-selected="${isSel}" class="u031-o ${isSel ? 'is-sel' : ''}" style="--i:${curIdx}">${content}<svg class="u031-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`;
+          };
+
+          Array.from(sel.children).forEach(child => {
+            if (child.tagName === 'OPTGROUP') {
+              const groupOpts = Array.from(child.children).map(buildOpt).join('');
+              if (groupOpts) {
+                html += `<div class="u031-grp">${escHtmlU(child.label)}</div>${groupOpts}`;
+              }
+            } else if (child.tagName === 'OPTION') {
+              html += buildOpt(child);
+            }
+          });
+
+          lb.innerHTML = html || '<div class="u031-no">Không tìm thấy mục phù hợp</div>';
+          const visibleCount = lb.querySelectorAll('.u031-o').length;
+          act = t ? (visibleCount ? 0 : -1) : selectedVisibleIdx;
+          paint();
+        };
+
+        box._u031Render = renderOptions;
+        renderOptions(false);
+
+        const chooseOpt = (optEl, focusBack) => {
+          if (!optEl) return;
+          const val = optEl.getAttribute('data-val');
+          lb.querySelectorAll('.u031-o').forEach(o => {
+            const matched = o === optEl;
+            o.setAttribute('aria-selected', matched ? 'true' : 'false');
+            o.classList.toggle('is-sel', matched);
+          });
+          if (live) live.textContent = optEl.textContent.trim();
+          clearTimeout(u031SelectTimers[boxId]);
+          u031SelectTimers[boxId] = setTimeout(() => {
+            if (!box.isConnected) return;
+            selectU031Option(selectId, val, boxId, true);
+            if (focusBack) {
+              const btn = box.querySelector('.u031-btn');
+              if (btn) btn.focus({ preventScroll: true });
+            }
+          }, rm ? 0 : 300);
+        };
+
+        box._u031MoveAct = (delta) => {
+          const opts = lb.querySelectorAll('.u031-o');
+          const n = opts.length;
+          if (!n) return;
+          act = (act + delta + n) % n;
+          paint();
+          if (opts[act]) opts[act].scrollIntoView({ block: 'nearest' });
+        };
+
+        box._u031ChooseActive = () => {
+          const opts = lb.querySelectorAll('.u031-o');
+          if (opts[act]) chooseOpt(opts[act], true);
+        };
+
+        if (menu.dataset.u031MenuBound !== '1') {
+          menu.dataset.u031MenuBound = '1';
+          menu.addEventListener('mousedown', (e) => {
+            if (e.target && e.target.classList && e.target.classList.contains('u031-q')) return;
+            e.preventDefault();
+          });
+        }
+        if (input) {
+          input.addEventListener('input', () => renderOptions(true));
+          input.addEventListener('keydown', (e) => {
+            const opts = lb.querySelectorAll('.u031-o');
+            const n = opts.length;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (n) {
+                act = (act + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
+                paint();
+                if (opts[act]) opts[act].scrollIntoView({ block: 'nearest' });
+              }
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              if (opts[act]) chooseOpt(opts[act], true);
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              setU031Open(box, false, true);
+            }
+          });
+        }
+        lb.addEventListener('pointermove', (e) => {
+          const o = e.target.closest('.u031-o');
+          if (!o) return;
+          const opts = Array.prototype.slice.call(lb.querySelectorAll('.u031-o'));
+          const i = opts.indexOf(o);
+          if (i !== act) {
+            act = i;
+            paint();
+          }
+        });
+        lb.addEventListener('click', (e) => {
+          const o = e.target.closest('.u031-o');
+          if (o) chooseOpt(o, false);
+        });
+      });
+      initU031HoverListeners();
+    }
+
+    /* Lucian UX/UI Prompt #416 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#416 */
+    function updateU416ThumbGeneric(tlId, thId, dir = 1, instant = false) {
+      const tl = document.getElementById(tlId);
+      const th = document.getElementById(thId);
+      if (!tl || !th) return;
+      const activeTab = tl.querySelector('.u416-tab[aria-selected="true"]') || tl.querySelector('.u416-tab.active') || tl.querySelector('.u416-tab');
+      if (!activeTab) return;
+      const W = tl.clientWidth;
+      if (instant) {
+        th.style.transition = 'none';
+      } else {
+        th.style.setProperty('--tl', dir > 0 ? '.62s' : '.38s');
+        th.style.setProperty('--tr', dir > 0 ? '.38s' : '.62s');
+      }
+      th.style.setProperty('--l', activeTab.offsetLeft + 'px');
+      th.style.setProperty('--r', Math.max(0, (W - activeTab.offsetLeft - activeTab.offsetWidth)) + 'px');
+      if (instant) {
+        void th.offsetWidth;
+        th.style.transition = '';
+      }
+    }
+
+    function attachU416KeyNav(tlId) {
+      const tl = document.getElementById(tlId);
+      if (!tl || tl.dataset.u416KeyBound) return;
+      tl.dataset.u416KeyBound = 'true';
+      tl.addEventListener('keydown', (e) => {
+        const tabs = Array.from(tl.querySelectorAll('.u416-tab'));
+        if (!tabs.length) return;
+        const cur = Math.max(0, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true' || t.classList.contains('active')));
+        let to = null;
+        if (e.key === 'ArrowRight') to = cur + 1;
+        else if (e.key === 'ArrowLeft') to = cur - 1;
+        else if (e.key === 'Home') to = 0;
+        else if (e.key === 'End') to = tabs.length - 1;
+        if (to !== null) {
+          e.preventDefault();
+          const nextIdx = (to + tabs.length) % tabs.length;
+          tabs[nextIdx].focus({ preventScroll: true });
+          tabs[nextIdx].click();
+        }
+      });
+    }
+
+    function positionEmpRankPill(activeBtn) {
+      const pill = document.getElementById('u039EmpRankPill');
+      if (!pill || !activeBtn) return;
+      pill.style.setProperty('--x', activeBtn.offsetLeft + 'px');
+      pill.style.setProperty('--w', activeBtn.offsetWidth + 'px');
+    }
+
+    function selectEmployerRankingU416(ind, i) {
+      const tl = document.getElementById('empRankIndustryTabs');
+      if (!tl) return;
+      const tabs = Array.from(tl.querySelectorAll('.u039-tab, .u416-tab'));
+      const prevIdx = tabs.findIndex(t => t.classList.contains('active') || t.getAttribute('aria-selected') === 'true');
+      const d = (prevIdx >= 0 && i < prevIdx) ? -1 : 1;
+
+      tabs.forEach((tab, k) => {
+        const isSel = (k === i);
+        tab.setAttribute('aria-selected', String(isSel));
+        tab.tabIndex = isSel ? 0 : -1;
+        tab.classList.toggle('active', isSel);
+      });
+
+      if (tabs[i]) positionEmpRankPill(tabs[i]);
+
+      const pn = document.getElementById('employerRankingGlidePanel');
+      if (pn && prevIdx !== i) {
+        pn.style.setProperty('--d', -d);
+        pn.classList.remove('is-on');
+        pn.style.transition = 'none';
+        pn.style.setProperty('--d', d);
+        void pn.offsetWidth;
+        pn.style.transition = '';
+        pn.classList.add('is-on');
+      }
+
+      setEmployerRankingIndustry(ind);
+    }
+
+    /* Lucian UX/UI Prompt #430 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#430 */
+    function initU430RoleSelectors() {
+      const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const T = { none: 'Không tìm thấy vai trò phù hợp', picked: 'Vai trò: {n}' };
+      const ROLES = [
+        ['Khách trải nghiệm', 'Demo Role (Khách)', '#119C72', 'guest'],
+        ['Nguyễn Thanh Hoàng', 'Ứng viên · CV, Khóa học AI, Việc làm', '#6A57F2', 'candidate'],
+        ['Mekong Tech', 'Nhà Tuyển Dụng · Đăng tin, Lọc hồ sơ', '#E08A2F', 'employer'],
+        ['Hệ Thống Admin', 'Quản Trị Viên · Toàn quyền (/admin)', '#2F8FE0', 'admin']
+      ];
+
+      document.querySelectorAll('.u430[data-u430-role-select]').forEach((root) => {
+        if (root.dataset.u430Ready === '1') return;
+        root.dataset.u430Ready = '1';
+
+        const q = (s) => root.querySelector(s);
+        const tr = q('.u430-tr'), who = q('.u430-who'), input = q('.u430-q'), lb = q('.u430-lb'), live = q('.u430-live');
+        if (!tr || !who || !input || !lb || !live) return;
+
+        const uid = 'u430_' + Math.random().toString(36).slice(2, 7);
+        lb.id = uid + 'lb';
+        input.setAttribute('aria-controls', lb.id);
+
+        const getInitialRoleIdx = () => {
+          try {
+            let u = (typeof currentUser !== 'undefined' && currentUser && !currentUser.is_guest) ? currentUser : null;
+            if (!u) {
+              const raw = localStorage.getItem('current_user') || localStorage.getItem('skillgap_user');
+              if (raw) u = JSON.parse(raw);
+            }
+            const r = String(u && u.role ? u.role : '').toLowerCase().replace('userrole.', '');
+            if (r === 'admin') return 3;
+            if (r === 'employer') return 2;
+            if (r === 'candidate' || r === 'worker') return 1;
+          } catch (_) {}
+          return 0;
+        };
+
+        let sel = getInitialRoleIdx(), shown = [], act = -1, closeT = 0;
+
+        const av = (p) => `<span class="u430-av" style="--c:${p[2]}" aria-hidden="true">${escHtmlU(p[0].charAt(0))}</span>`;
+
+        const trigger = (anim) => {
+          const p = ROLES[sel] || ROLES[0];
+          who.innerHTML = av(p) + `<span class="u430-tx"><b>${escHtmlU(p[0])}</b><small>${escHtmlU(p[1])}</small></span>`;
+          tr.setAttribute('aria-label', T.picked.replace('{n}', p[0]));
+          if (anim) { tr.classList.remove('is-new'); void tr.offsetWidth; tr.classList.add('is-new'); }
+        };
+
+        const paint = () => {
+          const opts = lb.querySelectorAll('.u430-o');
+          opts.forEach((o, i) => o.classList.toggle('is-act', i === act));
+          const o = opts[act];
+          if (o) input.setAttribute('aria-activedescendant', o.id);
+          else input.removeAttribute('aria-activedescendant');
+        };
+
+        const render = (stagger) => {
+          const t = input.value.trim().toLowerCase();
+          shown = [];
+          lb.innerHTML = ROLES.map((p, k) => {
+            const i = p[0].toLowerCase().indexOf(t), j = p[1].toLowerCase().indexOf(t);
+            if (t && i < 0 && j < 0) return '';
+            const n = shown.push(k) - 1;
+            const name = (i >= 0 && t)
+              ? escHtmlU(p[0].slice(0, i)) + '<mark>' + escHtmlU(p[0].slice(i, i + t.length)) + '</mark>' + escHtmlU(p[0].slice(i + t.length))
+              : escHtmlU(p[0]);
+            return `<div class="u430-o" role="option" id="${uid}_${k}" data-k="${k}" aria-selected="${k === sel}" style="--i:${n}${stagger ? '' : ';animation:none'}">${av(p)}<span class="u430-o-meta"><b>${name}</b><small>${escHtmlU(p[1])}</small></span><svg class="u430-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>`;
+          }).join('') || `<div class="u430-no">${T.none}</div>`;
+          act = t ? (shown.length ? 0 : -1) : shown.indexOf(sel);
+          paint();
+        };
+
+        const setOpen = (v, focus) => {
+          if (v) {
+            document.querySelectorAll('.u430.is-open').forEach(other => {
+              if (other !== root) other.classList.remove('is-open');
+            });
+            sel = getInitialRoleIdx();
+          }
+          root.classList.toggle('is-open', v);
+          tr.setAttribute('aria-expanded', v ? 'true' : 'false');
+          input.setAttribute('aria-expanded', v ? 'true' : 'false');
+          if (v) {
+            input.value = '';
+            render(true);
+            if (focus) input.focus({ preventScroll: true });
+          } else if (focus) {
+            tr.focus({ preventScroll: true });
+          }
+        };
+
+        const choose = (k, focus) => {
+          sel = k;
+          lb.querySelectorAll('.u430-o').forEach(o => o.setAttribute('aria-selected', +o.dataset.k === k ? 'true' : 'false'));
+          const picked = ROLES[k];
+          live.textContent = T.picked.replace('{n}', picked[0]);
+          clearTimeout(closeT);
+          closeT = setTimeout(() => {
+            if (!root.isConnected) return;
+            setOpen(false, focus);
+            trigger(true);
+            const roleKey = picked[3];
+            if (roleKey === 'guest') {
+              if (typeof handleLogout === 'function' && (localStorage.getItem('current_user') || localStorage.getItem('skillgap_user'))) handleLogout();
+            } else if (typeof quickLoginRole === 'function') {
+              quickLoginRole(roleKey);
+            }
+          }, rm ? 0 : 340);
+        };
+
+        tr.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!root.classList.contains('is-open'), true); });
+        tr.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true, true); } });
+        input.addEventListener('input', () => render(false));
+        input.addEventListener('keydown', (e) => {
+          const opts = lb.querySelectorAll('.u430-o');
+          const n = opts.length;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (n) { act = (act + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; paint(); }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const o = opts[act];
+            if (o) choose(+o.dataset.k, true);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false, true);
+          }
+        });
+        q('.u430-pop').addEventListener('mousedown', (e) => { if (e.target !== input) e.preventDefault(); });
+        lb.addEventListener('pointermove', (e) => {
+          const o = e.target.closest('.u430-o');
+          if (!o) return;
+          const i = Array.prototype.indexOf.call(lb.querySelectorAll('.u430-o'), o);
+          if (i !== act) { act = i; paint(); }
+        });
+        lb.addEventListener('click', (e) => {
+          const o = e.target.closest('.u430-o');
+          if (o) choose(+o.dataset.k, false);
+        });
+        document.addEventListener('pointerdown', (e) => {
+          if (root.classList.contains('is-open') && !root.contains(e.target)) setOpen(false, false);
+        });
+        root.addEventListener('focusout', (e) => {
+          if (root.classList.contains('is-open') && e.relatedTarget && !root.contains(e.relatedTarget)) setOpen(false, false);
+        });
+
+        root._u430Sync = () => { sel = getInitialRoleIdx(); trigger(false); render(false); };
+        trigger(false);
+        render(false);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initU430RoleSelectors();
+      syncCustomSelectMenus();
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.u031-f')) {
+        document.querySelectorAll('.u031-f.is-open').forEach(el => el.classList.remove('is-open'));
+      }
+    });
+    window.addEventListener('resize', () => {
+      const act = document.querySelector('.pub-nav-link.active');
+      if (act) positionPubNavUnderline(act);
+    });
 
     function normalizeMergedDashboardRoute(path) {
       if (!/^\/(?:admin\/|employer\/)?(?:explore-industries|industry)(?:[/?]|$)/.test(path)) return path;
@@ -392,6 +1012,15 @@
         }
       }
       initPage(name);
+      requestAnimationFrame(() => {
+        if (name === 'dashboard' && typeof positionU039DashPill === 'function') {
+          positionU039DashPill('exploreIndustryPills', 'u039DashIndPill');
+          positionU039DashPill('industrySkillFilterPills', 'u039DashSkillPill');
+        } else if (name === 'employer-ranking') {
+          const activeEmpBtn = document.querySelector('#empRankIndustryTabs .tab-btn.active') || document.querySelector('#empRankIndustryTabs .tab-btn');
+          if (activeEmpBtn) positionEmpRankPill(activeEmpBtn);
+        }
+      });
 
       if (updateRoute) {
         const isCandidate = (document.getElementById('sidebar') && document.getElementById('sidebar').style.display === 'none');
@@ -617,10 +1246,34 @@
       'CI/CD': { title: 'Tự động hóa CI/CD với GitHub Actions & GitLab', provider: 'Mekong Tech Institute', duration: '4 tuần' },
       'AWS': { title: 'Điện toán đám mây AWS Cloud Practitioner & Solutions Architect', provider: 'AWS Authorized Center', duration: '10 tuần' },
       'Linux': { title: 'Quản trị hệ thống Linux căn bản & nâng cao', provider: 'Trung tâm Tin học ĐH Cần Thơ', duration: '5 tuần' },
+      'ReactJS': { title: 'Xây dựng ứng dụng Web SPA với ReactJS & Hooks', provider: 'TechHub Cần Thơ', duration: '6 tuần' },
+      'React': { title: 'Xây dựng ứng dụng Web SPA với ReactJS & Hooks', provider: 'TechHub Cần Thơ', duration: '6 tuần' },
       'TypeScript': { title: 'TypeScript nâng cao cho React/Vue Developer', provider: 'TechHub Cần Thơ', duration: '4 tuần' },
+      'CSS': { title: 'Thiết kế giao diện Responsive & Modern CSS', provider: 'Skill Lens Lab Academy', duration: '3 tuần' },
       'Tailwind': { title: 'Thiết kế giao diện hiện đại với TailwindCSS', provider: 'Skill Lens Lab Academy', duration: '3 tuần' },
       'Power BI': { title: 'Phân tích & Trực quan hóa dữ liệu chuyên nghiệp với Power BI', provider: 'Viettel Digital', duration: '6 tuần' },
-      'Customs Compliance': { title: 'Nghiệp vụ Khai báo Hải quan Điện tử VNACCS', provider: 'Hiệp hội Logistics ĐBSCL', duration: '6 tuần' }
+      'PostgreSQL': { title: 'Thiết kế & Tối ưu truy vấn PostgreSQL chuyên sâu', provider: 'Đại học Cần Thơ', duration: '5 tuần' },
+      'TensorFlow': { title: 'Deep Learning thực chiến với TensorFlow & Keras', provider: 'VNG AI Lab', duration: '8 tuần' },
+      'Machine Learning': { title: 'Machine Learning Ứng dụng cho Kỹ sư Dữ liệu', provider: 'VNU Data Lab', duration: '8 tuần' },
+      'Data Analysis': { title: 'Phân tích dữ liệu doanh nghiệp với Python & Pandas', provider: 'Viettel Digital', duration: '6 tuần' },
+      'AI Ethics': { title: 'Đạo đức AI & Quản trị mô hình Trí tuệ nhân tạo', provider: 'Skill Lens Lab Academy', duration: '3 tuần' },
+      'Logistics': { title: 'Nghiệp vụ Vận tải Đa phương thức & Quản trị Chuỗi cung ứng', provider: 'Viện Logistics Cần Thơ', duration: '6 tuần' },
+      'Supply Chain Management': { title: 'Quản trị Chuỗi cung ứng ĐBSCL (Supply Chain Operations)', provider: 'Cảng Cái Cui Academy', duration: '6 tuần' },
+      'Incoterms 2020': { title: 'Incoterms 2020 & Hợp đồng Ngoại thương thực hành', provider: 'Hiệp hội Logistics ĐBSCL', duration: '4 tuần' },
+      'Customs Compliance': { title: 'Nghiệp vụ Khai báo Hải quan Điện tử VNACCS', provider: 'Hiệp hội Logistics ĐBSCL', duration: '6 tuần' },
+      'SAP': { title: 'Vận hành hệ thống SAP ERP trong Kho vận & Xuất nhập khẩu', provider: 'DHL Logistics Training', duration: '5 tuần' },
+      'English': { title: 'Tiếng Anh Thương mại & Giao tiếp Doanh nghiệp', provider: 'Trung tâm Ngoại ngữ ĐH Cần Thơ', duration: '8 tuần' },
+      'Tiếng Anh': { title: 'Tiếng Anh Thương mại & Giao tiếp Doanh nghiệp', provider: 'Trung tâm Ngoại ngữ ĐH Cần Thơ', duration: '8 tuần' },
+      'Problem Solving': { title: 'Tư duy Giải quyết vấn đề & Ra quyết định trong Vận hành', provider: 'Skill Lens Lab Academy', duration: '3 tuần' },
+      'Digital Marketing': { title: 'Chiến lược Digital Marketing Toàn diện cho Thương mại điện tử', provider: 'Lazada Seller Academy', duration: '6 tuần' },
+      'SEO': { title: 'Tối ưu hóa Công cụ tìm kiếm (SEO Audit & Content)', provider: 'Mekong Digital Hub', duration: '4 tuần' },
+      'Facebook Ads': { title: 'Quảng cáo Facebook Ads & Tối ưu chuyển đổi', provider: 'Mekong Digital Hub', duration: '4 tuần' },
+      'Google Ads': { title: 'Google Search & Performance Max Thực chiến', provider: 'Skill Lens Lab Academy', duration: '4 tuần' },
+      'Analytics': { title: 'Đo lường & Phân tích Hiệu quả Marketing với GA4', provider: 'Lazada Seller Academy', duration: '4 tuần' },
+      'MISA': { title: 'Thực hành Kế toán Doanh nghiệp trên phần mềm MISA', provider: 'Trung tâm Kế toán Cần Thơ', duration: '5 tuần' },
+      'Excel': { title: 'Excel Phân tích Tài chính & Lập Báo cáo Tự động', provider: 'Hội Kế toán ĐBSCL', duration: '4 tuần' },
+      'Kế toán tổng hợp': { title: 'Kế toán Tổng hợp & Quyết toán Thuế thực hành', provider: 'Đại học Cần Thơ', duration: '8 tuần' },
+      'Thuế & BCTC': { title: 'Lập Báo cáo Tài chính & Kê khai Thuế theo chuẩn hiện hành', provider: 'Hội Kế toán ĐBSCL', duration: '6 tuần' }
     };
 
     let currentSelectedJobId = 1;
@@ -628,15 +1281,29 @@
     candidateSavedJobIds = candidateSavedJobIds || [];
     let applyingJobId = null;
 
-    function getCandidateSkills() {
+    function getCandidateProfileSummary() {
       try {
         const raw = localStorage.getItem('current_user');
         if (raw) {
           const u = JSON.parse(raw);
-          if (u.skills && Array.isArray(u.skills) && u.skills.length > 0) return u.skills;
+          if (u && Array.isArray(u.skills) && u.skills.length > 0) {
+            return { name: u.full_name || u.display_name || CANDIDATE_PROFILE.name, skills: u.skills };
+          }
+          if (typeof selectedSkills !== 'undefined' && selectedSkills && selectedSkills.size > 0 && u && (u.full_name || u.display_name)) {
+            return { name: u.full_name || u.display_name, skills: Array.from(selectedSkills) };
+          }
         }
       } catch (e) {}
-      return [];
+      if (typeof selectedSkills !== 'undefined' && selectedSkills && selectedSkills.size > 0) {
+        const recNameEl = document.getElementById('recName');
+        const customName = recNameEl && recNameEl.value ? recNameEl.value.trim() : '';
+        return { name: customName || CANDIDATE_PROFILE.name, skills: Array.from(selectedSkills) };
+      }
+      return { name: CANDIDATE_PROFILE.name, skills: [...CANDIDATE_PROFILE.skills] };
+    }
+
+    function getCandidateSkills() {
+      return getCandidateProfileSummary().skills;
     }
 
     function calculateJobMatch(jobSkills) {

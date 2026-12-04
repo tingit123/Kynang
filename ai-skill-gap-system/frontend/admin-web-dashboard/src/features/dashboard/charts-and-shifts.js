@@ -1,10 +1,10 @@
     function initDashboardCharts() {
-      initYearShiftSection();
       if (typeof applyGlobalLocationQuarterUpdate === 'function') {
         applyGlobalLocationQuarterUpdate();
       } else {
         buildOverviewGapChart();
         buildIndustryPie();
+        initYearShiftSection();
       }
     }
 
@@ -68,7 +68,7 @@
         {
           label: 'Nhu cầu (Demand)',
           data: topSkills.map(s => (s.demand !== null && s.demand !== undefined) ? s.demand : null),
-          backgroundColor: 'rgba(220,38,38,0.85)',
+          backgroundColor: 'rgba(29,99,237,0.9)',
           borderRadius: 5
         }
       ];
@@ -77,7 +77,7 @@
         datasets.push({
           label: 'Cung lao động (Supply)',
           data: topSkills.map(s => (s.supply !== null && s.supply !== undefined) ? s.supply : null),
-          backgroundColor: 'rgba(15,163,158,0.85)',
+          backgroundColor: 'rgba(14,168,133,0.9)',
           borderRadius: 5
         });
       }
@@ -86,7 +86,7 @@
         datasets.push({
           label: 'Thiếu hụt (Gap)',
           data: topSkills.map(s => (s.gap !== null && s.gap !== undefined) ? s.gap : null),
-          backgroundColor: 'rgba(124,58,237,0.75)',
+          backgroundColor: 'rgba(123,66,246,0.88)',
           borderRadius: 5
         });
       }
@@ -187,32 +187,99 @@
 
       const nonZeroOrAll = dist;
       const distinctColors = {
-        'IT': '#3B82F6',
-        'TOURISM': '#14B8A6',
+        'IT': '#0D9488',
+        'TOURISM': '#10B981',
         'LOGISTICS': '#F59E0B',
-        'ACCOUNTING': '#8B5CF6',
-        'tourism': '#14B8A6',
+        'ACCOUNTING': '#EF4444',
+        'tourism': '#10B981',
         'logistics': '#F59E0B',
-        'economics': '#8B5CF6'
+        'economics': '#EF4444'
       };
-      const palette = ['#3B82F6', '#14B8A6', '#F59E0B', '#8B5CF6'];
+      const palette = ['#0D9488', '#10B981', '#F59E0B', '#EF4444'];
+      const sliceColors = nonZeroOrAll.map((d, idx) => distinctColors[d.key] || distinctColors[d.industry_code] || palette[idx % palette.length]);
+
+      const centerKicker = document.getElementById('industryDonutKicker');
+      const centerVal = document.getElementById('industryDonutVal');
+      const centerSub = document.getElementById('industryDonutSub');
+      const setCenter = (kicker, val, sub) => {
+        if (centerKicker) centerKicker.textContent = kicker;
+        if (centerVal) centerVal.textContent = val;
+        if (centerSub) centerSub.textContent = sub;
+      };
+      setCenter('TỔNG CỘNG', totalJobs.toLocaleString('vi-VN'), 'tin tuyển dụng');
+
+      const legendGrid = document.getElementById('industryDonutLegendGrid');
+      if (legendGrid) {
+        legendGrid.innerHTML = nonZeroOrAll.map((d, idx) => {
+          const c = sliceColors[idx];
+          return `
+            <div class="u097-pill" data-slice-idx="${idx}"
+                 onmouseenter="window.hoverIndustrySlice(${idx})"
+                 onmouseleave="window.hoverIndustrySlice(-1)">
+              <div class="u097-pill-left">
+                <span class="u097-dot" style="background:${c}"></span>
+                <span>${d.label}</span>
+              </div>
+              <span class="u097-pill-val">${Number(d.count || 0).toLocaleString('vi-VN')}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.hoverIndustrySlice = (idx) => {
+        if (!industryPieInst) return;
+        const pills = document.querySelectorAll('#industryDonutLegendGrid .u097-pill');
+        pills.forEach((p, i) => p.classList.toggle('is-hover', i === idx));
+        if (idx >= 0 && nonZeroOrAll[idx]) {
+          const item = nonZeroOrAll[idx];
+          const pct = totalJobs > 0 ? ((item.count / totalJobs) * 100).toFixed(1) : '0.0';
+          setCenter(item.label.toUpperCase(), Number(item.count || 0).toLocaleString('vi-VN'), `${pct}% thị phần`);
+          industryPieInst.setActiveElements([{ datasetIndex: 0, index: idx }]);
+        } else {
+          setCenter('TỔNG CỘNG', totalJobs.toLocaleString('vi-VN'), 'tin tuyển dụng');
+          industryPieInst.setActiveElements([]);
+        }
+        industryPieInst.update();
+      };
+
       industryPieInst = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: nonZeroOrAll.map(d => `${d.label} (${d.count.toLocaleString('vi-VN')})`),
+          labels: nonZeroOrAll.map(d => d.label),
           datasets: [{
             data: nonZeroOrAll.map(d => d.count),
-            backgroundColor: nonZeroOrAll.map((d, idx) => d.color || distinctColors[d.key] || palette[idx % palette.length]),
-            borderWidth: 0,
-            hoverOffset: 8
+            backgroundColor: sliceColors,
+            borderWidth: 2.5,
+            borderColor: '#FFFFFF',
+            hoverOffset: 10
           }]
         },
         options: {
+          cutout: '62%',
           responsive: true,
-          maintainAspectRatio: false,
+          maintainAspectRatio: true,
+          onHover: (evt, activeEls) => {
+            if (activeEls && activeEls.length > 0) {
+              const idx = activeEls[0].index;
+              const item = nonZeroOrAll[idx];
+              if (item) {
+                const pct = totalJobs > 0 ? ((item.count / totalJobs) * 100).toFixed(1) : '0.0';
+                setCenter(item.label.toUpperCase(), Number(item.count || 0).toLocaleString('vi-VN'), `${pct}% thị phần`);
+                document.querySelectorAll('#industryDonutLegendGrid .u097-pill').forEach((p, i) => p.classList.toggle('is-hover', i === idx));
+              }
+            } else {
+              setCenter('TỔNG CỘNG', totalJobs.toLocaleString('vi-VN'), 'tin tuyển dụng');
+              document.querySelectorAll('#industryDonutLegendGrid .u097-pill').forEach(p => p.classList.remove('is-hover'));
+            }
+          },
           plugins: {
-            legend: { position: 'bottom', labels: { color: '#64748b', font: { size: 11, family: "'Be Vietnam Pro', system-ui, sans-serif" }, padding: 12 } },
+            legend: { display: false },
             tooltip: {
+              backgroundColor: 'rgba(22, 21, 27, 0.94)',
+              titleFont: { family: "'Inter', 'Be Vietnam Pro', system-ui, sans-serif", weight: '800', size: 13 },
+              bodyFont: { family: "'Inter', 'Be Vietnam Pro', system-ui, sans-serif", weight: '600', size: 12 },
+              padding: 12,
+              cornerRadius: 12,
               callbacks: {
                 label: c => {
                   const pct = totalJobs > 0 ? ((c.raw / totalJobs) * 100).toFixed(1) : '0.0';
@@ -269,10 +336,10 @@
             bannerPeriod: 'Giai đoạn 2025 – 2026',
             tableSub: 'So sánh cơ cấu tin tuyển dụng 4 ngành trọng điểm trên phạm vi toàn quốc (2025 – 2026)',
             summary: `Trong bộ dữ liệu tuyển dụng giai đoạn 2025–2026, <strong>Kế toán – Tài chính (${fmtPct(acc.growth_2025_2026_pct)})</strong> và <strong>Logistics &amp; Xuất nhập khẩu (${fmtPct(log.growth_2025_2026_pct)})</strong> ghi nhận mức tăng số lượng JP rõ rệt. <strong>Du lịch &amp; Khách sạn tăng nhẹ (${fmtPct(tou.growth_2025_2026_pct)})</strong>, trong khi <strong>IT &amp; Công nghệ giảm (${String(it.growth_2025_2026_pct).replace('-', '−').replace('.', ',')}%)</strong> so với năm 2025.`,
-            topWinner: { badge: '📊 KẾ TOÁN – TÀI CHÍNH', name: acc.name, growth: `${acc.growth_2025_2026_pct >= 0 ? '+' : ''}${acc.growth_2025_2026_pct}%`, unit: `JP (${acc.jp_2025.toLocaleString('vi-VN')} → ${acc.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${acc.pct_2025}% → ${acc.pct_2026}% (${acc.share_pp_2025_2026 >= 0 ? '+' : ''}${acc.share_pp_2025_2026} đpt)` },
-            runnerUp: { badge: '🚢 LOGISTICS & XNK', name: log.name, growth: `${log.growth_2025_2026_pct >= 0 ? '+' : ''}${log.growth_2025_2026_pct}%`, unit: `JP (${log.jp_2025.toLocaleString('vi-VN')} → ${log.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${log.pct_2025}% → ${log.pct_2026}% (${log.share_pp_2025_2026 >= 0 ? '+' : ''}${log.share_pp_2025_2026} đpt)` },
-            tourism: { badge: '✈️ DU LỊCH & KHÁCH SẠN', name: tou.name, growth: `${tou.growth_2025_2026_pct >= 0 ? '+' : ''}${tou.growth_2025_2026_pct}%`, unit: `JP (${tou.jp_2025.toLocaleString('vi-VN')} → ${tou.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${tou.pct_2025}% → ${tou.pct_2026}% (${tou.share_pp_2025_2026 >= 0 ? '+' : ''}${tou.share_pp_2025_2026} đpt)` },
-            decliner: { badge: '💻 IT & CÔNG NGHỆ', name: it.name, growth: `${it.growth_2025_2026_pct >= 0 ? '+' : ''}${it.growth_2025_2026_pct}%`, unit: `JP (${it.jp_2025.toLocaleString('vi-VN')} → ${it.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${it.pct_2025}% → ${it.pct_2026}% (${it.share_pp_2025_2026 >= 0 ? '+' : ''}${it.share_pp_2025_2026} đpt)` },
+            topWinner: { badge: 'KẾ TOÁN – TÀI CHÍNH', name: acc.name, growth: `${acc.growth_2025_2026_pct >= 0 ? '+' : ''}${acc.growth_2025_2026_pct}%`, unit: `JP (${acc.jp_2025.toLocaleString('vi-VN')} → ${acc.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${acc.pct_2025}% → ${acc.pct_2026}% (${acc.share_pp_2025_2026 >= 0 ? '+' : ''}${acc.share_pp_2025_2026} đpt)` },
+            runnerUp: { badge: 'LOGISTICS & XNK', name: log.name, growth: `${log.growth_2025_2026_pct >= 0 ? '+' : ''}${log.growth_2025_2026_pct}%`, unit: `JP (${log.jp_2025.toLocaleString('vi-VN')} → ${log.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${log.pct_2025}% → ${log.pct_2026}% (${log.share_pp_2025_2026 >= 0 ? '+' : ''}${log.share_pp_2025_2026} đpt)` },
+            tourism: { badge: 'DU LỊCH & KHÁCH SẠN', name: tou.name, growth: `${tou.growth_2025_2026_pct >= 0 ? '+' : ''}${tou.growth_2025_2026_pct}%`, unit: `JP (${tou.jp_2025.toLocaleString('vi-VN')} → ${tou.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${tou.pct_2025}% → ${tou.pct_2026}% (${tou.share_pp_2025_2026 >= 0 ? '+' : ''}${tou.share_pp_2025_2026} đpt)` },
+            decliner: { badge: 'IT & CÔNG NGHỆ', name: it.name, growth: `${it.growth_2025_2026_pct >= 0 ? '+' : ''}${it.growth_2025_2026_pct}%`, unit: `JP (${it.jp_2025.toLocaleString('vi-VN')} → ${it.jp_2026.toLocaleString('vi-VN')})`, sub: `Tỷ trọng: ${it.pct_2025}% → ${it.pct_2026}% (${it.share_pp_2025_2026 >= 0 ? '+' : ''}${it.share_pp_2025_2026} đpt)` },
             industries: inds.map(i => {
               const badge = computeTrendBadge(i.growth_2025_2026_pct, i.share_pp_2025_2026, false);
               return {
@@ -291,7 +358,7 @@
                 trendBorder: badge.border,
                 color: i.color,
                 drivers: (i.top_explicit_skills && i.top_explicit_skills.length)
-                  ? `Kỹ năng JP nổi bật: ${i.top_explicit_skills.map(s => String(s).replace(/\s*\(\d+\)\s*$/, '').trim()).filter(Boolean).join(', ')}`
+                  ? `Kỹ năng JP nổi bật: ${i.top_explicit_skills.join(', ')}`
                   : 'Dữ liệu JP kiểm kê từ hệ thống'
               };
             })
@@ -304,10 +371,10 @@
             bannerPeriod: 'Giai đoạn 2026 – 2027 (Dự báo)',
             tableSub: 'Đối chiếu cơ cấu 4 ngành năm 2026 với kịch bản dự báo tham khảo V1 năm 2027 (3.000 JP)',
             summary: '<div style="margin-bottom:6px">Thị trường lao động Việt Nam đang chuyển dịch theo hướng <strong>ưu tiên kỹ năng số, AI và nhân lực chất lượng cao</strong>.</div><div style="margin-bottom:6px"><strong>Logistics</strong> có triển vọng tăng tuyển dụng; <strong>Du lịch – Khách sạn</strong> duy trì nhu cầu cao; <strong>Kinh tế – Tài chính</strong> tăng trưởng chọn lọc, tập trung vào Fintech và dữ liệu; trong khi <strong>IT – Công nghệ</strong> ổn định hoặc tăng nhẹ, ưu tiên AI, Cloud và DevOps.</div><div style="font-style:italic; color:var(--text2); margin-bottom:6px">Dự báo 2027 mang tính tham khảo, tổng hợp từ 4 báo cáo ngành.</div><div style="font-size:12px; color:var(--text3); line-height:1.5"><strong>Nguồn tổng hợp:</strong> TopCV, TopDev, ITviec, VietnamWorks, VietnamNet/VIR và các báo cáo thị trường lao động; Fitch Ratings được sử dụng làm nguồn tham khảo kinh tế vĩ mô.</div>',
-            topWinner: { badge: '🚀 DỰ BÁO · LOGISTICS & XNK', name: log.name, growth: `${log.growth_2026_2027_pct >= 0 ? '+' : ''}${log.growth_2026_2027_pct}%`, unit: `JP dự báo (${log.jp_2026} → ${log.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${log.pct_2026}% → ${log.pct_2027_forecast}% (${log.share_pp_2026_2027 >= 0 ? '+' : ''}${log.share_pp_2026_2027} đpt)` },
-            runnerUp: { badge: '🔄 DỰ BÁO · KẾ TOÁN – TÀI CHÍNH', name: acc.name, growth: `${acc.growth_2026_2027_pct >= 0 ? '+' : ''}${acc.growth_2026_2027_pct}%`, unit: `JP dự báo (${acc.jp_2026} → ${acc.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${acc.pct_2026}% → ${acc.pct_2027_forecast}% (${acc.share_pp_2026_2027 >= 0 ? '+' : ''}${acc.share_pp_2026_2027} đpt)` },
-            tourism: { badge: '✈️ DỰ BÁO · DU LỊCH & KHÁCH SẠN', name: tou.name, growth: `${tou.growth_2026_2027_pct >= 0 ? '+' : ''}${tou.growth_2026_2027_pct}%`, unit: `JP dự báo (${tou.jp_2026} → ${tou.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${tou.pct_2026}% → ${tou.pct_2027_forecast}% (${tou.share_pp_2026_2027 >= 0 ? '+' : ''}${tou.share_pp_2026_2027} đpt)` },
-            decliner: { badge: '💻 DỰ BÁO · IT & CÔNG NGHỆ', name: it.name, growth: `${it.growth_2026_2027_pct >= 0 ? '+' : ''}${it.growth_2026_2027_pct}%`, unit: `JP dự báo (${it.jp_2026} → ${it.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${it.pct_2026}% → ${it.pct_2027_forecast}% (${it.share_pp_2026_2027 >= 0 ? '+' : ''}${it.share_pp_2026_2027} đpt)` },
+            topWinner: { badge: 'DỰ BÁO · LOGISTICS & XNK', name: log.name, growth: `${log.growth_2026_2027_pct >= 0 ? '+' : ''}${log.growth_2026_2027_pct}%`, unit: `JP dự báo (${log.jp_2026} → ${log.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${log.pct_2026}% → ${log.pct_2027_forecast}% (${log.share_pp_2026_2027 >= 0 ? '+' : ''}${log.share_pp_2026_2027} đpt)` },
+            runnerUp: { badge: 'DỰ BÁO · KẾ TOÁN – TÀI CHÍNH', name: acc.name, growth: `${acc.growth_2026_2027_pct >= 0 ? '+' : ''}${acc.growth_2026_2027_pct}%`, unit: `JP dự báo (${acc.jp_2026} → ${acc.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${acc.pct_2026}% → ${acc.pct_2027_forecast}% (${log.share_pp_2026_2027 >= 0 ? '+' : ''}${acc.share_pp_2026_2027} đpt)` },
+            tourism: { badge: 'DỰ BÁO · DU LỊCH & KHÁCH SẠN', name: tou.name, growth: `${tou.growth_2026_2027_pct >= 0 ? '+' : ''}${tou.growth_2026_2027_pct}%`, unit: `JP dự báo (${tou.jp_2026} → ${tou.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${tou.pct_2026}% → ${tou.pct_2027_forecast}% (${tou.share_pp_2026_2027 >= 0 ? '+' : ''}${tou.share_pp_2026_2027} đpt)` },
+            decliner: { badge: 'DỰ BÁO · IT & CÔNG NGHỆ', name: it.name, growth: `${it.growth_2026_2027_pct >= 0 ? '+' : ''}${it.growth_2026_2027_pct}%`, unit: `JP dự báo (${it.jp_2026} → ${it.jp_2027_forecast})`, sub: `Tỷ trọng dự báo: ${it.pct_2026}% → ${it.pct_2027_forecast}% (${it.share_pp_2026_2027 >= 0 ? '+' : ''}${it.share_pp_2026_2027} đpt)` },
             industries: inds.map(i => {
               const badge = computeTrendBadge(i.growth_2026_2027_pct, i.share_pp_2026_2027, true);
               return {
@@ -352,10 +419,10 @@
     const _DEFAULT_SHIFT_PAYLOAD = {
       totals: { '2025': 3000, '2026': 3000, '2026_q2_published': 998, '2026_q3_raw': 2002, '2027_forecast': 3000 },
       industries: [
-        { code: 'IT', name: 'IT & Công nghệ', icon: '💻', color: '#3B82F6', jp_2025: 1157, pct_2025: 38.57, jp_2026: 734, jp_2026_q2: 233, jp_2026_q3: 501, pct_2026: 24.47, jp_2027_forecast: 730, pct_2027_forecast: 24.33, growth_2025_2026_pct: -36.56, share_pp_2025_2026: -14.1, growth_2026_2027_pct: -0.54, share_pp_2026_2027: -0.14, top_explicit_skills: [], forecast_trend: '⚖️ Ổn định, ưu tiên AI/Cloud', forecast_drivers: 'Ưu tiên kỹ sư AI, Cloud, DevOps và An toàn thông tin' },
-        { code: 'LOGISTICS', name: 'Logistics & XNK', icon: '🚢', color: '#F59E0B', jp_2025: 622, pct_2025: 20.73, jp_2026: 784, jp_2026_q2: 277, jp_2026_q3: 507, pct_2026: 26.13, jp_2027_forecast: 850, pct_2027_forecast: 28.33, growth_2025_2026_pct: 26.05, share_pp_2025_2026: 5.4, growth_2026_2027_pct: 8.42, share_pp_2026_2027: 2.2, top_explicit_skills: [], forecast_trend: '🚀 Triển vọng tăng tuyển dụng', forecast_drivers: 'Mở rộng hạ tầng logistics, chuỗi lạnh và xuất nhập khẩu' },
-        { code: 'TOURISM', name: 'Du lịch & Khách sạn', icon: '✈️', color: '#14B8A6', jp_2025: 677, pct_2025: 22.57, jp_2026: 738, jp_2026_q2: 238, jp_2026_q3: 500, pct_2026: 24.6, jp_2027_forecast: 675, pct_2027_forecast: 22.5, growth_2025_2026_pct: 9.01, share_pp_2025_2026: 2.03, growth_2026_2027_pct: -8.54, share_pp_2026_2027: -2.1, top_explicit_skills: [], forecast_trend: '⚖️ Duy trì nhu cầu cao', forecast_drivers: 'Duy trì nhu cầu dịch vụ lưu trú, lữ hành và vận hành số' },
-        { code: 'ACCOUNTING', name: 'Kế toán – Tài chính', icon: '📊', color: '#8B5CF6', jp_2025: 544, pct_2025: 18.13, jp_2026: 744, jp_2026_q2: 250, jp_2026_q3: 494, pct_2026: 24.8, jp_2027_forecast: 745, pct_2027_forecast: 24.83, growth_2025_2026_pct: 36.76, share_pp_2025_2026: 6.67, growth_2026_2027_pct: 0.13, share_pp_2026_2027: 0.03, top_explicit_skills: [], forecast_trend: '🔄 Tăng trưởng rất chọn lọc', forecast_drivers: 'Chọn lọc vị trí Fintech, phân tích dữ liệu tài chính & kiểm soát rủi ro' }
+        { code: 'IT', name: 'IT & Công nghệ', icon: '💻', color: '#3B82F6', jp_2025: 1157, pct_2025: 38.57, jp_2026: 734, jp_2026_q2: 233, jp_2026_q3: 501, pct_2026: 24.47, jp_2027_forecast: 730, pct_2027_forecast: 24.33, growth_2025_2026_pct: -36.56, share_pp_2025_2026: -14.1, growth_2026_2027_pct: -0.54, share_pp_2026_2027: -0.14, top_explicit_skills: ['Kiểm thử (186)', 'SQL (144)', 'Python (122)'], forecast_trend: '⚖️ Ổn định, ưu tiên AI/Cloud', forecast_drivers: 'Ưu tiên kỹ sư AI, Cloud, DevOps và An toàn thông tin' },
+        { code: 'LOGISTICS', name: 'Logistics & XNK', icon: '🚢', color: '#F59E0B', jp_2025: 622, pct_2025: 20.73, jp_2026: 784, jp_2026_q2: 277, jp_2026_q3: 507, pct_2026: 26.13, jp_2027_forecast: 850, pct_2027_forecast: 28.33, growth_2025_2026_pct: 26.05, share_pp_2025_2026: 5.4, growth_2026_2027_pct: 8.42, share_pp_2026_2027: 2.2, top_explicit_skills: ['Excel (289)', 'Thu mua/Mua hàng (151)', 'ERP (58)'], forecast_trend: '🚀 Triển vọng tăng tuyển dụng', forecast_drivers: 'Mở rộng hạ tầng logistics, chuỗi lạnh và xuất nhập khẩu' },
+        { code: 'TOURISM', name: 'Du lịch & Khách sạn', icon: '✈️', color: '#14B8A6', jp_2025: 677, pct_2025: 22.57, jp_2026: 738, jp_2026_q2: 238, jp_2026_q3: 500, pct_2026: 24.6, jp_2027_forecast: 675, pct_2027_forecast: 22.5, growth_2025_2026_pct: 9.01, share_pp_2025_2026: 2.03, growth_2026_2027_pct: -8.54, share_pp_2026_2027: -2.1, top_explicit_skills: ['Excel (107)', 'Direct Sales (52)', 'Telesales (34)'], forecast_trend: '⚖️ Duy trì nhu cầu cao', forecast_drivers: 'Duy trì nhu cầu dịch vụ lưu trú, lữ hành và vận hành số' },
+        { code: 'ACCOUNTING', name: 'Kế toán – Tài chính', icon: '📊', color: '#8B5CF6', jp_2025: 544, pct_2025: 18.13, jp_2026: 744, jp_2026_q2: 250, jp_2026_q3: 494, pct_2026: 24.8, jp_2027_forecast: 745, pct_2027_forecast: 24.83, growth_2025_2026_pct: 36.76, share_pp_2025_2026: 6.67, growth_2026_2027_pct: 0.13, share_pp_2026_2027: 0.03, top_explicit_skills: ['Excel (481)', 'Kế toán tổng hợp (462)', 'Hạch toán (443)'], forecast_trend: '🔄 Tăng trưởng rất chọn lọc', forecast_drivers: 'Chọn lọc vị trí Fintech, phân tích dữ liệu tài chính & kiểm soát rủi ro' }
       ]
     };
 
@@ -373,9 +440,7 @@
       buildIndustryShiftCompareChart(currentShiftPeriodKey);
       try {
         const apiBase = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : 'http://localhost:8000';
-        const activePeriod = (typeof currentPeriod !== 'undefined' && currentPeriod) ? String(currentPeriod) : '2026_ALL';
-        const shiftYear = activePeriod.startsWith('2025') ? 2025 : 2026;
-        const resp = await fetch(`${apiBase}/api/dashboard/industry-shift-jp?year=${shiftYear}`);
+        const resp = await fetch(`${apiBase}/api/dashboard/industry-shift-jp`);
         if (resp.ok) {
           const data = await resp.json();
           if (data && data.industries && data.industries.length === 4) {
@@ -517,7 +582,7 @@
           return `
             <tr style="border-bottom:1px solid var(--border); transition:background 0.15s" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
               <td style="padding:14px 12px; font-weight:800; color:var(--text)">
-                <span style="font-size:16px; margin-right:6px">${ind.icon || iconMap[ind.key] || '📌'}</span> ${ind.name}
+                ${ind.name}
               </td>
               <td style="padding:14px 12px; text-align:center; color:var(--text2)">${fromCell}</td>
               <td style="padding:14px 12px; text-align:center; color:var(--text); font-weight:700">
@@ -561,19 +626,76 @@
       }
       clearChartEmptyState(ctx);
 
+      let activeScrubIdx = MULTI_YEAR_LINE_DATA.labels.length - 1;
+      const linePalette = ['#1D63ED', '#F59E0B', '#0EA885', '#7B42F6'];
+
+      const updateLineScrubSummary = (idx) => {
+        const labels = MULTI_YEAR_LINE_DATA.labels || [];
+        const dsList = MULTI_YEAR_LINE_DATA.datasets || [];
+        const safeIdx = Math.max(0, Math.min(labels.length - 1, idx));
+        const yearLabel = String(labels[safeIdx] || '');
+        const sumAtPoint = dsList.reduce((acc, ds) => acc + Number(ds.data[safeIdx] || 0), 0);
+
+        const lblEl = document.getElementById('shiftLineActiveYearLabel');
+        const totEl = document.getElementById('shiftLineActiveTotal');
+        if (lblEl) lblEl.textContent = `ĐANG XEM: NĂM ${yearLabel.toUpperCase()}`;
+        if (totEl) totEl.textContent = sumAtPoint.toLocaleString('vi-VN');
+
+        const tbody = document.getElementById('shiftLineSummaryTbody');
+        if (tbody) {
+          const rowStartIdx = 0;
+          const rowEndIdx = safeIdx === 0 ? Math.min(1, labels.length - 1) : safeIdx;
+          const makeRow = (rIdx, isActive) => {
+            const yr = labels[rIdx];
+            const cells = dsList.slice(0, 4).map(ds =>
+              `<td style="padding:5px 6px; font-weight:800; color:#16151B">${Number(ds.data[rIdx] || 0).toLocaleString('vi-VN')}</td>`
+            ).join('');
+            const yrColor = isActive ? '#6A57F2' : '#57535F';
+            return `<tr style="${isActive ? 'background:rgba(106,87,242,0.06);border-radius:8px' : ''}">
+              <td style="text-align:left; padding:5px 6px; font-weight:800; color:${yrColor}">${yr}</td>
+              ${cells}
+            </tr>`;
+          };
+          tbody.innerHTML = makeRow(rowStartIdx, safeIdx === 0) + (rowEndIdx !== rowStartIdx ? makeRow(rowEndIdx, safeIdx === rowEndIdx) : '');
+        }
+      };
+
+      updateLineScrubSummary(activeScrubIdx);
+
+      const scrubVerticalLinePlugin = {
+        id: 'scrubVerticalLinePlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx: c, chartArea: { top, bottom }, scales: { x } } = chart;
+          const xPos = x.getPixelForValue(activeScrubIdx);
+          if (!isFinite(xPos)) return;
+          c.save();
+          c.beginPath();
+          c.strokeStyle = '#7B42F6';
+          c.lineWidth = 2;
+          c.moveTo(xPos, top);
+          c.lineTo(xPos, bottom);
+          c.stroke();
+          c.restore();
+        }
+      };
+
       industryTrendLineInst = new Chart(ctx, {
         type: 'line',
+        plugins: [scrubVerticalLinePlugin],
         data: {
           labels: MULTI_YEAR_LINE_DATA.labels,
-          datasets: MULTI_YEAR_LINE_DATA.datasets.map(ds => ({
+          datasets: MULTI_YEAR_LINE_DATA.datasets.map((ds, i) => ({
             label: ds.label,
             data: ds.data,
-            borderColor: ds.borderColor,
-            backgroundColor: ds.backgroundColor,
-            tension: ds.tension || 0.28,
-            borderWidth: ds.borderWidth || 3,
-            pointRadius: ds.pointRadius || 5,
-            pointHoverRadius: ds.pointHoverRadius || 7,
+            borderColor: linePalette[i % linePalette.length],
+            backgroundColor: linePalette[i % linePalette.length],
+            tension: 0.36,
+            borderWidth: 2.8,
+            pointRadius: 5,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: linePalette[i % linePalette.length],
+            pointBorderWidth: 2.5,
+            pointHoverRadius: 7,
             segment: ds.segment
           }))
         },
@@ -581,18 +703,33 @@
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
+          onHover: (evt, activeEls) => {
+            if (activeEls && activeEls.length > 0) {
+              const idx = activeEls[0].index;
+              if (idx !== activeScrubIdx) {
+                activeScrubIdx = idx;
+                updateLineScrubSummary(idx);
+                industryTrendLineInst.draw();
+              }
+            }
+          },
           plugins: {
             legend: {
               position: 'bottom',
-              labels: { color: '#64748b', font: { size: 11, family: 'Be Vietnam Pro' }, padding: 12, usePointStyle: true, boxWidth: 8 }
+              labels: { color: '#57535F', font: { size: 11.5, family: "'Inter', 'Be Vietnam Pro', sans-serif", weight: '700' }, padding: 14, usePointStyle: true, boxWidth: 8 }
             },
             tooltip: {
+              backgroundColor: 'rgba(22, 21, 27, 0.94)',
+              titleFont: { family: "'Inter', 'Be Vietnam Pro', sans-serif", weight: '800', size: 12.5 },
+              bodyFont: { family: "'Inter', 'Be Vietnam Pro', sans-serif", weight: '600', size: 12 },
+              padding: 12,
+              cornerRadius: 12,
               callbacks: {
                 title: items => {
                   const idx = items && items.length ? items[0].dataIndex : 0;
                   if (idx === 0) return '2025 — Số liệu tham khảo (3.000 JP)';
                   if (idx === 1) return '2026 — Dữ liệu thu thập (3.000 JP)';
-                  return '2027 (Dự báo) — Dự báo tham khảo V1 (3.000 JP)';
+                  return '2027 (Dự báo) — Kịch bản tham khảo V1 (3.000 JP)';
                 },
                 label: c => {
                   const idx = c.dataIndex;
@@ -604,19 +741,34 @@
           },
           scales: {
             x: {
-              grid: { color: 'var(--grid-color, rgba(0,0,0,0.04))' },
-              ticks: { color: '#64748b', font: { size: 11, family: 'Be Vietnam Pro', weight: '600' } }
+              grid: { color: 'rgba(22, 21, 27, 0.06)' },
+              border: { color: 'rgba(22, 21, 27, 0.12)' },
+              ticks: { color: '#16151B', font: { size: 11.5, family: "'Inter', 'Be Vietnam Pro', sans-serif", weight: '700' } }
             },
             y: {
               beginAtZero: true,
               suggestedMax: 1400,
-              grid: { color: 'var(--grid-color, rgba(0,0,0,0.04))' },
-              ticks: { color: '#64748b', font: { size: 10 } },
-              title: { display: true, text: 'Số lượng tin tuyển dụng (JP)', color: '#64748b', font: { size: 10 } }
+              grid: { color: 'rgba(22, 21, 27, 0.06)' },
+              border: { dash: [3, 3], color: 'rgba(22, 21, 27, 0.1)' },
+              ticks: { color: '#57535F', font: { size: 11, weight: '600' } }
             }
           }
         }
       });
+    }
+
+    let currentShiftMorphMode = 'compare';
+    function setShiftCompareMode(mode, btnEl) {
+      currentShiftMorphMode = mode || 'compare';
+      document.querySelectorAll('.shift-morph-pill').forEach(b => {
+        const isAct = b.getAttribute('data-morph-mode') === currentShiftMorphMode;
+        b.classList.toggle('active', isAct);
+        b.style.background = isAct ? '#ffffff' : 'transparent';
+        b.style.color = isAct ? '#16151B' : '#57535F';
+        b.style.fontWeight = isAct ? '800' : '700';
+        b.style.boxShadow = isAct ? '0 1px 4px rgba(0,0,0,0.08)' : 'none';
+      });
+      buildIndustryShiftCompareChart(currentShiftPeriodKey);
     }
 
     function buildIndustryShiftCompareChart(periodKey) {
@@ -630,67 +782,175 @@
 
       const shiftData = YEAR_SHIFT_DATA[periodKey] || YEAR_SHIFT_DATA['2025-2026'];
       const inds = shiftData.industries || [];
+      const sectorColors = ['#1D63ED', '#F59E0B', '#0EA885', '#7B42F6'];
+      const shortNames = ['IT', 'Log', 'DL', 'KT'];
 
-      const labels = inds.map(i => {
-        if (i.name.includes(' & ')) {
-          const parts = i.name.split(' & ');
-          return [parts[0], '& ' + parts[1]];
+      const updateShiftStatHeader = (indIdx) => {
+        const dotEl = document.getElementById('shiftCompareDot');
+        const nameEl = document.getElementById('shiftCompareSectorName');
+        const pctEl = document.getElementById('shiftCompareSectorPct');
+        const v25El = document.getElementById('shiftStatVal2025');
+        const v26El = document.getElementById('shiftStatVal2026');
+        const grEl = document.getElementById('shiftStatValGrowth');
+        if (indIdx < 0 || !inds[indIdx]) {
+          if (dotEl) dotEl.style.background = '#CBD5E1';
+          if (nameEl) nameEl.textContent = 'Chưa chọn';
+          if (pctEl) pctEl.textContent = '0%';
+          if (v25El) v25El.textContent = '0%';
+          if (v26El) v26El.textContent = '0%';
+          if (grEl) { grEl.textContent = '0%'; grEl.style.color = '#16151B'; }
+          return;
         }
-        if (i.name.includes(' – ')) {
-          const parts = i.name.split(' – ');
-          return [parts[0], '– ' + parts[1]];
+        const item = inds[indIdx];
+        const col = sectorColors[indIdx % sectorColors.length];
+        const pFrom = Number(item.pctFrom || 0).toFixed(1);
+        const pTo = Number(item.pctTo || 0).toFixed(1);
+        const gVal = Number(item.growth || 0);
+        const gStr = `${gVal >= 0 ? '+' : ''}${gVal.toFixed(1)}%`;
+        if (dotEl) dotEl.style.background = col;
+        if (nameEl) nameEl.textContent = item.name;
+        if (pctEl) pctEl.textContent = `${currentShiftMorphMode === '2025' ? pFrom : pTo}%`;
+        if (v25El) v25El.textContent = `${pFrom}%`;
+        if (v26El) v26El.textContent = `${pTo}%`;
+        if (grEl) {
+          grEl.textContent = gStr;
+          grEl.style.color = gVal >= 0 ? '#0EA885' : '#EF4444';
         }
-        return i.name;
-      });
+      };
 
-      const datasets = [
-        {
+      updateShiftStatHeader(-1);
+
+      let labels = [];
+      let datasets = [];
+
+      if (currentShiftMorphMode === '2025') {
+        labels = inds.map((i, idx) => `${shortNames[idx] || i.name} 25`);
+        datasets = [{
           label: `Năm ${shiftData.fromYear} (%)`,
           data: inds.map(i => i.pctFrom),
-          backgroundColor: 'rgba(148, 163, 184, 0.72)',
-          borderRadius: 5,
-          barPercentage: 0.8,
-          categoryPercentage: 0.75
-        },
-        {
+          backgroundColor: '#CBD5E1',
+          borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
+          barPercentage: 0.55,
+          categoryPercentage: 0.72
+        }];
+      } else if (currentShiftMorphMode === '2026') {
+        labels = inds.map((i, idx) => `${shortNames[idx] || i.name} 26`);
+        datasets = [{
           label: `Năm ${shiftData.toYear} (%)`,
           data: inds.map(i => i.pctTo),
-          backgroundColor: inds.map(i => i.color || '#0fa39e'),
-          borderRadius: 5,
-          barPercentage: 0.8,
-          categoryPercentage: 0.75
+          backgroundColor: inds.map((_, idx) => sectorColors[idx % sectorColors.length]),
+          borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
+          barPercentage: 0.55,
+          categoryPercentage: 0.72
+        }];
+      } else {
+        labels = inds.map((i, idx) => shortNames[idx] || i.name);
+        datasets = [
+          {
+            label: `Năm ${shiftData.fromYear} (%)`,
+            data: inds.map(i => i.pctFrom),
+            backgroundColor: '#CBD5E1',
+            borderRadius: { topLeft: 7, topRight: 7, bottomLeft: 2, bottomRight: 2 },
+            barPercentage: 0.85,
+            categoryPercentage: 0.65
+          },
+          {
+            label: `Năm ${shiftData.toYear} (%)`,
+            data: inds.map(i => i.pctTo),
+            backgroundColor: inds.map((_, idx) => sectorColors[idx % sectorColors.length]),
+            borderRadius: { topLeft: 7, topRight: 7, bottomLeft: 2, bottomRight: 2 },
+            barPercentage: 0.85,
+            categoryPercentage: 0.65
+          }
+        ];
+      }
+
+      const avgShareLinePlugin = {
+        id: 'avgShareLinePlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx: c, chartArea: { left, right }, scales: { y } } = chart;
+          const yPos = y.getPixelForValue(25.0);
+          c.save();
+          c.beginPath();
+          c.setLineDash([4, 4]);
+          c.strokeStyle = '#7B42F6';
+          c.lineWidth = 1.5;
+          c.moveTo(left, yPos);
+          c.lineTo(right, yPos);
+          c.stroke();
+          c.setLineDash([]);
+
+          const label = 'TB 25.0%';
+          c.font = "800 11px 'Inter', 'Be Vietnam Pro', sans-serif";
+          const txtW = c.measureText(label).width;
+          const boxW = txtW + 20;
+          const boxH = 24;
+          const boxX = right - boxW - 6;
+          const boxY = yPos - boxH / 2;
+
+          c.shadowColor = 'rgba(123, 66, 246, 0.35)';
+          c.shadowBlur = 8;
+          c.shadowOffsetY = 2;
+          c.fillStyle = '#7B42F6';
+          c.beginPath();
+          c.roundRect(boxX, boxY, boxW, boxH, 8);
+          c.fill();
+
+          c.shadowColor = 'transparent';
+          c.fillStyle = '#FFFFFF';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(label, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
+          c.restore();
         }
-      ];
+      };
 
       industryShiftCompareInst = new Chart(ctx, {
         type: 'bar',
+        plugins: [avgShareLinePlugin],
         data: {
           labels: labels,
           datasets: datasets
         },
         options: {
+          animation: { duration: 500, easing: 'easeOutQuart' },
           responsive: true,
           maintainAspectRatio: false,
+          onHover: (evt, activeEls) => {
+            if (activeEls && activeEls.length > 0) {
+              updateShiftStatHeader(activeEls[0].index);
+            }
+          },
           plugins: {
             legend: {
               position: 'bottom',
-              labels: { color: '#64748b', font: { size: 11, family: 'Be Vietnam Pro' }, padding: 10 }
+              labels: { color: '#57535F', font: { size: 11.5, family: "'Inter', 'Be Vietnam Pro', sans-serif", weight: '700' }, padding: 12, usePointStyle: true, boxWidth: 8 }
             },
             tooltip: {
+              backgroundColor: 'rgba(22, 21, 27, 0.94)',
+              titleFont: { family: "'Inter', 'Be Vietnam Pro', sans-serif", weight: '800', size: 12.5 },
+              bodyFont: { family: "'Inter', 'Be Vietnam Pro', sans-serif", weight: '600', size: 12 },
+              padding: 12,
+              cornerRadius: 12,
               callbacks: {
+                title: items => {
+                  const idx = items && items.length ? items[0].dataIndex : 0;
+                  return inds[idx] ? inds[idx].name : '';
+                },
                 label: c => {
                   if (c.raw === null || c.raw === undefined) return ` ${c.dataset.label}: Chưa có dữ liệu`;
-                  return ` ${c.dataset.label}: ${Number(c.raw).toFixed(1)}% thị phần (4 ngành)`;
+                  return ` ${c.dataset.label}: ${Number(c.raw).toFixed(1)}% thị phần`;
                 }
               }
             }
           },
           scales: {
             x: {
-              grid: { color: 'var(--grid-color, rgba(0,0,0,0.04))' },
+              grid: { display: false },
+              border: { color: 'rgba(22, 21, 27, 0.12)' },
               ticks: {
-                color: '#64748b',
-                font: { size: 10.5, family: 'Be Vietnam Pro', weight: '600' },
+                color: '#57535F',
+                font: { size: 11.5, family: "'Inter', 'Be Vietnam Pro', sans-serif", weight: '700' },
                 autoSkip: false,
                 maxRotation: 0,
                 minRotation: 0
@@ -698,13 +958,15 @@
             },
             y: {
               beginAtZero: true,
-              grid: { color: 'var(--grid-color, rgba(0,0,0,0.04))' },
+              max: 45,
+              grid: { color: 'rgba(22, 21, 27, 0.06)' },
+              border: { dash: [3, 3], color: 'rgba(22, 21, 27, 0.1)' },
               ticks: {
-                color: '#64748b',
-                font: { size: 10 },
+                color: '#57535F',
+                font: { size: 11, weight: '600' },
+                stepSize: 10,
                 callback: v => `${v}%`
-              },
-              title: { display: true, text: 'Tỷ trọng thị phần 4 ngành (%)', color: '#64748b', font: { size: 10 } }
+              }
             }
           }
         }

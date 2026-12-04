@@ -1,56 +1,74 @@
       <div class="page" id="page-softskills">
-        <div class="page-header">
-          <div>
+        <div class="page-header" style="justify-content:center;text-align:center;margin-bottom:24px">
+          <div style="text-align:center;width:100%">
             <h1 class="page-title">Top 10 Kỹ Năng Mềm Chung</h1>
-            <p class="page-sub">Điểm chung của tất cả ngành nghề · Xếp hạng theo Nhu cầu thị trường</p>
+            <p class="page-sub" style="margin-top:6px">Điểm chung của tất cả ngành nghề · Xếp hạng theo Nhu cầu thị trường</p>
           </div>
         </div>
 
         <!-- ══ THANH BỘ LỌC ĐỊA BÀN / TỈNH THÀNH (CẨM NANG KỸ NĂNG MỀM) ══ -->
-        <div class="overview-toolbar-banner" style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px 22px;margin-bottom:20px;box-shadow:0 6px 20px rgba(0,0,0,0.05);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:#0f172a">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:18px">📍</span>
-              <span style="font-size:13px;font-weight:700;color:#334155">Địa bàn / Tỉnh thành:</span>
-              <select id="softSkillsLocationSelect" class="filter-select location-sync-select" onchange="syncLocationFilter(this.value)" style="min-width:240px;padding:7px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
-<option value="all">Đang tải danh sách địa bàn…</option>
-</select>
+        <div class="overview-toolbar-banner" style="background:#ffffff;border:1px solid rgba(22,21,27,0.08);border-radius:26px;padding:18px 24px;margin-bottom:24px;box-shadow:0 20px 50px -20px rgba(40,30,80,0.08);display:flex;flex-direction:column;gap:14px;color:#16151B">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px;width:100%;align-items:center">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+              <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#57535F;white-space:nowrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#57535F;flex-shrink:0"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Địa điểm:</span>
+              <div class="u031-f" id="customSoftLocBox">
+                <select id="softSkillsLocationSelect" class="filter-select location-sync-select" onchange="syncLocationFilter(this.value)" style="display:none">
+                  <option value="all">Đang tải danh sách địa bàn…</option>
+                </select>
+                <button type="button" class="u031-btn" id="customSoftLocBtn" onclick="toggleCustomListbox('customSoftLocBox')">
+                  <span id="customSoftLocLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Tất cả</span>
+                  <svg class="u031-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="u031-menu" id="customSoftLocMenu"></div>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:18px">🏢</span>
-              <span style="font-size:13px;font-weight:700;color:#334155">Phân tích theo ngành:</span>
-              <select id="softSkillsIndustrySelect" onchange="onSoftSkillsIndustryChange(this.value)" style="min-width:200px;padding:7px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
-                <option value="all" selected>🌐 Tất cả ngành (Liên ngành)</option>
-                <option value="IT">💻 IT &amp; Công nghệ</option>
-                <option value="tourism">✈️ Du lịch &amp; Khách sạn</option>
-                <option value="logistics">🚢 Logistics &amp; XNK</option>
-                <option value="economics">📊 Kinh tế &amp; Tài chính</option>
-              </select>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+              <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#57535F;white-space:nowrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#57535F;flex-shrink:0"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>Ngành:</span>
+              <div class="u031-f" id="customSoftIndBox">
+                <select id="softSkillsIndustrySelect" onchange="onSoftSkillsIndustryChange(this.value)" style="display:none">
+                  <option value="all" selected>Tất cả ngành (Liên ngành)</option>
+                  <option value="IT">IT &amp; Công nghệ</option>
+                  <option value="tourism">Du lịch &amp; Khách sạn</option>
+                  <option value="logistics">Logistics &amp; XNK</option>
+                  <option value="economics">Kinh tế &amp; Tài chính</option>
+                </select>
+                <button type="button" class="u031-btn" id="customSoftIndBtn" onclick="toggleCustomListbox('customSoftIndBox')">
+                  <span id="customSoftIndLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Tất cả ngành (Liên ngành)</span>
+                  <svg class="u031-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="u031-menu" id="customSoftIndMenu"></div>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:18px">📅</span>
-              <span style="font-size:13px;font-weight:700;color:#334155">Kỳ báo cáo:</span>
-              <select id="softSkillsQuarterSelect" class="filter-select" onchange="syncQuarterFilter(this.value)" style="min-width:210px;padding:7px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;font-size:13px;cursor:pointer">
-                <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
-                  <option value="2026_ALL">Năm 2026 (2.998 JP - 1.500 CV)</option>
-                  <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
-                  <option value="2026_Q2" selected>Quý 2/2026 (998 JP - 500 CV)</option>
-                  <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
-                  <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
-                </optgroup>
-                <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
-                  <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
-                  <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
-                  <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
-                  <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
-                  <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
-                </optgroup>
-              </select>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+              <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#6A57F2;white-space:nowrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#6A57F2;flex-shrink:0"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Kỳ báo cáo:</span>
+              <div class="u031-f" id="customSoftQuarterBox">
+                <select id="softSkillsQuarterSelect" class="filter-select" onchange="syncQuarterFilter(this.value)" style="display:none">
+                  <optgroup label="DỮ LIỆU NĂM 2026" style="font-weight:800">
+                    <option value="2026_ALL" selected>Năm 2026 (2.998 JP - 1.500 CV)</option>
+                    <option value="2026_Q1">Quý 1/2026 (Chưa có dữ liệu)</option>
+                    <option value="2026_Q2">Quý 2/2026 (998 JP - 500 CV)</option>
+                    <option value="2026_Q3">Quý 3/2026 (2.000 JP - 1.000 CV)</option>
+                    <option value="2026_Q4">Quý 4/2026 (Chưa có dữ liệu)</option>
+                  </optgroup>
+                  <optgroup label="DỮ LIỆU NĂM 2025" style="font-weight:800">
+                    <option value="2025_ALL">Năm 2025 (3.000 JP - 1.500 CV)</option>
+                    <option value="2025_Q1">Quý 1/2025 (690 JP - 335 CV)</option>
+                    <option value="2025_Q2">Quý 2/2025 (815 JP - 390 CV)</option>
+                    <option value="2025_Q3">Quý 3/2025 (725 JP - 350 CV)</option>
+                    <option value="2025_Q4">Quý 4/2025 (770 JP - 425 CV)</option>
+                  </optgroup>
+                </select>
+                <button type="button" class="u031-btn" id="customSoftQuarterBtn" onclick="toggleCustomListbox('customSoftQuarterBox')">
+                  <span id="customSoftQuarterLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Năm 2026 (2.998 JP - 1.500 CV)</span>
+                  <svg class="u031-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="u031-menu" id="customSoftQuarterMenu"></div>
+              </div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;width:100%">
             <span style="font-size:12px;font-weight:700;color:#0d9488;background:#ecfdf5;border:1px solid #a7f3d0;padding:6px 14px;border-radius:999px" id="softSkillsLocationBadge">
-              📍 Toàn quốc (Cả nước)
+              Toàn quốc (Cả nước)
             </span>
           </div>
         </div>
@@ -63,7 +81,7 @@
               <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:16px 20px 12px;border-bottom:1px solid #f1f5f9">
                 <div>
                   <div class="card-title" style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#0f172a">
-                    <span>📊</span> Đối Sánh Kỹ Năng Nghề Theo Ngành
+                    Đối Sánh Kỹ Năng Nghề Theo Ngành
                   </div>
                   <div class="card-sub" id="softBarChartSubTitle" style="font-size:12px;color:#64748b;margin-top:2px">
                     Đang xem Top 5 kỹ năng nghề trọng điểm · Hiện rõ tên ngành tương ứng bên dưới
@@ -72,15 +90,15 @@
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                   <!-- Nút chuyển đổi nhanh Top 5 vs Tất cả -->
                   <button type="button" id="btnToggleSoftInline" onclick="toggleSoftSkillsInlineCount()" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:11px;font-weight:700;cursor:pointer">
-                    <span id="btnToggleSoftInlineText">⭐ Xem Top 5 (Mặc định)</span>
+                    <span id="btnToggleSoftInlineText">Xem Top 5 (Mặc định)</span>
                   </button>
                   <!-- Nút xem chi tiết mở modal rộng rãi -->
                   <button type="button" onclick="openSoftSkillsDetailModal()" style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:8px;background:#0fa39e;color:#ffffff;font-size:11px;font-weight:700;border:none;cursor:pointer;box-shadow:0 2px 6px rgba(15,163,158,0.25)">
-                    <span>🔍 Xem Chi Tiết Toàn Bộ</span>
+                    <span>Xem Chi Tiết Toàn Bộ</span>
                   </button>
                   <!-- Nút xoay trục Cột dọc / Thanh ngang -->
                   <button type="button" id="btnSoftBarAxis" onclick="toggleSoftBarAxis()" style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#475569;font-size:11px;font-weight:600;cursor:pointer">
-                    <span id="softBarAxisIcon">📊 Cột Dọc</span>
+                    <span id="softBarAxisIcon">Cột Dọc</span>
                   </button>
                 </div>
               </div>
@@ -91,11 +109,10 @@
             <!-- Thanh thông báo trạng thái dưới biểu đồ -->
             <div style="margin:4px 16px 14px;padding:8px 12px;background:#f0fdfa;border:1px solid #ccfbf1;border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
               <div style="font-size:11.5px;color:#0f766e;font-weight:600;display:flex;align-items:center;gap:6px">
-                <span>🏷️</span>
                 <span id="softBarStatusNote">Hiển thị thoáng <strong>Top 5 kỹ năng</strong> để đọc rõ tên nghề &amp; ngành. Bấm <strong>"Xem Chi Tiết"</strong> để mở toàn cảnh 10 skill.</span>
               </div>
               <button type="button" onclick="openSoftSkillsDetailModal()" style="font-size:11px;font-weight:700;color:#0d9488;background:transparent;border:none;cursor:pointer;text-decoration:underline">
-                Mở rộng toàn màn hình ↗
+                Mở rộng toàn màn hình
               </button>
             </div>
           </div>
@@ -105,7 +122,7 @@
             <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:16px 20px 12px;border-bottom:1px solid #f1f5f9">
               <div>
                 <div class="card-title" style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#0f172a">
-                  <span>📈</span> Xu Hướng Biến Động Theo Quý (2025 – 2026)
+                  Xu Hướng Biến Động Theo Quý (2025 – 2026)
                 </div>
                 <div class="card-sub" id="softTrendSubTitle" style="font-size:12px;color:#64748b;margin-top:2px">
                   Quỹ đạo biến động độ thiếu hụt (Gap %) qua 7 quý gần nhất
@@ -165,14 +182,14 @@
           <div class="card-header" style="background:#f8fafc;padding:18px 24px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
             <div>
               <div class="card-title" style="display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;color:#0f172a">
-                <span>📘</span> Cẩm Nang Hướng Dẫn Phát Triển 10 Nhóm Kỹ Năng Mềm Trọng Điểm
+                Cẩm Nang Hướng Dẫn Phát Triển 10 Nhóm Kỹ Năng Mềm Trọng Điểm
               </div>
               <div class="card-sub" style="font-size:12.5px;color:#64748b;margin-top:4px">
                 Chuẩn hóa theo Taxonomy 4 ngành nghề trọng điểm · Định hướng rèn luyện và nâng cao năng lực cho ứng viên &amp; sinh viên
               </div>
             </div>
             <span style="font-size:11.5px;font-weight:700;color:#0d9488;background:#ecfdf5;border:1px solid #a7f3d0;padding:5px 12px;border-radius:999px">
-              🌟 Khung Năng Lực Chuẩn Quốc Gia
+              Khung Năng Lực Chuẩn Quốc Gia
             </span>
           </div>
 
@@ -182,7 +199,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">🎯</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">1. Chủ Động &amp; Trách Nhiệm</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#be123c;background:#ffe4e6;border:1px solid #fecdd3;padding:2px 8px;border-radius:6px">Demand #1 (74.9%)</span>
@@ -207,7 +223,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">🤝</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">2. Làm Việc Nhóm</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#be123c;background:#ffe4e6;border:1px solid #fecdd3;padding:2px 8px;border-radius:6px">Demand #2 (67.0%)</span>
@@ -232,7 +247,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">🗣️</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">3. Kỹ Năng Giao Tiếp</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#be123c;background:#ffe4e6;border:1px solid #fecdd3;padding:2px 8px;border-radius:6px">Demand #3 (56.4%)</span>
@@ -257,7 +271,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">⚖️</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">4. Đàm Phán &amp; Thuyết Phục</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (20.8%)</span>
@@ -282,7 +295,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">🛡️</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">5. Chịu Áp Lực Công Việc</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (19.2%)</span>
@@ -307,7 +319,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">🧩</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">6. Giải Quyết Vấn Đề</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (17.0%)</span>
@@ -332,7 +343,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">🌟</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">7. Chăm Sóc Khách Hàng</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (16.9%)</span>
@@ -357,7 +367,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">👑</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">8. Kỹ Năng Lãnh Đạo</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (14.3%)</span>
@@ -382,7 +391,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">⏳</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">9. Quản Lý Thời Gian</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (12.9%)</span>
@@ -407,7 +415,6 @@
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <span style="font-size:20px">💡</span>
                     <span style="font-size:15px;font-weight:800;color:#0f172a">10. Tư Duy Logic &amp; Phản Biện</span>
                   </div>
                   <span style="font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 8px;border-radius:6px">Demand (11.2%)</span>

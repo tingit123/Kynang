@@ -10,7 +10,8 @@
 
     function attachCvFile(file) {
       currentCvFile = file;
-      document.getElementById('cvFileNameDisplay').textContent = `📄 Đã chọn: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      document.getElementById('cvFileNameDisplay').innerHTML = `📄 Đã chọn: <strong>${file.name}</strong> (${(file.size / 1024).toFixed(1)} KB)`;
+      if (typeof window.setCvWizardStep === 'function') window.setCvWizardStep(1, false);
 
       // Check if image
       if (file.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(file.name)) {
@@ -39,7 +40,9 @@
       document.getElementById('cvImagePreviewArea').style.display = 'none';
       document.getElementById('cvImagePreviewTag').src = '';
       document.getElementById('cvFileInput').value = '';
-      document.getElementById('cvFileNameDisplay').textContent = 'Kéo thả CV / Ảnh hoặc click để chọn';
+      document.getElementById('cvFileNameDisplay').innerHTML = 'Up CV lên hoặc <em style="font-style:normal;color:#6A57F2;text-decoration:underline;text-underline-offset:3px">duyệt tệp</em>';
+      const txtEl = document.getElementById('cvTextContent');
+      if (typeof window.setCvWizardStep === 'function') window.setCvWizardStep(txtEl && txtEl.value.trim().length > 10 ? 1 : 0, false);
     }
 
     // Clipboard paste listener (Ctrl+V support for CV screenshot)
@@ -186,11 +189,13 @@ KỸ NĂNG:
         }
       }
 
+      if (typeof window.setCvWizardStep === 'function') window.setCvWizardStep(1, false);
+
       // Highlight nút bấm phân tích để người dùng nhận diện ngay
       const btn = document.getElementById('btnAnalyzeCv');
       if (btn) {
         btn.style.transform = 'scale(1.02)';
-        btn.style.boxShadow = '0 0 16px rgba(13,148,136,0.5)';
+        btn.style.boxShadow = '-12px 12px 32px rgba(61,139,255,0.42), 12px 12px 32px rgba(217,58,85,0.36)';
         setTimeout(() => {
           btn.style.transform = '';
           btn.style.boxShadow = '';
@@ -216,8 +221,9 @@ KỸ NĂNG:
         return;
       }
 
+      if (typeof window.setCvWizardStep === 'function') window.setCvWizardStep(2, false);
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner" style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;margin-right:6px"></span> Đang Gửi AI Phân Tích...`;
+      btn.classList.add('is-load');
 
       try {
         const token = localStorage.getItem('access_token') || localStorage.getItem('token');
@@ -259,11 +265,12 @@ KỸ NĂNG:
         alert('Không thể kết nối đến AI Server. Vui lòng kiểm tra lại dịch vụ core-api.');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> ✨ AI Phân Tích CV`;
+        btn.classList.remove('is-load');
       }
     }
 
     function displayCvAnalysisResult(data) {
+      if (typeof window.setCvWizardStep === 'function') window.setCvWizardStep(3, false);
       document.getElementById('cvEmptyState').style.display = 'none';
       const resArea = document.getElementById('cvResultArea');
       resArea.style.display = 'block';

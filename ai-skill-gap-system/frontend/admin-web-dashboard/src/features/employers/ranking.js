@@ -21,12 +21,20 @@
       }
       if (locSel) locSel.value = currentGlobalLocation || 'all';
       const qSel = document.getElementById('empRankQuarterSelect');
-      if (qSel) qSel.value = currentGlobalQuarter || '2026_Q2';
+      if (qSel) qSel.value = currentGlobalQuarter || '2026_ALL';
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
       document.querySelectorAll('#empRankIndustryTabs .tab-btn').forEach(btn => {
         const isAct = btn.getAttribute('data-emp-ind') === (employerRankingState.industry || 'all');
         btn.classList.toggle('active', isAct);
         btn.setAttribute('aria-pressed', String(isAct));
+        btn.setAttribute('aria-selected', String(isAct));
+        btn.tabIndex = isAct ? 0 : -1;
       });
+      attachU416KeyNav('empRankIndustryTabs');
+      const activeEmpBtn = document.querySelector('#empRankIndustryTabs .tab-btn.active') || document.querySelector('#empRankIndustryTabs .tab-btn');
+      if (activeEmpBtn && typeof positionEmpRankPill === 'function') {
+        requestAnimationFrame(() => positionEmpRankPill(activeEmpBtn));
+      }
     }
     function employerRankingQuery() {
       return new URLSearchParams({period:currentGlobalQuarter || '2026_Q2',location_id:currentGlobalLocation || 'all',industry:employerRankingState.industry || 'all'});
@@ -164,10 +172,18 @@
         else if (periodCode === '2026_Q4' && (!data.items || data.items.length === 0)) emptyMsg = 'Không có dữ liệu tuyển dụng hợp lệ trong Quý 4/2026.';
         else if (data.status === 'MISSING_COMPANY_IDENTITY') emptyMsg = 'Chưa đủ thông tin doanh nghiệp năm 2025 để xếp hạng.';
         if (emptyEl && (!data.items || data.items.length === 0)) emptyEl.textContent = emptyMsg;
-        listEl.innerHTML = (data.items && data.items.length) ? data.items.map(row => `
+        listEl.innerHTML = (data.items && data.items.length) ? data.items.map((row, idx) => {
+          const rankBg = [
+            'linear-gradient(140deg,#8B6CFF,#5B8CFF)',
+            'linear-gradient(140deg,#22C3A6,#0EA5E9)',
+            'linear-gradient(140deg,#FF7A93,#B04FD0)',
+            'linear-gradient(140deg,#FFB547,#FF7A45)',
+            'linear-gradient(140deg,#3D8BFF,#22C3A6)'
+          ][idx % 5];
+          return `
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;border:1.5px solid #e2e8f0;border-radius:14px;background:#f8fafc">
             <div style="display:flex;align-items:center;gap:14px;min-width:260px;flex:1">
-              <span style="min-width:32px;height:32px;border-radius:10px;background:#0fa39e;color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center">#${row.rank}</span>
+              <span style="min-width:34px;height:34px;border-radius:11px;background:${rankBg};color:#fff;font-weight:850;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -6px rgba(40,30,80,0.32)">${row.rank}</span>
               <div>
                 <div style="font-weight:800;font-size:14.5px;color:#0f172a">${employerText(row.company_name)}</div>
                 <div style="font-size:12.5px;color:#475569;margin-top:2px">${employerText(row.industries.join(' · '))} &nbsp;|&nbsp; 📍 ${employerText(row.locations.map(employerLocationLabel).join(' · ') || 'Chưa rõ địa bàn')}</div>
@@ -180,7 +196,7 @@
               </div>
               <button type="button" class="action-btn" onclick="openEmployerRankingDetail(${Number(row.company_id)})">Xem chi tiết</button>
             </div>
-          </div>`).join('')
+          </div>`; }).join('')
           : `<div style="text-align:center;padding:24px;color:#475569;font-weight:600">${employerText(emptyMsg)}</div>`;
       } catch (error) {
         if (error.name === 'AbortError' || sequence !== employerRankingState.sequence) return;

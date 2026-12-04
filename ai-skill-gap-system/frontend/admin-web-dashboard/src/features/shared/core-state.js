@@ -3265,7 +3265,7 @@
     //  NAVIGATION & DUAL LAYOUT ROUTER (TASK 1 - Micro-task 1.3)
     // ══════════════════════════════════════════════════════
     const PAGE_LABELS = {
-      dashboard: "Tổng Quan", "employer-ranking": "Bảng Xếp Hạng Nhà Tuyển Dụng", softskills: "Kỹ Năng Mềm Chung",
+      dashboard: "Tổng Quan", "employer-ranking": "Nhà Tuyển Dụng", softskills: "Kỹ Năng Mềm Chung",
       industry: "Kỹ Năng Theo Ngành", recommend: "Gợi Ý Nghề & Khóa Học", "candidate-jobs": "Việc Làm & Tuyển Dụng", "cv-upload": "Phân Tích CV (AI Gemini)", cv_upload: "Phân Tích CV (AI Gemini)",
       workers: "Người Lao Động", employers: "Nhà Tuyển Dụng",
       courses: "Khóa Học", admin: "Quản Trị"

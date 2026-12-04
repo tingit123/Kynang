@@ -4,10 +4,11 @@
     <header class="public-top-navbar" id="publicNavbar">
       <!-- DÒNG 1: LOGO VÀ AUTH / TÁC VỤ -->
       <div class="public-navbar-top-row">
-        <!-- Cụm Trái (Logo text SkillGapAI font đậm, khớp ảnh mẫu) -->
+        <!-- Cụm Trái (Logo text SkillLens Lab) -->
         <div class="public-nav-left" id="publicNavLeft">
-          <a href="/" onclick="event.preventDefault(); navigate('/');" class="public-logo" title="SkillGapAI" style="text-decoration:none;display:flex;align-items:center;gap:4px">
-            <span style="font-size:24px;font-weight:900;color:#ffffff;letter-spacing:-0.5px">Skill Lens <span style="color:#5eead4">Lab</span></span>
+          <a href="/" onclick="event.preventDefault(); navigate('/');" class="public-logo" title="Skill Lens Lab" style="text-decoration:none;display:flex;align-items:center;gap:10px">
+            <span style="display:inline-block;width:15px;height:15px;border-radius:50%;background:linear-gradient(135deg, #3D8BFF, #7B61FF 55%, #1FB89A);box-shadow:0 2px 8px rgba(123,97,255,0.4)"></span>
+            <span style="font-size:21px;font-weight:900;color:#16151B;letter-spacing:-0.5px">Skill Lens <span style="color:#6A57F2">Lab</span></span>
           </a>
         </div>
 
@@ -15,132 +16,65 @@
         <div class="public-nav-right" id="publicNavRight">
           <!-- 1. Trạng thái Chưa đăng nhập (Guest) -->
           <div class="public-auth-guest" id="publicAuthGuest" style="display:flex;align-items:center;gap:8px">
-            <!-- Dropdown Demo Phân Quyền (3 Roles: Ứng viên, Tuyển dụng, Admin) -->
-            <div style="position:relative;">
-              <button type="button" onclick="togglePubDemoMenu(event)" style="background:linear-gradient(135deg, rgba(94,234,212,0.2) 0%, rgba(20,184,166,0.1) 100%); color:#5eead4; border:1px solid rgba(94,234,212,0.45); font-weight:800; font-size:12px; padding:7px 15px; border-radius:9999px; cursor:pointer; letter-spacing:0.2px; display:inline-flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background='rgba(94,234,212,0.25)'" onmouseout="this.style.background='rgba(94,234,212,0.2)'">
-                <span>⚡</span> Demo Role <span style="font-size:9px;">▼</span>
-              </button>
-              <div id="pubDemoRoleDropdown" style="display:none; position:absolute; top:calc(100% + 8px); right:0; background:#0f172a; border:1px solid #334155; border-radius:16px; box-shadow:0 15px 35px rgba(0,0,0,0.5); min-width:240px; z-index:100050; padding:8px; font-family:'Be Vietnam Pro',sans-serif;">
-                <div style="font-size:10.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; padding:6px 12px 8px; border-bottom:1px solid #1e293b; letter-spacing:0.5px;">
-                  ⚡ Chọn Role Trải Nghiệm (1-Click)
-                </div>
-                <div style="display:flex; flex-direction:column; gap:4px; margin-top:6px;">
-                  <button type="button" onclick="quickLoginRole('candidate')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#047857'" onmouseout="this.style.background='#1e293b'">
-                    <span style="font-size:16px;">🎓</span>
-                    <div>
-                      <div style="color:#ffffff; font-weight:800;">Ứng viên: Nguyễn Thanh Hoàng</div>
-                      <div style="font-size:10.5px; color:#94a3b8;">Khóa học AI, CV, Việc làm</div>
-                    </div>
-                  </button>
-                  <button type="button" onclick="quickLoginRole('employer')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#1e293b'">
-                    <span style="font-size:16px;">🏢</span>
-                    <div>
-                      <div style="color:#ffffff; font-weight:800;">Nhà Tuyển Dụng: Mekong Tech</div>
-                      <div style="font-size:10.5px; color:#94a3b8;">Đăng tin, Tìm &amp; Lọc hồ sơ</div>
-                    </div>
-                  </button>
-                  <button type="button" onclick="quickLoginRole('admin')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#1e293b'">
-                    <span style="font-size:16px;">👑</span>
-                    <div>
-                      <div style="color:#ffffff; font-weight:800;">Quản Trị Viên: Hệ Thống Admin</div>
-                      <div style="font-size:10.5px; color:#94a3b8;">Toàn quyền Quản trị (/admin)</div>
-                    </div>
-                  </button>
+            <!-- Lucian UX/UI Prompt #430 · MIT License (c) 2026 Seokwoooo · Searchable Role Select -->
+            <div class="u430" data-u430-role-select="guest">
+              <div class="u430-w">
+                <button type="button" class="u430-tr" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn vai trò trải nghiệm">
+                  <span class="u430-who"></span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+                </button>
+                <div class="u430-pop">
+                  <label class="u430-s">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+                    <input class="u430-q" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Tìm vai trò, nhân sự" placeholder="Tìm vai trò, nhân sự..." autocomplete="off" spellcheck="false">
+                  </label>
+                  <div class="u430-lb" role="listbox" aria-label="Vai trò trải nghiệm"></div>
                 </div>
               </div>
+              <p class="u430-live" role="status"></p>
             </div>
-            <button onclick="handleEmployerPortalClick()" style="background:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.22);font-weight:600;font-size:12px;padding:7px 15px;border-radius:9999px;cursor:pointer;letter-spacing:0.2px">
+            <button onclick="handleEmployerPortalClick()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);font-weight:700;font-size:12px;padding:8px 16px;border-radius:9999px;cursor:pointer;letter-spacing:0.2px;transition:all 0.15s" onmouseover="this.style.background='#EAE7E1';this.style.color='#16151B'" onmouseout="this.style.background='#F5F3EF';this.style.color='#57535F'">
               Đăng tuyển &amp; tìm hồ sơ
             </button>
-            <button onclick="openAuthModal('login')" style="background:#ffffff;color:#094741;font-weight:700;font-size:12px;padding:7px 18px;border-radius:9999px;border:none;cursor:pointer;letter-spacing:0.2px">
+            <button onclick="openAuthModal('login')" style="background:#F5F3EF;color:#16151B;font-weight:800;font-size:12px;padding:8px 18px;border-radius:9999px;border:1px solid rgba(22,21,27,0.09);cursor:pointer;letter-spacing:0.2px;transition:all 0.15s" onmouseover="this.style.background='#EAE7E1'" onmouseout="this.style.background='#F5F3EF'">
               Đăng nhập
             </button>
-            <button onclick="openAuthModal('register')" style="background:rgba(255,255,255,0.12);color:#ffffff;border:1px solid rgba(255,255,255,0.3);font-weight:700;font-size:12px;padding:7px 18px;border-radius:9999px;cursor:pointer;letter-spacing:0.2px">
+            <button onclick="openAuthModal('register')" style="background:#16151B;color:#ffffff;border:none;font-weight:800;font-size:12px;padding:8px 20px;border-radius:9999px;cursor:pointer;letter-spacing:0.2px;box-shadow:0 2px 8px rgba(22,21,27,0.15);transition:all 0.15s" onmouseover="this.style.background='#000000'" onmouseout="this.style.background='#16151B'">
               Đăng ký
             </button>
           </div>
 
           <!-- 2. Trạng thái Đã đăng nhập (Authenticated) -->
-          <div class="public-auth-user" id="publicAuthUser" style="display:none;align-items:center;gap:8px;position:relative">
-            <button id="pubBtnAppliedJobs" onclick="openAppliedDrawer()" style="background:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-radius:9999px;padding:7px 15px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s" title="Danh sách việc làm bạn đã nộp hồ sơ">
-              <span>📋</span> Việc đã nộp <span class="pubAppliedBadge" style="background:#0d9488;color:#ffffff;border-radius:9999px;padding:1px 6px;font-size:10px;font-weight:800;display:inline-block">0</span>
+          <div class="public-auth-user" id="publicAuthUser" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;position:relative">
+            <button id="pubBtnAppliedJobs" onclick="openAppliedDrawer()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);border-radius:9999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap" title="Danh sách việc làm bạn đã nộp hồ sơ">
+              <span>📋</span> Việc đã nộp <span class="pubAppliedBadge" style="background:#6A57F2;color:#ffffff;border-radius:9999px;padding:1px 6px;font-size:10px;font-weight:800;display:inline-block">0</span>
             </button>
-            <button onclick="openSavedJobsDrawer()" style="background:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-radius:9999px;padding:7px 15px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s" title="Danh sách việc làm bạn đã lưu">
+            <button onclick="openSavedJobsDrawer()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);border-radius:9999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap" title="Danh sách việc làm bạn đã lưu">
               <span style="color:#f59e0b">★</span> Tin đã lưu <span class="pubSavedCountBadge" style="background:#f59e0b;color:#ffffff;border-radius:9999px;padding:1px 6px;font-size:10px;font-weight:800;display:inline-block">0</span>
             </button>
-            <button onclick="toggleNotificationDropdown(event)" style="background:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-radius:50%;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all 0.15s" title="Thông báo ứng tuyển">
+            <button onclick="toggleNotificationDropdown(event)" style="background:#F5F3EF;color:#16151B;border:1px solid rgba(22,21,27,0.08);border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all 0.15s;flex-shrink:0" title="Thông báo ứng tuyển">
               <span style="font-size:15px">🔔</span>
-              <span class="notifBadge" style="position:absolute;top:-2px;right:-2px;background:#ef4444;color:#ffffff;border-radius:9999px;font-size:9.5px;font-weight:900;padding:1px 5px;min-width:12px;text-align:center;display:none;border:1.5px solid #042f2e">0</span>
+              <span class="notifBadge" style="position:absolute;top:-2px;right:-2px;background:#ef4444;color:#ffffff;border-radius:9999px;font-size:9.5px;font-weight:900;padding:1px 5px;min-width:12px;text-align:center;display:none;border:1.5px solid #ffffff">0</span>
             </button>
-            <button onclick="handleEmployerPortalClick()" style="background:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-radius:9999px;padding:7px 15px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s">
+            <button onclick="handleEmployerPortalClick()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);border-radius:9999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap">
               Đăng tuyển &amp; tìm hồ sơ
             </button>
-            <!-- Nút chuyển đổi nhanh Role khi đã đăng nhập -->
-            <div style="position:relative;">
-              <button type="button" onclick="togglePubDemoUserMenu(event)" style="background:rgba(255,255,255,0.08); color:#5eead4; border:1px solid rgba(94,234,212,0.3); border-radius:9999px; padding:6px 12px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s;" onmouseover="this.style.background='rgba(94,234,212,0.18)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'" title="Chuyển nhanh giữa 3 Role">
-                <span>⚡</span> Đổi Role <span style="font-size:8px;">▼</span>
-              </button>
-              <div id="pubDemoUserRoleDropdown" style="display:none; position:absolute; top:calc(100% + 8px); right:0; background:#0f172a; border:1px solid #334155; border-radius:16px; box-shadow:0 15px 35px rgba(0,0,0,0.5); min-width:240px; z-index:100050; padding:8px; font-family:'Be Vietnam Pro',sans-serif;">
-                <div style="font-size:10.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; padding:6px 12px 8px; border-bottom:1px solid #1e293b; letter-spacing:0.5px;">
-                  ⚡ Chuyển Đổi Role Nhanh
-                </div>
-                <div style="display:flex; flex-direction:column; gap:4px; margin-top:6px;">
-                  <button type="button" onclick="quickLoginRole('candidate')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#047857'" onmouseout="this.style.background='#1e293b'">
-                    <span style="font-size:16px;">🎓</span>
-                    <div>
-                      <div style="color:#ffffff; font-weight:800;">Ứng viên: Nguyễn Thanh Hoàng</div>
-                      <div style="font-size:10.5px; color:#94a3b8;">Khóa học AI, CV, Việc làm</div>
-                    </div>
-                  </button>
-                  <button type="button" onclick="quickLoginRole('employer')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#1e293b'">
-                    <span style="font-size:16px;">🏢</span>
-                    <div>
-                      <div style="color:#ffffff; font-weight:800;">Nhà Tuyển Dụng: Mekong Tech</div>
-                      <div style="font-size:10.5px; color:#94a3b8;">Đăng tin, Tìm &amp; Lọc hồ sơ</div>
-                    </div>
-                  </button>
-                  <button type="button" onclick="quickLoginRole('admin')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#1e293b'">
-                    <span style="font-size:16px;">👑</span>
-                    <div>
-                      <div style="color:#ffffff; font-weight:800;">Quản Trị Viên: Hệ Thống Admin</div>
-                      <div style="font-size:10.5px; color:#94a3b8;">Toàn quyền Quản trị (/admin)</div>
-                    </div>
-                  </button>
+            <div class="ux u408" id="publicU408Account">
+              <div class="u408-w">
+                <button type="button" class="u408-av" id="publicUserChip" aria-label="Mở menu tài khoản" aria-haspopup="menu" aria-expanded="false" aria-controls="publicUserDropdown">
+                  <svg viewBox="0 0 46 46" aria-hidden="true"><path d="M7 46c1.6-8.6 7.6-13 16-13s14.4 4.4 16 13z" fill="#6366F1"/><path d="M19.6 29h6.8v5.4a3.4 3.4 0 0 1-6.8 0z" fill="#E9B08C"/><circle cx="23" cy="21" r="9" fill="#F6C6A4"/><path d="M13.6 21.6c-.8-7 3.6-11.6 9.6-11.6s10.2 4.4 9.4 11c-3-.6-5.8-2.6-7.4-5.2-2.6 3.2-7 5.2-11.6 5.8z" fill="#2B2238"/><circle cx="19.6" cy="22.6" r="1" fill="#2B2238"/><circle cx="26.4" cy="22.6" r="1" fill="#2B2238"/><path d="M20.8 25.8c1.3 1 3.1 1 4.4 0" fill="none" stroke="#2B2238" stroke-width="1.2" stroke-linecap="round"/><circle cx="17.4" cy="25" r="1.4" fill="#F49B8A" opacity=".55"/><circle cx="28.6" cy="25" r="1.4" fill="#F49B8A" opacity=".55"/></svg>
+                </button>
+                <span class="u408-dot" aria-hidden="true"></span>
+                <div class="u408-m" id="publicUserDropdown" role="menu" aria-label="Menu tài khoản">
+                  <div class="u408-hd" style="--i:0"><b id="publicDropdownFullName">User Name</b><span id="publicDropdownRoleBadge">🎓 Ứng viên</span></div>
+                  <button type="button" class="u408-it" id="publicMenuProfile" role="menuitem" tabindex="-1" style="--i:1" onclick="openProfileModal()"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="6.2" r="3.2"/><path d="M3 16c.6-3.2 3-5 6-5s5.4 1.8 6 5"/></svg><span>Hồ sơ của tôi</span></button>
+                  <button type="button" class="u408-it" role="menuitem" tabindex="-1" style="--i:2" onclick="openChangePasswordModal()"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="3.5" y="8" width="11" height="7" rx="1.6"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>Đổi mật khẩu</span></button>
+                  <button type="button" class="u408-it" id="publicMenuAdminPortal" role="menuitem" tabindex="-1" style="--i:3;display:none" onclick="navigate('/admin')"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="10.5" width="5" height="5" rx="1"/><rect x="2.5" y="10.5" width="5" height="5" rx="1"/></svg><span>Trang Quản Trị Hệ Thống (/admin)</span></button>
+                  <button type="button" class="u408-it" id="publicMenuEmployerPortal" role="menuitem" tabindex="-1" style="--i:4;display:none" onclick="navigate('/employer/dashboard')"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 15.5h13M4.5 15.5V4a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v11.5"/></svg><span>Cổng Nhà Tuyển Dụng (/employer)</span></button>
+                  <div class="u408-hr" role="separator" style="--i:5"></div>
+                  <button type="button" class="u408-it is-out" role="menuitem" tabindex="-1" style="--i:6" onclick="handleLogout()"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7"/><path d="M11.5 12.5 15 9l-3.5-3.5M15 9H7.5"/></svg><span>Đăng xuất</span></button>
                 </div>
               </div>
-            </div>
-            <div class="public-user-chip" id="publicUserChip" onclick="togglePublicUserDropdown(event)" title="Tài khoản của bạn" style="background:#ffffff;color:#042f2e;border-radius:9999px;padding:4px 5px 4px 16px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.12);font-weight:700;font-size:13px">
-              <span class="public-user-name" id="publicUserName" style="font-weight:700;font-size:13px;color:#042f2e">Nguyễn Văn An</span>
-              <span class="public-user-avatar" id="publicUserAvatar" style="background:#094741;color:#ffffff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">A</span>
-            </div>
-
-            <!-- Dropdown Menu Người Dùng -->
-            <div class="public-user-dropdown" id="publicUserDropdown">
-              <div style="padding:10px 12px;border-bottom:1px solid var(--border);margin-bottom:4px">
-                <div style="font-weight:800;font-size:13px;color:var(--text)" id="publicDropdownFullName">User Name</div>
-                <div style="font-size:11px;color:var(--text3);margin-top:2px" id="publicDropdownRoleBadge">🎓 Ứng viên</div>
-              </div>
-              <button class="user-menu-item" id="publicMenuProfile" onclick="openProfileModal()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                Hồ sơ của tôi
-              </button>
-              <button class="user-menu-item" onclick="openChangePasswordModal()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                Đổi mật khẩu
-              </button>
-              <button class="user-menu-item" id="publicMenuAdminPortal" onclick="navigate('/admin'); if(document.getElementById('publicUserDropdown')) document.getElementById('publicUserDropdown').classList.remove('show');" style="display:none;color:var(--primary);font-weight:700">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                Trang Quản Trị Hệ Thống (/admin)
-              </button>
-              <button class="user-menu-item" id="publicMenuEmployerPortal" onclick="navigate('/employer/dashboard'); if(document.getElementById('publicUserDropdown')) document.getElementById('publicUserDropdown').classList.remove('show');" style="display:none;color:#059669;font-weight:700">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M9 8h1"/><path d="M9 12h1"/><path d="M9 16h1"/><path d="M14 8h1"/><path d="M14 12h1"/><path d="M14 16h1"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/></svg>
-                Cổng Nhà Tuyển Dụng (/employer)
-              </button>
-              <div style="height:1px;background:var(--border);margin:4px 0"></div>
-              <button class="user-menu-item logout" onclick="handleLogout()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                Đăng xuất
-              </button>
             </div>
           </div>
         </div>
@@ -149,12 +83,13 @@
       <!-- DÒNG 2: THANH 7 NÚT CHỨC NĂNG CĂN GIỮA, CHIA ĐỀU (SUB-ROW) -->
       <div class="public-navbar-sub-row">
         <nav class="public-nav-center" id="publicNavCenter">
+          <span class="pub-nav-underline" id="pubNavUnderline" aria-hidden="true"></span>
           <button class="pub-nav-link active" id="pubNavOverview" onclick="navigate('/')">Tổng quan</button>
-      <button class="pub-nav-link" id="pubNavEmployerRanking" onclick="navigate('/employer-ranking')">Bảng Xếp Hạng Nhà Tuyển Dụng</button>
+      <button class="pub-nav-link" id="pubNavEmployerRanking" onclick="navigate('/employer-ranking')">Nhà Tuyển Dụng</button>
           <button class="pub-nav-link" id="pubNavAi" onclick="navigate('/ai-diagnosis')">Chẩn đoán &amp; Lộ trình</button>
-          <button class="pub-nav-link" id="pubNavCv" onclick="navigate('/cv-upload')">Phân tích CV (AI)</button>
+          <button class="pub-nav-link" id="pubNavCv" onclick="navigate('/cv-upload')">Phân tích CV</button>
           <button class="pub-nav-link" id="pubNavJobs" onclick="navigate('/jobs')">Việc làm</button>
-          <button class="pub-nav-link" id="pubNavCourses" onclick="navigate('/courses')"><span style="display:inline-block; margin-right:4px;">✨</span>Khóa học AI</button>
+          <button class="pub-nav-link" id="pubNavCourses" onclick="navigate('/courses')">Khóa học AI</button>
           <button class="pub-nav-link" id="pubNavNotifications" onclick="navigate('/notifications')">Thông báo <span data-worker-unread hidden></span></button>
           <button class="pub-nav-link" id="pubNavSoft" onclick="navigate('/soft-skills')">Cẩm nang kỹ năng mềm</button>
         </nav>

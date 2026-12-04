@@ -1,6 +1,11 @@
     function openJobModal() {
       const modal = document.getElementById('jobModal');
       if (modal) modal.classList.add('open');
+      const u438Btn = document.getElementById('jobModalSubmitU438');
+      if (u438Btn) {
+        bindU438ButtonPress(u438Btn);
+        resetU438Button(u438Btn, 'Đăng Tin');
+      }
       try {
         let comp = '';
         if (typeof currentUser !== 'undefined' && currentUser) {
@@ -20,6 +25,7 @@
       } catch (e) {
         console.warn('openJobModal prefill error:', e);
       }
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
     }
 
     function closeJobModal() {
@@ -45,6 +51,11 @@
       window._editingJobId = null;
       const mainTitle = document.getElementById('jobModalMainTitle');
       if (mainTitle) mainTitle.textContent = 'Đăng Tin Tuyển Dụng Mới';
+      document.querySelectorAll('#jobModalSkillTags .jm-skill-tag').forEach(el => el.remove());
+      if (typeof closeJobModalSkillPicker === 'function') closeJobModalSkillPicker();
+      const u438Btn = document.getElementById('jobModalSubmitU438');
+      if (u438Btn) resetU438Button(u438Btn, 'Đăng Tin');
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
     }
 
     function jobModalUpdateAddressCounter() {
@@ -56,22 +67,228 @@
       }
     }
 
-    function jobModalAddSkillTag() {
-      const tag = prompt('Nhập tên kỹ năng cần thêm (ví dụ: Python, Docker, SQL):');
-      if (!tag || !tag.trim()) return;
-      const trimmed = tag.trim();
-      const container = document.getElementById('jobModalSkillTags');
-      if (!container) return;
-      const span = document.createElement('span');
-      span.className = 'jm-skill-tag';
-      span.style.cssText = 'background:#dcfce7; color:#0f766e; font-size:12px; font-weight:700; padding:4px 10px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px;';
-      span.innerHTML = `${trimmed} <span onclick="jobModalRemoveSkillTag(this)" style="cursor:pointer; font-weight:900; margin-left:4px;" title="Xóa">✕</span>`;
-      const addBtn = container.querySelector('button');
-      if (addBtn) {
-        container.insertBefore(span, addBtn);
-      } else {
-        container.appendChild(span);
+    const JOB_MODAL_INDUSTRY_LIST = [
+      'Công nghệ thông tin',
+      'Du lịch & Khách sạn',
+      'Logistics & Xuất nhập khẩu',
+      'Kinh tế & Tài chính'
+    ];
+    const JOB_MODAL_FALLBACK_SKILLS = {
+      'Du lịch & Khách sạn': [
+        { category: 'Nghiệp vụ Du lịch & Lưu trú', skills: ['Tiếng Anh', 'Giao tiếp', 'Chăm sóc khách hàng', 'Nghiệp vụ lễ tân', 'Đặt phòng', 'Hướng dẫn du lịch', 'Quản trị khách sạn', 'Xử lý tình huống', 'Tổ chức sự kiện', 'Excel'] }
+      ],
+      'Logistics & Xuất nhập khẩu': [
+        { category: 'Chuỗi cung ứng & Xuất nhập khẩu', skills: ['Excel', 'Quản lý kho', 'WMS', 'OMS', 'Quản lý tồn kho', 'Điều phối vận tải', 'Chứng từ xuất nhập khẩu', 'Khai báo hải quan', 'Incoterms', 'Tiếng Anh', 'Đàm phán'] }
+      ],
+      'Kinh tế & Tài chính': [
+        { category: 'Tài chính, Kế toán & Kinh doanh', skills: ['Excel', 'Kế toán', 'Phân tích dữ liệu', 'Power BI', 'SQL', 'Marketing', 'CRM', 'CDP', 'Báo cáo tài chính', 'Kiểm toán', 'Phân tích tài chính', 'Giao tiếp'] }
+      ]
+    };
+
+    let _jmPickerSelected = [];
+    let _jmPickerIndustry = 'Công nghệ thông tin';
+    let _jmPickerTarget = 'modal';
+    let _jmPickerCustomOpts = null;
+
+    function _jmNormalizeIndustry(ind) {
+      const map = {
+        'IT': 'Công nghệ thông tin',
+        'Du lịch': 'Du lịch & Khách sạn',
+        'Logistics': 'Logistics & Xuất nhập khẩu',
+        'Kinh tế': 'Kinh tế & Tài chính'
+      };
+      return map[ind] || ind || 'Công nghệ thông tin';
+    }
+
+    function _jmEsc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function _jmGetSelectedTagsFromModal() {
+      const box = document.getElementById('jobModalSkillTags');
+      if (!box) return [];
+      return Array.from(box.querySelectorAll('.jm-skill-tag'))
+        .map(el => (el.firstChild ? el.firstChild.textContent : el.textContent).replace('×', '').trim())
+        .filter(Boolean);
+    }
+
+    function _jmGetSelectedTagsFromInline() {
+      const box = document.getElementById('empSkillTagsContainer');
+      if (!box) return [];
+      return Array.from(box.querySelectorAll('.emp-form-skill-tag'))
+        .map(el => (el.firstChild ? el.firstChild.textContent : el.textContent).replace(/[✕×]/g, '').trim())
+        .filter(Boolean);
+    }
+
+    function _jmGetGroupsForIndustry(ind) {
+      if (ind === 'Công nghệ thông tin') {
+        if (typeof IT_SKILL_CATEGORIES_DATA !== 'undefined' && Array.isArray(IT_SKILL_CATEGORIES_DATA)) {
+          return IT_SKILL_CATEGORIES_DATA.map(c => ({ category: c.category, skills: c.skills }));
+        }
+        const itOpts = (window.SkillGapSkillOptions && window.SkillGapSkillOptions.IT) || ['Python', 'SQL', 'JavaScript', 'React', 'FastAPI', 'Docker', 'Git', 'REST API'];
+        return [{ category: 'Công nghệ thông tin', skills: itOpts }];
       }
+      const keyMap = {
+        'Du lịch & Khách sạn': 'tourism',
+        'Logistics & Xuất nhập khẩu': 'logistics',
+        'Kinh tế & Tài chính': 'economics'
+      };
+      const k = keyMap[ind];
+      if (k && typeof QUICK_SKILLS_BY_INDUSTRY !== 'undefined' && QUICK_SKILLS_BY_INDUSTRY[k]) {
+        const reqs = (typeof JOB_REQUIREMENTS !== 'undefined' && JOB_REQUIREMENTS[k])
+          ? JOB_REQUIREMENTS[k].flatMap(j => (j.reqSkills || []).map(r => r.name))
+          : [];
+        const merged = Array.from(new Set([...QUICK_SKILLS_BY_INDUSTRY[k], ...reqs]));
+        return [{ category: ind, skills: merged }];
+      }
+      return JOB_MODAL_FALLBACK_SKILLS[ind] || JOB_MODAL_FALLBACK_SKILLS['Kinh tế & Tài chính'];
+    }
+
+    function openJobModalSkillPicker(target = 'modal', opts = {}) {
+      _jmPickerTarget = (target === 'inline' || target === 'custom') ? target : 'modal';
+      _jmPickerCustomOpts = _jmPickerTarget === 'custom' ? (opts || {}) : null;
+
+      let chosenInd = '';
+      if (_jmPickerTarget === 'custom') {
+        chosenInd = _jmNormalizeIndustry(opts?.industry || '');
+      } else {
+        const indSel = document.getElementById(_jmPickerTarget === 'inline' ? 'empJobIndustryInput' : 'jobModalIndustry');
+        chosenInd = (indSel && indSel.value || '').trim();
+        if (!chosenInd) {
+          const box = document.getElementById(_jmPickerTarget === 'inline' ? 'customEmpJobIndBox' : 'u031_box_jobModalIndustry');
+          if (box) {
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (typeof setU031Open === 'function') setU031Open(box, true, true);
+          }
+          alert('Vui lòng chọn Ngành nghề trước khi thêm kỹ năng.');
+          return;
+        }
+      }
+
+      const picker = document.getElementById('jobModalSkillPicker');
+      if (!picker) return;
+      _jmPickerSelected = _jmPickerTarget === 'custom'
+        ? (Array.isArray(opts?.selected) ? [...opts.selected] : [])
+        : (_jmPickerTarget === 'inline' ? _jmGetSelectedTagsFromInline() : _jmGetSelectedTagsFromModal());
+      _jmPickerIndustry = _jmNormalizeIndustry(chosenInd);
+      const subEl = document.getElementById('jobModalSkillPickerSub');
+      if (subEl) subEl.textContent = `Ngành: ${_jmPickerIndustry} · Nhấn vào kỹ năng để chọn hoặc bỏ chọn`;
+      const searchEl = document.getElementById('jobModalSkillPickerSearch');
+      if (searchEl) searchEl.value = '';
+      picker.hidden = false;
+      renderJobModalSkillPicker();
+      setTimeout(() => searchEl?.focus(), 40);
+    }
+
+    function closeJobModalSkillPicker() {
+      const picker = document.getElementById('jobModalSkillPicker');
+      if (picker) picker.hidden = true;
+    }
+
+    function setJobModalSkillPickerIndustry(ind) {
+      _jmPickerIndustry = ind;
+      renderJobModalSkillPicker();
+    }
+
+    function toggleJobModalPickerSkill(skill) {
+      const idx = _jmPickerSelected.indexOf(skill);
+      if (idx >= 0) {
+        _jmPickerSelected.splice(idx, 1);
+      } else {
+        const maxCount = _jmPickerCustomOpts?.maxCount;
+        if (maxCount && _jmPickerSelected.length >= maxCount) {
+          alert(`Chỉ chọn tối đa ${maxCount} kỹ năng ưu tiên.`);
+          return;
+        }
+        _jmPickerSelected.push(skill);
+      }
+      renderJobModalSkillPicker();
+    }
+
+    function addCustomSkillFromPicker() {
+      const searchEl = document.getElementById('jobModalSkillPickerSearch');
+      const val = (searchEl?.value || '').trim();
+      if (!val) return;
+      if (!_jmPickerSelected.includes(val)) _jmPickerSelected.push(val);
+      if (searchEl) searchEl.value = '';
+      renderJobModalSkillPicker();
+    }
+
+    function renderJobModalSkillPicker() {
+      const grid = document.getElementById('jobModalSkillPickerGrid');
+      const countEl = document.getElementById('jobModalSkillPickerCount');
+      const confirmBtn = document.getElementById('jobModalSkillPickerConfirm');
+      const q = (document.getElementById('jobModalSkillPickerSearch')?.value || '').trim().toLowerCase();
+
+      if (countEl) countEl.textContent = `Đã chọn: ${_jmPickerSelected.length} kỹ năng`;
+      if (confirmBtn) confirmBtn.textContent = _jmPickerSelected.length ? `Xác nhận (${_jmPickerSelected.length})` : 'Xác nhận';
+      if (!grid) return;
+
+      const groups = _jmGetGroupsForIndustry(_jmPickerIndustry);
+      let html = '';
+      groups.forEach(g => {
+        const matched = q ? g.skills.filter(s => s.toLowerCase().includes(q)) : g.skills;
+        if (!matched.length) return;
+        const singleCol = groups.length === 1 ? 'style="grid-column:1 / -1"' : '';
+        html += `
+          <div class="u029-cat-card" ${singleCol}>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <span style="font-weight:800;font-size:12.5px;color:#16151B">${_jmEsc(g.category)}</span>
+              <span style="font-size:11px;font-weight:600;color:#8E8A97">${matched.length} kỹ năng</span>
+            </div>
+            <div class="u019-list">
+              ${matched.map(skill => {
+                const pressed = _jmPickerSelected.includes(skill);
+                return `<button type="button" class="u019-chip" aria-pressed="${pressed}" onclick="toggleJobModalPickerSkill('${_jmEsc(skill).replace(/'/g, "\\'")}')"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5"/></svg></i><span>${_jmEsc(skill)}</span></button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      });
+
+      if (!html) {
+        html = `<div style="grid-column:1 / -1;padding:24px;text-align:center;font-size:13px;color:#64748b;">Không tìm thấy kỹ năng khớp "${_jmEsc(q)}". Nhấn <b>Enter</b> để thêm kỹ năng này.</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function confirmJobModalSkillPicker() {
+      if (_jmPickerTarget === 'custom') {
+        if (typeof _jmPickerCustomOpts?.onConfirm === 'function') {
+          _jmPickerCustomOpts.onConfirm([..._jmPickerSelected]);
+        }
+      } else if (_jmPickerTarget === 'inline') {
+        const container = document.getElementById('empSkillTagsContainer');
+        const addBtn = document.getElementById('empAddSkillBtn') || (container && container.querySelector('button'));
+        if (container) {
+          container.querySelectorAll('.emp-form-skill-tag').forEach(el => el.remove());
+          _jmPickerSelected.forEach(skill => {
+            const span = document.createElement('span');
+            span.className = 'emp-form-skill-tag';
+            span.style.cssText = 'background:#16151B; color:#ffffff; border:1px solid #16151B; font-size:12px; font-weight:700; padding:5px 12px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px';
+            span.innerHTML = `${_jmEsc(skill)} <span onclick="empRemoveTag(this)" style="cursor:pointer; font-weight:900; color:#e2e8f0">✕</span>`;
+            if (addBtn) container.insertBefore(span, addBtn);
+            else container.appendChild(span);
+          });
+        }
+      } else {
+        const container = document.getElementById('jobModalSkillTags');
+        const addBtn = document.getElementById('jobModalAddSkillBtn');
+        if (container && addBtn) {
+          container.querySelectorAll('.jm-skill-tag').forEach(el => el.remove());
+          _jmPickerSelected.forEach(skill => {
+            const span = document.createElement('span');
+            span.className = 'jm-skill-tag';
+            span.style.cssText = 'display:inline-flex; align-items:center; gap:6px; background:#16151B; color:#ffffff; border:1px solid #16151B; padding:5px 12px; border-radius:9999px; font-size:12.5px; font-weight:700;';
+            span.innerHTML = `${_jmEsc(skill)} <button type="button" onclick="this.parentElement.remove()" style="border:none; background:none; color:#e2e8f0; cursor:pointer; padding:0; font-size:15px; line-height:1; display:inline-flex; align-items:center;">&times;</button>`;
+            container.insertBefore(span, addBtn);
+          });
+        }
+      }
+      closeJobModalSkillPicker();
+    }
+
+    function jobModalAddSkillTag() {
+      openJobModalSkillPicker();
     }
 
     function jobModalRemoveSkillTag(el) {
@@ -137,15 +354,90 @@
       }
     }
 
+    function bindU438ButtonPress(btn) {
+      if (!btn || btn.dataset.u438Bound) return;
+      btn.dataset.u438Bound = '1';
+      const down = () => { if (btn.dataset.s === 'idle' && !btn.disabled) btn.classList.add('is-down'); };
+      const up = () => btn.classList.remove('is-down');
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointerleave', up);
+      btn.addEventListener('pointercancel', up);
+      btn.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && btn.dataset.s === 'idle' && !btn.disabled) {
+          btn.classList.add('is-down');
+        }
+      });
+      btn.addEventListener('keyup', up);
+    }
+
+    function resetU438Button(btn, defaultLabel) {
+      if (!btn) return;
+      btn.dataset.s = 'idle';
+      btn.classList.remove('is-grow', 'is-down');
+      btn.style.removeProperty('--w');
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      const lbl = btn.querySelector('.u438-l');
+      if (lbl && defaultLabel) lbl.textContent = defaultLabel;
+      const live = btn.closest('.u438')?.querySelector('.u438-live');
+      if (live) live.textContent = '';
+    }
+
+    async function runU438ButtonAction(btn, asyncWork, opts = {}) {
+      if (!btn) return await asyncWork();
+      bindU438ButtonPress(btn);
+      const lbl = btn.querySelector('.u438-l');
+      const live = btn.closest('.u438')?.querySelector('.u438-live');
+      const rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const originalLabel = opts.originalLabel || (lbl ? lbl.textContent : 'Đăng Tin');
+      const doneLabel = opts.doneLabel || originalLabel;
+      const idleW = btn.offsetWidth || 120;
+
+      btn.classList.remove('is-down', 'is-grow');
+      btn.style.setProperty('--w', idleW + 'px');
+      void btn.offsetWidth;
+      btn.style.setProperty('--w', '48px');
+      btn.dataset.s = 'busy';
+      btn.setAttribute('aria-busy', 'true');
+      btn.disabled = true;
+      if (live) live.textContent = opts.busyAnnouncement || 'Đang đăng tin…';
+
+      const wait = ms => new Promise(resolve => setTimeout(resolve, rm ? 0 : ms));
+      try {
+        await Promise.all([asyncWork(), wait(700)]);
+        btn.dataset.s = 'ok';
+        btn.removeAttribute('aria-busy');
+        if (live) live.textContent = opts.doneAnnouncement || 'Đã đăng tin thành công.';
+        await wait(950);
+        btn.classList.add('is-grow');
+        if (lbl) lbl.textContent = doneLabel;
+        btn.dataset.s = 'idle';
+        btn.style.setProperty('--w', idleW + 'px');
+        await wait(520);
+        btn.disabled = false;
+        return true;
+      } catch (err) {
+        btn.classList.add('is-grow');
+        btn.dataset.s = 'idle';
+        btn.style.setProperty('--w', idleW + 'px');
+        btn.removeAttribute('aria-busy');
+        btn.disabled = false;
+        if (lbl) lbl.textContent = originalLabel;
+        if (live) live.textContent = err?.message || 'Có lỗi xảy ra.';
+        throw err;
+      }
+    }
+
     async function submitNewJobFromModal(button) {
-      if (button?.disabled) return;
-      if (button) button.disabled = true;
+      const btn = button || document.getElementById('jobModalSubmitU438');
+      if (btn?.disabled || btn?.dataset?.s === 'busy') return;
       try {
         const formValue = id => document.getElementById(id)?.value.trim() || '';
         const jobId = window._editingJobId;
         const skills = [...document.querySelectorAll('#jobModalSkillTags .jm-skill-tag')]
-          .map(tag => tag.textContent.replace('✕', '').trim()).filter(Boolean);
-        await saveEmployerJob({
+          .map(tag => tag.textContent.replace(/[✕×]/g, '').trim()).filter(Boolean);
+        const payload = {
           title: formValue('jobModalTitle'),
           company: formValue('jobModalCompany'),
           location: [formValue('jobModalAddress'), formValue('jobModalCity')].filter(Boolean).join(', ') || 'Cần Thơ',
@@ -154,13 +446,17 @@
           salary_max: employerSalary(formValue('jobModalSalaryMax')),
           description: formValue('jobModalDesc'),
           skills
-        }, jobId);
+        };
+        await runU438ButtonAction(btn, () => saveEmployerJob(payload, jobId), {
+          originalLabel: 'Đăng Tin',
+          doneLabel: 'Đã đăng',
+          busyAnnouncement: 'Đang đăng tin tuyển dụng…',
+          doneAnnouncement: jobId ? 'Đã lưu thay đổi tin tuyển dụng.' : 'Đã đăng tin tuyển dụng.'
+        });
         closeJobModal();
         showJobModalToast(jobId ? 'Đã lưu thay đổi tin tuyển dụng.' : 'Đã đăng tin tuyển dụng.');
       } catch (error) {
         alert(error.message);
-      } finally {
-        if (button) button.disabled = false;
       }
     }
     document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open') }));
@@ -195,25 +491,8 @@
     let RAW_JOBS = [...JOBS_DATA];
 
     async function fetchLiveDBData() {
-      // 1. Load Live KPI
-      try {
-        const res = await fetch(`${API_BASE}/api/kpi`);
-        if (res.ok) {
-          const k = await res.json();
-          if (typeof applyGlobalLocationQuarterUpdate === 'function') {
-            applyGlobalLocationQuarterUpdate();
-          } else {
-            const bCard = document.querySelector('.kpi-card.blue .kpi-value');
-            if (bCard) bCard.textContent = Number(k.totalJobPostings).toLocaleString();
-            const gCard = document.querySelector('.kpi-card.green .kpi-value');
-            if (gCard) gCard.textContent = Number(k.totalSurveyResponses).toLocaleString();
-          }
-          const aCard = document.querySelector('.kpi-card.amber .kpi-value');
-          if (aCard) aCard.textContent = (k.avgSkillGap > 0 ? '+' : '') + k.avgSkillGap + '%';
-          const pCard = document.querySelector('.kpi-card.purple .kpi-value');
-          if (pCard) pCard.textContent = k.aiClassifiedSkills;
-        }
-      } catch (e) { }
+      // 1. Live KPI & Charts được đồng bộ thống nhất qua applyGlobalLocationQuarterUpdate()
+      // (Tránh gọi trùng lặp /api/kpi làm ghi đè hoặc hủy request khi reload trang)
 
       // 2. Load 500 CVs
       try {
@@ -285,6 +564,7 @@
           prevInput.add(opt);
         }
         prevInput.value = val;
+        prevInput.classList.toggle('is-ok', Boolean(val.trim()));
       }
 
       // Guess industry
@@ -296,7 +576,7 @@
       else if (m.includes('nông nghiệp')) ind = 'agriculture';
 
       document.getElementById('recMajor').value = ind;
-      updateTargetRoleDropdown(ind);
+      onMajorChange(ind);
 
       // Khớp chức vụ mục tiêu với sinh viên mẫu
       if (s.match) {
@@ -313,11 +593,11 @@
         }
       }
 
-      renderQuickSkills(ind);
-
       selectedSkills = [...(s.skills || [])];
       renderSelectedTags();
-      runRecommendation();
+      renderCategorySkills('');
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
+      if (typeof window.syncU434State === 'function') window.syncU434State(false);
     }
 
     function onWorkerSearch(q) {

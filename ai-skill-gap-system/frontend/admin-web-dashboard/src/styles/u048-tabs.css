@@ -1,0 +1,163 @@
+/* Lucian UX/UI Prompt #048 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#048 */
+:root {
+  --ux-surface: #FFFFFF;
+  --ux-ink: #16151B;
+  --ux-ink-2: #57535F;
+  --ux-ink-3: #8E8A97;
+  --ux-line: rgba(22, 21, 27, 0.09);
+  --ux-accent: #6A57F2;
+  --ux-grad: linear-gradient(120deg, #7B61FF, #3D8BFF 55%, #1FB89A);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ux-surface: #13141C;
+    --ux-ink: #F4F0E8;
+    --ux-ink-2: rgba(244, 240, 232, 0.68);
+    --ux-ink-3: rgba(244, 240, 232, 0.42);
+    --ux-line: rgba(255, 255, 255, 0.08);
+    --ux-accent: #B7A4FF;
+    --ux-grad: linear-gradient(120deg, #B7A4FF, #7DB4FF 55%, #A5F2D3);
+  }
+}
+
+:root[data-theme="dark"] {
+  --ux-surface: #13141C;
+  --ux-ink: #F4F0E8;
+  --ux-ink-2: rgba(244, 240, 232, 0.68);
+  --ux-ink-3: rgba(244, 240, 232, 0.42);
+  --ux-line: rgba(255, 255, 255, 0.08);
+  --ux-accent: #B7A4FF;
+  --ux-grad: linear-gradient(120deg, #B7A4FF, #7DB4FF 55%, #A5F2D3);
+}
+
+.u048-tw {
+  position: relative;
+  border-bottom: 1px solid var(--ux-line);
+}
+
+.u048-tw::before,
+.u048-tw::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.u048-tw::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--ux-surface), transparent);
+  opacity: var(--fl, 0);
+}
+
+.u048-tw::after {
+  right: 0;
+  background: linear-gradient(-90deg, var(--ux-surface), transparent);
+  opacity: var(--fr, 0);
+}
+
+.u048-tabs {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.u048-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.u048-tab {
+  position: relative;
+  flex: none;
+  height: 46px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ux-ink-3);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.u048-tab:hover {
+  color: var(--ux-ink-2);
+}
+
+.u048-tab[aria-selected="true"] {
+  color: var(--ux-ink);
+}
+
+.u048-tab:focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: -6px;
+  border-radius: 12px;
+}
+
+.u048-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 40px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--ux-grad);
+  pointer-events: none;
+  z-index: 2;
+  transition: none !important;
+  will-change: transform, width;
+}
+
+.u048-pages {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+
+.u048-pages::-webkit-scrollbar {
+  display: none;
+}
+
+.u048-pages.drag {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.u048-pg {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  max-width: none !important;
+  margin: 0 !important;
+  scroll-snap-align: start;
+  box-sizing: border-box;
+}
+
+.u048-pg:not(.is-active) {
+  max-height: 78vh;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u048,
+  .u048 * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

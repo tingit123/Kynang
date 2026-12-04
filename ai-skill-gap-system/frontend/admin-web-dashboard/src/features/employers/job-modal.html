@@ -1,4 +1,52 @@
   <div class="modal-overlay" id="jobModal" onclick="if(event.target===this) closeJobModal()" style="backdrop-filter:blur(6px); padding:16px;">
+    <style>
+      #jobModal .u031-f { width: 100%; max-width: 100%; }
+      #jobModal #u031_box_jobModalCity { max-width: 320px; }
+      #jobModal .u031-btn { width: 100%; height: 44px; border-radius: 12px; padding: 0 14px; font-size: 14px; }
+      #jobModal .u031-menu { z-index: 100020; width: 100%; min-width: 240px; }
+      #jobModalSkillPicker[hidden] { display: none !important; }
+      #jobModalSkillPicker {
+        position: fixed; inset: 0; z-index: 100050;
+        background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(5px);
+        display: flex; align-items: center; justify-content: center; padding: 16px;
+      }
+      .jm-sp-card {
+        width: min(880px, 96vw); max-height: 88vh;
+        background: #ffffff; border-radius: 24px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+        display: flex; flex-direction: column; overflow: hidden;
+        color: #16151B; font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      }
+      .jm-sp-head {
+        padding: 20px 24px 14px; border-bottom: 1px solid rgba(22, 21, 27, 0.08);
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      .jm-sp-head-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .jm-sp-ind-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+      .jm-sp-ind-btn {
+        border: 1px solid rgba(22, 21, 27, 0.12); background: #F5F3EF; color: #57535F;
+        padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .jm-sp-ind-btn.is-active { background: #16151B; color: #ffffff; border-color: #16151B; }
+      .jm-sp-search {
+        width: 100%; border: 1.5px solid #e2e8f0; border-radius: 12px;
+        padding: 10px 14px; font-size: 13.5px; outline: none; box-sizing: border-box;
+      }
+      .jm-sp-search:focus { border-color: #0d9488; }
+      .jm-sp-body {
+        flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px;
+        background: #FAF9F6; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+        align-content: start;
+      }
+      @media (max-width: 720px) {
+        .jm-sp-body { grid-template-columns: 1fr; padding: 14px; }
+      }
+      .jm-sp-foot {
+        padding: 14px 24px; border-top: 1px solid rgba(22, 21, 27, 0.08);
+        background: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      }
+    </style>
     <div class="modal" style="width:min(720px, 95vw); max-height:90vh; overflow-y:auto; background:#ffffff; border-radius:24px; box-shadow:0 25px 60px rgba(0,0,0,0.25); padding:28px 32px; font-family:'Be Vietnam Pro',system-ui,sans-serif; color:#0f172a; position:relative; box-sizing:border-box;">
       <button class="modal-close" onclick="closeJobModal()" style="position:absolute; top:22px; right:22px; width:36px; height:36px; border-radius:50%; background:#f1f5f9; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#64748b; transition:all 0.15s ease;" onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">
         <svg viewBox="0 0 24 24" fill="none">
@@ -48,10 +96,6 @@
             <div>
               <label for="jobModalCompany" style="font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; display:block;">Tên thương hiệu / Công ty <span style="color:#ef4444">*</span></label>
               <input id="jobModalCompany" type="text" placeholder="VD: FPT Software, TMA Solutions, VNPT Cần Thơ..." style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'">
-              <div style="font-size:12px; color:#94a3b8; font-style:italic; margin-top:5px;">Tên công ty sẽ hiển thị công khai trên tin tuyển dụng đến ứng viên</div>
-            </div>
-            <div style="font-size:12px; color:#94a3b8; font-style:italic; margin-top:6px;">
-              Định dạng: JPG, PNG (tối đa 5MB). Kích thước khuyến nghị: 120 × 120 px.
             </div>
           </div>
         </div>
@@ -77,10 +121,6 @@
               <option value="Du lịch &amp; Khách sạn">Du lịch &amp; Khách sạn</option>
               <option value="Logistics &amp; Xuất nhập khẩu">Logistics &amp; Xuất nhập khẩu</option>
               <option value="Kinh tế &amp; Tài chính">Kinh tế &amp; Tài chính</option>
-              <option value="Nông nghiệp công nghệ cao">Nông nghiệp công nghệ cao</option>
-              <option value="Giáo dục &amp; Đào tạo">Giáo dục &amp; Đào tạo</option>
-              <option value="Y tế &amp; Dược phẩm">Y tế &amp; Dược phẩm</option>
-              <option value="Xây dựng &amp; Bất động sản">Xây dựng &amp; Bất động sản</option>
             </select>
           </div>
         </div>
@@ -102,15 +142,11 @@
           <input id="jobModalTitle" type="text" required placeholder="VD: Lập trình viên Python / Backend Developer" style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'">
         </div>
 
-        <!-- Thành phố (City with search icon) -->
+        <!-- Địa điểm (Location with u031 searchable menu) -->
         <div style="margin-bottom:16px;">
-          <label for="jobModalCity" style="font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; display:block;">Thành phố <span style="color:#ef4444">*</span></label>
+          <label for="jobModalCity" style="font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; display:block;">Địa điểm <span style="color:#ef4444">*</span></label>
           <div style="position:relative; width:100%;">
-            <svg style="position:absolute; left:14px; top:50%; transform:translateY(-50%); pointer-events:none; color:#64748b;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <select id="jobModalCity" style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px 11px 40px; font-size:14px; color:#0f172a; outline:none; background:#ffffff; cursor:pointer; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'">
+            <select id="jobModalCity" style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; background:#ffffff; cursor:pointer; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'">
               <option value="Cần Thơ" selected>Cần Thơ</option>
               <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
               <option value="Hà Nội">Hà Nội</option>
@@ -128,8 +164,7 @@
         <div style="margin-bottom:16px;">
           <label for="jobModalAddress" style="font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; display:block;">Địa chỉ đầy đủ</label>
           <textarea id="jobModalAddress" rows="2" maxlength="255" placeholder="VD: Tòa nhà FPT, Số 1 Đường 30/4, Phường Xuân Khánh, Quận Ninh Kiều, Cần Thơ" oninput="document.getElementById('jobModalAddressCounter').innerText = this.value.length + ' / 255'" style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; resize:vertical; font-family:inherit; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'"></textarea>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-            <span style="font-size:12px; color:#94a3b8; font-style:italic;">Số nhà, tòa nhà, tên đường, phường/xã, quận/huyện</span>
+          <div style="display:flex; justify-content:flex-end; align-items:center; margin-top:4px;">
             <span id="jobModalAddressCounter" style="font-size:12px; color:#94a3b8; font-weight:500;">0 / 255</span>
           </div>
         </div>
@@ -153,42 +188,52 @@
         <div style="margin-bottom:16px;">
           <label for="jobModalDesc" style="font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; display:block;">Mô tả yêu cầu kỹ năng</label>
           <textarea id="jobModalDesc" rows="4" placeholder="Mô tả chi tiết trách nhiệm công việc, yêu cầu kỹ năng kỹ thuật, kinh nghiệm và chế độ đãi ngộ..." style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; resize:vertical; font-family:inherit; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'"></textarea>
-          <div style="font-size:12px; color:#94a3b8; font-style:italic; margin-top:4px;">Mô tả chi tiết giúp thuật toán AI tính toán và đối soát khoảng cách kỹ năng (Skill Gap) chính xác nhất</div>
         </div>
 
         <!-- Skills Tags Container -->
         <div style="margin-bottom:24px;">
           <label style="font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; display:block;">Kỹ năng yêu cầu trọng tâm</label>
           <div id="jobModalSkillTags" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:4px 0;">
-            <span class="jm-skill-tag" style="display:inline-flex; align-items:center; gap:6px; background:#f0fdfa; color:#0d9488; border:1px solid #99f6e4; padding:5px 12px; border-radius:20px; font-size:12.5px; font-weight:600;">
-              Python
-              <button type="button" onclick="this.parentElement.remove()" style="border:none; background:none; color:#0d9488; cursor:pointer; padding:0; font-size:15px; line-height:1; display:inline-flex; align-items:center;">&times;</button>
-            </span>
-            <span class="jm-skill-tag" style="display:inline-flex; align-items:center; gap:6px; background:#f0fdfa; color:#0d9488; border:1px solid #99f6e4; padding:5px 12px; border-radius:20px; font-size:12.5px; font-weight:600;">
-              SQL
-              <button type="button" onclick="this.parentElement.remove()" style="border:none; background:none; color:#0d9488; cursor:pointer; padding:0; font-size:15px; line-height:1; display:inline-flex; align-items:center;">&times;</button>
-            </span>
-            <span class="jm-skill-tag" style="display:inline-flex; align-items:center; gap:6px; background:#f0fdfa; color:#0d9488; border:1px solid #99f6e4; padding:5px 12px; border-radius:20px; font-size:12.5px; font-weight:600;">
-              REST API
-              <button type="button" onclick="this.parentElement.remove()" style="border:none; background:none; color:#0d9488; cursor:pointer; padding:0; font-size:15px; line-height:1; display:inline-flex; align-items:center;">&times;</button>
-            </span>
-            <button type="button" onclick="const s=prompt('Nhập tên kỹ năng cần thêm:'); if(s &amp;&amp; s.trim()){ const span=document.createElement('span'); span.className='jm-skill-tag'; span.style='display:inline-flex;align-items:center;gap:6px;background:#f0fdfa;color:#0d9488;border:1px solid #99f6e4;padding:5px 12px;border-radius:20px;font-size:12.5px;font-weight:600;'; span.innerHTML=s.trim()+' <button type=\'button\' onclick=\'this.parentElement.remove()\' style=\'border:none;background:none;color:#0d9488;cursor:pointer;padding:0;font-size:15px;line-height:1;display:inline-flex;align-items:center;\'>&times;</button>'; this.parentNode.insertBefore(span, this); }" style="background:#ffffff; border:1.5px dashed #cbd5e1; color:#0d9488; padding:5px 14px; border-radius:20px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:all 0.15s ease;" onmouseover="this.style.borderColor='#0d9488';this.style.background='#f0fdfa'" onmouseout="this.style.borderColor='#cbd5e1';this.style.background='#ffffff'">
+            <button type="button" id="jobModalAddSkillBtn" onclick="openJobModalSkillPicker()" style="background:#ffffff; border:1.5px dashed #cbd5e1; color:#0d9488; padding:5px 14px; border-radius:20px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:all 0.15s ease;" onmouseover="this.style.borderColor='#0d9488';this.style.background='#f0fdfa'" onmouseout="this.style.borderColor='#cbd5e1';this.style.background='#ffffff'">
               + Thêm kỹ năng
             </button>
           </div>
-          <div style="font-size:12px; color:#94a3b8; font-style:italic; margin-top:4px;">Nhấp '+ Thêm kỹ năng' để bổ sung kỹ năng chuyên sâu cho công việc</div>
         </div>
       </div>
 
-      <!-- Footer: Green submit button "Đăng Tin" that calls submitNewJobFromModal() -->
-      <div>
-        <button type="button" onclick="submitNewJobFromModal(this)" style="width:100%; padding:14px 20px; background:#0a5146; color:#ffffff; font-size:15px; font-weight:700; border:none; border-radius:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 14px rgba(10,81,70,0.25); transition:all 0.15s ease;" onmouseover="this.style.background='#083e38';this.style.boxShadow='0 6px 18px rgba(10,81,70,0.35)'" onmouseout="this.style.background='#0a5146';this.style.boxShadow='0 4px 14px rgba(10,81,70,0.25)'">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 2L11 13"></path>
-            <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
-          </svg>
-          <span>Đăng Tin</span>
+      <!-- Footer: #438 Loading to done button "Đăng Tin" -->
+      <div class="ux u438">
+        <button type="button" id="jobModalSubmitU438" class="u438-b" data-s="idle" onclick="submitNewJobFromModal(this)">
+          <span class="u438-l">Đăng Tin</span>
+          <i class="u438-sp" aria-hidden="true"></i>
+          <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+          <i class="u438-ring" aria-hidden="true"></i>
         </button>
+        <p class="u438-live" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skill Picker Sub-Modal filtered by Industry (sibling outside #jobModal so inline form can open it independently) -->
+  <div id="jobModalSkillPicker" hidden onclick="if(event.target===this) closeJobModalSkillPicker()">
+    <div class="jm-sp-card" role="dialog" aria-modal="true" aria-labelledby="jobModalSkillPickerTitle">
+      <div class="jm-sp-head">
+        <div class="jm-sp-head-top">
+          <div>
+            <h3 id="jobModalSkillPickerTitle" style="margin:0; font-size:18px; font-weight:800; color:#0f172a;">Chọn kỹ năng theo ngành</h3>
+            <p id="jobModalSkillPickerSub" style="margin:2px 0 0; font-size:12.5px; color:#64748b;">Nhấn vào kỹ năng để chọn hoặc bỏ chọn</p>
+          </div>
+          <button type="button" onclick="closeJobModalSkillPicker()" aria-label="Đóng bảng chọn kỹ năng" style="width:34px; height:34px; border-radius:50%; border:0; background:#f1f5f9; color:#64748b; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center;">&times;</button>
+        </div>
+        <input id="jobModalSkillPickerSearch" class="jm-sp-search" type="text" placeholder="Tìm nhanh kỹ năng hoặc nhập tên kỹ năng mới rồi nhấn Enter..." oninput="renderJobModalSkillPicker()" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomSkillFromPicker();}">
+      </div>
+      <div id="jobModalSkillPickerGrid" class="jm-sp-body"></div>
+      <div class="jm-sp-foot">
+        <span id="jobModalSkillPickerCount" style="font-size:13px; font-weight:700; color:#475569;">Đã chọn: 0 kỹ năng</span>
+        <div style="display:flex; gap:10px;">
+          <button type="button" onclick="closeJobModalSkillPicker()" style="padding:10px 18px; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:13.5px; font-weight:700; cursor:pointer;">Hủy</button>
+          <button type="button" id="jobModalSkillPickerConfirm" onclick="confirmJobModalSkillPicker()" style="padding:10px 22px; border-radius:12px; border:0; background:#0a5146; color:#ffffff; font-size:13.5px; font-weight:700; cursor:pointer;">Xác nhận</button>
+        </div>
       </div>
     </div>
   </div>

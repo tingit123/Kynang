@@ -1,98 +1,108 @@
       <div class="page" id="page-candidate-jobs">
-        <!-- Hero Header -->
-        <div style="text-align:center;margin-bottom:28px;padding-top:10px">
-          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(94,234,212,0.15);border:1px solid rgba(94,234,212,0.3);color:#5eead4;padding:4px 14px;border-radius:9999px;font-size:11.5px;font-weight:700;margin-bottom:12px">
-            ✨ AI Skill Gap Matching Engine
-          </div>
-          <h1 style="font-size:36px;font-weight:800;color:#ffffff;margin-bottom:8px;letter-spacing:-0.5px;font-family:'Be Vietnam Pro', system-ui, sans-serif;line-height:1.25">
-            Việc làm tại <span style="color:#48e5c2">Cần Thơ &amp; ĐBSCL</span>
+        <div class="jobs-hero">
+          <h1 class="jobs-hero-title">
+            Khám phá việc làm <span>Đa ngành &amp; Toàn quốc</span>
           </h1>
-          <p style="color:#d1fae5;font-size:14px;max-width:640px;margin:0 auto;line-height:1.6;font-weight:500;font-family:'Be Vietnam Pro', system-ui, sans-serif">
-            Khám phá hàng trăm cơ hội việc làm thực tế được đối chiếu kỹ năng với hồ sơ của bạn bởi AI.
+          <p class="jobs-hero-sub">
+            Tìm kiếm việc làm và kết nối cơ hội nghề nghiệp thực tế được AI đối chiếu độ phù hợp kỹ năng trực tiếp với hồ sơ của bạn.
           </p>
-        </div>
 
-        <!-- Floating Search & Filter Bar (White rounded card with shadow) -->
-        <div style="background:#ffffff;border-radius:22px;padding:18px 24px;box-shadow:0 12px 36px rgba(0,0,0,0.22);max-width:1080px;margin:0 auto 20px;width:100%;box-sizing:border-box">
-          <div style="display:grid;grid-template-columns:2fr 1.3fr 1.3fr auto;gap:16px;align-items:flex-end">
-            <!-- Keyword -->
-            <div>
-              <label style="display:block;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">TỪ KHÓA</label>
-              <div style="position:relative;display:flex;align-items:center">
-                <span style="position:absolute;left:14px;color:#94a3b8;font-size:15px">🔍</span>
-                <input id="candSearchKeyword" oninput="filterCandidateJobs()" type="text" placeholder="Vị trí, kỹ năng, công ty..." style="width:100%;height:44px;padding:0 14px 0 38px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:13px;color:#0f172a;box-sizing:border-box;outline:none" />
+          <!-- Search Bar Card -->
+          <div class="jobs-search-card">
+            <div class="jobs-search-grid">
+              <!-- Keyword (#429 SearchAutocomplete) -->
+              <div>
+                <label class="jobs-field-label" for="candSearchKeyword">TỪ KHOÁ</label>
+                <div id="u429JobsRoot" class="ux u429">
+                  <div class="u429-w">
+                    <label class="u429-f">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5"></circle>
+                        <path d="m20 20-4.2-4.2"></path>
+                      </svg>
+                      <input id="candSearchKeyword" class="u429-in" type="text" role="combobox"
+                        aria-expanded="false" aria-autocomplete="list" aria-controls="u429JobsListbox"
+                        aria-label="Tìm kiếm vị trí, kỹ năng hoặc công ty"
+                        placeholder="Vị trí, kỹ năng, công ty..." autocomplete="off" spellcheck="false" />
+                      <kbd class="u429-kb" id="u429JobsKbd" aria-hidden="true">Ctrl K</kbd>
+                    </label>
+                    <div class="u429-dd" id="u429JobsDropdown" role="listbox" aria-label="Gợi ý tìm kiếm việc làm">
+                      <div class="u429-pill" id="u429JobsPill" aria-hidden="true"></div>
+                      <div class="u429-lb" id="u429JobsListbox"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Industry -->
+              <div>
+                <label class="jobs-field-label" for="candSearchIndustry">NGÀNH</label>
+                <select id="candSearchIndustry" onchange="onCandidateIndustryDropdownChange()" style="width:100%;height:44px;border-radius:16px">
+                  <option value="all">Tất cả ngành nghề</option>
+                  <option value="IT">IT &amp; Công nghệ</option>
+                  <option value="tourism">Du lịch &amp; Khách sạn</option>
+                  <option value="logistics">Logistics &amp; XNK</option>
+                  <option value="economics">Kinh tế &amp; Tài chính</option>
+                </select>
+              </div>
+
+              <!-- Location -->
+              <div>
+                <label class="jobs-field-label" for="candSearchLocation">ĐỊA ĐIỂM</label>
+                <select id="candSearchLocation" onchange="filterCandidateJobs()" style="width:100%;height:44px;border-radius:16px">
+                  <option value="all">Tất cả</option>
+                </select>
+              </div>
+
+              <!-- Magnetic Arrow Button (#002) -->
+              <div>
+                <div class="ux u002" id="u002JobsSearchBtn" data-state="idle">
+                  <div class="u002-mag">
+                    <button type="button" class="u002-btn" aria-label="Tìm việc ngay">
+                      <span class="u002-txt">
+                        <span>TÌM VIỆC NGAY</span>
+                        <span>ĐANG TÌM KIẾM</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
+          </div>
 
-            <!-- Industry -->
-            <div>
-              <label style="display:block;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">NGÀNH</label>
-              <select id="candSearchIndustry" onchange="filterCandidateJobs()" style="width:100%;height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:13px;color:#0f172a;background:#fff;box-sizing:border-box;cursor:pointer;outline:none">
-                <option value="all">Tất cả ngành nghề</option>
-                <option value="IT">IT &amp; Công nghệ</option>
-                <option value="tourism">Du lịch &amp; Khách sạn</option>
-                <option value="logistics">Logistics &amp; XNK</option>
-                <option value="economics">Kinh tế &amp; Tài chính</option>
-                <option value="agriculture">Nông nghiệp</option>
-              </select>
+          <!-- Sliding Pill Tabs (#039) for Categories -->
+          <div class="jobs-pills-row">
+            <div class="u039-tabs-wrapper" id="candCategoryPillsContainer">
+              <div class="u039-tabs" role="tablist" aria-label="Lĩnh vực việc làm">
+                <div class="u039-pill" id="u039JobsPill" aria-hidden="true"></div>
+                <button type="button" role="tab" aria-selected="true" class="u039-tab cand-cat-pill" data-cat="all" onclick="selectCandidateCategoryPill('all')">Tất cả</button>
+                <button type="button" role="tab" aria-selected="false" class="u039-tab cand-cat-pill" data-cat="IT" onclick="selectCandidateCategoryPill('IT')">IT &amp; Công nghệ</button>
+                <button type="button" role="tab" aria-selected="false" class="u039-tab cand-cat-pill" data-cat="tourism" onclick="selectCandidateCategoryPill('tourism')">Du lịch &amp; Khách sạn</button>
+                <button type="button" role="tab" aria-selected="false" class="u039-tab cand-cat-pill" data-cat="logistics" onclick="selectCandidateCategoryPill('logistics')">Logistics &amp; XNK</button>
+                <button type="button" role="tab" aria-selected="false" class="u039-tab cand-cat-pill" data-cat="economics" onclick="selectCandidateCategoryPill('economics')">Kinh tế &amp; Tài chính</button>
+              </div>
             </div>
+          </div>
+        </div>
 
-            <!-- Location -->
-            <div>
-              <label style="display:block;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">ĐỊA ĐIỂM</label>
-              <select id="candSearchLocation" onchange="filterCandidateJobs()" style="width:100%;height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:13px;color:#0f172a;background:#fff;box-sizing:border-box;cursor:pointer;outline:none">
-                <option value="all">Cần Thơ &amp; ĐBSCL</option>
-                <option value="Ninh Kiều">Quận Ninh Kiều</option>
-                <option value="Cái Răng">Quận Cái Răng</option>
-                <option value="Bình Thủy">Quận Bình Thủy</option>
-                <option value="Toàn quốc">Toàn quốc</option>
-              </select>
-            </div>
-
-            <!-- Button -->
-            <div>
-              <button onclick="filterCandidateJobs()" style="height:44px;padding:0 24px;border-radius:12px;background:#0d9488;color:#ffffff;font-size:13px;font-weight:800;border:none;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:all 0.15s" onmouseover="this.style.background='#0f766e'" onmouseout="this.style.background='#0d9488'">
-                TÌM VIỆC NGAY
+        <!-- Main Master-Detail Container -->
+        <section class="jobs-board-shell">
+          <div class="jobs-meta-bar">
+            <p class="jobs-meta-text" id="candJobsMetaText">
+              <strong id="candJobsCount">0 việc làm</strong> · <span id="candJobsCatLabel">Tất cả</span> · sắp xếp theo mức độ phù hợp với hồ sơ
+            </p>
+            <div class="jobs-profile-wrap">
+              <span>Hồ sơ ứng viên:</span>
+              <button type="button" id="candProfileBadge" class="jobs-profile-pill" onclick="navigate('/recommend')" title="Cập nhật kỹ năng hồ sơ">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ux-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                <span>Nguyễn Văn An (6 kỹ năng)</span>
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- Quick Category Pills -->
-        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:30px" id="candCategoryPillsContainer">
-          <button onclick="selectCandidateCategoryPill('all')" class="cand-cat-pill active" data-cat="all" style="background:#042f2e;color:#ffffff;border:1px solid rgba(255,255,255,0.3);padding:6px 16px;border-radius:9999px;font-size:12.5px;font-weight:700;cursor:pointer">Tất cả</button>
-          <button onclick="selectCandidateCategoryPill('IT')" class="cand-cat-pill" data-cat="IT" style="background:rgba(255,255,255,0.08);color:#d1fae5;border:1px solid rgba(255,255,255,0.15);padding:6px 16px;border-radius:9999px;font-size:12.5px;font-weight:500;cursor:pointer">IT &amp; Công nghệ</button>
-          <button onclick="selectCandidateCategoryPill('tourism')" class="cand-cat-pill" data-cat="tourism" style="background:rgba(255,255,255,0.08);color:#d1fae5;border:1px solid rgba(255,255,255,0.15);padding:6px 16px;border-radius:9999px;font-size:12.5px;font-weight:500;cursor:pointer">Du lịch &amp; Khách sạn</button>
-          <button onclick="selectCandidateCategoryPill('logistics')" class="cand-cat-pill" data-cat="logistics" style="background:rgba(255,255,255,0.08);color:#d1fae5;border:1px solid rgba(255,255,255,0.15);padding:6px 16px;border-radius:9999px;font-size:12.5px;font-weight:500;cursor:pointer">Logistics &amp; XNK</button>
-          <button onclick="selectCandidateCategoryPill('economics')" class="cand-cat-pill" data-cat="economics" style="background:rgba(255,255,255,0.08);color:#d1fae5;border:1px solid rgba(255,255,255,0.15);padding:6px 16px;border-radius:9999px;font-size:12.5px;font-weight:500;cursor:pointer">Kinh tế &amp; Tài chính</button>
-          <button onclick="selectCandidateCategoryPill('agriculture')" class="cand-cat-pill" data-cat="agriculture" style="background:rgba(255,255,255,0.08);color:#d1fae5;border:1px solid rgba(255,255,255,0.15);padding:6px 16px;border-radius:9999px;font-size:12.5px;font-weight:500;cursor:pointer">Nông nghiệp</button>
-        </div>
-
-        <!-- Main Body: Clean White Section for 2 Columns -->
-        <div style="background:#f8fafc;border-radius:28px;padding:30px;box-shadow:0 12px 36px rgba(0,0,0,0.15);color:#0f172a">
-          <!-- Meta row -->
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;gap:12px">
-            <div>
-              <span id="candJobsCount" style="font-size:15px;font-weight:800;color:#0f172a">5 việc làm</span>
-              <span style="font-size:13px;color:#64748b"> · sắp xếp theo mức độ phù hợp với hồ sơ của bạn</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:12px;color:#64748b;font-weight:600">Hồ sơ ứng viên:</span>
-              <span id="candProfileBadge" style="font-size:12px;font-weight:800;color:#0d9488;background:#ecfdf5;border:1px solid #a7f3d0;padding:4px 12px;border-radius:9999px">🎓 Nguyễn Văn An (6 kỹ năng)</span>
-            </div>
+          <div class="jobs-master-detail">
+            <div id="candJobsList" class="jobs-list-col"></div>
+            <div id="candJobDetailPanel" class="jobs-detail-col"></div>
           </div>
-
-          <!-- 2 Columns Grid -->
-          <div style="display:grid;grid-template-columns:520px 1fr;gap:24px;align-items:start">
-            <!-- Left: Job Cards List -->
-            <div id="candJobsList" style="display:flex;flex-direction:column;gap:14px">
-              <!-- Rendered dynamically -->
-            </div>
-
-            <!-- Right: Sticky Job Detail Panel -->
-            <div id="candJobDetailPanel" style="position:sticky;top:90px;background:#ffffff;border-radius:22px;border:1px solid #e2e8f0;padding:28px;box-shadow:0 4px 16px rgba(0,0,0,0.03)">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
-        </div>
+        </section>
       </div>

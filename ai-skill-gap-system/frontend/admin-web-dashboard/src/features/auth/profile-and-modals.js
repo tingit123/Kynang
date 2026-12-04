@@ -1,3 +1,63 @@
+    let _u438ProfileState = { full: 0, t1: 0, t2: 0, t3: 0, bound: false };
+
+    function initProfileU438Button(resetLabel) {
+      const root = document.getElementById('profileSaveU438');
+      if (!root) return null;
+      const b = root.querySelector('.u438-b');
+      const lbl = root.querySelector('.u438-l');
+      const live = root.querySelector('.u438-live');
+      if (!b || !lbl) return null;
+
+      if (resetLabel) {
+        clearTimeout(_u438ProfileState.t1);
+        clearTimeout(_u438ProfileState.t2);
+        clearTimeout(_u438ProfileState.t3);
+        lbl.textContent = 'Lưu Thay Đổi';
+        b.dataset.s = 'idle';
+        b.classList.remove('is-down', 'is-grow');
+        b.removeAttribute('aria-busy');
+        b.removeAttribute('aria-disabled');
+        if (live) live.textContent = '';
+      }
+
+      function measure() {
+        if (b.dataset.s !== 'idle') return;
+        b.style.setProperty('--w', 'auto');
+        const scale = root.getBoundingClientRect().width / (root.offsetWidth || 1) || 1;
+        const w = lbl.getBoundingClientRect().width / scale;
+        if (!w) { _u438ProfileState.full = 0; return; }
+        _u438ProfileState.full = Math.ceil(w);
+        b.style.setProperty('--w', _u438ProfileState.full + 'px');
+      }
+
+      if (!_u438ProfileState.bound) {
+        _u438ProfileState.bound = true;
+        b.addEventListener('pointerdown', (e) => {
+          if (e.button === 0 && b.dataset.s === 'idle') b.classList.add('is-down');
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+          b.addEventListener(ev, () => b.classList.remove('is-down'));
+        });
+        const modal = document.getElementById('profileModal');
+        if (modal) {
+          modal.querySelectorAll('input, textarea').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              if (b.dataset.s === 'idle' && lbl.textContent !== 'Lưu Thay Đổi') {
+                lbl.textContent = 'Lưu Thay Đổi';
+                measure();
+              }
+            });
+          });
+        }
+      }
+
+      requestAnimationFrame(measure);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => { if (root.isConnected) measure(); });
+      }
+      return { root, b, lbl, live, measure };
+    }
+
     function openProfileModal() {
       const modal = document.getElementById('profileModal');
       if (!modal) return;
@@ -17,6 +77,7 @@
         if (compDescGroup) compDescGroup.style.display = 'none';
       }
       modal.classList.add('open');
+      initProfileU438Button(true);
       const menu = document.getElementById('userDropdownMenu');
       if (menu) menu.classList.remove('show');
     }
@@ -24,9 +85,30 @@
     function closeProfileModal() {
       const modal = document.getElementById('profileModal');
       if (modal) modal.classList.remove('open');
+      clearTimeout(_u438ProfileState.t1);
+      clearTimeout(_u438ProfileState.t2);
+      clearTimeout(_u438ProfileState.t3);
     }
 
     async function saveProfileChanges() {
+      const ctrl = initProfileU438Button(false);
+      const b = ctrl?.b;
+      const lbl = ctrl?.lbl;
+      const live = ctrl?.live;
+      const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (b) {
+        if (b.dataset.s !== 'idle') return;
+        if (!_u438ProfileState.full && ctrl.measure) ctrl.measure();
+        b.classList.remove('is-down', 'is-grow');
+        b.dataset.s = 'busy';
+        b.setAttribute('aria-busy', 'true');
+        b.setAttribute('aria-disabled', 'true');
+        b.style.setProperty('--w', '48px');
+        if (live) live.textContent = 'Đang lưu';
+      }
+
+      const started = performance.now();
       const payload = {
         full_name: document.getElementById('profileFullName').value.trim(),
         phone: document.getElementById('profilePhone').value.trim()
@@ -36,6 +118,7 @@
         payload.company_description = document.getElementById('profileCompanyDesc').value.trim();
       }
 
+      let updatedFromApi = false;
       try {
         const res = await fetch(`${API_BASE}/api/auth/profile`, {
           method: 'PUT',
@@ -45,19 +128,51 @@
         if (res.ok) {
           Object.assign(currentUser, await res.json());
           currentUser.display_name = currentUser.full_name;
-          localStorage.setItem('current_user', JSON.stringify(currentUser));
-          updateUserUI();
-          closeProfileModal();
-          alert('Cập nhật hồ sơ thành công!');
-          return;
+          updatedFromApi = true;
         }
       } catch(e) {}
-      currentUser.full_name = payload.full_name || currentUser.full_name;
-      if (payload.company_name) currentUser.company_name = payload.company_name;
+
+      if (!updatedFromApi) {
+        currentUser.full_name = payload.full_name || currentUser.full_name;
+        if (payload.company_name) currentUser.company_name = payload.company_name;
+      }
       localStorage.setItem('current_user', JSON.stringify(currentUser));
       updateUserUI();
-      closeProfileModal();
-      alert('Đã cập nhật hồ sơ thành công!');
+
+      const minSpin = rm ? 350 : 1200;
+      const waitMs = Math.max(0, minSpin - (performance.now() - started));
+
+      clearTimeout(_u438ProfileState.t1);
+      clearTimeout(_u438ProfileState.t2);
+      clearTimeout(_u438ProfileState.t3);
+
+      _u438ProfileState.t1 = setTimeout(() => {
+        if (!b || !b.isConnected) return;
+        b.dataset.s = 'ok';
+        b.removeAttribute('aria-busy');
+        if (live) live.textContent = 'Đã lưu';
+
+        _u438ProfileState.t2 = setTimeout(() => {
+          if (!b.isConnected) return;
+          b.classList.add('is-grow');
+          b.dataset.s = 'idle';
+          b.removeAttribute('aria-disabled');
+          if (lbl) {
+            lbl.textContent = 'Đã lưu';
+            b.style.setProperty('--w', 'auto');
+            const doneW = Math.ceil(lbl.getBoundingClientRect().width) || _u438ProfileState.full;
+            b.style.setProperty('--w', '48px');
+            void b.offsetWidth;
+            b.style.setProperty('--w', doneW + 'px');
+          } else {
+            b.style.setProperty('--w', _u438ProfileState.full + 'px');
+          }
+
+          _u438ProfileState.t3 = setTimeout(() => {
+            if (b.isConnected) b.classList.remove('is-grow');
+          }, rm ? 0 : 700);
+        }, rm ? 600 : 1000);
+      }, waitMs);
     }
 
     function openChangePasswordModal() {
@@ -236,8 +351,101 @@
       }
     }
 
-    function quickLoginRole(role) {
-      openAuthModal('login', role);
+    async function quickLoginRole(role) {
+      if (role === 'worker') role = 'candidate';
+      if (role === 'employer') {
+        if (window.employerDemoLoginPending) return;
+        window.employerDemoLoginPending = true;
+        const buttons = [...document.querySelectorAll('[onclick="quickLoginRole(\'employer\')"]')];
+        const labels = buttons.map(button => button.textContent);
+        buttons.forEach(button => { button.disabled = true; button.textContent = 'Đang đăng nhập…'; });
+        let errorBox = document.getElementById('employerDemoLoginError');
+        if (errorBox) errorBox.remove();
+        try {
+          const response = await fetch(`${API_BASE}/api/auth/demo/employer`, {method:'POST', credentials:'include'});
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.detail || 'Không thể đăng nhập employer demo.');
+          if (!data.access_token || data.role !== 'employer' || !data.user) throw new Error('Phiên employer chưa hợp lệ.');
+          localStorage.setItem('access_token', data.access_token);
+          localStorage.setItem('token', data.access_token);
+          currentUser = {...data.user, is_guest:false};
+          localStorage.setItem('current_user', JSON.stringify(currentUser));
+          updateUserUI(); applyRoleGuards(); closeAuthModal();
+          document.getElementById('demoDropdownMenu')?.classList.remove('show');
+          const publicMenu = document.getElementById('publicDemoDropdownMenu');
+          if (publicMenu) publicMenu.style.display = 'none';
+          navigate('/employer/candidates');
+        } catch (error) {
+          switchToStandardAuthModal('login', 'employer');
+          errorBox = document.createElement('p'); errorBox.id = 'employerDemoLoginError';
+          errorBox.setAttribute('role', 'alert'); errorBox.style.color = '#b91c1c';
+          errorBox.style.marginTop = '12px'; errorBox.textContent = error.message;
+          document.getElementById('authLoginTab').appendChild(errorBox);
+        } finally {
+          window.employerDemoLoginPending = false;
+          buttons.forEach((button,index) => { button.disabled = false; button.textContent = labels[index]; });
+        }
+        return;
+      }
+      const demoAccounts = {
+        admin: { email: 'admin@skillgap.com', password: 'admin123' },
+        employer: { email: 'employer_test@skillgap.com', password: '123456' },
+        candidate: { email: 'candidate_test@skillgap.com', password: '123456' },
+        provider: { email: 'provider_test@skillgap.com', password: '123456' }
+      };
+
+      const profiles = {
+        admin: { id: 1, username: 'admin', full_name: 'Admin Tổng', role: 'admin', email: 'admin@skillgap.com', is_guest: false },
+        employer: { id: 14, username: 'employer_test', full_name: 'Doanh Nghiệp Mẫu', role: 'employer', email: 'employer_test@skillgap.com', company_name: 'Mekong Tech', is_guest: false },
+        candidate: { id: 13, username: 'candidate_test', full_name: 'Sinh Viên Mẫu', role: 'candidate', email: 'candidate_test@skillgap.com', is_guest: false },
+        provider: { id: 15, username: 'provider_test', full_name: 'Trung Tâm Đào Tạo Mẫu', company_name: 'Mekong Skills', role: 'provider', email: 'provider_test@skillgap.com', is_guest: false }
+      };
+
+      const target = demoAccounts[role] || demoAccounts.admin;
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(target)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.access_token) {
+            localStorage.setItem('access_token', data.access_token);
+            localStorage.setItem('token', data.access_token);
+          }
+          if (data.user) {
+            currentUser = { ...data.user, is_guest: false };
+            localStorage.setItem('current_user', JSON.stringify(currentUser));
+          }
+        } else {
+          currentUser = profiles[role] || profiles.admin;
+          localStorage.setItem('current_user', JSON.stringify(currentUser));
+        }
+      } catch (err) {
+        console.warn('Quick login API fallback:', err);
+        currentUser = profiles[role] || profiles.admin;
+        localStorage.setItem('current_user', JSON.stringify(currentUser));
+      }
+
+      updateUserUI();
+      applyRoleGuards();
+      const demoMenu = document.getElementById('demoDropdownMenu');
+      if (demoMenu) demoMenu.classList.remove('show');
+      const pubDemoMenu = document.getElementById('publicDemoDropdownMenu');
+      if (pubDemoMenu) pubDemoMenu.style.display = 'none';
+      closeAuthModal();
+
+      const userRole = String(currentUser.role || 'worker').toLowerCase().trim().replace('userrole.', '');
+      if (userRole === 'admin') {
+        navigate('/admin/dashboard');
+      } else if (userRole === 'employer') {
+        navigate('/employer/dashboard');
+      } else if (userRole === 'provider' || userRole === 'course_provider') {
+        navigate('/provider/gap-analytics');
+      } else {
+        navigate('/');
+      }
     }
 
     async function submitRegister() {
@@ -412,17 +620,15 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      initDashboardCharts();
       initRecommend();
       fetchLiveDBData();
       await initAuth();
       handleRouting();
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
+      if (typeof initU430RoleSelectors === 'function') initU430RoleSelectors();
       if (typeof updateAppliedCountBadge === 'function') updateAppliedCountBadge();
       if (typeof updateSavedJobsBadges === 'function') updateSavedJobsBadges();
       if (typeof updateNotificationBadges === 'function') updateNotificationBadges();
-      if (typeof applyGlobalLocationQuarterUpdate === 'function') {
-        applyGlobalLocationQuarterUpdate();
-      }
     });
 
     window.addEventListener('popstate', () => handleRouting());

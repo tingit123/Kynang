@@ -1,0 +1,113 @@
+/* Lucian UX/UI Prompt #419 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#419 */
+:root {
+  --u419-ink: var(--ux-ink, #16151B);
+  --u419-accent: var(--ux-accent, #6A57F2);
+  --u419-accent-2: var(--ux-accent-2, #2F8FE0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --u419-ink: var(--ux-ink, #F4F0E8);
+    --u419-accent: var(--ux-accent, #B7A4FF);
+    --u419-accent-2: var(--ux-accent-2, #7DB4FF);
+  }
+}
+
+[data-theme="dark"] {
+  --u419-ink: var(--ux-ink, #F4F0E8);
+  --u419-accent: var(--ux-accent, #B7A4FF);
+  --u419-accent-2: var(--ux-accent-2, #7DB4FF);
+}
+
+html body .u419-h1,
+html body .page .u419-h1,
+html body .page .page-title.u419-h1,
+html body #page-dashboard .page-title.u419-h1,
+html body.candidate-purple-theme #page-dashboard .page-title.u419-h1,
+html body.candidate-purple-theme #page-cv-upload .page-title.u419-h1,
+html body.candidate-purple-theme .page .u419-h1,
+html body .emp-tab-view .u419-h1 {
+  font-size: clamp(30px, 3.3vw, 44px) !important;
+  font-weight: 850 !important;
+  line-height: 1.16 !important;
+  letter-spacing: -0.05em !important;
+  color: var(--u419-ink) !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: var(--u419-ink) !important;
+}
+
+.u419-h1--on-dark {
+  --u419-ink: #ffffff;
+  --u419-accent: #B7A4FF;
+  --u419-accent-2: #7DB4FF;
+}
+
+.u419-h1 .ln {
+  display: block;
+}
+
+.u419-w {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0 0.02em 0.1em;
+  margin-bottom: -0.1em;
+  vertical-align: top;
+}
+
+.u419-w > span {
+  display: inline-block;
+  transform: translateY(105%) rotate(4deg);
+  transform-origin: 0 100%;
+  animation: u419-word 0.9s cubic-bezier(0.25, 1.35, 0.45, 1) forwards;
+  animation-delay: calc(0.15s + var(--i, 0) * 80ms);
+}
+
+@keyframes u419-word {
+  to {
+    transform: none;
+  }
+}
+
+.u419-w:not(.gr) > span {
+  color: var(--u419-ink) !important;
+  -webkit-text-fill-color: var(--u419-ink) !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+}
+
+.u419-w.gr > span {
+  background: linear-gradient(100deg, var(--u419-accent), var(--u419-accent-2)) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.u419-sub-rv {
+  animation: u419-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: 0.45s;
+}
+
+@keyframes u419-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u419-w > span,
+  .u419-sub-rv {
+    animation: none !important;
+    animation-duration: 0.001ms !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

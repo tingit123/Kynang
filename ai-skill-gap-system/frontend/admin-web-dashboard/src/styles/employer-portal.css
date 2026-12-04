@@ -1,21 +1,45 @@
     /* ══════════════════════════════════════════════════════════════════ */
-    /* NEW EMPLOYER PORTAL STYLES (UNIFIED TOP-NAVBAR MATCHING CANDIDATE UI) */
+    /* NEW EMPLOYER PORTAL STYLES (UNIFIED LIGHT MESH + SLIDING UNDERLINE)*/
     /* ══════════════════════════════════════════════════════════════════ */
     .employer-portal-layout {
       display: flex;
       flex-direction: column;
       min-height: 100vh;
-      background: linear-gradient(135deg, #063832 0%, #094d44 50%, #05322d 100%);
+      background:
+        radial-gradient(900px 420px at 50% -60px, rgba(106, 87, 242, 0.10), transparent 65%),
+        radial-gradient(760px 380px at 85% 40px, rgba(17, 156, 114, 0.08), transparent 60%),
+        var(--bg, #F4F2EE);
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #1e293b;
+      color: var(--text, #16151B);
+    }
+    .emp-main-content {
+      min-width: 0;
+    }
+    @media (max-width: 850px) {
+      #empTabJobs .emp-jobs-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    @media (max-width: 768px) {
+      .employer-portal-layout {
+        flex-direction: column !important;
+      }
+      #empTabDashboard > div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+      }
+      #empTabJobs .emp-jobs-header {
+        flex-wrap: wrap;
+        gap: 14px;
+      }
     }
 
     .emp-sidebar {
       width: 100%;
-      background: rgba(4, 47, 46, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #16151B;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
@@ -24,8 +48,8 @@
       left: 0;
       right: 0;
       height: auto;
-      border-bottom: 1px solid rgba(94, 234, 212, 0.16);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid rgba(22, 21, 27, 0.08);
+      box-shadow: 0 4px 20px -10px rgba(40, 30, 80, 0.06);
       z-index: 1000;
       user-select: none;
     }
@@ -34,7 +58,7 @@
       max-width: 1320px;
       width: 100%;
       margin: 0 auto;
-      padding: 12px 24px 8px;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -49,73 +73,117 @@
       gap: 10px;
     }
 
+    .emp-logo-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7B61FF, #3D8BFF);
+      box-shadow: 0 0 0 3px rgba(106, 87, 242, 0.14);
+      flex-shrink: 0;
+    }
+
     .emp-logo-title {
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      color: #ffffff;
+      font-size: 20px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      color: #16151B;
       cursor: pointer;
     }
 
     .emp-logo-title span {
-      color: #5eead4;
+      color: #6A57F2;
     }
 
     .emp-logo-sub {
       font-size: 10.5px;
       font-weight: 800;
-      letter-spacing: 0.8px;
-      color: #5eead4;
-      background: rgba(94, 234, 212, 0.14);
-      border: 1px solid rgba(94, 234, 212, 0.35);
+      letter-spacing: 0.6px;
+      color: #6A57F2;
+      background: rgba(106, 87, 242, 0.10);
+      border: 1px solid rgba(106, 87, 242, 0.22);
       padding: 3px 10px;
       border-radius: 9999px;
       text-transform: uppercase;
       margin-top: 0;
     }
 
+    .emp-navbar-sub {
+      width: 100%;
+      border-top: 1px solid rgba(22, 21, 27, 0.06);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.65);
+    }
+
     .emp-sidebar-nav {
+      position: relative;
       max-width: 1320px;
       width: 100%;
       margin: 0 auto;
-      padding: 4px 24px 12px;
+      padding: 0 24px;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-wrap: nowrap;
+      gap: 22px;
       overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .emp-sidebar-nav::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 1023px) {
+      .emp-sidebar-nav {
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 0 12px;
+      }
+    }
+
+    .emp-nav-underline {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(120deg, #7B61FF, #3D8BFF 55%, #1FB89A);
+      pointer-events: none;
+      z-index: 2;
+      transition: transform 0.35s cubic-bezier(.2,.8,.2,1), width 0.35s cubic-bezier(.2,.8,.2,1);
+      will-change: transform, width;
     }
 
     .emp-nav-item {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      padding: 7px 16px;
-      border-radius: 9999px;
-      color: rgba(255, 255, 255, 0.88);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 13px;
-      font-weight: 700;
+      height: 44px;
+      padding: 0 15px;
+      border-radius: 0;
+      color: #57535F;
+      background: transparent;
+      border: 0;
+      font-size: 13.5px;
+      font-weight: 600;
       text-decoration: none;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.16s ease;
+      flex-shrink: 0;
+      transition: color 0.2s cubic-bezier(.2,.8,.2,1);
     }
 
     .emp-nav-item:hover {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.45);
-      color: #ffffff;
+      background: transparent;
+      color: #16151B;
     }
 
     .emp-nav-item.active {
-      background: #ffffff;
-      color: #064e3b;
-      border-color: #ffffff;
+      background: transparent;
+      color: #16151B;
+      border: 0;
       font-weight: 800;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      box-shadow: none;
     }
 
     .emp-sidebar-profile {
@@ -136,17 +204,18 @@
       align-items: center;
       gap: 9px;
       background: #ffffff;
-      color: #0f172a;
+      color: #16151B;
       padding: 4px 6px 4px 14px;
       border-radius: 9999px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(22, 21, 27, 0.10);
+      box-shadow: 0 2px 8px rgba(40, 30, 80, 0.06);
     }
 
     .emp-avatar-circle {
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: #0d5f57;
+      background: #119C72;
       color: #ffffff;
       font-weight: 800;
       font-size: 12.5px;
@@ -166,7 +235,7 @@
     .emp-profile-company {
       font-size: 12.5px;
       font-weight: 800;
-      color: #0f172a;
+      color: #16151B;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -179,15 +248,15 @@
     .emp-logout-btn {
       width: auto;
       margin-top: 0;
-      padding: 7px 14px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      font-size: 12px;
+      padding: 8px 16px;
+      background: #F5F3EF;
+      color: #16151B;
+      font-size: 12.5px;
       font-weight: 700;
       text-transform: none;
-      letter-spacing: 0.2px;
+      letter-spacing: 0;
       border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      border: 1px solid rgba(22, 21, 27, 0.09);
       cursor: pointer;
       text-align: center;
       transition: all 0.18s ease;
@@ -202,7 +271,7 @@
       width: 100%;
       max-width: 1280px;
       margin: 0 auto;
-      padding: 126px 24px 60px !important;
+      padding: 132px 24px 60px !important;
       background: transparent !important;
     }
 
@@ -210,18 +279,13 @@
       padding: 0;
       background: transparent;
     }
-    #empTabDashboard #page-dashboard .page-title {
-      color: #ffffff !important;
-    }
-    #empTabDashboard #page-dashboard .page-sub {
-      color: rgba(226, 250, 245, 0.88) !important;
-    }
     #empTabJobs, #empTabCandidates, #empTabRecruitment, #empTabSkills, #empTabProfile {
       background: #ffffff;
-      border-radius: 24px;
+      border: 1px solid rgba(22, 21, 27, 0.08);
+      border-radius: 26px;
       padding: 28px 32px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
-      color: #0f172a;
+      box-shadow: 0 20px 50px -20px rgba(40, 30, 80, 0.08);
+      color: #16151B;
     }
     @media (max-width: 768px) {
       .emp-main-content { padding: 158px 14px 40px !important; }
@@ -229,7 +293,9 @@
     }
 
     .emp-logout-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
+      background: #EAE7E1;
+      color: #16151B;
+    }
       border-color: rgba(255, 255, 255, 0.5);
     }
 

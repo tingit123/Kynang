@@ -1,9 +1,9 @@
     function initRecommend() {
-      if (selectedSkills.length === 0) {
-        selectedSkills = ['Python', 'Object-Oriented Programming (OOP)', 'Git', 'SQL'];
-      }
-      const major = document.getElementById('recMajor') ? document.getElementById('recMajor').value : 'IT';
+      const majorEl = document.getElementById('recMajor');
+      const major = majorEl ? majorEl.value : '';
       onMajorChange(major);
+      const levelEl = document.getElementById('recLevel');
+      if (typeof onRecLevelChange === 'function') onRecLevelChange(levelEl ? levelEl.value : '');
       renderSelectedTags();
 
       // Mặc định hiển thị Form nếu chưa có kết quả
@@ -13,41 +13,62 @@
       }
     }
 
+    function onRecLevelChange(val) {
+      const wrap = document.getElementById('recLevelWrap');
+      if (wrap) wrap.classList.toggle('is-ok', Boolean(val));
+    }
+
     function onMajorChange(majorVal) {
-      const major = majorVal || (document.getElementById('recMajor') ? document.getElementById('recMajor').value : 'IT');
-      const noticeEl = document.getElementById('industryNotice');
-      const roleBadge = document.getElementById('targetRoleCountBadge');
-
-      if (major === 'IT') {
-        if (noticeEl) noticeEl.innerHTML = '✨ Ngành CNTT đã nạp <strong>20 chức vụ chuyên sâu</strong> và <strong>12 danh mục kỹ năng</strong>.';
-        if (roleBadge) roleBadge.textContent = '20 chức vụ ▼';
-      } else {
-        if (noticeEl) noticeEl.innerHTML = 'ℹ️ Dữ liệu chuyên sâu 20 chức vụ & 12 nhóm kỹ năng hiện tối ưu cho ngành CNTT.';
-        const jobs = JOB_REQUIREMENTS[major] || [];
-        if (roleBadge) roleBadge.textContent = `${jobs.length} chức vụ ▼`;
+      const majorEl = document.getElementById('recMajor');
+      const major = (majorVal !== undefined && majorVal !== null) ? majorVal : (majorEl ? majorEl.value : '');
+      const box1 = document.getElementById('recStep1Box');
+      const badge1 = document.getElementById('recStep1Badge');
+      if (box1) box1.classList.toggle('is-ok', Boolean(major));
+      if (badge1) {
+        badge1.textContent = major ? '✓ Đã chọn' : 'Bắt buộc';
+        badge1.classList.toggle('is-req', !major);
       }
-
       updateTargetRoleDropdown(major);
       renderCategorySkills('');
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
     }
 
     function updateTargetRoleDropdown(majorVal) {
-      const major = majorVal || (document.getElementById('recMajor') ? document.getElementById('recMajor').value : 'IT');
-      const jobs = JOB_REQUIREMENTS[major] || [];
+      const majorEl = document.getElementById('recMajor');
+      const major = (majorVal !== undefined && majorVal !== null) ? majorVal : (majorEl ? majorEl.value : '');
+      const jobs = major ? (JOB_REQUIREMENTS[major] || []) : [];
       const sel = document.getElementById('recTargetRole');
+      const box2 = document.getElementById('recStep2Box');
+      const roleBadge = document.getElementById('targetRoleCountBadge');
       if (!sel) return;
 
-      if (jobs.length === 0) {
-        sel.innerHTML = '<option value="">-- Chưa có dữ liệu chức vụ cho ngành này --</option>';
+      if (!major || jobs.length === 0) {
+        sel.innerHTML = '<option value="">-- Chọn chức vụ mục tiêu --</option>';
+        sel.value = '';
         sel.disabled = true;
+        if (box2) box2.classList.remove('is-ok');
+        if (roleBadge) {
+          roleBadge.textContent = 'Bắt buộc';
+          roleBadge.classList.add('is-req');
+          roleBadge.style.display = 'none';
+        }
         updateTargetRoleHint(null);
+        if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
         return;
       }
 
       sel.disabled = false;
-      // Chỉ giữ lại text thuần túy: Software Engineer (Kỹ sư phần mềm), không có số thứ tự hay icon
-      sel.innerHTML = jobs.map(j => `<option value="${j.job}">${j.job} (${j.nameVN || j.job})</option>`).join('');
-      updateTargetRoleHint(jobs[0].job);
+      sel.innerHTML = '<option value="">-- Chọn chức vụ mục tiêu --</option>' +
+        jobs.map(j => `<option value="${escHtmlU(j.job)}">${escHtmlU(j.job)} (${escHtmlU(j.nameVN || j.job)})</option>`).join('');
+      sel.value = '';
+      if (box2) box2.classList.remove('is-ok');
+      if (roleBadge) {
+        roleBadge.style.display = '';
+        roleBadge.textContent = 'Bắt buộc';
+        roleBadge.classList.add('is-req');
+      }
+      updateTargetRoleHint(null);
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
     }
 
     function updateTargetRoleHint(jobName) {
@@ -79,33 +100,78 @@
     }
 
     function onTargetRoleChange(val) {
+      const box2 = document.getElementById('recStep2Box');
+      const roleBadge = document.getElementById('targetRoleCountBadge');
+      const hasVal = Boolean(val);
+      if (box2) box2.classList.toggle('is-ok', hasVal);
+      if (roleBadge) {
+        roleBadge.style.display = '';
+        roleBadge.textContent = hasVal ? '✓ Đã chọn' : 'Bắt buộc';
+        roleBadge.classList.toggle('is-req', !hasVal);
+      }
       updateTargetRoleHint(val);
     }
 
-    // ── RENDER 12 NHÓM KỸ NĂNG VÀ LỌC TÌM KIẾM (KHÔNG CÓ TIỀN TỐ SỐ THỨ TỰ) ──
+    // ── RENDER DANH MỤC KỸ NĂNG (#019 INTEREST CHIPS) & COLORED TAGS (#029) ──
+    const U029_PALETTE = ['#7B61FF', '#E0457B', '#0E9F8E', '#D6731E', '#2F7FE0', '#B04FD0'];
+    const U029_MAX_SKILLS = 35;
+    let u029MsgTimer = null;
+    let u029ArmedIndex = null;
+
+    function u029ColorOf(str) {
+      let h = 0;
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return U029_PALETTE[h % U029_PALETTE.length];
+    }
+
+    function u029Say(text, warn = false) {
+      const msgEl = document.getElementById('u029FeedbackMsg');
+      if (!msgEl) return;
+      msgEl.textContent = text || '';
+      msgEl.classList.toggle('warn', Boolean(warn));
+      clearTimeout(u029MsgTimer);
+      u029MsgTimer = setTimeout(() => {
+        msgEl.textContent = '';
+        msgEl.classList.remove('warn');
+      }, 1800);
+    }
+
     function renderCategorySkills(searchQuery = '') {
       const container = document.getElementById('categorySkillsContainer');
       if (!container) return;
       const major = document.getElementById('recMajor') ? document.getElementById('recMajor').value : 'IT';
+      const q = (searchQuery || '').trim().toLowerCase();
+
+      const makeChipBtn = (skill) => {
+        const isActive = selectedSkills.includes(skill);
+        const safeSkill = escHtmlU(skill);
+        return `
+          <button type="button" class="u019-chip" aria-pressed="${isActive}" data-skill="${safeSkill}">
+            <i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5"/></svg></i>
+            <span>${safeSkill}</span>
+          </button>
+        `;
+      };
 
       if (major !== 'IT') {
-        const skills = QUICK_SKILLS_BY_INDUSTRY[major] || QUICK_SKILLS_BY_INDUSTRY.economics;
-        container.innerHTML = `
-          <div style="padding:6px;font-size:11px;color:#64748b">
-            <div style="font-weight:700;margin-bottom:6px;color:#0f172a">Kỹ năng phổ biến trong ngành:</div>
-            <div style="display:flex;flex-wrap:wrap;gap:5px">
-              ${skills.map(sk => `
-                <div class="ind-tab ${selectedSkills.includes(sk) ? 'active' : ''}" style="padding:5px 14px;font-size:11px;cursor:pointer;border-radius:9999px;border:1px solid ${selectedSkills.includes(sk) ? '#5eead4' : '#e2e8f0'};background:${selectedSkills.includes(sk) ? '#ccfbf1' : '#ffffff'};color:${selectedSkills.includes(sk) ? '#0f766e' : '#1e293b'}" onclick="toggleCategorySkill('${sk}')">
-                  ${selectedSkills.includes(sk) ? '✓ ' : '+ '} ${sk}
-                </div>
-              `).join('')}
+        const baseSkills = QUICK_SKILLS_BY_INDUSTRY[major] || QUICK_SKILLS_BY_INDUSTRY.economics;
+        const matched = q ? baseSkills.filter(s => s.toLowerCase().includes(q)) : baseSkills;
+        const jobReqSkills = (JOB_REQUIREMENTS[major] || []).flatMap(j => (j.reqSkills || []).map(r => r.name));
+        const allIndSkills = Array.from(new Set([...baseSkills, ...jobReqSkills]));
+        const filteredInd = q ? allIndSkills.filter(s => s.toLowerCase().includes(q)) : allIndSkills;
+        container.innerHTML = filteredInd.length ? `
+          <div class="u029-cat-card" style="grid-column:1 / -1">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <span style="font-weight:800;font-size:12.5px;color:var(--ux-ink,#16151B)">Kỹ năng chuyên môn theo ngành</span>
+              <span style="font-size:11px;font-weight:600;color:#8E8A97">${filteredInd.length} kỹ năng</span>
             </div>
+            <div class="u019-list">${filteredInd.map(makeChipBtn).join('')}</div>
           </div>
-        `;
+        ` : `<div style="grid-column:1 / -1;padding:18px;text-align:center;font-size:12px;color:#8E8A97">Không tìm thấy kỹ năng khớp "${escHtmlU(searchQuery)}". Nhấn Enter để tự thêm kỹ năng này.</div>`;
         return;
       }
 
-      const q = (searchQuery || '').trim().toLowerCase();
       let html = '';
       let matchCount = 0;
 
@@ -114,32 +180,19 @@
         if (matched.length > 0) {
           matchCount += matched.length;
           html += `
-            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:4px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <span style="font-weight:700;font-size:11.5px;color:#0f172a">
-                  ${cat.category}
-                </span>
-                <span style="font-size:10.5px;color:#64748b;font-weight:500">${matched.length} kỹ năng</span>
+            <div class="u029-cat-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                <span style="font-weight:800;font-size:12.5px;color:var(--ux-ink,#16151B)">${escHtmlU(cat.category)}</span>
+                <span style="font-size:11px;font-weight:600;color:#8E8A97">${matched.length} kỹ năng</span>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:5px">
-                ${matched.map(skill => {
-                  const isActive = selectedSkills.includes(skill);
-                  return `
-                    <button type="button" onclick="toggleCategorySkill('${skill}')"
-                      style="padding:5px 13px;font-size:11px;border-radius:9999px;border:1px solid ${isActive ? '#5eead4' : '#e2e8f0'};background:${isActive ? '#ccfbf1' : '#ffffff'};color:${isActive ? '#0f766e' : '#334155'};font-weight:${isActive ? '700' : '500'};cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:4px;box-shadow:${isActive ? '0 2px 8px rgba(13,148,136,0.15)' : 'none'}">
-                      <span>${isActive ? '✓' : '+'}</span>
-                      <span>${skill}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
+              <div class="u019-list">${matched.map(makeChipBtn).join('')}</div>
             </div>
           `;
         }
       });
 
       if (matchCount === 0) {
-        html = `<div style="padding:16px;text-align:center;font-size:12px;color:#94a3b8;font-style:italic">Không tìm thấy kỹ năng nào khớp với "${searchQuery}"</div>`;
+        html = `<div style="grid-column:1 / -1;padding:18px;text-align:center;font-size:12px;color:#8E8A97">Không tìm thấy kỹ năng nào khớp với "${escHtmlU(searchQuery)}". Nhấn Enter để tự thêm kỹ năng này.</div>`;
       }
 
       container.innerHTML = html;
@@ -149,13 +202,30 @@
       renderCategorySkills(query);
     }
 
-    // Chọn / bỏ chọn kỹ năng hoạt động độc lập, không tự ý chạy chẩn đoán trước
     function toggleCategorySkill(skill) {
+      u029ArmedIndex = null;
       if (selectedSkills.includes(skill)) {
         selectedSkills = selectedSkills.filter(s => s !== skill);
+        u029Say(`Đã gỡ #${skill}`, false);
       } else {
+        if (selectedSkills.length >= U029_MAX_SKILLS) {
+          u029Say(`Bạn có thể chọn tối đa ${U029_MAX_SKILLS} kỹ năng`, true);
+          const f = document.getElementById('u029TagField');
+          if (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+          return;
+        }
         selectedSkills.push(skill);
+        u029Say(`Đã thêm #${skill}`, false);
       }
+      renderSelectedTags();
+      const searchVal = document.getElementById('skillSearchInput') ? document.getElementById('skillSearchInput').value : '';
+      renderCategorySkills(searchVal);
+    }
+
+    function clearAllRecSkills() {
+      u029ArmedIndex = null;
+      selectedSkills = [];
+      u029Say('Đã bỏ chọn tất cả kỹ năng', false);
       renderSelectedTags();
       const searchVal = document.getElementById('skillSearchInput') ? document.getElementById('skillSearchInput').value : '';
       renderCategorySkills(searchVal);
@@ -164,26 +234,56 @@
     function renderSelectedTags() {
       const el = document.getElementById('selectedSkillTags');
       const badge = document.getElementById('selectedSkillsCountBadge');
-      if (badge) badge.textContent = `${selectedSkills.length} đã chọn`;
+      const clearBtn = document.getElementById('btnClearRecSkills');
+      if (badge) {
+        badge.textContent = `${selectedSkills.length} / ${U029_MAX_SKILLS}`;
+        badge.classList.toggle('full', selectedSkills.length >= U029_MAX_SKILLS);
+      }
+      if (clearBtn) {
+        clearBtn.style.display = selectedSkills.length > 0 ? 'inline-block' : 'none';
+      }
       if (!el) return;
 
-      if (selectedSkills.length === 0) {
-        el.innerHTML = '<span style="font-size:11px;color:#0d9488;font-style:italic">Chưa có kỹ năng nào. Tìm kiếm hoặc bấm vào danh mục bên dưới để chọn.</span>';
-        return;
-      }
-
-      el.innerHTML = selectedSkills.map(s => `
-        <span class="skill-tag" style="background:#dff6f1;color:#06453f;border:1px solid #bbf2e8;font-weight:700;display:inline-flex;align-items:center;cursor:pointer;padding:4px 14px;border-radius:9999px;margin:2px;font-size:11.5px;box-shadow:0 1px 3px rgba(6,69,63,0.1)" onclick="removeSkill('${s}')" title="Bấm để xóa">
-          ${s}
-        </span>
-      `).join('');
+      el.innerHTML = selectedSkills.map((s, idx) => {
+        const safeS = escHtmlU(s);
+        const col = u029ColorOf(s);
+        const armedCls = u029ArmedIndex === idx ? 'armed' : '';
+        return `
+          <span class="u029-tag ${armedCls}" style="--c:${col}" data-idx="${idx}">
+            <span>#${safeS}</span>
+            <button type="button" class="u029-x" data-remove-skill="${safeS}" aria-label="Gỡ bỏ ${safeS}">
+              <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg>
+            </button>
+          </span>
+        `;
+      }).join('');
     }
 
     function removeSkill(skill) {
+      u029ArmedIndex = null;
       selectedSkills = selectedSkills.filter(s => s !== skill);
+      u029Say(`Đã gỡ #${skill}`, false);
       renderSelectedTags();
       const searchVal = document.getElementById('skillSearchInput') ? document.getElementById('skillSearchInput').value : '';
       renderCategorySkills(searchVal);
+    }
+
+    function resetDiagnosisForm() {
+      const nameEl = document.getElementById('recName');
+      const prevEl = document.getElementById('recPrevRole');
+      const majorEl = document.getElementById('recMajor');
+      const levelEl = document.getElementById('recLevel');
+      if (nameEl) { nameEl.value = ''; nameEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (prevEl) { prevEl.value = ''; prevEl.classList.remove('is-ok'); }
+      if (majorEl) { majorEl.value = ''; onMajorChange(''); }
+      if (levelEl) { levelEl.value = ''; onRecLevelChange(''); }
+      selectedSkills = [];
+      u029ArmedIndex = null;
+      renderSelectedTags();
+      renderCategorySkills('');
+      const resetBtn = document.getElementById('btnResetRecForm');
+      if (resetBtn) resetBtn.style.display = 'none';
+      if (typeof window.syncU434State === 'function') window.syncU434State(false);
     }
 
     // ── Dữ liệu yêu cầu kỹ năng theo từng vị trí (ĐẦY ĐỦ 20 CHỨC VỤ IT)

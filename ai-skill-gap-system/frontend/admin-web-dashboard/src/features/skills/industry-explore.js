@@ -7,13 +7,68 @@
       initIndustry(currentIndustry);
     }
 
+    function selectDashboardIndustryU416(key) {
+      const prevKey = currentIndustry || 'IT';
+      const indKeys = EXPLORE_INDUSTRIES.map(i => i.key);
+      const prevIdx = indKeys.indexOf(prevKey);
+      const nextIdx = indKeys.indexOf(key);
+      const d = (prevIdx >= 0 && nextIdx < prevIdx) ? -1 : 1;
+
+      // Glide animation for dashboard panels
+      const pn = document.getElementById('dashboardIndustryGlidePanel');
+      if (pn && prevKey !== key) {
+        pn.style.setProperty('--d', -d);
+        pn.classList.remove('is-on');
+        pn.style.transition = 'none';
+        pn.style.setProperty('--d', d);
+        void pn.offsetWidth;
+        pn.style.transition = '';
+        pn.classList.add('is-on');
+      }
+
+      selectIndustry(key);
+    }
+
+    function positionU039DashPill(tlId, pillId) {
+      const tl = document.getElementById(tlId);
+      const pill = document.getElementById(pillId);
+      if (!tl || !pill) return;
+      const activeBtn = tl.querySelector('.u039-tab[aria-selected="true"]') || tl.querySelector('.u039-tab.active') || tl.querySelector('.u039-tab');
+      if (!activeBtn) return;
+      pill.style.setProperty('--x', activeBtn.offsetLeft + 'px');
+      pill.style.setProperty('--w', activeBtn.offsetWidth + 'px');
+    }
+
+    function selectDashboardSkillTypeU416(tcode) {
+      const types = ['HARD', 'TOOL', 'KNOWLEDGE', 'CERTIFICATION'];
+      const prevType = window.exploreSkillTypeFilter || 'HARD';
+      const prevIdx = types.indexOf(prevType);
+      const nextIdx = types.indexOf(tcode);
+      const d = (prevIdx >= 0 && nextIdx < prevIdx) ? -1 : 1;
+
+      positionU039DashPill('industrySkillFilterPills', 'u039DashSkillPill');
+
+      const tableCard = document.getElementById('dashboardIndustryGlidePanel');
+      if (tableCard && prevType !== tcode) {
+        tableCard.style.setProperty('--d', -d);
+        tableCard.classList.remove('is-on');
+        tableCard.style.transition = 'none';
+        tableCard.style.setProperty('--d', d);
+        void tableCard.offsetWidth;
+        tableCard.style.transition = '';
+        tableCard.classList.add('is-on');
+      }
+
+      selectExploreSkillType(tcode);
+    }
+
     function renderExploreSkillFilterPills() {
       const container = document.getElementById('industrySkillFilterPills');
       if (!container) return;
 
       const currentType = window.exploreSkillTypeFilter || 'HARD';
 
-      // DUY NHẤT 1 HÀNG 4 NÚT theo đúng thứ tự:
+      // DUY NHẤT 1 HÀNG 4 NÚT theo đúng thứ tự (#416 Tabs):
       // 1. Chuyên môn (HARD)
       // 2. Công cụ (TOOL)
       // 3. Kiến thức (KNOWLEDGE)
@@ -25,13 +80,15 @@
         { key: 'CERTIFICATION', name: 'Chứng chỉ (CERTIFICATION)' }
       ];
 
-      container.innerHTML = types.map(t => {
-        const isActive = t.key === currentType;
-        const bgStyle = isActive
-          ? 'background:#0d5f57;color:#ffffff;border:1.5px solid #0d5f57;font-weight:700;box-shadow:0 3px 10px rgba(13,95,87,0.25);'
-          : 'background:#ffffff;color:#334155;border:1.5px solid #cbd5e1;font-weight:600;';
-        return `<button type="button" onclick="selectExploreSkillType('${t.key}')" style="${bgStyle}border-radius:8px;padding:7px 16px;font-size:13px;cursor:pointer;transition:all 0.15s ease">${t.name}</button>`;
-      }).join('');
+      container.innerHTML = `
+        <div class="u039-pill" id="u039DashSkillPill" aria-hidden="true"></div>
+        ${types.map((t) => {
+          const isActive = t.key === currentType;
+          return `<button class="u039-tab ${isActive ? 'active' : ''}" type="button" role="tab" data-tab-val="${t.key}" aria-selected="${String(isActive)}" tabindex="${isActive ? '0' : '-1'}" onclick="selectDashboardSkillTypeU416('${t.key}')">${t.name}</button>`;
+        }).join('')}
+      `;
+      attachU416KeyNav('industrySkillFilterPills');
+      requestAnimationFrame(() => positionU039DashPill('industrySkillFilterPills', 'u039DashSkillPill'));
     }
 
     function selectIndustry(key, el) {
@@ -68,20 +125,10 @@
       const roles = INDUSTRY_ROLES[activeKey] || [];
       const selectedRole = roles.find(r => r.id === currentJobRole) || null;
 
-      // 1. Render BƯỚC 1: Chọn ngành pills
-      const activeIndustries = isLiveMode
-        ? EXPLORE_INDUSTRIES.filter(item => item.key !== 'agriculture')
-        : EXPLORE_INDUSTRIES;
-
-      const indPillsContainer = document.getElementById('exploreIndustryPills');
-      if (indPillsContainer) {
-        indPillsContainer.innerHTML = activeIndustries.map(item => {
-          const isActive = item.key === activeKey;
-          const bgStyle = isActive
-            ? 'background:#0d5f57;color:#ffffff;border:none;font-weight:700;box-shadow:0 4px 12px rgba(13,95,87,0.25);'
-            : 'background:#ffffff;color:#1e293b;border:1.5px solid #e2e8f0;font-weight:600;';
-          return `<button type="button" onclick="selectIndustry('${item.key}')" style="${bgStyle}border-radius:10px;padding:10px 20px;font-size:13.5px;cursor:pointer;transition:all 0.15s ease;font-family:'Be Vietnam Pro', system-ui, sans-serif">${item.name}</button>`;
-        }).join('');
+      const pubIndSel = document.getElementById('publicIndustrySelect');
+      if (pubIndSel && pubIndSel.value !== activeKey) {
+        pubIndSel.value = activeKey;
+        if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
       }
 
       // 2. Bộ lọc kỹ năng chuyên môn (4 loại duy nhất)
@@ -214,18 +261,18 @@
           ? `<span style="font-weight:700;color:${s.trend.startsWith('+') ? '#059669' : '#dc2626'};font-size:12px">${s.trend.startsWith('+') ? '🔺' : '🔻'} ${s.trend}</span>`
           : '<span style="color:#94a3b8;font-size:12px">—</span>';
 
-        const courseBtn = `<button type="button" onclick="openSkillCoursesModal('${s.skill}','${activeKey}')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:11.5px;font-weight:700;color:#0f766e;cursor:pointer;transition:all 0.15s ease;" onmouseover="this.style.background='#ecfdf5'" onmouseout="this.style.background='#f8fafc'">
+        const courseBtn = `<button type="button" onclick="openSkillCoursesModal('${s.skill}','${activeKey}')" style="padding:4px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:11.5px;font-weight:700;color:#1D63ED;cursor:pointer;transition:all 0.15s ease;" onmouseover="this.style.background='#eff6ff';this.style.borderColor='#93c5fd'" onmouseout="this.style.background='#f8fafc';this.style.borderColor='#cbd5e1'">
           Xem khóa học →
         </button>`;
 
-        const gapColor = !hasGap ? '#64748b' : (isNegative ? '#0284c7' : '#e11d48');
-        const gapBg = !hasGap ? '#f1f5f9' : (isNegative ? '#e0f2fe' : '#ffe4e6');
+        const gapColor = !hasGap ? '#64748b' : (isNegative ? '#0284c7' : '#7B42F6');
+        const gapBg = !hasGap ? '#f1f5f9' : (isNegative ? '#e0f2fe' : '#EDE9FE');
         const gapLabel = marketMetricText(s.gap, true);
         const gapStatusTag = !hasGap
           ? ''
           : (numGap === 0 ? '<span>Cân bằng</span>' : isNegative
             ? `<span style="font-size:10.5px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:2px 6px;border-radius:4px;margin-left:5px">Dư cung</span>`
-            : `<span style="font-size:10.5px;font-weight:700;color:#be123c;background:#ffe4e6;border:1px solid #fecdd3;padding:2px 6px;border-radius:4px;margin-left:5px">Thiếu hụt</span>`);
+            : `<span style="font-size:10.5px;font-weight:700;color:#6D28D9;background:#F3E8FF;border:1px solid #DDD6FE;padding:2px 6px;border-radius:4px;margin-left:5px">Thiếu hụt</span>`);
         const barWidth = hasGap ? Math.min(Math.max(Math.abs(numGap) * 1.3, 8), 100) : 0;
 
         const countDetail = (isLiveMode && s.demand_count !== undefined && s.demand_denom)
@@ -242,10 +289,10 @@
             <td style="padding:14px">
               ${hasDem ? `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-                  <span style="font-weight:800;color:#0d5f57;font-size:13.5px">${Number(s.demand).toFixed(1)}%</span>
+                  <span style="font-weight:800;color:#1D63ED;font-size:13.5px">${Number(s.demand).toFixed(1)}%</span>
                 </div>
-                <div style="width:100%;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden">
-                  <div style="width:${Math.min(s.demand, 100)}%;height:100%;background:#0d5f57;border-radius:4px"></div>
+                <div style="width:100%;height:8px;background:#F5F3EF;border-radius:999px;overflow:hidden">
+                  <div style="width:${Math.min(s.demand, 100)}%;height:100%;background:#1D63ED;border-radius:999px"></div>
                 </div>
                 ${countDetail}
               ` : '<span style="color:#94a3b8;font-size:12px">Chưa có dữ liệu</span>'}
@@ -253,10 +300,10 @@
             <td style="padding:14px">
               ${hasSup ? `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-                  <span style="font-weight:800;color:#d97706;font-size:13.5px">${Number(s.supply).toFixed(1)}%</span>
+                  <span style="font-weight:800;color:#0EA885;font-size:13.5px">${Number(s.supply).toFixed(1)}%</span>
                 </div>
-                <div style="width:100%;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden">
-                  <div style="width:${Math.min(s.supply, 100)}%;height:100%;background:#f59e0b;border-radius:4px"></div>
+                <div style="width:100%;height:8px;background:#F5F3EF;border-radius:999px;overflow:hidden">
+                  <div style="width:${Math.min(s.supply, 100)}%;height:100%;background:#0EA885;border-radius:999px"></div>
                 </div>
                 ${(isLiveMode && s.supply_count !== undefined && s.supply_count !== null && s.supply_denom) ? `<div style="font-size:11px;color:#64748b;margin-top:2px;font-weight:600">${s.supply_count} / ${s.supply_denom} CV</div>` : ''}
               ` : '<span style="color:#94a3b8;font-size:12px">— Chưa đủ dữ liệu</span>'}
@@ -267,8 +314,8 @@
                 ${gapStatusTag}
               </div>
               ${hasGap ? `
-                <div style="width:100%;height:8px;background:${gapBg};border-radius:4px;overflow:hidden">
-                  <div style="width:${barWidth}%;height:100%;background:${gapColor};border-radius:4px"></div>
+                <div style="width:100%;height:8px;background:#F5F3EF;border-radius:999px;overflow:hidden">
+                  <div style="width:${barWidth}%;height:100%;background:${gapColor};border-radius:999px"></div>
                 </div>
               ` : ''}
             </td>
@@ -534,26 +581,26 @@
             <td style="padding:12px 10px;">${typeBadge}</td>
             <td style="padding:12px;">
               <div style="display:flex;align-items:center;gap:8px;">
-                <div style="width:70px;height:7px;background:#e2e8f0;border-radius:4px;overflow:hidden">
-                  <div style="width:${s.demand ?? 0}%;height:100%;background:#0d5f57;border-radius:4px"></div>
+                <div style="width:70px;height:7px;background:#F5F3EF;border-radius:999px;overflow:hidden">
+                  <div style="width:${s.demand ?? 0}%;height:100%;background:#1D63ED;border-radius:999px"></div>
                 </div>
-                <span style="font-weight:700;color:#0f172a;font-size:12px">${marketMetricText(s.demand)}</span>
+                <span style="font-weight:700;color:#1D63ED;font-size:12px">${marketMetricText(s.demand)}</span>
               </div>
             </td>
             <td style="padding:12px;">
               <div style="display:flex;align-items:center;gap:8px;">
-                <div style="width:70px;height:7px;background:#e2e8f0;border-radius:4px;overflow:hidden">
-                  <div style="width:${s.supply ?? 0}%;height:100%;background:#f59e0b;border-radius:4px"></div>
+                <div style="width:70px;height:7px;background:#F5F3EF;border-radius:999px;overflow:hidden">
+                  <div style="width:${s.supply ?? 0}%;height:100%;background:#0EA885;border-radius:999px"></div>
                 </div>
-                <span style="font-weight:700;color:#0f172a;font-size:12px">${marketMetricText(s.supply)}</span>
+                <span style="font-weight:700;color:#0EA885;font-size:12px">${marketMetricText(s.supply)}</span>
               </div>
             </td>
             <td style="padding:12px;">
               <div style="display:flex;align-items:center;gap:8px;">
-                <div style="width:70px;height:7px;background:#ffe4e6;border-radius:4px;overflow:hidden">
-                  <div style="width:${Math.min(Math.abs(s.gap ?? 0) * 1.4, 100)}%;height:100%;background:#e11d48;border-radius:4px"></div>
+                <div style="width:70px;height:7px;background:#F5F3EF;border-radius:999px;overflow:hidden">
+                  <div style="width:${Math.min(Math.abs(s.gap ?? 0) * 1.4, 100)}%;height:100%;background:#7B42F6;border-radius:999px"></div>
                 </div>
-                <span style="font-weight:800;color:#e11d48;font-size:12.5px">${marketMetricText(s.gap, true)}</span>
+                <span style="font-weight:800;color:#7B42F6;font-size:12.5px">${marketMetricText(s.gap, true)}</span>
               </div>
             </td>
             <td style="padding:12px 10px;font-weight:700;color:${levelColor};white-space:nowrap;font-size:12px">

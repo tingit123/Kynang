@@ -1,16 +1,17 @@
-  <div id="employerPortalLayout" class="employer-portal-layout" style="display:none">
-    <!-- Thanh Top Navbar 2 tầng đồng bộ hoàn toàn với giao diện Hệ thống / Ứng viên -->
+  <div id="employerPortalLayout" class="employer-portal-layout ux u048" style="display:none">
+    <!-- Thanh Top Navbar 2 tầng đồng bộ hoàn toàn với giao diện Hệ thống / Ứng viên (nhánh Loc) -->
     <header class="emp-sidebar">
       <div class="emp-top-row">
         <div class="emp-sidebar-header">
+          <span class="emp-logo-dot" aria-hidden="true"></span>
           <div class="emp-logo-title" onclick="switchEmpTab('dashboard')">Skill Lens <span>Lab</span></div>
           <div class="emp-logo-sub">Nhà tuyển dụng</div>
         </div>
 
         <div class="emp-sidebar-profile">
-          <button type="button" onclick="openJobModal()" style="background:rgba(94,234,212,0.16); color:#5eead4; border:1px solid rgba(94,234,212,0.45); border-radius:9999px; padding:7px 14px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px">+ Đăng tin mới</button>
+          <button type="button" onclick="openJobModal()" style="background:#16151B; color:#ffffff; border:0; border-radius:9999px; padding:8px 16px; font-size:12.5px; font-weight:750; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 2px 8px rgba(22,21,27,0.16)">+ Đăng tin mới</button>
           <div style="position:relative;">
-            <button type="button" onclick="toggleEmpDemoMenu(event)" style="background:rgba(255,255,255,0.08); color:#5eead4; border:1px solid rgba(94,234,212,0.35); border-radius:9999px; padding:7px 13px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s;" onmouseover="this.style.background='rgba(94,234,212,0.18)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'" title="Chuyển nhanh giữa 3 Role">
+            <button type="button" onclick="toggleEmpDemoMenu(event)" style="background:#F5F3EF; color:#16151B; border:1px solid rgba(22,21,27,0.09); border-radius:9999px; padding:8px 14px; font-size:12.5px; font-weight:750; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s;" onmouseover="this.style.background='#EAE7E1'" onmouseout="this.style.background='#F5F3EF'" title="Chuyển nhanh giữa 3 Role">
               <span>⚡</span> Đổi Role <span style="font-size:8px;">▼</span>
             </button>
             <div id="empDemoRoleDropdown" style="display:none; position:absolute; top:calc(100% + 8px); right:0; background:#0f172a; border:1px solid #334155; border-radius:16px; box-shadow:0 15px 35px rgba(0,0,0,0.5); min-width:245px; z-index:100050; padding:8px; font-family:'Be Vietnam Pro',sans-serif;">
@@ -53,27 +54,31 @@
         </div>
       </div>
 
-      <nav class="emp-sidebar-nav" aria-label="Điều hướng Nhà tuyển dụng">
-        <a class="emp-nav-item active" id="empNavDashboard" onclick="switchEmpTab('dashboard')">Tổng quan</a>
-        <a class="emp-nav-item" id="empNavJobs" onclick="switchEmpTab('jobs')">Tin tuyển dụng</a>
-        <a class="emp-nav-item" id="empNavCandidates" onclick="navigate('/employer/candidates')">Ứng viên</a>
-        <a class="emp-nav-item" id="empNavRecruitment" onclick="navigate('/employer/recruitment')">Tuyển dụng nhanh</a>
-        <a class="emp-nav-item" id="empNavSkills" onclick="switchEmpTab('skills')">Kỹ năng thị trường</a>
-        <a class="emp-nav-item" id="empNavProfile" onclick="switchEmpTab('profile')">Hồ sơ công ty</a>
-      </nav>
+      <div class="emp-navbar-sub u048-tw">
+        <div class="emp-sidebar-nav u048-tabs" role="tablist" aria-label="Điều hướng Nhà tuyển dụng">
+          <button type="button" class="emp-nav-item u048-tab active" id="empNavDashboard" role="tab" aria-controls="empTabDashboard" aria-selected="true" tabindex="0" onclick="switchEmpTab('dashboard')">Tổng quan</button>
+          <button type="button" class="emp-nav-item u048-tab" id="empNavJobs" role="tab" aria-controls="empTabJobs" aria-selected="false" tabindex="-1" onclick="switchEmpTab('jobs')">Tin tuyển dụng</button>
+          <button type="button" class="emp-nav-item u048-tab" id="empNavCandidates" role="tab" aria-controls="empTabCandidates" aria-selected="false" tabindex="-1" onclick="navigate('/employer/candidates')">Ứng viên</button>
+          <button type="button" class="emp-nav-item u048-tab" id="empNavRecruitment" role="tab" aria-controls="empTabRecruitment" aria-selected="false" tabindex="-1" onclick="navigate('/employer/recruitment')">Tuyển dụng nhanh</button>
+          <button type="button" class="emp-nav-item u048-tab" id="empNavSkills" role="tab" aria-controls="empTabSkills" aria-selected="false" tabindex="-1" onclick="switchEmpTab('skills')">Kỹ năng thị trường</button>
+          <button type="button" class="emp-nav-item u048-tab" id="empNavProfile" role="tab" aria-controls="empTabProfile" aria-selected="false" tabindex="-1" onclick="switchEmpTab('profile')">Hồ sơ công ty</button>
+          <span class="emp-nav-underline u048-line" id="empNavUnderline" aria-hidden="true"></span>
+        </div>
+      </div>
     </header>
 
     <!-- Khu Vực Nội Dung Phải -->
     <main class="emp-main-content">
+      <div class="u048-pages" id="empPagesTrack" tabindex="-1">
       <!-- ── TAB 1: TỔNG QUAN (DÙNG CHUNG UI DASHBOARD TỔNG QUAN VỚI ADMIN & ỨNG VIÊN) ── -->
-      <div id="empTabDashboard" class="emp-tab-view" style="max-width:1360px; margin:0 auto">
+      <div id="empTabDashboard" class="emp-tab-view u048-pg is-active" role="tabpanel" aria-labelledby="empNavDashboard">
         <div id="empSystemDashboardHost"></div>
       </div>
 
       <!-- ── TAB 2: QUẢN LÝ TIN TUYỂN DỤNG (KHỚP 100% MOCKUP MEDIA 1) ── -->
-      <div id="empTabJobs" class="emp-tab-view" style="display:none; max-width:1150px; margin:0 auto">
+      <div id="empTabJobs" class="emp-tab-view u048-pg" role="tabpanel" aria-labelledby="empNavJobs">
         <!-- Header -->
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:28px">
+        <div class="emp-jobs-header" style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:28px">
           <div>
             <h1 style="font-size:30px; font-weight:900; color:#0f172a; letter-spacing:-0.5px; margin-bottom:4px">
               Quản lý tin tuyển dụng
@@ -82,81 +87,110 @@
               Đăng tin mới, gắn thẻ kỹ năng và quản lý các tin đã đăng.
             </p>
           </div>
-          <button onclick="openJobModal()" style="background:#0a5146; color:#ffffff; font-weight:900; font-size:11.5px; letter-spacing:0.8px; padding:11px 24px; border-radius:9999px; border:none; cursor:pointer; text-transform:uppercase; box-shadow:0 2px 6px rgba(0,0,0,0.12)">
-            ĐĂNG TIN MỚI
-          </button>
         </div>
 
         <!-- 2 Columns Grid -->
-        <div style="display:grid; grid-template-columns:5fr 7fr; gap:28px; align-items:flex-start">
-          <!-- Form Đăng tin mới (Cột trái) -->
-          <div style="background:#ffffff; border-radius:24px; border:1px solid #e2e8f0; padding:28px; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
-            <h2 style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:20px">Đăng tin mới</h2>
-            <form onsubmit="empHandleSubmitJob(event)" style="display:flex; flex-direction:column; gap:16px">
-              <div>
-                <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">TIÊU ĐỀ</label>
-                <input type="text" id="empJobTitleInput" class="form-input" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Python Backend Developer" required />
-              </div>
+        <div class="emp-jobs-grid" style="display:grid; grid-template-columns:5fr 7fr; gap:28px; align-items:flex-start">
+          <!-- Form Đăng tin mới (#428 Contact Form + .u031-f Dropdowns) -->
+          <div class="ux u428" id="empU428Wrapper">
+            <div class="u428-cd" id="empU428Card">
+              <form class="u428-fm" id="empJobPostForm" onsubmit="empHandleSubmitJob(event)" novalidate>
+                <h2 class="u428-head">Đăng tin mới</h2>
 
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">TÊN CÔNG TY</label>
-                  <input type="text" id="empJobCompanyInput" class="form-input" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Mekong Tech" required />
+                <div class="u428-f">
+                  <label for="empJobTitleInput">Tiêu đề</label>
+                  <input type="text" id="empJobTitleInput" class="u428-in" placeholder="VD: Python Backend Developer" required />
                 </div>
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">ĐỊA ĐIỂM</label>
-                  <select id="empJobLocationInput" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600; background:#fff">
-                    <option value="Cần Thơ">Cần Thơ</option>
-                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
-                    <option value="Hà Nội">Hà Nội</option>
-                    <option value="Đà Nẵng">Đà Nẵng</option>
-                  </select>
+
+                <div class="u428-r2">
+                  <div class="u428-f">
+                    <label for="empJobCompanyInput">Tên công ty</label>
+                    <input type="text" id="empJobCompanyInput" class="u428-in" placeholder="VD: Mekong Tech" required />
+                  </div>
+                  <div class="u428-f">
+                    <label for="empJobLocationInput">Địa điểm</label>
+                    <div class="u031-f" id="customEmpJobLocBox">
+                      <select id="empJobLocationInput" class="location-sync-select" style="display:none">
+                        <option value="Cần Thơ" selected>Cần Thơ</option>
+                        <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                        <option value="Hà Nội">Hà Nội</option>
+                        <option value="Đà Nẵng">Đà Nẵng</option>
+                      </select>
+                      <button type="button" class="u031-btn" id="customEmpJobLocBtn" onclick="toggleCustomListbox('customEmpJobLocBox')">
+                        <span id="customEmpJobLocLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Cần Thơ</span>
+                        <svg class="u031-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                      </button>
+                      <div class="u031-menu" id="customEmpJobLocMenu"></div>
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">NGÀNH NGHỀ</label>
-                <select id="empJobIndustryInput" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600; background:#fff">
-                  <option value="Công nghệ thông tin">Công nghệ thông tin</option>
-                  <option value="Du lịch & Khách sạn">Du lịch & Khách sạn</option>
-                  <option value="Logistics & Xuất nhập khẩu">Logistics & Xuất nhập khẩu</option>
-                  <option value="Kinh tế & Tài chính">Kinh tế & Tài chính</option>
-                  <option value="Nông nghiệp công nghệ cao">Nông nghiệp công nghệ cao</option>
-                </select>
-              </div>
-
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">LƯƠNG TỐI THIỂU (TRIỆU)</label>
-                  <input type="number" id="empJobSalaryMinInput" class="form-input" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="15" />
+                <div class="u428-f">
+                  <label for="empJobIndustryInput">Ngành nghề</label>
+                  <div class="u031-f" id="customEmpJobIndBox">
+                    <select id="empJobIndustryInput" style="display:none">
+                      <option value="" selected>Chọn ngành nghề</option>
+                      <option value="Công nghệ thông tin">IT &amp; Công nghệ</option>
+                      <option value="Du lịch & Khách sạn">Du lịch &amp; Khách sạn</option>
+                      <option value="Logistics & Xuất nhập khẩu">Logistics &amp; XNK</option>
+                      <option value="Kinh tế & Tài chính">Kinh tế &amp; Tài chính</option>
+                    </select>
+                    <button type="button" class="u031-btn" id="customEmpJobIndBtn" onclick="toggleCustomListbox('customEmpJobIndBox')">
+                      <span id="customEmpJobIndLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Chọn ngành nghề</span>
+                      <svg class="u031-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="u031-menu" id="customEmpJobIndMenu"></div>
+                  </div>
                 </div>
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">LƯƠNG TỐI ĐA (TRIỆU)</label>
-                  <input type="number" id="empJobSalaryMaxInput" class="form-input" style="width:100%; padding:10px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="25" />
+
+                <div class="u428-r2">
+                  <div class="u428-f">
+                    <label for="empJobSalaryMinInput">Lương tối thiểu (triệu)</label>
+                    <input type="number" id="empJobSalaryMinInput" class="u428-in" placeholder="VD: 15" />
+                  </div>
+                  <div class="u428-f">
+                    <label for="empJobSalaryMaxInput">Lương tối đa (triệu)</label>
+                    <input type="number" id="empJobSalaryMaxInput" class="u428-in" placeholder="VD: 25" />
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label style="display:block; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">MÔ TẢ CÔNG VIỆC</label>
-                <textarea id="empJobDescInput" rows="4" style="width:100%; padding:12px 18px; border-radius:18px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:500; font-family:inherit; resize:none; line-height:1.5">Phát triển và bảo trì các dịch vụ backend bằng Python, làm việc cùng nhóm frontend và DevOps...</textarea>
-              </div>
-
-              <div>
-                <label style="display:block; font-size:11px; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px">KỸ NĂNG YÊU CẦU (AI DÙNG ĐỂ ĐỐI CHIẾU ỨNG VIÊN)</label>
-                <div id="empSkillTagsContainer" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
-                  <span class="emp-form-skill-tag" style="background:#dcfce7; color:#0f766e; font-size:12px; font-weight:700; padding:4px 12px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px">Python <span onclick="empRemoveTag(this)" style="cursor:pointer; font-weight:900">✕</span></span>
-                  <span class="emp-form-skill-tag" style="background:#dcfce7; color:#0f766e; font-size:12px; font-weight:700; padding:4px 12px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px">Docker <span onclick="empRemoveTag(this)" style="cursor:pointer; font-weight:900">✕</span></span>
-                  <span class="emp-form-skill-tag" style="background:#dcfce7; color:#0f766e; font-size:12px; font-weight:700; padding:4px 12px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px">Tiếng Anh <span onclick="empRemoveTag(this)" style="cursor:pointer; font-weight:900">✕</span></span>
-                  <button type="button" onclick="empPromptAddTag()" style="background:#fff; border:1px dashed #cbd5e1; color:#64748b; font-size:12px; font-weight:700; padding:4px 12px; border-radius:9999px; cursor:pointer">+ Thêm kỹ năng</button>
+                <div class="u428-f">
+                  <label for="empJobDescInput">Mô tả công việc</label>
+                  <textarea id="empJobDescInput" class="u428-in" placeholder="Nhập mô tả công việc, trách nhiệm và yêu cầu..." required></textarea>
                 </div>
-              </div>
 
-              <div style="margin-top:8px">
-                <button type="submit" style="width:100%; padding:12px; background:#0a5146; color:#ffffff; font-size:12px; font-weight:900; letter-spacing:1px; text-transform:uppercase; border-radius:9999px; border:none; cursor:pointer; box-shadow:0 2px 8px rgba(10,81,70,0.25)">
-                  ĐĂNG TIN
-                </button>
+                <div class="u428-f">
+                  <label>Kỹ năng yêu cầu (AI dùng để đối chiếu ứng viên)</label>
+                  <div id="empSkillTagsContainer" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+                    <button type="button" id="empAddSkillBtn" onclick="openJobModalSkillPicker('inline')" style="background:var(--ux-surface,#fff); border:1px dashed var(--ux-line-2,#cbd5e1); color:var(--ux-ink-2,#64748b); font-size:12px; font-weight:700; padding:4px 12px; border-radius:9999px; cursor:pointer">+ Thêm kỹ năng</button>
+                  </div>
+                </div>
+
+                <div class="ux u438">
+                  <button type="submit" id="empPostSubmitBtn" class="u438-b" data-s="idle">
+                    <span class="u438-l" id="empPostSubmitLabel">Đăng tin</span>
+                    <i class="u438-sp" aria-hidden="true"></i>
+                    <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+                    <i class="u438-ring" aria-hidden="true"></i>
+                  </button>
+                  <p class="u438-live" id="empPostSubmitLive" role="status" aria-live="polite"></p>
+                </div>
+                <p class="u428-er" id="empU428Error" role="alert"></p>
+              </form>
+
+              <div class="u428-env" aria-hidden="true">
+                <svg class="u428-bk" viewBox="0 0 132 90" preserveAspectRatio="none"><path d="M0 0 60 48 0 90z" fill="#F7E6C8"/><path d="M132 0 72 48 132 90z" fill="#F7E6C8"/><path d="M0 90 66 42 132 90z" fill="#FBEDD5"/><path d="M0 90 66 42 132 90" fill="none" stroke="#E2C595" stroke-width="1"/></svg>
+                <div class="u428-flap"><svg viewBox="0 0 132 56" preserveAspectRatio="none"><path d="M0 0 66 54 132 0z" fill="#F1D9AE"/><path d="M0 0 66 54 132 0" fill="none" stroke="#DDBB84" stroke-width="1"/></svg></div>
+                <svg class="u428-seal" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#E5484D"/><path d="M10 14.2c-2.7-1.7-4-3-4-4.5 0-1 .8-1.8 1.8-1.8.9 0 1.7.5 2.2 1.3.5-.8 1.3-1.3 2.2-1.3 1 0 1.8.8 1.8 1.8 0 1.5-1.3 2.8-4 4.5z" fill="#fff"/></svg>
               </div>
-            </form>
+            </div>
+
+            <div class="u428-ok" role="status">
+              <svg class="u428-ck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="m16.5 26.5 6.5 6.5 12.5-14"/></svg>
+              <b>Đã đăng tin!</b>
+              <p>Tin tuyển dụng đã được gửi lên hệ thống</p>
+              <button class="u428-again" id="empU428AgainBtn" type="button" tabindex="-1" onclick="empResetU428Form()">Đăng tin khác</button>
+            </div>
           </div>
 
           <!-- Danh sách tin đã đăng (Cột phải) -->
@@ -227,52 +261,48 @@
         </div>
       </div>
 
-      <!-- ── TAB 3: QUẢN LÝ ỨNG VIÊN (KHỚP 100% MOCKUP MEDIA 2) ── -->
-      <div id="empTabRecruitment" class="emp-tab-view" style="display:none;max-width:1250px;margin:0 auto"></div>
-      <div id="empTabCandidates" class="emp-tab-view" style="display:none;max-width:1250px;margin:0 auto"></div>
+      <!-- ── TAB 3: QUẢN LÝ ỨNG VIÊN & TUYỂN DỤNG NHANH ── -->
+      <div id="empTabCandidates" class="emp-tab-view u048-pg" role="tabpanel" aria-labelledby="empNavCandidates"></div>
+      <div id="empTabRecruitment" class="emp-tab-view u048-pg" role="tabpanel" aria-labelledby="empNavRecruitment"></div>
 
-      <div id="empTabSkills" class="emp-tab-view" style="display:none; max-width:1150px; margin:0 auto">
-        <!-- Header & Bộ lọc Tỉnh thành / Vùng miền -->
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:22px">
-          <div>
-            <h1 style="font-size:28px; font-weight:900; color:#0f172a; letter-spacing:-0.5px; margin-bottom:4px">
-              Kỹ năng theo ngành · Thị trường
-            </h1>
-            <p style="font-size:14px; color:#64748b; margin:0">
-              Đối sánh trực quan cung - cầu lao động và áp dụng gợi ý AI để tối ưu hóa tin tuyển dụng theo từng khu vực.
-            </p>
-          </div>
+      <div id="empTabSkills" class="emp-tab-view u048-pg" role="tabpanel" aria-labelledby="empNavSkills">
+        <!-- Header & Bộ lọc Địa điểm đồng bộ Tổng quan -->
+        <div style="text-align:center; margin-bottom:22px">
+          <h1 style="font-size:28px; font-weight:900; color:#0f172a; letter-spacing:-0.5px; margin-bottom:4px">
+            Kỹ năng theo ngành · <span>Thị trường</span>
+          </h1>
+          <p style="font-size:14px; color:#64748b; margin:6px auto 0; max-width:680px">
+            Đối sánh trực quan cung - cầu lao động và áp dụng gợi ý AI để tối ưu hóa tin tuyển dụng theo từng khu vực.
+          </p>
+        </div>
 
-          <!-- Bộ lọc Vùng miền / Địa bàn đồng bộ -->
-          <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:16px; padding:8px 16px; box-shadow:0 4px 14px rgba(0,0,0,0.05); display:flex; align-items:center; gap:10px; flex-wrap:wrap">
-            <span style="font-size:18px">📍</span>
-            <span style="font-size:13px; font-weight:800; color:#334155">Vùng miền / Địa bàn:</span>
-            <select id="empLocationSelect" class="filter-select location-sync-select" onchange="syncLocationFilter(this.value)" style="min-width:240px; padding:7px 12px; border-radius:10px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-weight:700; font-size:13px; cursor:pointer">
-<option value="all">Đang tải danh sách địa bàn…</option>
-</select>
-            <span style="font-size:12px; font-weight:700; color:#0d5f57; background:#f0fdfa; border:1px solid #99f6e4; padding:4px 12px; border-radius:999px" id="empLocationBadge">
-              📍 Cần Thơ (ĐBSCL)
-            </span>
+        <style>#empTabSkills #u031_box_empLocationSelect { min-width: 240px; width: 260px; max-width: 100%; } #empTabSkills #u031_box_empLocationSelect .u031-btn { width: 100%; }</style>
+        <div class="overview-toolbar-banner"
+          style="background:#ffffff;border:1px solid rgba(22,21,27,0.08);border-radius:26px;padding:14px 24px;margin:0 0 18px;width:fit-content;max-width:100%;box-shadow:0 20px 50px -20px rgba(40,30,80,0.08);display:flex;align-items:center;justify-content:flex-start;gap:14px;color:#16151B">
+          <div style="display:flex;align-items:center;gap:12px;flex:0 0 auto">
+            <span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#57535F;white-space:nowrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#57535F;flex-shrink:0"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Địa điểm:</span>
+            <select id="empLocationSelect" class="filter-select location-sync-select" onchange="syncLocationFilter(this.value)" style="min-width:260px; width:280px; max-width:100%; padding:7px 12px; border-radius:10px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-weight:700; font-size:13px; cursor:pointer">
+              <option value="all">Đang tải danh sách địa bàn…</option>
+            </select>
           </div>
         </div>
 
-        <!-- Horizontal Industry Selector -->
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px" id="empSkillsIndustryPills">
-          <button onclick="empSelectSkillsIndustry('IT')" id="empIndBtn-IT" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:700; background:#115e59; color:#fff; border:none; cursor:pointer">
-            IT &amp; Công nghệ
-          </button>
-          <button onclick="empSelectSkillsIndustry('tourism')" id="empIndBtn-tourism" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:600; background:#fff; color:#334155; border:1px solid #e2e8f0; cursor:pointer">
-            Du lịch &amp; Khách sạn
-          </button>
-          <button onclick="empSelectSkillsIndustry('logistics')" id="empIndBtn-logistics" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:600; background:#fff; color:#334155; border:1px solid #e2e8f0; cursor:pointer">
-            Logistics &amp; XNK
-          </button>
-          <button onclick="empSelectSkillsIndustry('economics')" id="empIndBtn-economics" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:600; background:#fff; color:#334155; border:1px solid #e2e8f0; cursor:pointer">
-            Kinh tế &amp; Tài chính
-          </button>
-          <button onclick="empSelectSkillsIndustry('agriculture')" id="empIndBtn-agriculture" class="emp-ind-btn" style="padding:8px 20px; border-radius:9999px; font-size:12.5px; font-weight:600; background:#fff; color:#334155; border:1px solid #e2e8f0; cursor:pointer">
-            Nông nghiệp
-          </button>
+        <!-- Horizontal Industry Selector (.u039 sliding pill giống Tổng quan) -->
+        <div style="display:flex;justify-content:flex-start;margin:2px 0 24px">
+          <div style="text-align:left;max-width:100%">
+            <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.9px; margin-bottom:8px">
+              CHỌN NGÀNH NGHỀ
+            </div>
+            <div class="u039-tabs-wrapper">
+              <div class="u039-tabs" role="tablist" aria-label="Chọn ngành nghề thị trường" id="empSkillsIndustryPills">
+                <div class="u039-pill" id="u039EmpIndPill" aria-hidden="true"></div>
+                <button type="button" class="u039-tab active" role="tab" data-tab-val="IT" aria-selected="true" id="empIndBtn-IT" onclick="empSelectSkillsIndustry('IT')">IT &amp; Công nghệ</button>
+                <button type="button" class="u039-tab" role="tab" data-tab-val="tourism" aria-selected="false" id="empIndBtn-tourism" onclick="empSelectSkillsIndustry('tourism')">Du lịch &amp; Khách sạn</button>
+                <button type="button" class="u039-tab" role="tab" data-tab-val="logistics" aria-selected="false" id="empIndBtn-logistics" onclick="empSelectSkillsIndustry('logistics')">Logistics &amp; XNK</button>
+                <button type="button" class="u039-tab" role="tab" data-tab-val="economics" aria-selected="false" id="empIndBtn-economics" onclick="empSelectSkillsIndustry('economics')">Kinh tế &amp; Tài chính</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Row 2: 3 KPI Cards (Giống Admin) -->
@@ -405,7 +435,7 @@
       </div>
 
       <!-- ── TAB 5: HỒ SƠ CÔNG TY (KHỚP 100% MOCKUP IMAGE 2) ── -->
-      <div id="empTabProfile" class="emp-tab-view" style="display:none; max-width:1150px; margin:0 auto">
+      <div id="empTabProfile" class="emp-tab-view u048-pg" role="tabpanel" aria-labelledby="empNavProfile">
         <!-- Header -->
         <div style="margin-bottom:24px">
           <h1 style="font-size:30px; font-weight:900; color:#0f172a; letter-spacing:-0.5px; margin-bottom:4px">
@@ -417,74 +447,106 @@
         </div>
 
         <!-- 2 Columns Grid -->
-        <div style="display:grid; grid-template-columns:7fr 5fr; gap:28px; align-items:flex-start">
-          <!-- Cột Trái: Form Thông tin thương hiệu tuyển dụng -->
-          <div style="background:#ffffff; border-radius:24px; border:1px solid #e2e8f0; padding:32px; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
-            <h2 style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:22px">
-              Thông tin thương hiệu tuyển dụng
-            </h2>
+        <style>
+          #empTabProfile .emp-profile-grid { display:grid; grid-template-columns:7fr 5fr; gap:28px; align-items:flex-start; }
+          @media (max-width: 900px) {
+            #empTabProfile .emp-profile-grid { grid-template-columns:1fr; }
+          }
+        </style>
+        <div class="emp-profile-grid">
+          <!-- Cột Trái: Form Thông tin thương hiệu tuyển dụng (#428 Contact Form) -->
+          <div class="ux u428" id="empProfileU428Wrapper">
+            <div class="u428-cd" id="empProfileU428Card">
+              <form class="u428-fm" id="empProfileForm" onsubmit="empHandleSaveProfile(event)" novalidate>
+                <h2 class="u428-head">Thông tin thương hiệu tuyển dụng</h2>
+                <p style="margin:0; font-size:12.5px; color:var(--ux-ink-2); line-height:1.5">
+                  Địa chỉ, website, quy mô và phúc lợi dùng để hiển thị xem trước trên tin tuyển dụng.
+                </p>
 
-            <form onsubmit="empHandleSaveProfile(event)" style="display:flex; flex-direction:column; gap:16px">
-              <label>Số điện thoại liên hệ <input type="tel" id="empProfileInputPhone" class="form-input" maxlength="50" /></label>
-              <p>Địa chỉ, website, quy mô và phúc lợi chỉ dùng để xem trước. Dữ liệu Recruitment hiện chưa có trường lưu những mục này.</p>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">TÊN NGƯỜI ĐẠI DIỆN</label>
-                  <input type="text" id="empProfileInputRepresentative" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Nguyễn Minh Khoa" required />
+                <div class="u428-r2">
+                  <div class="u428-f">
+                    <label for="empProfileInputRepresentative">Tên người đại diện</label>
+                    <input type="text" id="empProfileInputRepresentative" oninput="empSyncProfilePreview()" class="u428-in" placeholder="VD: Nguyễn Minh Khoa" required />
+                  </div>
+                  <div class="u428-f">
+                    <label for="empProfileInputCompanyName">Tên doanh nghiệp</label>
+                    <input type="text" id="empProfileInputCompanyName" oninput="empSyncProfilePreview()" class="u428-in" placeholder="VD: Mekong Tech" required />
+                  </div>
                 </div>
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">TÊN DOANH NGHIỆP</label>
-                  <input type="text" id="empProfileInputCompanyName" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Mekong Tech" required />
+
+                <div class="u428-r2">
+                  <div class="u428-f">
+                    <label for="empProfileInputPhone">Số điện thoại liên hệ</label>
+                    <input type="tel" id="empProfileInputPhone" class="u428-in" maxlength="50" placeholder="VD: 0901 234 567" />
+                  </div>
+                  <div class="u428-f">
+                    <label for="empProfileInputSize">Quy mô công ty</label>
+                    <select id="empProfileInputSize" onchange="empSyncProfilePreview()" class="u428-in">
+                      <option value="" selected>Chọn quy mô công ty</option>
+                      <option value="1-10 nhân viên">1-10 nhân viên</option>
+                      <option value="11-50 nhân viên">11-50 nhân viên</option>
+                      <option value="51-200 nhân viên">51-200 nhân viên</option>
+                      <option value="201-500 nhân viên">201-500 nhân viên</option>
+                      <option value="500+ nhân viên">500+ nhân viên</option>
+                    </select>
+                  </div>
                 </div>
-              </div>
 
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">QUY MÔ CÔNG TY</label>
-                  <select id="empProfileInputSize" onchange="empSyncProfilePreview()" style="width:100%; padding:11px 18px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13px; font-weight:600; background:#fff">
-                    <option value="1-10 nhân viên">1-10 nhân viên</option>
-                    <option value="11-50 nhân viên">11-50 nhân viên</option>
-                    <option value="51-200 nhân viên" selected>51-200 nhân viên</option>
-                    <option value="201-500 nhân viên">201-500 nhân viên</option>
-                    <option value="500+ nhân viên">500+ nhân viên</option>
-                  </select>
+                <div class="u428-r2">
+                  <div class="u428-f">
+                    <label for="empProfileInputWebsite">Website / Liên hệ</label>
+                    <input type="text" id="empProfileInputWebsite" oninput="empSyncProfilePreview()" class="u428-in" placeholder="VD: https://mekongtech.vn" />
+                  </div>
+                  <div class="u428-f">
+                    <label for="empProfileInputAddress">Địa chỉ trụ sở chính</label>
+                    <input type="text" id="empProfileInputAddress" oninput="empSyncProfilePreview()" class="u428-in" placeholder="VD: Số 123 Đường 30/4, Cần Thơ" />
+                  </div>
                 </div>
-                <div>
-                  <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">WEBSITE / LIÊN HỆ</label>
-                  <input type="text" id="empProfileInputWebsite" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="https://mekongtech.vn" />
+
+                <div class="u428-f">
+                  <label for="empProfileInputLogoUrl">Logo doanh nghiệp</label>
+                  <div style="display:flex; gap:8px; align-items:center">
+                    <input type="text" id="empProfileInputLogoUrl" oninput="empSyncProfilePreview()" class="u428-in" style="flex:1" placeholder="Dán link ảnh hoặc tải lên..." />
+                    <input type="file" id="empProfileLogoFileInput" accept="image/*" style="display:none" onchange="empHandleLogoFileSelect(event)" />
+                    <button type="button" onclick="document.getElementById('empProfileLogoFileInput').click()" style="height:36px; padding:0 14px; border-radius:10px; border:1px solid var(--ux-line-2); background:var(--ux-surface-2); color:var(--ux-ink); font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap">Tải ảnh lên</button>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">ĐỊA CHỈ TRỤ SỞ CHÍNH</label>
-                <input type="text" id="empProfileInputAddress" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Số 123 Đường 30/4, Quận Ninh Kiều, TP. Cần Thơ" />
-              </div>
-
-              <div>
-                <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">LOGO DOANH NGHIỆP</label>
-                <div style="display:flex; gap:10px; align-items:center">
-                  <input type="text" id="empProfileInputLogoUrl" oninput="empSyncProfilePreview()" class="form-input" style="flex:1; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13px; font-weight:600" value="https://mekongtech.vn/logo.png" placeholder="Dán link ảnh hoặc tải lên..." />
-                  <input type="file" id="empProfileLogoFileInput" accept="image/*" style="display:none" onchange="empHandleLogoFileSelect(event)" />
-                  <button type="button" onclick="document.getElementById('empProfileLogoFileInput').click()" style="padding:11px 18px; border-radius:9999px; border:1px solid #0d9488; background:#f0fdfa; color:#0d5f57; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap">📁 Tải ảnh lên</button>
+                <div class="u428-f">
+                  <label for="empProfileInputPerks">Phúc lợi nổi bật</label>
+                  <input type="text" id="empProfileInputPerks" oninput="empSyncProfilePreview()" class="u428-in" placeholder="VD: Thưởng tháng 13, Bảo hiểm PVI, Du lịch hè..." />
                 </div>
-              </div>
 
-              <div>
-                <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">PHÚC LỢI NỔI BẬT</label>
-                <input type="text" id="empProfileInputPerks" oninput="empSyncProfilePreview()" class="form-input" style="width:100%; padding:11px 20px; border-radius:9999px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:600" value="Thưởng tháng 13, Bảo hiểm PVI, Du lịch hè hàng năm, Đào tạo nội bộ" />
-              </div>
+                <div class="u428-f">
+                  <label for="empProfileInputCulture">Giới thiệu văn hóa và môi trường làm việc</label>
+                  <textarea id="empProfileInputCulture" oninput="empSyncProfilePreview()" rows="4" class="u428-in" style="height:88px; resize:none" placeholder="Nhập giới thiệu văn hóa, đội ngũ và môi trường làm việc..."></textarea>
+                </div>
 
-              <div>
-                <label style="display:block; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px">GIỚI THIỆU VĂN HÓA VÀ MÔI TRƯỜNG LÀM VIỆC</label>
-                <textarea id="empProfileInputCulture" oninput="empSyncProfilePreview()" rows="4" style="width:100%; padding:14px 20px; border-radius:18px; border:1px solid #cbd5e1; font-size:13.5px; font-weight:500; font-family:inherit; resize:none; line-height:1.6">Mekong Tech là công ty phần mềm tại Cần Thơ, hơn 80 kỹ sư, tập trung xây dựng sản phẩm cho thị trường ĐBSCL. Chúng tôi coi trọng đào tạo nội bộ và lộ trình thăng tiến rõ ràng.</textarea>
-              </div>
+                <div class="ux u438" id="empProfileSaveU438" style="margin-top:4px">
+                  <button type="submit" id="empProfileSaveBtn" class="u438-b" data-s="idle">
+                    <span class="u438-l" id="empProfileSaveLabel">Lưu Thay Đổi</span>
+                    <i class="u438-sp" aria-hidden="true"></i>
+                    <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+                    <i class="u438-ring" aria-hidden="true"></i>
+                  </button>
+                  <p class="u438-live" role="status" aria-live="polite"></p>
+                </div>
+                <p class="u428-er" id="empProfileU428Error" role="alert"></p>
+              </form>
 
-              <div style="margin-top:6px">
-                <button type="submit" style="padding:12px 32px; background:#0a5146; color:#ffffff; font-size:11.5px; font-weight:900; letter-spacing:0.8px; text-transform:uppercase; border-radius:9999px; border:none; cursor:pointer; box-shadow:0 2px 8px rgba(10,81,70,0.25)">
-                  LƯU THAY ĐỔI
-                </button>
+              <div class="u428-env" aria-hidden="true">
+                <svg class="u428-bk" viewBox="0 0 132 90" preserveAspectRatio="none"><path d="M0 0 60 48 0 90z" fill="#F7E6C8"/><path d="M132 0 72 48 132 90z" fill="#F7E6C8"/><path d="M0 90 66 42 132 90z" fill="#FBEDD5"/><path d="M0 90 66 42 132 90" fill="none" stroke="#E2C595" stroke-width="1"/></svg>
+                <div class="u428-flap"><svg viewBox="0 0 132 56" preserveAspectRatio="none"><path d="M0 0 66 54 132 0z" fill="#F1D9AE"/><path d="M0 0 66 54 132 0" fill="none" stroke="#DDBB84" stroke-width="1"/></svg></div>
+                <svg class="u428-seal" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#E5484D"/><path d="M10 14.2c-2.7-1.7-4-3-4-4.5 0-1 .8-1.8 1.8-1.8.9 0 1.7.5 2.2 1.3.5-.8 1.3-1.3 2.2-1.3 1 0 1.8.8 1.8 1.8 0 1.5-1.3 2.8-4 4.5z" fill="#fff"/></svg>
               </div>
-            </form>
+            </div>
+
+            <div class="u428-ok" role="status">
+              <svg class="u428-ck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="m16.5 26.5 6.5 6.5 12.5-14"/></svg>
+              <b>Đã lưu hồ sơ</b>
+              <p>Thông tin thương hiệu tuyển dụng đã được cập nhật</p>
+              <button class="u428-again" id="empProfileU428AgainBtn" type="button" tabindex="-1" onclick="empResetProfileU428Form()">Chỉnh sửa tiếp</button>
+            </div>
           </div>
 
           <!-- Cột Phải: Xem trước ứng viên sẽ thấy -->
@@ -543,6 +605,7 @@
             </div>
           </div>
         </div>
+      </div>
       </div>
     </main>
   </div>

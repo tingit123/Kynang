@@ -35,38 +35,88 @@
       const demands = top10.map(s => s.demand);
       const supplies = top10.map(s => s.supply);
       const gaps = top10.map(s => s.gap);
+      const validGaps = gaps.filter(g => typeof g === 'number' && !isNaN(g));
+      const meanGap = validGaps.length > 0 ? Math.round(validGaps.reduce((a, b) => a + b, 0) / validGaps.length) : 0;
+
+      const avgGapLinePlugin = {
+        id: 'avgGapLinePlugin',
+        afterDatasetsDraw(chart) {
+          if (meanGap <= 0) return;
+          const { ctx: c, chartArea: { left, right }, scales: { y } } = chart;
+          const yPos = y.getPixelForValue(meanGap);
+          c.save();
+          // Dashed purple line
+          c.beginPath();
+          c.setLineDash([4, 4]);
+          c.strokeStyle = '#7B42F6';
+          c.lineWidth = 1.6;
+          c.moveTo(left, yPos);
+          c.lineTo(right, yPos);
+          c.stroke();
+          c.setLineDash([]);
+
+          // Floating purple pill badge on the right: "Avg XX%"
+          const label = `Avg ${meanGap}%`;
+          c.font = "800 11.5px 'Inter', 'Be Vietnam Pro', sans-serif";
+          const txtW = c.measureText(label).width;
+          const padX = 12;
+          const boxW = txtW + padX * 2;
+          const boxH = 26;
+          const boxX = right - boxW - 10;
+          const boxY = yPos - boxH / 2;
+
+          c.shadowColor = 'rgba(123, 66, 246, 0.35)';
+          c.shadowBlur = 10;
+          c.shadowOffsetY = 3;
+          c.fillStyle = '#7B42F6';
+          c.beginPath();
+          c.roundRect(boxX, boxY, boxW, boxH, 8);
+          c.fill();
+
+          c.shadowColor = 'transparent';
+          c.fillStyle = '#FFFFFF';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(label, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
+          c.restore();
+        }
+      };
 
       industryTop10ChartInst = dashboardCreateSkillChart(canvas, {
         type: 'bar',
+        plugins: [avgGapLinePlugin],
         data: {
           labels: labels,
           datasets: [
             {
               label: 'Nhu cầu (Demand)',
               data: demands,
-              backgroundColor: '#e11d48',
-              borderRadius: 6,
+              backgroundColor: '#1D63ED',
+              hoverBackgroundColor: '#1550C9',
+              borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 2, bottomRight: 2 },
               borderSkipped: false,
-              barPercentage: 0.85,
-              categoryPercentage: 0.75
+              barPercentage: 0.78,
+              categoryPercentage: 0.68
             },
             {
-              label: 'Nguồn cung (Supply)',
+              label: 'Cung lao động (Supply)',
               data: supplies,
-              backgroundColor: '#0d9488',
-              borderRadius: 6,
+              backgroundColor: '#0EA885',
+              hoverBackgroundColor: '#0A8B6D',
+              borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 2, bottomRight: 2 },
               borderSkipped: false,
-              barPercentage: 0.85,
-              categoryPercentage: 0.75
+              barPercentage: 0.78,
+              categoryPercentage: 0.68
             },
             {
-              label: 'Chênh lệch (Gap)',
+              label: 'Thiếu hụt (Gap)',
               data: gaps,
-              backgroundColor: '#8b5cf6',
-              borderRadius: 6,
+              backgroundColor: '#7B42F6',
+              hoverBackgroundColor: '#662CE3',
+              borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 2, bottomRight: 2 },
               borderSkipped: false,
-              barPercentage: 0.85,
-              categoryPercentage: 0.75
+              barPercentage: 0.78,
+              categoryPercentage: 0.68
             }
           ]
         },
@@ -79,14 +129,14 @@
           },
           plugins: {
             legend: {
-              display: false // Đã có legend HTML đẹp mắt ở trên
+              display: false
             },
             tooltip: {
-              backgroundColor: 'rgba(15, 23, 42, 0.95)',
-              titleFont: { family: "'Be Vietnam Pro', system-ui, sans-serif", weight: '700', size: 13 },
-              bodyFont: { family: "'Be Vietnam Pro', system-ui, sans-serif", size: 12 },
+              backgroundColor: 'rgba(22, 21, 27, 0.94)',
+              titleFont: { family: "'Inter', 'Be Vietnam Pro', system-ui, sans-serif", weight: '800', size: 13 },
+              bodyFont: { family: "'Inter', 'Be Vietnam Pro', system-ui, sans-serif", weight: '600', size: 12 },
               padding: 12,
-              cornerRadius: 10,
+              cornerRadius: 12,
               callbacks: {
                 label: function(context) {
                   if (context.raw === null || context.raw === undefined) {
@@ -101,12 +151,16 @@
             x: {
               grid: {
                 display: true,
-                color: 'rgba(0, 0, 0, 0.05)'
+                color: 'rgba(22, 21, 27, 0.08)',
+                lineWidth: 1
+              },
+              border: {
+                color: 'rgba(22, 21, 27, 0.14)'
               },
               ticks: {
-                font: { family: "'Be Vietnam Pro', system-ui, sans-serif", weight: '600', size: 11 },
-                color: '#334155',
-                maxRotation: 30,
+                font: { family: "'Inter', 'Be Vietnam Pro', system-ui, sans-serif", weight: '700', size: 11 },
+                color: '#57535F',
+                maxRotation: 24,
                 minRotation: 0
               }
             },
@@ -115,11 +169,15 @@
               max: 100,
               grid: {
                 display: true,
-                color: 'rgba(0, 0, 0, 0.06)'
+                color: 'rgba(22, 21, 27, 0.08)'
+              },
+              border: {
+                dash: [3, 3],
+                color: 'rgba(22, 21, 27, 0.14)'
               },
               ticks: {
-                font: { family: "'Be Vietnam Pro', system-ui, sans-serif", weight: '600', size: 11 },
-                color: '#64748b',
+                font: { family: "'Inter', 'Be Vietnam Pro', system-ui, sans-serif", weight: '700', size: 11.5 },
+                color: '#57535F',
                 stepSize: 10,
                 callback: function(val) {
                   return val + '%';
@@ -206,7 +264,7 @@
             {
               label: 'Nhu cầu (Demand)',
               data: demands,
-              backgroundColor: '#e11d48',
+              backgroundColor: '#1D63ED',
               borderRadius: 6,
               borderSkipped: false,
               barPercentage: 0.85,
@@ -215,7 +273,7 @@
             {
               label: 'Nguồn cung (Supply)',
               data: supplies,
-              backgroundColor: '#0d9488',
+              backgroundColor: '#0EA885',
               borderRadius: 6,
               borderSkipped: false,
               barPercentage: 0.85,
@@ -224,7 +282,7 @@
             {
               label: 'Chênh lệch (Gap)',
               data: gaps,
-              backgroundColor: '#8b5cf6',
+              backgroundColor: '#7B42F6',
               borderRadius: 6,
               borderSkipped: false,
               barPercentage: 0.85,
@@ -304,12 +362,18 @@
     // ══════════════════════════════════════════════════════
     //  MULTI-LOCATION & QUARTER SIMULATION ENGINE (2025 – 2026)
     // ══════════════════════════════════════════════════════
-    let currentGlobalLocation = 'all';
-    let currentGlobalQuarter = (() => {
-      try { const saved = localStorage.getItem('skillled.reportingPeriod'); return /^(2025|2026)_(ALL|Q[1-4])$/.test(saved || '') ? saved : '2026_Q2'; }
-      catch (_) { return '2026_Q2'; }
+    let currentGlobalLocation = (() => {
+      try { return localStorage.getItem('skillled.reportingLocation') || 'all'; }
+      catch (_) { return 'all'; }
     })();
-    ['publicQuarterSelect', 'adminQuarterSelect', 'industryQuarterSelect'].forEach(id => {
+    let currentGlobalQuarter = (() => {
+      try {
+        const saved = localStorage.getItem('skillled.reportingPeriod');
+        if (saved === '2026_Q1' || saved === '2026_Q4') return '2026_ALL';
+        return /^(2025|2026)_(ALL|Q[1-4])$/.test(saved || '') ? saved : '2026_ALL';
+      } catch (_) { return '2026_ALL'; }
+    })();
+    ['publicQuarterSelect', 'empRankQuarterSelect', 'softSkillsQuarterSelect', 'adminQuarterSelect', 'industryQuarterSelect'].forEach(id => {
       const el = document.getElementById(id); if (el && [...el.options].some(o => o.value === currentGlobalQuarter)) el.value = currentGlobalQuarter;
     });
 
@@ -454,6 +518,44 @@
       }
     };
 
+    function syncExtraLocationSelects(locations) {
+      const normalized = (Array.isArray(locations) ? locations : []).map(loc => {
+        let displayName = loc.name;
+        if (loc.id === 'all' || displayName === 'Toàn quốc / Toàn bộ địa bàn') {
+          displayName = 'Tất cả';
+        }
+        return { id: loc.id, name: displayName };
+      });
+      const candLocSel = document.getElementById('candSearchLocation');
+      if (candLocSel) {
+        const prevCandLoc = candLocSel.value || 'all';
+        candLocSel.innerHTML = '';
+        normalized.forEach(loc => {
+          const opt = document.createElement('option');
+          opt.value = loc.id === 'all' ? 'all' : loc.name;
+          opt.textContent = loc.name;
+          candLocSel.appendChild(opt);
+        });
+        const hasPrev = Array.from(candLocSel.options).some(o => o.value === prevCandLoc);
+        candLocSel.value = hasPrev ? prevCandLoc : 'all';
+      }
+      const provinces = normalized.filter(loc => loc.id !== 'all' && loc.id !== 'unknown' && loc.name !== 'Chưa xác định');
+      ['empJobLocationInput', 'jobModalCity'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel || provinces.length === 0) return;
+        const prevVal = sel.value;
+        sel.innerHTML = '';
+        provinces.forEach(loc => {
+          const opt = document.createElement('option');
+          opt.value = loc.name;
+          opt.textContent = loc.name;
+          sel.appendChild(opt);
+        });
+        const hasPrev = Array.from(sel.options).some(o => o.value === prevVal);
+        if (hasPrev) sel.value = prevVal;
+      });
+    }
+
     let currentDashboardAbortCtrl = null;
     let dashboardRequestSeq = 0;
 
@@ -474,16 +576,25 @@
         window.liveLocationsList = simulated;
         const ids = ['publicLocationSelect', 'empRankLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
         ids.forEach(selectId => { const sel = document.getElementById(selectId); if (!sel) return; sel.innerHTML=''; simulated.forEach(loc => { const opt=document.createElement('option'); opt.value=loc.id; opt.textContent=`${loc.name} (${loc.job_count.toLocaleString('vi-VN')} tin · ${loc.cv_count.toLocaleString('vi-VN')} CV)`; sel.appendChild(opt); }); sel.value=currentGlobalLocation || 'all'; });
+        syncExtraLocationSelects(simulated);
         filterIds.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = false; });
+        if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
         return;
       }
       window.liveLocationsList = null;
-      setLocationMessage('Đang tải địa bàn từ MySQL…');
+      const savedLoc = currentGlobalLocation || 'all';
+      filterIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        if (sel.options.length <= 1) {
+          sel.replaceChildren(new Option('Đang tải địa bàn từ MySQL…', savedLoc));
+        }
+      });
       try {
         const apiHost = (window.location.hostname === 'localhost' || !window.location.hostname) ? '127.0.0.1' : window.location.hostname;
         const apiBase = `${window.location.protocol}//${apiHost}:8000`;
         const source = window.dashboardDataMode === 'simulated' ? 'demo' : 'crawler';
-        const periodParam = currentGlobalQuarter || '2026_Q2';
+        const periodParam = currentGlobalQuarter || '2026_ALL';
         const resp = await fetch(`${apiBase}/api/dashboard/locations?period=${encodeURIComponent(periodParam)}&data_source=${encodeURIComponent(source)}`);
         if (!resp.ok) throw new Error(`Location API HTTP ${resp.status}`);
         let locations = await resp.json();
@@ -499,20 +610,16 @@
           const sel = document.getElementById(selectId);
           if (!sel) return;
           sel.disabled = false;
-          const currentVal = sel.value || currentGlobalLocation || 'all';
+          const currentVal = currentGlobalLocation || sel.value || 'all';
           sel.innerHTML = '';
           locations.forEach(loc => {
             const opt = document.createElement('option');
             opt.value = loc.id;
-            let note = '';
-            if (loc.id === 'all') {
-              note = (loc.has_data && loc.job_count > 0) ? ` (${loc.job_count.toLocaleString('vi-VN')} tin · ${loc.cv_count.toLocaleString('vi-VN')} CV)` : '';
-            } else if (loc.has_data) {
-              note = ` (${loc.job_count.toLocaleString('vi-VN')} tin · ${loc.cv_count.toLocaleString('vi-VN')} CV)`;
-            } else {
-              note = ' (Chưa có dữ liệu)';
+            let displayName = loc.name;
+            if (loc.id === 'all' || displayName === 'Toàn quốc / Toàn bộ địa bàn') {
+              displayName = 'Tất cả';
             }
-            opt.textContent = `${loc.name}${note}`;
+            opt.textContent = displayName;
             if (loc.cv_location_type === 'PROPOSED_ESTIMATE') {
               opt.title = 'Địa bàn CV mang tính tham khảo.';
             }
@@ -522,8 +629,11 @@
           sel.value = validVal;
           if (selectId === 'publicLocationSelect') {
             currentGlobalLocation = validVal;
+            try { localStorage.setItem('skillled.reportingLocation', currentGlobalLocation); } catch (_) {}
           }
         });
+        syncExtraLocationSelects(locations);
+        if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
       } catch (err) {
         if (requestId !== window.locationRequestId) return;
         setLocationMessage('Không tải được địa bàn MySQL — vui lòng thử lại');
@@ -541,12 +651,14 @@
 
     function syncLocationFilter(locVal) {
       currentGlobalLocation = locVal || 'all';
+      try { localStorage.setItem('skillled.reportingLocation', currentGlobalLocation); } catch (_) {}
       // Sync all location dropdowns across all pages
       const allSelectIds = ['publicLocationSelect', 'empRankLocationSelect', 'adminLocationSelect', 'softSkillsLocationSelect', 'industryLocationSelect', 'adminPageLocationSelect', 'empLocationSelect'];
       allSelectIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = currentGlobalLocation;
       });
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
 
       if (typeof updateAIChatContextBadge === 'function') {
         updateAIChatContextBadge();
@@ -600,17 +712,19 @@
             sel.value = currentGlobalQuarter;
           }
         });
+        if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
       } catch (e) {
         console.warn('loadReportingPeriodsFromAPI error:', e);
       }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
       loadReportingPeriodsFromAPI();
     });
 
     async function syncQuarterFilter(qVal) {
-      currentGlobalQuarter = qVal || '2026_Q2';
+      currentGlobalQuarter = qVal || '2026_ALL';
       try { localStorage.setItem('skillled.reportingPeriod', currentGlobalQuarter); } catch (_) {}
       // Sync all quarter dropdowns
       const pubQ = document.getElementById('publicQuarterSelect');
@@ -623,6 +737,7 @@
       if (admQ) admQ.value = currentGlobalQuarter;
       if (indQ) indQ.value = currentGlobalQuarter;
       if (softQ) softQ.value = currentGlobalQuarter;
+      if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
 
       if (typeof updateAIChatContextBadge === 'function') {
         updateAIChatContextBadge();
@@ -854,18 +969,29 @@
 
     async function applyGlobalLocationQuarterUpdate() {
       const locKey = currentGlobalLocation || 'all';
-      const periodKey = currentGlobalQuarter || '2026_Q2';
+      const periodKey = currentGlobalQuarter || '2026_ALL';
       if (typeof loadEmployerRankings === 'function') loadEmployerRankings();
 
-      if (!window.liveLocationsList) {
-        loadDynamicLocationsFromAPI();
+      if (!window.liveLocationsList && !window._locLoadPending) {
+        window._locLoadPending = true;
+        loadDynamicLocationsFromAPI().finally(() => { window._locLoadPending = false; });
       }
 
-      // Hủy truy vấn API cũ nếu người dùng đổi bộ lọc liên tục (chống race condition)
+      const apiBase = (typeof DASHBOARD_AUTH !== 'undefined' && DASHBOARD_AUTH.API_BASE)
+        ? DASHBOARD_AUTH.API_BASE
+        : (window.location.protocol + '//' + ((window.location.hostname === 'localhost' || !window.location.hostname) ? '127.0.0.1' : window.location.hostname) + ':8000');
+      const skillType = window.currentGlobalSkillType || 'ALL';
+      const url = `${apiBase}/api/dashboard/analytics?data_source=crawler&location_id=${encodeURIComponent(locKey)}&period=${encodeURIComponent(periodKey)}&skill_type=${encodeURIComponent(skillType)}`;
+
+      // Chống gọi trùng lặp cùng 1 URL khi reload trang
+      if (window._inFlightDashboardUrl === url && currentDashboardAbortCtrl) {
+        return;
+      }
       if (currentDashboardAbortCtrl) {
         try { currentDashboardAbortCtrl.abort(); } catch (e) {}
       }
       currentDashboardAbortCtrl = new AbortController();
+      window._inFlightDashboardUrl = url;
       const mySeq = ++dashboardRequestSeq;
 
       const subTitleEl = document.getElementById('dashboardSubtitleText');
@@ -876,12 +1002,6 @@
       if (provBadgeText) {
         provBadgeText.textContent = `Đang tải kỳ ${periodKey}...`;
       }
-
-      const apiBase = (typeof DASHBOARD_AUTH !== 'undefined' && DASHBOARD_AUTH.API_BASE)
-        ? DASHBOARD_AUTH.API_BASE
-        : (window.location.protocol + '//' + ((window.location.hostname === 'localhost' || !window.location.hostname) ? '127.0.0.1' : window.location.hostname) + ':8000');
-      const skillType = window.currentGlobalSkillType || 'ALL';
-      const url = `${apiBase}/api/dashboard/analytics?data_source=crawler&location_id=${encodeURIComponent(locKey)}&period=${encodeURIComponent(periodKey)}&skill_type=${encodeURIComponent(skillType)}`;
 
       let data = null;
       try {
@@ -905,6 +1025,8 @@
           soft_skills: [], soft_skills_quarterly_trend: { has_data: false, quarters: [], skills: [] },
           industries_detail: {}
         };
+      } finally {
+        if (mySeq === dashboardRequestSeq) window._inFlightDashboardUrl = null;
       }
 
       // Đảm bảo chỉ áp dụng phản hồi của bộ lọc mới nhất
@@ -2056,3 +2178,688 @@ function toggleAIChatMicrophone() {
         dlBtn.setAttribute('download', docData.filename || '');
       }
     }
+
+// ── Tin UI Enhancements (Checkout Steps, Floating Gooey #u450, Profile Autocomplete) ──
+    (function initU444CheckoutSteps() {
+      const root = document.querySelector('[data-u444-steps]');
+      if (!root) return;
+      const st = root.querySelector('.u444-st');
+      const live = root.querySelector('.u444-live');
+      const S = Array.from(st.querySelectorAll('.u444-s'));
+      const L = Array.from(st.querySelectorAll('.u444-ln'));
+      const D = Array.from(st.querySelectorAll('.u444-dot'));
+      const C = Array.from(st.querySelectorAll('.u444-card'));
+      const LABELS = [
+        'Cung Cấp CV / Hồ Sơ',
+        'Gemini AI Quét Năng Lực',
+        'Nhận Kết Quả & Kê Đơn',
+        'Hoàn Tất Lộ Trình Học'
+      ];
+      let cur = 0;
+
+      function go(n, focus) {
+        const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const clamped = Math.max(0, Math.min(S.length - 1, Number(n) || 0));
+        const from = cur;
+        const step = rm ? 0 : 0.26;
+        cur = clamped;
+
+        L.forEach((ln, k) => {
+          const on = k < cur;
+          const d = on && k >= from ? (k - from) * step : !on && k < from ? (from - 1 - k) * step * 0.6 : 0;
+          ln.style.setProperty('--d', d + 's');
+          ln.classList.toggle('is-on', on);
+        });
+
+        S.forEach((li, k) => {
+          const done = k < cur;
+          const isCur = k === cur;
+          const d = done && k >= from ? (k - from) * step + step : 0;
+          li.style.setProperty('--d', d + 's');
+          if (D[k]) D[k].style.setProperty('--d', d + 's');
+          li.classList.toggle('is-done', done);
+          li.classList.toggle('is-cur', isCur);
+          if (D[k]) {
+            D[k].setAttribute(
+              'aria-label',
+              LABELS[k] + (done ? ', đã hoàn thành' : isCur ? ', bước hiện tại' : '')
+            );
+            D[k].tabIndex = isCur ? 0 : -1;
+          }
+          if (isCur) li.setAttribute('aria-current', 'step');
+          else li.removeAttribute('aria-current');
+        });
+
+        if (live) live.textContent = LABELS[cur] || '';
+        if (focus && D[cur]) D[cur].focus({ preventScroll: true });
+      }
+
+      D.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          if (i !== cur) go(i, false);
+        });
+      });
+
+      C.forEach((card, i) => {
+        card.addEventListener('click', () => {
+          if (i !== cur) go(i, false);
+        });
+      });
+
+      st.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const next = Math.max(0, Math.min(S.length - 1, cur + d));
+        if (next !== cur) go(next, true);
+      });
+
+      window.setCvWizardStep = function (stepIndex, focus) {
+        go(stepIndex, Boolean(focus));
+      };
+
+      go(0, false);
+    })();
+
+    (function initU450BackToTopSupport() {
+      const root = document.querySelector('#u450RootWrap .u450');
+      if (!root) return;
+      const topBtn = root.querySelector('.u450-top');
+      const openBtn = root.querySelector('.u450-open');
+      const panel = root.querySelector('.u450-p');
+      const closeBtn = root.querySelector('.u450-x');
+      const form = root.querySelector('.u450-f');
+      const input = root.querySelector('.u450-in');
+      const msgs = root.querySelector('.u450-msgs');
+      let gen = 0;
+
+      function isReducedMotion() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function computeScrollProgress() {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+        return maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      }
+
+      function setProgress(v, ms) {
+        topBtn.style.setProperty('--pd', (ms || 250) + 'ms');
+        topBtn.style.setProperty('--p', Number(v || 0).toFixed(3));
+      }
+
+      function later(fn, ms) {
+        const g = gen;
+        setTimeout(() => {
+          if (root.isConnected && g === gen) fn();
+        }, ms);
+      }
+
+      let isFlying = false;
+      function syncScroll() {
+        if (!isFlying) {
+          setProgress(computeScrollProgress(), isReducedMotion() ? 1 : 220);
+        }
+      }
+      window.addEventListener('scroll', syncScroll, { passive: true });
+      syncScroll();
+
+      topBtn.addEventListener('click', () => {
+        const rm = isReducedMotion();
+        gen += 1;
+        isFlying = true;
+        topBtn.classList.remove('is-fly');
+        void topBtn.offsetWidth;
+        topBtn.classList.add('is-fly');
+        setProgress(0, rm ? 1 : 700);
+        window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
+
+        later(() => { topBtn.classList.add('is-hide'); }, rm ? 300 : 850);
+        later(() => {
+          topBtn.classList.remove('is-hide', 'is-fly');
+          isFlying = false;
+          setProgress(computeScrollProgress(), rm ? 1 : 1000);
+        }, rm ? 1400 : 1950);
+      });
+
+      function openPanel() {
+        const rm = isReducedMotion();
+        root.classList.add('is-open');
+        openBtn.setAttribute('aria-expanded', 'true');
+        panel.inert = false;
+        setTimeout(() => {
+          if (root.classList.contains('is-open')) input.focus({ preventScroll: true });
+        }, rm ? 0 : 320);
+      }
+
+      function closePanel() {
+        root.classList.remove('is-open');
+        openBtn.setAttribute('aria-expanded', 'false');
+        panel.inert = true;
+        openBtn.focus({ preventScroll: true });
+      }
+
+      openBtn.addEventListener('click', () => {
+        if (typeof toggleAIChatbox === 'function') {
+          toggleAIChatbox(true);
+        } else if (panel) {
+          openPanel();
+        }
+      });
+      if (closeBtn) closeBtn.addEventListener('click', closePanel);
+      if (panel) {
+        panel.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            closePanel();
+          }
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const q = input.value.trim();
+        if (!q) return;
+
+        const userMsg = document.createElement('p');
+        userMsg.className = 'u450-bb is-me';
+        userMsg.textContent = q;
+        msgs.appendChild(userMsg);
+        input.value = '';
+        msgs.scrollTop = msgs.scrollHeight;
+
+        const botReply = document.createElement('p');
+        botReply.className = 'u450-bb';
+        botReply.textContent = 'Đang phân tích dữ liệu...';
+        msgs.appendChild(botReply);
+        msgs.scrollTop = msgs.scrollHeight;
+
+        try {
+          const base = (typeof DASHBOARD_AUTH !== 'undefined' && DASHBOARD_AUTH.API_BASE) || `http://${location.hostname || 'localhost'}:8000`;
+          const ctx = typeof getAIChatContext === 'function' ? getAIChatContext() : {};
+          const token = localStorage.getItem('access_token') || localStorage.getItem('token');
+          const headers = { 'Content-Type': 'application/json' };
+          if (token) headers['Authorization'] = `Bearer ${token}`;
+
+          const resp = await fetch(`${base}/api/insights/chat`, {
+            credentials: 'include',
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              message: q,
+              conversation_id: (typeof aiChatboxState !== 'undefined' && aiChatboxState.conversationId) || ('u450_' + Date.now()),
+              context: ctx,
+              history: []
+            })
+          });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          const ans = String(data.answer || 'Đã phân tích xong dữ liệu.');
+          botReply.textContent = ans.length > 260 ? ans.slice(0, 257) + '...' : ans;
+        } catch (err) {
+          botReply.textContent = 'Đã tiếp nhận câu hỏi. Nhấn nút mở rộng ở góc trên để mở AI Chatbox đầy đủ.';
+        }
+        msgs.scrollTop = msgs.scrollHeight;
+        });
+      }
+    })();
+
+    (function initU434NameInput() {
+      const wrap = document.getElementById('u434NameWrap');
+      const box = document.getElementById('u434NameBox');
+      const inp = document.getElementById('recName');
+      const resetBtn = document.getElementById('btnResetRecForm');
+      if (!wrap || !box || !inp) return;
+      let touched = false;
+
+      function sync(shakeOnErr) {
+        const val = (inp.value || '').trim();
+        const isOk = val.length >= 2;
+        const isErr = touched && !isOk;
+        box.classList.toggle('is-ok', isOk);
+        box.classList.toggle('is-err', isErr);
+        wrap.setAttribute('data-s', isOk ? 'ok' : isErr ? 'err' : 'idle');
+        if (resetBtn) resetBtn.style.display = val.length > 0 ? 'inline-flex' : 'none';
+        if (shakeOnErr && isErr) {
+          box.classList.remove('is-shaking');
+          void box.offsetWidth;
+          box.classList.add('is-shaking');
+        }
+      }
+
+      inp.addEventListener('focus', () => {
+        box.classList.add('is-focus');
+      });
+      inp.addEventListener('input', () => {
+        if ((inp.value || '').trim().length > 0) touched = true;
+        sync(false);
+      });
+      inp.addEventListener('blur', () => {
+        box.classList.remove('is-focus');
+        touched = true;
+        sync(true);
+      });
+
+      window.syncU434State = function (markTouched) {
+        if (typeof markTouched === 'boolean') touched = markTouched;
+        sync(false);
+      };
+      sync(false);
+    })();
+
+    (function initU029AndU019Events() {
+      const catBox = document.getElementById('categorySkillsContainer');
+      const tagBox = document.getElementById('selectedSkillTags');
+      const tagInput = document.getElementById('skillSearchInput');
+
+      if (catBox) {
+        catBox.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-skill]');
+          if (!btn) return;
+          const sk = btn.getAttribute('data-skill');
+          if (sk) toggleCategorySkill(sk);
+        });
+      }
+
+      if (tagBox) {
+        tagBox.addEventListener('click', (e) => {
+          const rmBtn = e.target.closest('[data-remove-skill]');
+          if (!rmBtn) return;
+          e.stopPropagation();
+          const sk = rmBtn.getAttribute('data-remove-skill');
+          if (sk) removeSkill(sk);
+        });
+      }
+
+      if (tagInput) {
+        tagInput.addEventListener('keydown', (e) => {
+          if (e.isComposing || e.keyCode === 229) return;
+          if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            const rawVal = tagInput.value.trim().replace(/^#/, '');
+            if (!rawVal) return;
+            if (selectedSkills.length >= U029_MAX_SKILLS) {
+              u029Say(`Bạn có thể chọn tối đa ${U029_MAX_SKILLS} kỹ năng`, true);
+              const f = document.getElementById('u029TagField');
+              if (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+              return;
+            }
+            if (selectedSkills.some(t => t.toLowerCase() === rawVal.toLowerCase())) {
+              u029Say(`Kỹ năng "#${rawVal}" đã có trong danh sách`, true);
+              return;
+            }
+            u029ArmedIndex = null;
+            selectedSkills.push(rawVal);
+            tagInput.value = '';
+            u029Say(`Đã thêm #${rawVal}`, false);
+            renderSelectedTags();
+            renderCategorySkills('');
+          } else if (e.key === 'Backspace' && !tagInput.value) {
+            if (!selectedSkills.length) return;
+            const lastIdx = selectedSkills.length - 1;
+            if (u029ArmedIndex === lastIdx) {
+              const removed = selectedSkills[lastIdx];
+              removeSkill(removed);
+            } else {
+              u029ArmedIndex = lastIdx;
+              renderSelectedTags();
+            }
+          } else {
+            if (u029ArmedIndex !== null) {
+              u029ArmedIndex = null;
+              renderSelectedTags();
+            }
+          }
+        });
+      }
+    })();
+
+    (function initU422StudentStack() {
+      const root = document.getElementById('u422StudentDeck');
+      if (!root) return;
+      const stEl = root.querySelector('.u422-st');
+      const dotsEl = root.querySelector('.u422-hint-dots');
+      if (!stEl || !dotsEl) return;
+
+      const BASE_PROFILES = [
+        {
+          id: 'sv-it',
+          name: 'Trần Văn An',
+          role: 'Sinh viên CNTT • Năm 4',
+          badge: 'IT & CÔNG NGHỆ',
+          quote: 'Sinh viên CNTT muốn định hướng thăng tiến lên Backend Python Developer tại Mekong Tech.',
+          initial: 'VA',
+          color: '#6A57F2',
+          major: 'IT',
+          targetRole: 'Backend Developer',
+          level: '4',
+          currentRole: 'Sinh viên CNTT / Thực tập',
+          skills: ['Java', 'Python', 'Git', 'SQL', 'MySQL', 'Object-Oriented Programming (OOP)', 'REST API', 'Docker']
+        },
+        {
+          id: 'sv-acc',
+          name: 'Nguyễn Thị Thu Hà',
+          role: 'Cử nhân Kế toán • Fresher',
+          badge: 'KẾ TOÁN – TÀI CHÍNH',
+          quote: 'Thực tập sinh Kế toán cần bổ sung chuyên môn lên Kế Toán Tổng Hợp vững vàng.',
+          initial: 'TH',
+          color: '#E11D48',
+          major: 'economics',
+          targetRole: 'Kế toán tổng hợp',
+          level: '4',
+          currentRole: 'Thực tập sinh Kế toán',
+          skills: ['Kế toán tổng hợp', 'MISA', 'Excel nâng cao', 'Lập báo cáo tài chính', 'Thuế GTGT']
+        },
+        {
+          id: 'sv-log',
+          name: 'Lê Hoàng Nam',
+          role: 'Kinh doanh quốc tế • Logistics',
+          badge: 'LOGISTICS & XNK',
+          quote: 'Thực tập kho vận ĐBSCL muốn bứt phá lên Chuyên Viên Xuất Nhập Khẩu.',
+          initial: 'HN',
+          color: '#0284C7',
+          major: 'logistics',
+          targetRole: 'Chuyên viên Xuất nhập khẩu',
+          level: '5',
+          currentRole: 'Thực tập kho vận',
+          skills: ['Incoterms 2020', 'Tiếng Anh thương mại', 'Quản lý kho bãi', 'Khai báo hải quan']
+        },
+        {
+          id: 'sv-ai',
+          name: 'Lê Thảo Vy',
+          role: 'Khoa học dữ liệu • Năm 3',
+          badge: 'AI & MACHINE LEARNING',
+          quote: 'Sinh viên muốn bứt phá lên AI / Machine Learning Engineer chuyên sâu.',
+          initial: 'TV',
+          color: '#10B981',
+          major: 'IT',
+          targetRole: 'AI Engineer',
+          level: '3',
+          currentRole: 'Sinh viên Khoa học dữ liệu',
+          skills: ['Python', 'Machine Learning', 'PyTorch', 'SQL', 'Docker', 'Git']
+        }
+      ];
+
+      const STAR_PATH = 'm7 1.2 1.75 3.6 3.95.55-2.86 2.78.68 3.92L7 10.2l-3.52 1.85.68-3.92L1.3 5.35l3.95-.55z';
+      const DEPTH = [[0, 1, 1], [10, 0.94, 1], [20, 0.88, 1], [20, 0.86, 0]];
+      let order = [];
+      let busy = false;
+      let held = false;
+      let autoTimer = null;
+      let drag = null;
+      let topIndex = 0;
+
+      function applyStudentProfile(profile) {
+        const nameEl = document.getElementById('recName');
+        const prevEl = document.getElementById('recPrevRole');
+        const majorEl = document.getElementById('recMajor');
+        const levelEl = document.getElementById('recLevel');
+        if (nameEl) { nameEl.value = profile.name; }
+        if (prevEl) {
+          prevEl.value = profile.currentRole || '';
+          prevEl.classList.toggle('is-ok', Boolean(prevEl.value.trim()));
+        }
+        if (majorEl && profile.major) {
+          majorEl.value = profile.major;
+          onMajorChange(profile.major);
+        }
+        const roleEl = document.getElementById('recTargetRole');
+        if (roleEl && profile.targetRole) {
+          const hit = Array.from(roleEl.options).find(o =>
+            o.value.toLowerCase().includes(profile.targetRole.toLowerCase()) ||
+            o.textContent.toLowerCase().includes(profile.targetRole.toLowerCase())
+          );
+          if (hit) {
+            roleEl.value = hit.value;
+            updateTargetRoleHint(hit.value);
+          }
+        }
+        if (levelEl && profile.level) {
+          levelEl.value = String(profile.level);
+        }
+        selectedSkills = Array.isArray(profile.skills) ? [...profile.skills] : [];
+        u029ArmedIndex = null;
+        renderSelectedTags();
+        renderCategorySkills('');
+        if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
+        if (typeof window.syncU434State === 'function') window.syncU434State(true);
+        u029Say(`Đã nạp hồ sơ: ${profile.name} (${selectedSkills.length} kỹ năng)`, false);
+      }
+
+      function place(el, depth) {
+        const p = DEPTH[Math.min(depth, 3)];
+        el.style.setProperty('--dy', `${p[0]}px`);
+        el.style.setProperty('--s', p[1]);
+        el.style.setProperty('--o', p[2]);
+        el.style.zIndex = 10 - depth;
+        el.classList.toggle('is-top', depth === 0);
+        el.setAttribute('aria-hidden', String(depth !== 0));
+      }
+
+      function layout() {
+        order.forEach((el, idx) => place(el, idx));
+      }
+
+      function triggerStars(el) {
+        el.classList.remove('is-on');
+        void el.offsetWidth;
+        el.classList.add('is-on');
+      }
+
+      function clearPose(el) {
+        ['--x', '--y', '--r'].forEach(k => el.style.removeProperty(k));
+      }
+
+      function syncDots() {
+        dotsEl.querySelectorAll('.u422-hint-dot').forEach((d, idx) => {
+          d.classList.toggle('is-active', idx === topIndex);
+          d.setAttribute('aria-selected', String(idx === topIndex));
+        });
+      }
+
+      function schedule() {
+        if (autoTimer) clearTimeout(autoTimer);
+        const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (rm || held || order.length < 2) return;
+        autoTimer = setTimeout(() => {
+          if (!held) nextCard(-1);
+        }, 4000);
+      }
+
+      function nextCard(dir = -1) {
+        if (busy || order.length < 2) return;
+        busy = true;
+        const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const topEl = order[0];
+        topEl.classList.add('is-fly');
+        topEl.style.zIndex = 12;
+        topEl.style.setProperty('--x', `${dir * 130}%`);
+        topEl.style.setProperty('--y', '-14px');
+        topEl.style.setProperty('--r', `${dir * 14}deg`);
+        topEl.style.setProperty('--o', '0');
+
+        const first = order.shift();
+        order.push(first);
+        order.slice(0, -1).forEach((el, idx) => place(el, idx));
+
+        const newTop = order[0];
+        triggerStars(newTop);
+        topIndex = Number(newTop.dataset.idx || 0);
+        syncDots();
+
+        setTimeout(() => {
+          topEl.classList.remove('is-fly');
+          topEl.style.transition = 'none';
+          clearPose(topEl);
+          place(topEl, order.length - 1);
+          void topEl.offsetWidth;
+          topEl.style.transition = '';
+          busy = false;
+          schedule();
+        }, rm ? 0 : 460);
+      }
+
+      function prevCard() {
+        if (busy || order.length < 2) return;
+        busy = true;
+        const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const lastEl = order.pop();
+        lastEl.style.transition = 'none';
+        lastEl.style.setProperty('--x', '-130%');
+        lastEl.style.setProperty('--y', '-14px');
+        lastEl.style.setProperty('--r', '-14deg');
+        lastEl.style.setProperty('--o', '0');
+        lastEl.style.zIndex = 11;
+        void lastEl.offsetWidth;
+        lastEl.style.transition = '';
+
+        order.unshift(lastEl);
+        clearPose(lastEl);
+        layout();
+        triggerStars(lastEl);
+        topIndex = Number(lastEl.dataset.idx || 0);
+        syncDots();
+
+        setTimeout(() => {
+          busy = false;
+          schedule();
+        }, rm ? 0 : 400);
+      }
+
+      const starsHtml = Array.from({ length: 5 }).map((_, k) => `
+        <i style="--i:${k}">
+          <svg class="bg" viewBox="0 0 14 14" aria-hidden="true"><path d="${STAR_PATH}"/></svg>
+          <svg class="fg" viewBox="0 0 14 14" aria-hidden="true"><path d="${STAR_PATH}"/></svg>
+        </i>
+      `).join('');
+
+      stEl.innerHTML = BASE_PROFILES.map((s, idx) => `
+        <figure class="u422-cd" data-idx="${idx}">
+          <div class="u422-top-bar">
+            <div class="u422-sr" role="img" aria-label="5 trên 5 sao">${starsHtml}</div>
+            <span class="u422-badge">${escHtmlU(s.badge)}</span>
+          </div>
+          <blockquote class="u422-q">${escHtmlU(s.quote)}</blockquote>
+          <figcaption class="u422-by">
+            <div class="u422-user">
+              <span class="u422-av" style="background:${s.color}">${escHtmlU(s.initial)}</span>
+              <div class="u422-user-info">
+                <b>${escHtmlU(s.name)}</b>
+                <small>${escHtmlU(s.role)}</small>
+              </div>
+            </div>
+            <button type="button" class="u422-btn-load" data-load-idx="${idx}">Nạp hồ sơ →</button>
+          </figcaption>
+        </figure>
+      `).join('');
+
+      dotsEl.innerHTML = BASE_PROFILES.map((s, idx) => `
+        <button type="button" class="u422-hint-dot ${idx === 0 ? 'is-active' : ''}" role="tab" aria-selected="${idx === 0}" aria-label="Xem hồ sơ ${escHtmlU(s.name)}" data-dot-idx="${idx}"></button>
+      `).join('');
+
+      order = Array.from(stEl.querySelectorAll('.u422-cd'));
+      layout();
+      if (order[0]) triggerStars(order[0]);
+      schedule();
+
+      stEl.addEventListener('click', (e) => {
+        const loadBtn = e.target.closest('[data-load-idx]');
+        if (loadBtn) {
+          e.stopPropagation();
+          const idx = Number(loadBtn.getAttribute('data-load-idx'));
+          if (BASE_PROFILES[idx]) applyStudentProfile(BASE_PROFILES[idx]);
+          return;
+        }
+        const card = e.target.closest('.u422-cd.is-top');
+        if (card && !drag) {
+          const idx = Number(card.dataset.idx);
+          if (BASE_PROFILES[idx]) applyStudentProfile(BASE_PROFILES[idx]);
+        }
+      });
+
+      dotsEl.addEventListener('click', (e) => {
+        const dot = e.target.closest('[data-dot-idx]');
+        if (!dot || busy) return;
+        const target = Number(dot.getAttribute('data-dot-idx'));
+        if (target === topIndex) return;
+        const pos = order.findIndex(el => Number(el.dataset.idx) === target);
+        if (pos > 0) {
+          order = [...order.slice(pos), ...order.slice(0, pos)];
+          layout();
+          triggerStars(order[0]);
+          topIndex = target;
+          syncDots();
+          schedule();
+        }
+      });
+
+      stEl.addEventListener('pointerdown', (e) => {
+        const topEl = order[0];
+        if (busy || !topEl || !topEl.contains(e.target) || (e.button && e.button !== 0)) return;
+        if (e.target.closest('.u422-btn-load')) return;
+        const rect = stEl.getBoundingClientRect();
+        drag = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, v: 0, k: rect ? rect.width / (stEl.offsetWidth || 1) : 1 };
+        topEl.classList.add('is-drag');
+        try { stEl.setPointerCapture(e.pointerId); } catch {}
+        held = true;
+        if (autoTimer) clearTimeout(autoTimer);
+      });
+
+      stEl.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const topEl = order[0];
+        if (!topEl) return;
+        drag.dx = (e.clientX - drag.x) / drag.k;
+        const dy = ((e.clientY - drag.y) / drag.k) * 0.25;
+        drag.v = (e.clientX - drag.lx) / Math.max(1, performance.now() - drag.lt);
+        drag.lx = e.clientX;
+        drag.lt = performance.now();
+        topEl.style.setProperty('--x', `${drag.dx}px`);
+        topEl.style.setProperty('--y', `${dy}px`);
+        topEl.style.setProperty('--r', `${drag.dx / 18}deg`);
+        const p = Math.min(1, Math.abs(drag.dx) / 140);
+        if (order[1]) {
+          order[1].style.setProperty('--dy', `${10 - 10 * p}px`);
+          order[1].style.setProperty('--s', `${0.94 + 0.06 * p}`);
+        }
+      });
+
+      function endDrag() {
+        if (!drag) return;
+        const topEl = order[0];
+        const d = drag;
+        drag = null;
+        if (topEl) {
+          topEl.classList.remove('is-drag');
+          if (Math.abs(d.dx) > 60 || Math.abs(d.v || 0) > 0.45) {
+            nextCard(d.dx < 0 ? -1 : 1);
+          } else {
+            clearPose(topEl);
+            if (order[1]) place(order[1], 1);
+          }
+        }
+        held = stEl.matches(':hover') || stEl.matches(':focus-visible');
+        if (!held) schedule();
+      }
+      stEl.addEventListener('pointerup', endDrag);
+      stEl.addEventListener('pointercancel', endDrag);
+      stEl.addEventListener('pointerenter', () => { held = true; if (autoTimer) clearTimeout(autoTimer); });
+      stEl.addEventListener('pointerleave', () => { if (!drag) { held = false; schedule(); } });
+      stEl.addEventListener('focus', () => { held = true; if (autoTimer) clearTimeout(autoTimer); });
+      stEl.addEventListener('blur', () => { held = false; schedule(); });
+      stEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); nextCard(-1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); prevCard(); }
+        else if (e.key === 'Enter') {
+          const p = BASE_PROFILES[topIndex];
+          if (p) applyStudentProfile(p);
+        }
+      });
+
+      // Hydrate initial clean view for #recMajor / #recTargetRole / #recLevel & skills
+      if (typeof onMajorChange === 'function') onMajorChange(document.getElementById('recMajor')?.value || 'IT');
+      if (typeof renderSelectedTags === 'function') renderSelectedTags();
+    })();

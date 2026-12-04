@@ -1,0 +1,238 @@
+/* Lucian UX/UI Prompt #211 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#211 */
+:root {
+  --ux-ink: #16151B;
+  --ux-accent: #6A57F2;
+  --ux-mint: #119C72;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ux-ink: #F4F0E8;
+    --ux-accent: #B7A4FF;
+    --ux-mint: #7EE8C0;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ux-ink: #F4F0E8;
+  --ux-accent: #B7A4FF;
+  --ux-mint: #7EE8C0;
+}
+
+@property --u211-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.u211-bt,
+.u211-bt *,
+.u211-bt *::before,
+.u211-bt *::after {
+  box-sizing: border-box;
+}
+
+.u211-bt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  min-width: 112px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 999px;
+  background: conic-gradient(from var(--u211-a), #6366F1, #22D3EE, #F472B6, #F59E0B, #6366F1);
+  font: inherit;
+  cursor: pointer;
+  vertical-align: middle;
+  isolation: isolate;
+  animation: u211-r 4s linear infinite;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.3s;
+  box-shadow: 0 10px 26px -14px #6366F1;
+}
+
+.u211-bt::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  background: inherit;
+  filter: blur(12px);
+  opacity: 0.35;
+  z-index: -1;
+  transition: opacity 0.3s;
+}
+
+.u211-bt:hover,
+.u211-bt.g-hov {
+  transform: translateY(-2px);
+  animation-duration: 1.4s;
+}
+
+.u211-bt:hover::before,
+.u211-bt.g-hov::before {
+  opacity: 0.75;
+}
+
+.u211-bt:focus-visible {
+  outline: 2px solid var(--ux-ink);
+  outline-offset: 4px;
+}
+
+@keyframes u211-r {
+  to {
+    --u211-a: 360deg;
+  }
+}
+
+.u211-in {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 4px);
+  padding: 0 16px;
+  border-radius: inherit;
+  background: #0F1020;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 850;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.u211-ar {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.u211-bt:hover .u211-ar,
+.u211-bt.g-hov .u211-ar {
+  transform: translateX(4px);
+}
+
+.u211-dots {
+  display: none;
+  gap: 4px;
+}
+
+.u211-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: u211-d 0.9s ease-in-out infinite;
+}
+
+.u211-dots i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.u211-dots i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes u211-d {
+  40% {
+    transform: translateY(-4px);
+    opacity: 0.6;
+  }
+}
+
+.u211-bt.is-load .u211-dots {
+  display: flex;
+}
+
+.u211-bt.is-load .u211-lb,
+.u211-bt.is-load .u211-ar {
+  display: none;
+}
+
+.u211-ck {
+  display: none;
+  width: 15px;
+  height: 15px;
+}
+
+.u211-ck path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 0.45s 0.1s ease-out;
+}
+
+.u211-bt.is-done {
+  background: #10B981;
+  animation: none;
+}
+
+.u211-bt.is-done::before {
+  background: #10B981;
+}
+
+.u211-bt.is-done .u211-in {
+  background: #0B3B2C;
+}
+
+.u211-bt.is-done .u211-ck {
+  display: block;
+}
+
+.u211-bt.is-done .u211-ck path {
+  stroke-dashoffset: 0;
+}
+
+.u211-bt.is-done .u211-ar {
+  display: none;
+}
+
+.u211-wv {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, #10B981 70%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, #10B981 22%, transparent);
+  opacity: 0;
+  transform: scale(0.15);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.u211-bt.is-done .u211-wv {
+  animation: u211-w 1.2s cubic-bezier(0.2, 0.6, 0.3, 1) 0.1s;
+}
+
+@keyframes u211-w {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  12% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u211-bt,
+  .u211-dots i,
+  .u211-bt.is-done .u211-wv {
+    animation: none !important;
+  }
+  .u211-bt,
+  .u211-ar,
+  .u211-ck path {
+    transition-duration: 0.001ms !important;
+  }
+}

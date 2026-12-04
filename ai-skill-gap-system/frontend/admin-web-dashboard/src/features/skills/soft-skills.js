@@ -55,11 +55,11 @@
       const note = document.getElementById('softBarStatusNote');
       
       if (softSkillsDisplayCount === 5) {
-        if (btnText) btnText.textContent = '⭐ Xem Top 5 (Mặc định)';
+        if (btnText) btnText.textContent = 'Xem Top 5 (Mặc định)';
         if (subTitle) subTitle.textContent = 'Đang xem Top 5 kỹ năng nghề trọng điểm · Hiện rõ tên ngành tương ứng bên dưới';
         if (note) note.innerHTML = 'Hiển thị thoáng <strong>Top 5 kỹ năng</strong> để đọc rõ tên nghề &amp; ngành. Bấm <strong>"Xem Chi Tiết"</strong> để mở toàn cảnh 10 skill.';
       } else {
-        if (btnText) btnText.textContent = '⭐ Thu Gọn Top 5 Skill';
+        if (btnText) btnText.textContent = 'Thu Gọn Top 5 Skill';
         if (subTitle) subTitle.textContent = 'Đang hiển thị toàn cảnh 10 kỹ năng nghề · Bấm nút để thu gọn Top 5 thoáng hơn';
         if (note) note.innerHTML = 'Đang hiển thị <strong>Tất cả 10 kỹ năng nghề</strong>. Bạn có thể bấm <strong>"Thu Gọn Top 5"</strong> hoặc mở <strong>"Xem Chi Tiết"</strong> toàn màn hình.';
       }
@@ -70,7 +70,7 @@
       softBarChartAxis = (softBarChartAxis === 'x') ? 'y' : 'x';
       const icon = document.getElementById('softBarAxisIcon');
       if (icon) {
-        icon.textContent = (softBarChartAxis === 'x') ? '📊 Cột Dọc' : '📑 Thanh Ngang';
+        icon.textContent = (softBarChartAxis === 'x') ? 'Cột Dọc' : 'Thanh Ngang';
       }
       buildSoftCombinedBarChart();
     }
@@ -91,9 +91,9 @@
           btnDemand.style.borderColor = '#cbd5e1';
           if (subTitle) subTitle.textContent = 'Quỹ đạo biến động độ thiếu hụt (Gap %) qua 7 quý gần nhất';
         } else {
-          btnDemand.style.background = '#ef4444';
+          btnDemand.style.background = '#1D63ED';
           btnDemand.style.color = '#ffffff';
-          btnDemand.style.borderColor = '#ef4444';
+          btnDemand.style.borderColor = '#1D63ED';
           btnGap.style.background = '#ffffff';
           btnGap.style.color = '#64748b';
           btnGap.style.borderColor = '#cbd5e1';
@@ -148,30 +148,30 @@
         {
           label: 'Nhu Cầu (Demand %)',
           data: dataToShow.map(s => s.demand),
-          backgroundColor: 'rgba(239, 68, 68, 0.88)',
-          borderColor: '#dc2626',
+          backgroundColor: 'rgba(29, 99, 237, 0.90)',
+          borderColor: '#1D63ED',
           borderWidth: 1,
-          borderRadius: 4
+          borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 2, bottomRight: 2 }
         }
       ];
       if (hasSurvey && dataToShow.some(s => s.supply !== null && s.supply !== undefined)) {
         datasets.push({
           label: 'Cung Hiện Có (Supply %)',
           data: dataToShow.map(s => s.supply),
-          backgroundColor: 'rgba(15, 163, 158, 0.88)',
-          borderColor: '#0d9488',
+          backgroundColor: 'rgba(14, 168, 133, 0.90)',
+          borderColor: '#0EA885',
           borderWidth: 1,
-          borderRadius: 4
+          borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 2, bottomRight: 2 }
         });
       }
       if (hasGap && dataToShow.some(s => s.gap !== null && s.gap !== undefined)) {
         datasets.push({
           label: 'Thiếu Hụt (Gap %)',
           data: dataToShow.map(s => s.gap),
-          backgroundColor: 'rgba(124, 58, 237, 0.88)',
-          borderColor: '#7c3aed',
+          backgroundColor: 'rgba(123, 66, 246, 0.88)',
+          borderColor: '#7B42F6',
           borderWidth: 1,
-          borderRadius: 4
+          borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 2, bottomRight: 2 }
         });
       }
 
@@ -379,7 +379,7 @@
       modalSoftBarAxis = (modalSoftBarAxis === 'y') ? 'x' : 'y';
       const icon = document.getElementById('modalSoftBarAxisIcon');
       if (icon) {
-        icon.textContent = (modalSoftBarAxis === 'y') ? '📊 Chuyển Cột Dọc' : '📑 Chuyển Thanh Ngang';
+        icon.textContent = (modalSoftBarAxis === 'y') ? 'Chuyển Cột Dọc' : 'Chuyển Thanh Ngang';
       }
       renderModalSoftChart();
     }
@@ -412,26 +412,26 @@
             {
               label: 'Nhu Cầu (Demand %)',
               data: items.map(s => s.demand),
-              backgroundColor: 'rgba(239, 68, 68, 0.88)',
-              borderColor: '#dc2626',
+              backgroundColor: 'rgba(29, 99, 237, 0.90)',
+              borderColor: '#1D63ED',
               borderWidth: 1,
-              borderRadius: 4
+              borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 2, bottomRight: 2 }
             },
             {
               label: 'Cung Hiện Có (Supply %)',
               data: items.map(s => s.supply),
-              backgroundColor: 'rgba(15, 163, 158, 0.88)',
-              borderColor: '#0d9488',
+              backgroundColor: 'rgba(14, 168, 133, 0.90)',
+              borderColor: '#0EA885',
               borderWidth: 1,
-              borderRadius: 4
+              borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 2, bottomRight: 2 }
             },
             {
               label: 'Thiếu Hụt (Gap %)',
               data: items.map(s => s.gap),
-              backgroundColor: 'rgba(124, 58, 237, 0.88)',
-              borderColor: '#7c3aed',
+              backgroundColor: 'rgba(123, 66, 246, 0.88)',
+              borderColor: '#7B42F6',
               borderWidth: 1,
-              borderRadius: 4
+              borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 2, bottomRight: 2 }
             }
           ]
         },
@@ -504,15 +504,15 @@
             <td style="padding:10px 12px;font-weight:700;color:#0f172a">#${idx + 1} ${s.skill}</td>
             <td style="padding:10px 12px">
               <span style="display:inline-block;padding:2px 8px;border-radius:6px;background:#f0fdfa;color:#0f766e;font-weight:600;font-size:11px;border:1px solid #ccfbf1">
-                🏷️ ${s.industry}
+                ${s.industry}
               </span>
             </td>
-            <td style="padding:10px 12px;font-weight:700;color:#ef4444">${s.demand}%</td>
-            <td style="padding:10px 12px;font-weight:700;color:#0d9488">${s.supply}%</td>
+            <td style="padding:10px 12px;font-weight:700;color:#1D63ED">${s.demand}%</td>
+            <td style="padding:10px 12px;font-weight:700;color:#0EA885">${s.supply}%</td>
             <td style="padding:10px 12px">
               <span class="chip ${gapColor}" style="font-weight:700">${s.gap.toFixed(1)}%</span>
             </td>
-            <td style="padding:10px 12px;font-weight:700;color:#10b981">🔺 ${s.trend}</td>
+            <td style="padding:10px 12px;font-weight:700;color:#0EA885">${s.trend}</td>
           </tr>
         `;
       }).join('');
@@ -558,13 +558,13 @@
       if (list.length === 0) {
         const msg = (window.liveDashboardData && window.liveDashboardData.data_availability && window.liveDashboardData.data_availability.empty_message)
           || 'Chưa có dữ liệu kỹ năng mềm cho địa bàn và kỳ báo cáo được lựa chọn.';
-        tbody.innerHTML = `<tr><td colspan="8" style="padding:24px;text-align:center;color:var(--text2)">📭 ${msg}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="padding:24px;text-align:center;color:var(--text2)">${msg}</td></tr>`;
         return;
       }
       const isLiveMode = (window.dashboardDataMode === 'mysql');
       const sorted = [...list].sort((a, b) => (b.demand || 0) - (a.demand || 0));
       tbody.innerHTML = sorted.map((s, i) => {
-        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+        const medal = i + 1;
         const hasGap = s.gap !== null && s.gap !== undefined;
         const hasDemand = s.demand !== null && s.demand !== undefined;
         const hasSupply = s.supply !== null && s.supply !== undefined;
@@ -584,14 +584,13 @@
           : '';
 
         const gapVal = hasGap ? Number(s.gap).toFixed(1) : null;
-        const gapColor = !hasGap ? '#64748b' : (s.gap > 20 ? '#b91c1c' : s.gap < 0 ? '#0369a1' : '#b45309');
-        const gapBg = !hasGap ? '#f1f5f9' : (s.gap > 20 ? '#fee2e2' : s.gap < 0 ? '#e0f2fe' : '#fef3c7');
-        const gapBorder = !hasGap ? '#cbd5e1' : (s.gap > 20 ? '#fecaca' : s.gap < 0 ? '#bae6fd' : '#fde68a');
+        const gapColor = !hasGap ? '#64748b' : (s.gap > 0 ? '#7B42F6' : s.gap < 0 ? '#0284c7' : '#0f766e');
+        const gapBg = !hasGap ? '#f1f5f9' : (s.gap > 0 ? '#F3E8FF' : s.gap < 0 ? '#e0f2fe' : '#f0fdfa');
+        const gapBorder = !hasGap ? '#cbd5e1' : (s.gap > 0 ? '#DDD6FE' : s.gap < 0 ? '#bae6fd' : '#ccfbf1');
 
         const trendStr = s.trend || '—';
         const courseBtn = `<button class="action-btn" onclick="openSkillCoursesModal('${s.skill}','softskills')" style="display:inline-flex;align-items:center;gap:4px">
       <span>Xem ${s.courses ? s.courses.length : 3} khóa học</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
     </button>`;
         return `<tr>
       <td class="rank-cell">${medal}</td>
@@ -601,9 +600,9 @@
           ${typeBadge}
         </div>
       </td>
-      <td><span class="chip" style="background:#f0fdfa;color:#0f766e;border:1px solid #ccfbf1;font-weight:600;font-size:11px">🏷️ ${s.shortIndustry || s.industry || 'Liên ngành'}</span></td>
-      <td>${hasDemand ? `<div class="pct-bar-wrap" style="display:flex;align-items:center;gap:6px"><div class="pct-bar demand" style="width:${Math.min(100, s.demand) * 0.8}px;max-width:120px;height:7px;background:#ef4444;border-radius:4px"></div><span class="pct-val" style="font-weight:700;color:#ef4444">${Number(s.demand).toFixed(1)}%</span></div>${countDemand}` : '<span style="color:#94a3b8">—</span>'}</td>
-      <td>${hasSupply ? `<div class="pct-bar-wrap" style="display:flex;align-items:center;gap:6px"><div class="pct-bar supply" style="width:${Math.min(100, s.supply) * 0.8}px;max-width:120px;height:7px;background:#0d9488;border-radius:4px"></div><span class="pct-val" style="font-weight:700;color:#0d9488">${Number(s.supply).toFixed(1)}%</span></div>${countSupply}` : '<span style="color:#94a3b8;font-size:12px">— Chưa đủ dữ liệu</span>'}</td>
+      <td><span class="chip" style="background:#f0fdfa;color:#0f766e;border:1px solid #ccfbf1;font-weight:600;font-size:11px">${s.shortIndustry || s.industry || 'Liên ngành'}</span></td>
+      <td>${hasDemand ? `<div class="pct-bar-wrap" style="display:flex;align-items:center;gap:6px"><div class="pct-bar demand" style="width:${Math.min(100, s.demand) * 0.8}px;max-width:120px;height:7px;background:#1D63ED;border-radius:999px"></div><span class="pct-val" style="font-weight:700;color:#1D63ED">${Number(s.demand).toFixed(1)}%</span></div>${countDemand}` : '<span style="color:#94a3b8">—</span>'}</td>
+      <td>${hasSupply ? `<div class="pct-bar-wrap" style="display:flex;align-items:center;gap:6px"><div class="pct-bar supply" style="width:${Math.min(100, s.supply) * 0.8}px;max-width:120px;height:7px;background:#0EA885;border-radius:999px"></div><span class="pct-val" style="font-weight:700;color:#0EA885">${Number(s.supply).toFixed(1)}%</span></div>${countSupply}` : '<span style="color:#94a3b8;font-size:12px">— Chưa đủ dữ liệu</span>'}</td>
       <td><span class="chip" style="background:${gapBg};color:${gapColor};border:1px solid ${gapBorder};font-weight:800;font-size:11.5px;padding:3px 8px;border-radius:6px">${hasGap ? (s.gap > 0 ? '+' : '') + gapVal + ' điểm %' : 'Chưa đủ dữ liệu'}</span></td>
       <td><span class="${trendStr.startsWith('+') ? 'trend-up' : 'trend-dn'}">${trendStr}</span></td>
       <td>${courseBtn}</td>
@@ -629,8 +628,7 @@
       { key: "IT", name: "IT & Công nghệ" },
       { key: "tourism", name: "Du lịch & Khách sạn" },
       { key: "logistics", name: "Logistics & XNK" },
-      { key: "economics", name: "Kinh tế & Tài chính" },
-      { key: "agriculture", name: "Nông nghiệp" }
+      { key: "economics", name: "Kinh tế & Tài chính" }
     ];
 
     window.exploreSkillTypeFilter = 'HARD';  // Default 'HARD' per Section 11
