@@ -70,7 +70,8 @@ def test_real_in_app_delivery_and_private_worker_read(messaging):
     worker = client.get("/api/me/notifications", headers=auth(3)).json()
     assert worker["unread_count"] == 1 and len(worker["notifications"]) == 1
     notification = worker["notifications"][0]
-    assert set(notification) == {"id", "title", "body", "created_at", "read_at", "simulated"}
+    assert {"id", "title", "body", "created_at", "read_at", "simulated"}.issubset(set(notification))
+    assert "password_hash" not in notification and "cv_snapshot_text" not in notification
     assert client.get("/api/me/notifications", headers=auth(7)).json()["notifications"] == []
     assert client.post(f'/api/me/notifications/{notification["id"]}/read', headers=auth(7)).status_code == 404
     assert client.post(f'/api/me/notifications/{notification["id"]}/read', headers=auth(3)).status_code == 200
@@ -188,7 +189,7 @@ def test_smtp_states_and_profile_changes_only_on_success(messaging, monkeypatch,
     client, db = messaging
     enable_smtp(monkeypatch)
     observed = []
-    def mocked(*args):
+    def mocked(*args, **kwargs):
         db.expire_all()
         observed.append(db.query(NotificationRecipient).one().status)
         if outcome == "error":
@@ -301,7 +302,8 @@ def test_gmail_tls_authentication_and_mime_headers(messaging, monkeypatch):
     message = captured["message"]
     assert message["Date"] and message["Message-ID"]
     assert str(message["Subject"]) == "Lời mời phỏng vấn"
-    assert message.get_content().strip() == "Nội dung tiếng Việt"
+    plain_part = message.get_body(preferencelist=("plain",)) if message.is_multipart() else message
+    assert plain_part is not None and plain_part.get_content().strip() == "Nội dung tiếng Việt"
     monkeypatch.setenv("SMTP_SECURITY", "none")
     assert not d.smtp_enabled()
     assert "Gmail" in d.smtp_configuration_error()

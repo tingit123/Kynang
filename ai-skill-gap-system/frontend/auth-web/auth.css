@@ -6,6 +6,8 @@
 /* ── 1. Chuyển đổi View Đăng nhập & Đăng ký ── */
 .auth-view {
   display: block;
+  width: 100%;
+  flex: 1 1 100%;
   animation: authFadeIn 240ms ease-out;
 }
 

@@ -1,0 +1,73 @@
+{
+  "total_routes": 9,
+  "demo_employer_present": false,
+  "routes": [
+    {
+      "path": "/openapi.json",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "name": "openapi"
+    },
+    {
+      "path": "/docs",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "name": "swagger_ui_html"
+    },
+    {
+      "path": "/docs/oauth2-redirect",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "name": "swagger_ui_redirect"
+    },
+    {
+      "path": "/redoc",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "name": "redoc_html"
+    },
+    {
+      "path": "/",
+      "methods": [
+        "GET"
+      ],
+      "name": "root"
+    },
+    {
+      "path": "/health",
+      "methods": [
+        "GET"
+      ],
+      "name": "health_check"
+    },
+    {
+      "path": "/health/live",
+      "methods": [
+        "GET"
+      ],
+      "name": "health_live"
+    },
+    {
+      "path": "/health/ready",
+      "methods": [
+        "GET"
+      ],
+      "name": "health_ready"
+    },
+    {
+      "path": "/api/kpi",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_kpi"
+    }
+  ]
+}

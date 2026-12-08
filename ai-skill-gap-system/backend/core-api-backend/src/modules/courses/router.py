@@ -3,6 +3,7 @@ Router: Gợi Ý & Quản Lý Khóa Học
 """
 from typing import Optional, List
 from datetime import datetime
+from urllib.parse import urlparse
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
@@ -13,9 +14,32 @@ from src.database import get_db
 from src.models.course import CourseRecommendation
 from src.models.skill import SkillCatalog
 from src.models.user import User
-from src.core.security import get_current_user, get_current_user_optional
+from src.core.security import get_current_user, require_role
 
 router = APIRouter()
+
+
+def _validate_external_url(url: Optional[str]) -> str:
+    candidate = (url or "").strip()
+    if not candidate:
+        return "https://coursera.org"
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in candidate):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="URL khóa học chứa ký tự điều khiển không hợp lệ.",
+        )
+    if candidate.startswith("//"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="URL khóa học phải khai báo rõ giao thức http/https.",
+        )
+    parsed = urlparse(candidate)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.username or parsed.password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="URL khóa học không hợp lệ (chỉ chấp nhận http/https không chứa userinfo).",
+        )
+    return candidate
 
 
 class CourseCreate(BaseModel):
@@ -139,9 +163,9 @@ def list_courses(
 def create_course(
     course: CourseCreate,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(require_role(["course_provider", "provider", "admin"])),
 ):
-    """Thêm khóa học mới vào MySQL."""
+    """Thêm khóa học mới vào MySQL (yêu cầu quyền Course Provider hoặc Admin)."""
     target_skill = None
     if course.skill_id:
         target_skill = db.query(SkillCatalog).filter(SkillCatalog.id == course.skill_id).first()
@@ -164,18 +188,24 @@ def create_course(
 
     skill_id = target_skill.id if target_skill else 1
     today_str = datetime.now().strftime("%d/%m/%Y")
-    course_status = course.status if course.status else ("approved" if (current_user and current_user.role == "admin") else "pending")
+    # Only admins may set status directly to approved; providers always start pending.
+    if current_user.role == "admin":
+        course_status = course.status or "approved"
+    else:
+        course_status = "pending"
+
+    safe_url = _validate_external_url(course.url or "https://mekongskills.vn")
 
     db_course = CourseRecommendation(
         skill_id=skill_id,
         course_name=course.course_name,
         platform=course.platform or "Mekong Skills",
-        url=course.url or "https://mekongskills.vn",
+        url=safe_url,
         priority=course.priority or 1,
         status=course_status,
         click_count=0,
         is_deleted=False,
-        provider_id=current_user.id if current_user else 12,
+        provider_id=current_user.id,
         industry=course.industry or (target_skill.industry if target_skill else "IT"),
         outcomes=course.outcomes,
         skills_acquired=course.skills_acquired,
@@ -251,9 +281,9 @@ def update_course(
     course_id: int,
     course_data: CourseUpdate,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(require_role(["course_provider", "provider", "admin"])),
 ):
-    """Sửa thông tin khóa học (Kiểm tra quyền sở hữu provider_id)."""
+    """Sửa thông tin khóa học (Bắt buộc đăng nhập Provider/Admin và kiểm tra ownership)."""
     db_course = (
         db.query(CourseRecommendation)
         .filter(CourseRecommendation.id == course_id, CourseRecommendation.is_deleted == False)
@@ -262,8 +292,7 @@ def update_course(
     if not db_course:
         raise HTTPException(status_code=404, detail="Không tìm thấy khóa học cần cập nhật")
 
-    # Kiểm tra phân quyền: Nếu tài khoản là provider thì chỉ được sửa khóa học do mình tạo
-    if current_user and current_user.role in ("course_provider", "provider") and db_course.provider_id != current_user.id:
+    if current_user.role != "admin" and db_course.provider_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Bạn không có quyền chỉnh sửa khóa học này (Chỉ được sửa khóa học do mình tạo)",
@@ -274,10 +303,10 @@ def update_course(
     if course_data.platform is not None:
         db_course.platform = course_data.platform
     if course_data.url is not None:
-        db_course.url = course_data.url
+        db_course.url = _validate_external_url(course_data.url)
     if course_data.priority is not None:
         db_course.priority = course_data.priority
-    if course_data.status is not None:
+    if course_data.status is not None and current_user.role == "admin":
         db_course.status = course_data.status
     if course_data.industry is not None:
         db_course.industry = course_data.industry
@@ -324,9 +353,9 @@ def update_course(
 def delete_course(
     course_id: int,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    current_user: User = Depends(require_role(["course_provider", "provider", "admin"])),
 ):
-    """Xóa khóa học (Soft delete trong MySQL, kiểm tra quyền sở hữu provider_id)."""
+    """Xóa khóa học (Soft delete trong MySQL, bắt buộc Provider/Admin & kiểm tra ownership)."""
     course = (
         db.query(CourseRecommendation)
         .filter(CourseRecommendation.id == course_id, CourseRecommendation.is_deleted == False)
@@ -335,8 +364,7 @@ def delete_course(
     if not course:
         raise HTTPException(status_code=404, detail="Không tìm thấy khóa học")
 
-    # Kiểm tra phân quyền: Nếu tài khoản là provider thì chỉ được xóa khóa học do mình tạo
-    if current_user and current_user.role in ("course_provider", "provider") and course.provider_id != current_user.id:
+    if current_user.role != "admin" and course.provider_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Bạn không có quyền xóa khóa học này (Chỉ được xóa khóa học do mình tạo)",
@@ -349,7 +377,7 @@ def delete_course(
 
 @router.get("/redirect/{course_id}")
 def redirect_course(course_id: int, db: Session = Depends(get_db)):
-    """Đếm lượt click khóa học và chuyển hướng 302 tới URL gốc."""
+    """Đếm lượt click khóa học và chuyển hướng 302 tới URL gốc đã xác thực http(s)."""
     course = (
         db.query(CourseRecommendation)
         .filter(CourseRecommendation.id == course_id, CourseRecommendation.is_deleted == False)
@@ -358,10 +386,10 @@ def redirect_course(course_id: int, db: Session = Depends(get_db)):
     if not course:
         raise HTTPException(status_code=404, detail="Không tìm thấy khóa học")
 
+    target_url = _validate_external_url(course.url or "https://coursera.org")
     course.click_count = (course.click_count or 0) + 1
     db.commit()
 
-    target_url = course.url or "https://coursera.org"
     return RedirectResponse(url=target_url, status_code=status.HTTP_302_FOUND)
 
 

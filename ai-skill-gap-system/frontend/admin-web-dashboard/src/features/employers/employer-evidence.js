@@ -4,7 +4,7 @@
   const isDemoEmail = email => /(?:@|\.)demo\.local$/i.test(email || '');
   const engines = { gemini: 'Gemini', groq: 'Groq', keyword: 'Từ khóa' };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const api = `http://${location.hostname || 'localhost'}:8000/api`;
+  const api = `${(typeof window.getApiBase === 'function') ? window.getApiBase() : ''}/api`;
   let mounted;
   async function request(path, options = {}, kind='json') {
     const token = localStorage.getItem('access_token') || localStorage.getItem('token');
@@ -128,7 +128,7 @@
       ${s.mode === 'quick' && !candidate ? '<section class="ev-card"><h2>Tìm ứng viên tiềm năng</h2><p>Chưa có nguồn hồ sơ Recruitment được phép tìm theo kỹ năng, chức vụ và kinh nghiệm. Bộ lọc bên dưới áp dụng cho hồ sơ đã nộp vào tin tuyển dụng được chọn.</p></section>' : ''}
       ${s.loading ? '<p role="status">Đang tải dữ liệu…</p>' : ''}
       ${s.error ? `<p role="alert" class="ev-error">Không tải được dữ liệu. Thử lại.</p><p class="ev-muted">${esc(s.error)}</p>` : ''}
-      ${s.errorStatus === 401 ? `<div class="ev-warning">Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để xem hồ sơ của bạn. <a class="ev-button" href="http://${location.hostname}:8081/?view=login">Đăng nhập lại</a><p class="ev-muted">Dữ liệu mẫu nằm trong tài khoản evidence.employer@demo.local.</p></div>` : ''}
+      ${s.errorStatus === 401 ? `<div class="ev-warning">Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để xem hồ sơ của bạn. <a class="ev-button" href="${(typeof window.getAuthUrl === 'function') ? window.getAuthUrl() : '/auth'}/?view=login">Đăng nhập lại</a></div>` : ''}
       ${!s.loading && !s.error && !s.jobs.length ? '<div class="ev-card">Chưa có tin tuyển dụng.</div>' : ''}
       ${!s.loading && !s.error && s.jobs.length && s.mode === 'quick' && !candidate ? '<div id="ev-quick-panel"></div>' : ''}
       ${!s.loading && !s.error && s.jobs.length && (s.mode !== 'quick' || candidate) ? `${candidate ? `<section class="ev-card ev-profile"><div class="ev-detail-nav">${button(s.mode === 'quick' ? '← Kết quả lọc' : '← Danh sách','back-list')}<select id="ev-candidate-nav" aria-label="Chuyển ứng viên">${navigation.map(a=>`<option value="${a.id}" ${a.id===s.selected?'selected':''}>${esc(a.candidate_name)}</option>`).join('')}</select>${button('← Trước','previous-candidate',position<=0)}${button('Tiếp →','next-candidate',position<0||position>=navigation.length-1)}<span class="ev-muted" data-ev-review-position>${position+1}/${navigation.length} hồ sơ</span></div><div class="ev-profile-header"><div class="ev-profile-identity"><h2 tabindex="-1">${esc(candidate.candidate_name)}</h2>${isDemoEmail(candidate.candidate_email) ? '<span class="ev-badge">Dữ liệu thử — nhân vật hư cấu</span>' : ''}<p class="ev-muted">${esc(candidate.candidate_email)}</p><div class="ev-profile-skills" aria-label="Kỹ năng của ứng viên">${profileSkills()}</div></div><aside class="ev-profile-match" aria-label="Mức đáp ứng kỹ năng"><strong>Mức đáp ứng kỹ năng</strong><div data-ev-profile-coverage aria-live="polite">${profileCoverage()}</div></aside></div>

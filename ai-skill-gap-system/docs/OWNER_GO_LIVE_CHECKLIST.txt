@@ -1,0 +1,83 @@
+==============================================================================
+OWNER GO-LIVE CHECKLIST — KYNANG / SKILL LENS LAB (V2)
+Ngay lap: 04/12/2026 | Tieng Viet | UTF-8
+==============================================================================
+
+LUU Y AN TOAN:
+Khong bao gio dan mat khau, JWT secret, API key, SSH private key hoac file
+.env.production vao chat hay Git. Moi bi mat phai duoc sinh truc tiep tren
+VPS hoac nhap truc tiep vao Vercel / GitHub Protected Secrets.
+
+1. THONG TIN CHU DU AN CAN CHUAN BI & XAC NHAN TRUOC GO-LIVE
+------------------------------------------------------------------------------
+[ ] Domain da mua: DOMAIN, WEB_DOMAIN (vd app.<domain>), API_DOMAIN (vd api.<domain>)
+[ ] Authoritative DNS: kiem tra bang `dig +short NS <DOMAIN>` (xac nhan Hostinger
+    hay nha cung cap DNS khac; bao toan toan bo ban ghi MX/TXT email)
+[ ] VPS Linux: Public IPv4 (va IPv6 neu dung), OS (Ubuntu 22.04/24.04 LTS hoac
+    Debian 12), kien truc (amd64/arm64), RAM/vCPU/Disk (khuyen nghi >= 2 vCPU,
+    4GB RAM, 40GB SSD)
+[ ] Tai khoan deploy VPS: tao user non-root `deploy` + SSH key; chi tat
+    root/password SSH SAU KHI dang nhap thu bang SSH key thanh cong
+[ ] Vercel Project: Team/Project name, Root Directory = ai-skill-gap-system/frontend,
+    Build Command = `node build_vercel.mjs`, Output Directory = `dist`
+[ ] 5 bi mat doc lap sinh truc tiep tren VPS bang `openssl rand`:
+    - JWT_SECRET (`openssl rand -hex 32`)
+    - CRAWLER_RECRUITMENT_INGEST_TOKEN (`openssl rand -hex 24`)
+    - AI_WORKER_API_TOKEN (`openssl rand -hex 24`)
+    - MYSQL_ROOT_PASSWORD (`openssl rand -base64 24`)
+    - MYSQL_PASSWORD (`openssl rand -base64 24`)
+[ ] Provider tuy chon:
+    - GEMINI_API_KEY / GROQ_API_KEY (de trong neu chay Local ESCO)
+    - SMTP_HOST/PORT/USER/PASS/FROM (de trong neu tat gui email)
+[ ] Chinh sach Backup & Retention:
+    - Thu muc `/var/backups/kynang` (chmod 700)
+    - Dich sao luu off-host (S3/R2/VPS phu) & so ngay giu (mac dinh 14 ngay)
+[ ] Phe duyet nang cap 4 thu vien co CVE tu pip-audit:
+    - cryptography 42.0.8 -> >=49.0.0
+    - python-dotenv 1.0.1 -> >=1.2.2
+    - python-multipart 0.0.9 -> >=0.0.31
+    - starlette 0.37.2 (fastapi==0.111.0) -> >=1.3.1 (nang dong bo fastapi)
+    - Chuyen not preview_token trong notifications_router.py tu jose sang PyJWT
+
+2. GO BLOCKER DOCKER / CI TRUOC KHI MO GO-LIVE
+------------------------------------------------------------------------------
+Buoc A — Kiem tra git diff tren may local (KHONG ghi de repo):
+    cd D:\Kynang
+    git status --short --branch
+    git diff --stat
+
+Buoc B — Bat Docker Desktop tren Windows de chay gate Docker local:
+    1. Mo "Docker Desktop" tu Windows Start Menu va cho bieu tuong ca voi xanh.
+    2. Xac nhan daemon da chay:
+       docker info --format "SERVER={{.ServerVersion}} OS={{.OSType}} ARCH={{.Architecture}}"
+    3. Build thu production image & xac nhan chay non-root (UID != 0):
+       docker build -f ai-skill-gap-system/backend/core-api-backend/Dockerfile.prod -t kynang-core-api:local-test ai-skill-gap-system/backend/core-api-backend
+       docker run --rm --entrypoint id kynang-core-api:local-test -u
+
+Buoc C — Chay Remote CI tren GitHub Actions (sau khi chu du an tu review):
+    1. Tao nhanh review rieng tu working tree hien tai, commit co kiem soat va
+       mo Pull Request vao `main`.
+    2. Doi workflow `.github/workflows/ci.yml` xanh toan bo 4 jobs:
+       - Backend Compile, Unit & Security Matrix (331+ active tests)
+       - Frontend Syntax & Vercel Artifact Audit
+       - Infra Preflight, Compose & MySQL 8 Migration Smoke (Docker non-root + MySQL 8 2x)
+       - Release Quality Gate
+
+3. THU TU GO-LIVE CO KIEM SOAT (CHI THUC HIEN SAU KHI CAP QUYEN RIENG)
+------------------------------------------------------------------------------
+1. Bootstrap VPS Linux theo `ai-skill-gap-system/docs/DEPLOYMENT_VPS_LINUX.md`
+   (SSH key, Docker Engine, UFW chi mo SSH + 80 + 443; KHONG mo 3306/8000/8080/8081).
+2. Tao `/opt/kynang/.env.production` (`chmod 600`) va chay:
+   ENV_FILE=/opt/kynang/.env.production bash ai-skill-gap-system/scripts/deploy/deploy_vps.sh --dry-run
+   ENV_FILE=/opt/kynang/.env.production bash ai-skill-gap-system/scripts/deploy/deploy_vps.sh
+3. Khoi tao Admin mot lan (idempotent create-only):
+   docker compose -p kynang-production -f ai-skill-gap-system/infra/production/compose.yml --env-file /opt/kynang/.env.production exec core-api python src/scripts/create_admin.py
+   (Neu dung DB cu, doi/rotate mat khau tai khoan admin@skillgap.com cu ngay lap tuc.)
+4. Tro ban ghi A cho `api.<DOMAIN>` -> `<VPS_PUBLIC_IPV4>`, xac minh:
+   curl -fsS https://<API_DOMAIN>/health/ready
+   curl -i https://<API_DOMAIN>/docs   # phai tra 404
+5. Deploy Frontend len Vercel theo `ai-skill-gap-system/docs/DEPLOYMENT_VERCEL_AND_DNS.md`,
+   tro DNS Hostinger theo dung ban ghi Vercel hien thi (giu nguyen MX/TXT email).
+6. Chay smoke test dang nhap/dang xuat/cookie/CORS/CSRF, upload CV (consent off/on)
+   va chay thu `backup_mysql.sh` + `restore_mysql.sh` vao project co lap.
+==============================================================================

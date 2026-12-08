@@ -220,7 +220,8 @@
       if (halloweenModal && frame) {
         const viewParam = (tab === 'register') ? 'register' : 'login';
         const roleParam = role ? `&role=${encodeURIComponent(role)}` : '';
-        frame.src = `http://${location.hostname || 'localhost'}:8081/?view=${viewParam}${roleParam}&t=${Date.now()}`;
+        const authBase = (typeof window.getAuthUrl === 'function') ? window.getAuthUrl() : '/auth';
+        frame.src = `${authBase}/?view=${viewParam}${roleParam}&t=${Date.now()}`;
         halloweenModal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
       } else {
@@ -282,15 +283,17 @@
       document.body.style.overflow = '';
     }
 
-    // Lắng nghe sự kiện đăng nhập / đăng ký thành công từ Giao diện Halloween
+    // Lắng nghe sự kiện đăng nhập / đăng ký thành công từ Giao diện Halloween (kiểm tra chặt origin + source)
     window.addEventListener('message', async (event) => {
+      const expectedOrigin = (typeof window.getAllowedAuthOrigin === 'function')
+        ? window.getAllowedAuthOrigin()
+        : window.location.origin;
+      const frame = document.getElementById('halloweenAuthFrame');
+      if (event.origin !== expectedOrigin) return;
+      if (frame && frame.contentWindow && event.source !== frame.contentWindow) return;
       if (event.data && event.data.type === 'SKILLGAP_AUTH_SUCCESS') {
         closeHalloweenAuthModal();
         const authData = event.data.data || {};
-        if (authData.access_token) {
-          localStorage.setItem('access_token', authData.access_token);
-          localStorage.setItem('token', authData.access_token);
-        }
         if (authData.user) {
           currentUser = { ...authData.user, is_guest: false };
         } else if (authData.role) {
@@ -351,101 +354,8 @@
       }
     }
 
-    async function quickLoginRole(role) {
-      if (role === 'worker') role = 'candidate';
-      if (role === 'employer') {
-        if (window.employerDemoLoginPending) return;
-        window.employerDemoLoginPending = true;
-        const buttons = [...document.querySelectorAll('[onclick="quickLoginRole(\'employer\')"]')];
-        const labels = buttons.map(button => button.textContent);
-        buttons.forEach(button => { button.disabled = true; button.textContent = 'Đang đăng nhập…'; });
-        let errorBox = document.getElementById('employerDemoLoginError');
-        if (errorBox) errorBox.remove();
-        try {
-          const response = await fetch(`${API_BASE}/api/auth/demo/employer`, {method:'POST', credentials:'include'});
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.detail || 'Không thể đăng nhập employer demo.');
-          if (!data.access_token || data.role !== 'employer' || !data.user) throw new Error('Phiên employer chưa hợp lệ.');
-          localStorage.setItem('access_token', data.access_token);
-          localStorage.setItem('token', data.access_token);
-          currentUser = {...data.user, is_guest:false};
-          localStorage.setItem('current_user', JSON.stringify(currentUser));
-          updateUserUI(); applyRoleGuards(); closeAuthModal();
-          document.getElementById('demoDropdownMenu')?.classList.remove('show');
-          const publicMenu = document.getElementById('publicDemoDropdownMenu');
-          if (publicMenu) publicMenu.style.display = 'none';
-          navigate('/employer/candidates');
-        } catch (error) {
-          switchToStandardAuthModal('login', 'employer');
-          errorBox = document.createElement('p'); errorBox.id = 'employerDemoLoginError';
-          errorBox.setAttribute('role', 'alert'); errorBox.style.color = '#b91c1c';
-          errorBox.style.marginTop = '12px'; errorBox.textContent = error.message;
-          document.getElementById('authLoginTab').appendChild(errorBox);
-        } finally {
-          window.employerDemoLoginPending = false;
-          buttons.forEach((button,index) => { button.disabled = false; button.textContent = labels[index]; });
-        }
-        return;
-      }
-      const demoAccounts = {
-        admin: { email: 'admin@skillgap.com', password: 'admin123' },
-        employer: { email: 'employer_test@skillgap.com', password: '123456' },
-        candidate: { email: 'candidate_test@skillgap.com', password: '123456' },
-        provider: { email: 'provider_test@skillgap.com', password: '123456' }
-      };
-
-      const profiles = {
-        admin: { id: 1, username: 'admin', full_name: 'Admin Tổng', role: 'admin', email: 'admin@skillgap.com', is_guest: false },
-        employer: { id: 14, username: 'employer_test', full_name: 'Doanh Nghiệp Mẫu', role: 'employer', email: 'employer_test@skillgap.com', company_name: 'Mekong Tech', is_guest: false },
-        candidate: { id: 13, username: 'candidate_test', full_name: 'Sinh Viên Mẫu', role: 'candidate', email: 'candidate_test@skillgap.com', is_guest: false },
-        provider: { id: 15, username: 'provider_test', full_name: 'Trung Tâm Đào Tạo Mẫu', company_name: 'Mekong Skills', role: 'provider', email: 'provider_test@skillgap.com', is_guest: false }
-      };
-
-      const target = demoAccounts[role] || demoAccounts.admin;
-      try {
-        const res = await fetch(`${API_BASE}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(target)
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.access_token) {
-            localStorage.setItem('access_token', data.access_token);
-            localStorage.setItem('token', data.access_token);
-          }
-          if (data.user) {
-            currentUser = { ...data.user, is_guest: false };
-            localStorage.setItem('current_user', JSON.stringify(currentUser));
-          }
-        } else {
-          currentUser = profiles[role] || profiles.admin;
-          localStorage.setItem('current_user', JSON.stringify(currentUser));
-        }
-      } catch (err) {
-        console.warn('Quick login API fallback:', err);
-        currentUser = profiles[role] || profiles.admin;
-        localStorage.setItem('current_user', JSON.stringify(currentUser));
-      }
-
-      updateUserUI();
-      applyRoleGuards();
-      const demoMenu = document.getElementById('demoDropdownMenu');
-      if (demoMenu) demoMenu.classList.remove('show');
-      const pubDemoMenu = document.getElementById('publicDemoDropdownMenu');
-      if (pubDemoMenu) pubDemoMenu.style.display = 'none';
-      closeAuthModal();
-
-      const userRole = String(currentUser.role || 'worker').toLowerCase().trim().replace('userrole.', '');
-      if (userRole === 'admin') {
-        navigate('/admin/dashboard');
-      } else if (userRole === 'employer') {
-        navigate('/employer/dashboard');
-      } else if (userRole === 'provider' || userRole === 'course_provider') {
-        navigate('/provider/gap-analytics');
-      } else {
-        navigate('/');
-      }
+    function quickLoginRole(role) {
+      openAuthModal('login', role === 'worker' ? 'candidate' : role);
     }
 
     async function submitRegister() {
@@ -489,6 +399,7 @@
       try {
         const res = await fetch(`${API_BASE}/api/auth/register`, {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
@@ -499,15 +410,14 @@
           try {
             const loginRes = await fetch(`${API_BASE}/api/auth/login`, {
               method: 'POST',
+              credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ email: email, password: password })
             });
             if (loginRes.ok) {
               const data = await loginRes.json();
-              if (data.access_token) {
-                localStorage.setItem('access_token', data.access_token);
-                localStorage.setItem('token', data.access_token);
-              }
+              localStorage.removeItem('access_token');
+              localStorage.removeItem('token');
               if (data.user) {
                 currentUser = { ...data.user, is_guest: false };
               } else {
@@ -568,15 +478,14 @@
       try {
         const res = await fetch(`${API_BASE}/api/auth/login`, {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: u, password: p })
         });
         if (res.ok) {
           const data = await res.json();
-          if (data.access_token) {
-            localStorage.setItem('access_token', data.access_token);
-            localStorage.setItem('token', data.access_token);
-          }
+          localStorage.removeItem('access_token');
+          localStorage.removeItem('token');
           if (data.user) {
             currentUser = { ...data.user, is_guest: false };
           } else {

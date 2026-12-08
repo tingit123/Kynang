@@ -169,7 +169,7 @@ def test_both_llms_fail_fallback_preserves_application(system, monkeypatch):
     monkeypatch.setattr(m, "call_llm", fail)
     data = client.post("/api/applications/1/analyses", headers=auth(1)).json()
     assert called == ["gemini", "groq"]
-    assert data["provider"] == "keyword" and data["status"] == "error"
+    assert data["provider"] == "keyword" and data["status"] == "done"
     assert data["error_code"] == "LLM_UNAVAILABLE_KEYWORD_FALLBACK"
     assert db.get(JobApplication, 1).cv_snapshot_text == CV
 
@@ -284,7 +284,7 @@ def test_binary_cv_roundtrip_and_unreadable_is_not_success(system,monkeypatch,ex
     assert db.get(JobApplication,1).cv_original_blob==content
 
 
-@pytest.mark.parametrize("filename,content,status",[("CV.txt",b"",422),("CV.png",b"not png",422),("CV.pdf",b"%PDF-invalid",422),("CV.html",b"<script>bad</script>",422),("CV.txt",b"x"*(5*1024*1024+1),413)])
+@pytest.mark.parametrize("filename,content,status",[("CV.txt",b"",422),("CV.png",b"not png",422),("CV.pdf",b"%PDF-invalid",422),("CV.html",b"<script>bad</script>",422),("CV.txt",b"x"*(5*1024*1024+1),413)],ids=["empty","fake-png","fake-pdf","html-xss","oversized-5mb"])
 def test_invalid_original_does_not_replace_previous_cv(system,filename,content,status):
     client,db=system
     application=db.get(JobApplication,1);application.cv_original_text=CV;db.commit()

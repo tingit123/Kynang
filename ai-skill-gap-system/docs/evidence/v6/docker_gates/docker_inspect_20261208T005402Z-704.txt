@@ -1,0 +1,2 @@
+/kynang-v6-test-20261208t005402z-704-core-api-1 MemLimit=469762048 ReadonlyRootfs=true OOMKilled=false Restarts=0
+/kynang-v6-test-20261208t005402z-704-mysql-db-1 MemLimit=603979776 ReadonlyRootfs=false OOMKilled=false Restarts=0

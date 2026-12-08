@@ -1,0 +1,90 @@
+{
+  "generated_at_utc": "2026-12-08T01:16:19Z",
+  "candidate_manifest_sha256": "d1020f4a88ea6dc3e1c31e9bb1785e9aaf5e744a930632293612a340e000c8b7",
+  "v6_items": [
+    {
+      "id": "V6-01",
+      "topic": "Whole-host 2 GB RAM budget & 9-mode matrix",
+      "status": "FIXED_VERIFIED",
+      "scope": "infra/production/resource_budget.json + compose.yml",
+      "remaining": "Whole-host 2 GiB VM soak run (current Docker run is PROFILE_SIMULATED on 7.4 GiB WSL2 VM)"
+    },
+    {
+      "id": "V6-02",
+      "topic": "Measured container RSS/cgroup/OOM under 2 GB hard caps",
+      "status": "FIXED_VERIFIED",
+      "scope": "PROFILE_SIMULATED (core-api 69.48MiB/448MiB, mysql-db 185.4MiB/576MiB, OOMKilled=false, Restarts=0)",
+      "remaining": "60-120m soak on 2 GiB whole-host VM or staging VPS"
+    },
+    {
+      "id": "V6-03",
+      "topic": "Global Heavy-Job Admission & crash-safe backpressure",
+      "status": "FIXED_VERIFIED",
+      "scope": "src/core/admission.py + cv_analyzer/router.py + test_v6_admission_and_release.py",
+      "remaining": "None for local/unit; optional shared tmpfs mount if running concurrent worker containers"
+    },
+    {
+      "id": "V6-04",
+      "topic": "Immutable release state machine & atomic journal",
+      "status": "FIXED_VERIFIED",
+      "scope": "scripts/deploy/release_manager.py + test_v6_admission_and_release.py",
+      "remaining": "Live VPS apply upon owner approval"
+    },
+    {
+      "id": "V6-05",
+      "topic": "Database baseline, MySQL 8.0.40 2x migration & restore",
+      "status": "FIXED_VERIFIED",
+      "scope": "Docker MySQL 8.0.40 27 tables created, 2x GET_LOCK idempotent, dump+restore 27==27",
+      "remaining": "Offsite encrypted backup target configured by owner"
+    },
+    {
+      "id": "V6-06",
+      "topic": "Auth topology, cookie HttpOnly, no localStorage JWT, postMessage source",
+      "status": "FIXED_VERIFIED",
+      "scope": "profile-and-modals.js + auth-web + route_security_matrix.json",
+      "remaining": "Live HTTPS staging/Vercel browser verification"
+    },
+    {
+      "id": "V6-07",
+      "topic": "First deploy vs upgrade & RECOVERY_REQUIRED guard",
+      "status": "FIXED_VERIFIED",
+      "scope": "release_manager.py + TENTEN_VPS_2GB_DEPLOYMENT.md",
+      "remaining": "Authorized VPS execution"
+    },
+    {
+      "id": "V6-08",
+      "topic": "Reboot/restart persistence & non-root/read-only containers",
+      "status": "FIXED_VERIFIED",
+      "scope": "core-api UID=10001, ReadonlyRootfs=true, OOMKilled=false, private ports null",
+      "remaining": "Real VPS VM reboot test upon provisioning"
+    },
+    {
+      "id": "V6-09",
+      "topic": "Disk budget, log rotation & scoped retention",
+      "status": "FIXED_VERIFIED",
+      "scope": "compose.yml json-file max-size 10m x5, check_host_resources.sh, TENTEN runbook",
+      "remaining": "Verify real TENTEN SSD capacity on host"
+    },
+    {
+      "id": "V6-10",
+      "topic": "Offsite backup & lightweight operations",
+      "status": "PARTIAL",
+      "scope": "Local isolated backup/restore PASS; offsite destination template ready",
+      "remaining": "Owner to select/provision offsite backup destination"
+    },
+    {
+      "id": "V6-11",
+      "topic": "Vercel static artifact & Hostinger DNS plan",
+      "status": "PARTIAL",
+      "scope": "dist built cleanly (88+91 files, 41 JS 0 errors, backup excluded)",
+      "remaining": "Owner Vercel project & real Hostinger DNS records"
+    },
+    {
+      "id": "V6-12",
+      "topic": "Test quality, fresh pip-audit, route matrix & CI aggregate gate",
+      "status": "FIXED_VERIFIED",
+      "scope": "356/356 pytest x2, pip-audit 0 CVE, ci.yml always() quality-gate",
+      "remaining": "Owner commit/PR to execute remote GitHub Actions + Trivy scan"
+    }
+  ]
+}

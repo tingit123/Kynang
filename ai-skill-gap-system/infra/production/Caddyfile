@@ -1,0 +1,36 @@
+{
+    email {$CADDY_EMAIL}
+}
+
+{$API_DOMAIN} {
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        -Server
+    }
+
+    # Explicit public API & health allowlist only (no /docs, /redoc, /openapi.json, /metrics)
+    @public_api {
+        path /api/* /health/live /health/ready
+    }
+
+    handle @public_api {
+        request_body {
+            max_size 10MB
+        }
+        reverse_proxy core-api:8000 {
+            flush_interval -1
+            transport http {
+                dial_timeout 10s
+                response_header_timeout 120s
+            }
+        }
+    }
+
+    handle {
+        respond 404
+    }
+}

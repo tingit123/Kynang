@@ -5,32 +5,37 @@ Script Đồng Bộ Dữ Liệu Khảo Sát Kỹ Năng từ Google Sheets về M
 - Tự động tính toán lại tỷ lệ Nguồn Cung (Supply %) và Skill Gap (%)
 - Hỗ trợ chạy 1 lần hoặc chạy tự động lặp lại mỗi 30 phút
 """
+import os
 import sys
 import time
 import argparse
 from datetime import date
+from pathlib import Path
 import pymysql
 import requests
 
 # Bật hỗ trợ in tiếng Việt trên console Windows
-sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
-# ── CẤU HÌNH DATABASE DỰ ÁN ──────────────────────────────────────
-DB_CONFIG = {
-    "host": "127.0.0.1",
-    "port": 3307,
-    "user": "skillgap_user",
-    "password": "skillgap_pass",
-    "database": "skillgap_db",
-    "charset": "utf8mb4",
-    "autocommit": False
-}
 
-# ⚠️ LINK WEB APP GOOGLE APPS SCRIPT
-DEFAULT_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbx-xQ4IwiHtN-w7Gj9UFJ-MTZ9ebiSGhf0fBqKpWBIsqz9TL-jg1DvIKVWfu6Qe9fKJ/exec"
+def _build_db_config() -> dict:
+    db_pass = os.getenv("DB_PASS") or os.getenv("MYSQL_PASSWORD") or ""
+    if not db_pass:
+        raise RuntimeError("Thiếu biến môi trường DB_PASS/MYSQL_PASSWORD (không hardcode mật khẩu trong script).")
+    return {
+        "host": os.getenv("DB_HOST", "127.0.0.1"),
+        "port": int(os.getenv("DB_PORT", "3306")),
+        "user": os.getenv("DB_USER") or os.getenv("MYSQL_USER", "skillgap_user"),
+        "password": db_pass,
+        "database": os.getenv("DB_NAME") or os.getenv("MYSQL_DATABASE", "skill_intelligence"),
+        "charset": "utf8mb4",
+        "autocommit": False,
+    }
 
-# Đường dẫn file CSV lưu riêng dữ liệu Google Sheet (đặt ngang hàng với 500_cvs.csv)
-CSV_FILE_PATH = r"D:\Kynang\google_survey_responses.csv"
+
+DEFAULT_SHEET_API_URL = os.getenv("SURVEY_SHEET_API_URL", "")
+CSV_FILE_PATH = os.getenv("SURVEY_CSV_PATH", str(Path(__file__).resolve().parent / "google_survey_responses.csv"))
 
 
 def save_to_csv_file(raw_data: list):
@@ -69,11 +74,13 @@ def save_to_csv_file(raw_data: list):
 
 
 
-def sync_survey_data(sheet_url: str):
+def sync_survey_data(sheet_url: str, dry_run: bool = False, max_batch: int = 500):
     """Thực hiện một chu kỳ đồng bộ dữ liệu từ Google Sheet về MySQL."""
+    if not sheet_url or not sheet_url.startswith("https://"):
+        raise ValueError("URL nguồn Google Sheet phải là HTTPS hợp lệ (truyền --url hoặc SURVEY_SHEET_API_URL).")
     api_url = f"{sheet_url}?action=getData" if "?action=getData" not in sheet_url else sheet_url
     print("\n" + "=" * 60)
-    print(f"🔄 BẮT ĐẦU ĐỒNG BỘ KHẢO SÁT LÚC {time.strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"🔄 BẮT ĐẦU ĐỒNG BỘ KHẢO SÁT LÚC {time.strftime('%Y-%m-%d %H:%M:%S')} (dry_run={dry_run}, max_batch={max_batch})")
     print("=" * 60)
 
     # 1. Kéo dữ liệu từ Google Sheet
@@ -90,14 +97,19 @@ def sync_survey_data(sheet_url: str):
         print("ℹ️ Google Sheet hiện chưa có câu trả lời nào.")
         return
 
-    print(f"   ✓ Đã nhận về tổng cộng {len(raw_data)} dòng từ Google Sheet.")
-    
+    raw_data = raw_data[:max_batch]
+    print(f"   ✓ Đã nhận về tổng cộng {len(raw_data)} dòng từ Google Sheet (giới hạn batch={max_batch}).")
+
+    if dry_run:
+        print("🧪 DRY-RUN: Bỏ qua ghi CSV và bỏ qua ghi MySQL.")
+        return
+
     # 2. Lưu riêng ra file CSV để quản lý độc lập (giống 500_cvs.csv)
     save_to_csv_file(raw_data)
 
     # 3. Kết nối Database
     try:
-        conn = pymysql.connect(**DB_CONFIG)
+        conn = pymysql.connect(**_build_db_config())
         cursor = conn.cursor()
     except Exception as e:
         print(f"❌ Không thể kết nối Database MySQL: {e}")
@@ -234,30 +246,24 @@ def sync_survey_data(sheet_url: str):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Đồng bộ khảo sát từ Google Sheets về MySQL")
-    parser.add_argument("--url", type=str, default=DEFAULT_SHEET_API_URL, help="URL Web App Google Apps Script")
+    parser = argparse.ArgumentParser(description="Đồng bộ khảo sát từ Google Sheets về MySQL (chạy thủ công có kiểm soát)")
+    parser.add_argument("--url", type=str, default=DEFAULT_SHEET_API_URL, help="URL Web App Google Apps Script (HTTPS)")
     parser.add_argument("--interval", type=int, default=30, help="Chu kỳ tự động (phút), mặc định 30")
-    parser.add_argument("--once", action="store_true", help="Chỉ chạy 1 lần rồi thoát (không lặp lại)")
+    parser.add_argument("--once", action="store_true", help="Chỉ chạy 1 lần rồi thoát (khuyến nghị)")
+    parser.add_argument("--dry-run", action="store_true", help="Chỉ kiểm tra dữ liệu đầu vào, không ghi CSV/DB")
+    parser.add_argument("--max-batch", type=int, default=500, help="Giới hạn tối đa số bản ghi mỗi lần chạy")
     args = parser.parse_args()
 
-    if "THAY_THE_LINK_CUA_BAN_O_DAY" in args.url:
-        print("⚠️ CẢNH BÁO: Vui lòng truyền đường link Web App Google Apps Script của bạn!")
-        print("Ví dụ: python sync_survey.py --url \"https://script.google.com/macros/s/.../exec\"")
-        print("Hoặc bạn có thể dán link trực tiếp vào biến DEFAULT_SHEET_API_URL trong file sync_survey.py.")
+    if not args.url or "THAY_THE_LINK_CUA_BAN_O_DAY" in args.url:
+        print("⚠️ CẢNH BÁO: Vui lòng truyền --url HTTPS hoặc đặt biến môi trường SURVEY_SHEET_API_URL!")
         sys.exit(1)
 
-    if args.once:
-        sync_survey_data(args.url)
+    if args.once or args.dry_run:
+        sync_survey_data(args.url, dry_run=args.dry_run, max_batch=args.max_batch)
     else:
-        print(f"🚀 DỊCH VỤ ĐỒNG BỘ TỰ ĐỘNG KHỞI ĐỘNG...")
-        print(f"   - Nguồn: {args.url}")
-        print(f"   - Chu kỳ tự động: Cứ mỗi {args.interval} phút quét một lần.")
-        print(f"   - Nhấn Ctrl + C để dừng dịch vụ bất cứ lúc nào.\n")
-
-        # Chạy ngay lần đầu tiên
-        sync_survey_data(args.url)
-
-        # Lặp lại tự động mỗi 30 phút
+        print("🚀 DỊCH VỤ ĐỒNG BỘ TỰ ĐỘNG KHỞI ĐỘNG...")
+        print(f"   - Chu kỳ tự động: Cứ mỗi {args.interval} phút quét một lần (max_batch={args.max_batch}).")
+        sync_survey_data(args.url, dry_run=False, max_batch=args.max_batch)
         while True:
             time.sleep(args.interval * 60)
-            sync_survey_data(args.url)
+            sync_survey_data(args.url, dry_run=False, max_batch=args.max_batch)

@@ -1,6 +1,6 @@
 """
 Script Đồng Bộ Dữ Liệu Khảo Sát Nhu Cầu Tuyển Dụng Doanh Nghiệp từ Google Sheets về MySQL
-- Lưu riêng vào file D:\Kynang\google_employer_responses.csv (chuẩn utf-8-sig mở Excel không lỗi font)
+- Lưu riêng vào file google_employer_responses.csv (chuẩn utf-8-sig mở Excel không lỗi font)
 - Đồng bộ vào bảng job_postings trong MySQL Database
 - Chống trùng lặp tuyệt đối (dựa vào Response_ID)
 - Tự động nạp kỹ năng mới vào skill_catalog và cập nhật chỉ số Demand % và Gap %
@@ -10,32 +10,36 @@ import time
 import argparse
 from datetime import date
 import os
+from pathlib import Path
 import pymysql
 import requests
-import pandas as pd
 
-sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
-# ── CẤU HÌNH DATABASE DỰ ÁN ──────────────────────────────────────
-DB_CONFIG = {
-    "host": "127.0.0.1",
-    "port": 3307,
-    "user": "skillgap_user",
-    "password": "skillgap_pass",
-    "database": "skillgap_db",
-    "charset": "utf8mb4",
-    "autocommit": False
-}
 
-# ⚠️ LINK WEB APP KHẢO SÁT DOANH NGHIỆP:
-DEFAULT_EMPLOYER_API_URL = "https://script.google.com/macros/s/AKfycbzMCocegQ-odQd-ozxCkIwXRYho6T256Gnf0EzJeekJZH67Mj_1ZCtS9T-LZAa2FJFM/exec"
+def _build_db_config() -> dict:
+    db_pass = os.getenv("DB_PASS") or os.getenv("MYSQL_PASSWORD") or ""
+    if not db_pass:
+        raise RuntimeError("Thiếu biến môi trường DB_PASS/MYSQL_PASSWORD (không hardcode mật khẩu trong script).")
+    return {
+        "host": os.getenv("DB_HOST", "127.0.0.1"),
+        "port": int(os.getenv("DB_PORT", "3306")),
+        "user": os.getenv("DB_USER") or os.getenv("MYSQL_USER", "skillgap_user"),
+        "password": db_pass,
+        "database": os.getenv("DB_NAME") or os.getenv("MYSQL_DATABASE", "skill_intelligence"),
+        "charset": "utf8mb4",
+        "autocommit": False,
+    }
 
-# File CSV lưu riêng khảo sát doanh nghiệp (đặt tại D:\Kynang)
-CSV_FILE_PATH = r"D:\Kynang\google_employer_responses.csv"
+
+DEFAULT_EMPLOYER_API_URL = os.getenv("EMPLOYER_SHEET_API_URL", "")
+CSV_FILE_PATH = os.getenv("EMPLOYER_CSV_PATH", str(Path(__file__).resolve().parent / "google_employer_responses.csv"))
 
 
 def save_to_employer_csv(raw_data: list):
     """Lưu và đồng bộ dữ liệu vào file riêng google_employer_responses.csv."""
+    import pandas as pd
     df_new = pd.DataFrame(raw_data)
     desired_cols = [
         "Response_ID", "Timestamp", "Company_Name", "Region", "Sector",
@@ -62,11 +66,13 @@ def save_to_employer_csv(raw_data: list):
     print(f"📁 Đã cập nhật file lưu riêng: {CSV_FILE_PATH} (Hiện có {len(df_combined)} doanh nghiệp)")
 
 
-def sync_employer_survey_data(sheet_url: str):
+def sync_employer_survey_data(sheet_url: str, dry_run: bool = False, max_batch: int = 500):
     """Thực hiện chu kỳ đồng bộ khảo sát doanh nghiệp từ Google Sheet về Database."""
+    if not sheet_url or not sheet_url.startswith("https://"):
+        raise ValueError("URL nguồn khảo sát doanh nghiệp phải là HTTPS hợp lệ (truyền --url hoặc EMPLOYER_SHEET_API_URL).")
     api_url = f"{sheet_url}?action=getData" if "?action=getData" not in sheet_url else sheet_url
     print("\n" + "=" * 60)
-    print(f"🏢 BẮT ĐẦU ĐỒNG BỘ KHẢO SÁT DOANH NGHIỆP LÚC {time.strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"🏢 BẮT ĐẦU ĐỒNG BỘ KHẢO SÁT DOANH NGHIỆP LÚC {time.strftime('%Y-%m-%d %H:%M:%S')} (dry_run={dry_run}, max_batch={max_batch})")
     print("=" * 60)
 
     print("📥 Đang kết nối lấy dữ liệu từ Google Sheet...")
@@ -82,14 +88,19 @@ def sync_employer_survey_data(sheet_url: str):
         print("ℹ️ Google Sheet Doanh nghiệp hiện chưa có câu trả lời nào.")
         return
 
-    print(f"   ✓ Đã nhận về {len(raw_data)} phản hồi từ doanh nghiệp.")
+    raw_data = raw_data[:max_batch]
+    print(f"   ✓ Đã nhận về {len(raw_data)} phản hồi từ doanh nghiệp (giới hạn batch={max_batch}).")
+
+    if dry_run:
+        print("🧪 DRY-RUN: Bỏ qua ghi CSV và bỏ qua ghi MySQL.")
+        return
 
     # 1. Lưu ra file CSV riêng
     save_to_employer_csv(raw_data)
 
     # 2. Kết nối Database
     try:
-        conn = pymysql.connect(**DB_CONFIG)
+        conn = pymysql.connect(**_build_db_config())
         cursor = conn.cursor()
     except Exception as e:
         print(f"❌ Không thể kết nối Database MySQL: {e}")
@@ -235,26 +246,24 @@ def sync_employer_survey_data(sheet_url: str):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Đồng bộ khảo sát Doanh nghiệp từ Google Sheets về MySQL")
-    parser.add_argument("--url", type=str, default=DEFAULT_EMPLOYER_API_URL, help="URL Web App Google Apps Script Doanh nghiệp")
+    parser = argparse.ArgumentParser(description="Đồng bộ khảo sát Doanh nghiệp từ Google Sheets về MySQL (chạy thủ công có kiểm soát)")
+    parser.add_argument("--url", type=str, default=DEFAULT_EMPLOYER_API_URL, help="URL Web App Google Apps Script Doanh nghiệp (HTTPS)")
     parser.add_argument("--interval", type=int, default=30, help="Chu kỳ tự động (phút), mặc định 30")
-    parser.add_argument("--once", action="store_true", help="Chỉ chạy 1 lần rồi thoát (không lặp lại)")
+    parser.add_argument("--once", action="store_true", help="Chỉ chạy 1 lần rồi thoát (khuyến nghị)")
+    parser.add_argument("--dry-run", action="store_true", help="Chỉ kiểm tra dữ liệu đầu vào, không ghi CSV/DB")
+    parser.add_argument("--max-batch", type=int, default=500, help="Giới hạn tối đa số bản ghi mỗi lần chạy")
     args = parser.parse_args()
 
-    if "THAY_THE_LINK_DOANH_NGHIEP_O_DAY" in args.url:
-        print("⚠️ CẢNH BÁO: Vui lòng truyền đường link Web App Doanh nghiệp của bạn!")
-        print("Ví dụ: python sync_employer_survey.py --url \"https://script.google.com/macros/s/.../exec\"")
+    if not args.url or "THAY_THE_LINK_DOANH_NGHIEP_O_DAY" in args.url:
+        print("⚠️ CẢNH BÁO: Vui lòng truyền --url HTTPS hoặc đặt biến môi trường EMPLOYER_SHEET_API_URL!")
         sys.exit(1)
 
-    if args.once:
-        sync_employer_survey_data(args.url)
+    if args.once or args.dry_run:
+        sync_employer_survey_data(args.url, dry_run=args.dry_run, max_batch=args.max_batch)
     else:
-        print(f"🚀 DỊCH VỤ ĐỒNG BỘ DOANH NGHIỆP TỰ ĐỘNG KHỞI ĐỘNG...")
-        print(f"   - Nguồn: {args.url}")
-        print(f"   - Chu kỳ tự động: Cứ mỗi {args.interval} phút quét một lần.")
-        print(f"   - Nhấn Ctrl + C để dừng bất cứ lúc nào.\n")
-
-        sync_employer_survey_data(args.url)
+        print("🚀 DỊCH VỤ ĐỒNG BỘ DOANH NGHIỆP TỰ ĐỘNG KHỞI ĐỘNG...")
+        print(f"   - Chu kỳ tự động: Cứ mỗi {args.interval} phút quét một lần (max_batch={args.max_batch}).")
+        sync_employer_survey_data(args.url, dry_run=False, max_batch=args.max_batch)
         while True:
             time.sleep(args.interval * 60)
-            sync_employer_survey_data(args.url)
+            sync_employer_survey_data(args.url, dry_run=False, max_batch=args.max_batch)

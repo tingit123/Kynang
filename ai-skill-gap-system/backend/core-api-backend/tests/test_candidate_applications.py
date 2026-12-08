@@ -29,7 +29,7 @@ def test_file_application_persists_exact_cv_and_prevents_duplicate(applications)
     assert all("cv_snapshot_text" not in a for a in mine)
 
 
-@pytest.mark.parametrize("name,content,code",[("CV.txt",b"",422),("CV.pdf",b"fake pdf",422),("CV.exe",b"binary",422),("CV.txt",b"x"*(5*1024*1024+1),413)])
+@pytest.mark.parametrize("name,content,code",[("CV.txt",b"",422),("CV.pdf",b"fake pdf",422),("CV.exe",b"binary",422),("CV.txt",b"x"*(5*1024*1024+1),413)],ids=["empty","fake-pdf","exe","oversized-5mb"])
 def test_invalid_file_does_not_create_application(applications,name,content,code):
     client,db=applications
     before=db.query(JobApplication).count()

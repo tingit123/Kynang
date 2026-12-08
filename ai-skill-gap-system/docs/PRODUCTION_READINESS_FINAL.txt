@@ -1,0 +1,305 @@
+==============================================================================
+BAO CAO TONG HOP REMEDIATION, BAO MAT, QA & PRODUCTION READINESS
+DU AN: KYNANG / SKILLGAP AI / SKILL LENS LAB
+Ngay thuc hien: 04/12/2026 | UTF-8
+==============================================================================
+
+1. VERDICT & PHAM VI
+------------------------------------------------------------------------------
+- Verdict tong the: PREPARED — PARTIAL
+  * Toan bo lo hong bao mat P0/P1, cau hinh fail-fast, static build Vercel,
+    Root CI va bo kiem thu offline/security/AI worker da PASS 2 lan lien tiep.
+  * Cac gate can Docker daemon song (docker build, MySQL 8 live migration,
+    backup/restore thuc nghiem, Playwright E2E tren container prod, load test)
+    dang BLOCKED do Docker Desktop Linux Engine daemon bi dung tren may hien tai.
+  * Quyet dinh Go-Live: HOLD GO-LIVE cho toi khi hoan tat cac gate Docker/CI
+    va dien thong tin VPS/Domain that.
+- Repo muc tieu: https://github.com/tingit123/Kynang.git
+- Nhanh local: Loc tai commit SHA 7bfbc33d371e303f11ff3a1c6691c266b76dc62b
+  (trung SHA voi origin/main: 0 ahead, 0 behind; chua commit/push/merge).
+- Tham chieu chi doc: MathVisionKid nhanh develop tai SHA
+  351bf33d2705fab7f9433bc13f07bbee9699d070 (chi doc, khong chinh sua).
+- Moi truong kiem thu local: Windows 11, Python 3.12.9 (.venv co lap,
+  pytest 8.4.2), Node.js v22.19.0, Docker CLI 29.4.1 (daemon stopped).
+
+2. MA TRAN FINDINGS & CAC LO HONG P0/P1 DA SUA TRUC TIEP TRONG CODE
+------------------------------------------------------------------------------
+[KG-SEC-001] [P0] Auto-Admin Seed & Hardcoded Demo Password Bypass — FIXED & PASS
+- Vi tri:
+  * ai-skill-gap-system/backend/core-api-backend/src/main.py
+  * ai-skill-gap-system/backend/core-api-backend/src/modules/auth/controller.py
+  * ai-skill-gap-system/backend/core-api-backend/src/scripts/create_admin.py
+- Nguyen nhan goc:
+  * Startup tu tao admin@skillgap.com voi password hash co dinh va log "admin123".
+  * auth/controller.py cho phep demo password bypass (admin123/123456/...) va
+    fuzzy email prefix match (User.email.like("%prefix%@%") hoac "admin").
+  * create_admin.py ghi de mat khau neu email da ton tai.
+- Khac phuc:
+  * Xoa hoan toan auto-seed admin khoi src/main.py.
+  * Xoa hoan toan demo password bypass va fuzzy prefix match trong controller.py.
+  * Nang cap create_admin.py thanh idempotent create-only (khong ghi de user
+    hien co, ho tro --password-stdin va getpass, validate do manh >= 12 ky tu).
+- Kiem thu: test_sec02_admin_provisioning_is_idempotent_create_only,
+  test_sec02_no_hardcoded_demo_password_bypass_or_fuzzy_email (PASS).
+
+[KG-SEC-002] [P0] Fail-Fast Production Config & DB URL Encoding — FIXED & PASS
+- Vi tri:
+  * ai-skill-gap-system/backend/core-api-backend/src/core/config.py (NEW)
+  * ai-skill-gap-system/backend/core-api-backend/src/core/security.py
+  * ai-skill-gap-system/backend/core-api-backend/src/database.py
+  * ai-skill-gap-system/backend/core-api-backend/src/modules/crawler/data_source.py
+- Nguyen nhan goc:
+  * JWT_SECRET fallback cong khai ("super-secret-key-halloween-2026").
+  * Noi chuoi DB URL truc tiep khong URL-encode ky tu dac biet trong password.
+  * Khong fail-fast khi APP_ENV=production thieu/yeu secret hoac bat co dev.
+- Khac phuc:
+  * Tao src/core/config.py voi validate_production_settings() fail-fast
+    (khong in gia tri secret ra log/exception).
+  * Dung sqlalchemy.engine.URL.create trong database.py va data_source.py,
+    dong thoi cache engine trong CrawlerDataSource tranh ro ri pool.
+- Kiem thu: test_sec01_*, test_g07_database_url_encodes_special_chars,
+  preflight.py (PASS).
+
+[KG-SEC-003] [P0] Admin Crawler Auth Bypass — FIXED & PASS
+- Vi tri: ai-skill-gap-system/backend/core-api-backend/src/modules/crawler/admin_router.py
+- Nguyen nhan goc: Toan bo 15+ endpoints Admin Crawler khong co dependency auth.
+- Khac phuc: Gan dependencies=[Depends(require_role(["admin"]))] len APIRouter.
+- Kiem thu: test_sec03_crawler_admin_blocks_guest_and_non_admin (8 endpoints x 4 roles:
+  guest -> 401, worker/employer/provider -> 403) (PASS).
+
+[KG-SEC-004] [P0/P1] CORS Wildcard & CSRF Protection — FIXED & PASS
+- Vi tri: ai-skill-gap-system/backend/core-api-backend/src/main.py
+- Nguyen nhan goc:
+  * allow_origin_regex=r"^https?://.*$" kem allow_credentials=True.
+  * Middleware kiem tra Origin chi ap dung cho POST, bo qua PUT/PATCH/DELETE.
+- Khac phuc:
+  * Xoa allow_origin_regex, chi dung exact allowlist ALLOWED_ORIGINS.
+  * Mo rong middleware security_and_csrf_middleware cho tat ca unsafe methods
+    (POST/PUT/PATCH/DELETE), kiem tra Origin/Referer cho cookie auth o prod,
+    them security headers (nosniff, Referrer-Policy, Cache-Control: no-store
+    cho /api/auth/*), tat /docs /redoc /openapi.json o prod, bo sung
+    /health/live va /health/ready.
+- Kiem thu: test_sec07_cors_no_wildcard_and_csrf_blocks_untrusted_unsafe_methods (PASS).
+
+[KG-SEC-005] [P0/P1] Port Exposure & Production Network Isolation — FIXED (Docker BLOCKED)
+- Vi tri:
+  * ai-skill-gap-system/infra/production/compose.yml (NEW)
+  * ai-skill-gap-system/infra/production/Caddyfile (NEW)
+- Khac phuc: Tach mang db-net / edge-net / egress-net; KHONG publish port
+  MySQL/Core API/Workers ra host; duy nhat Caddy mo 80/443; COOKIE_SECURE=true.
+
+[KG-SEC-006] [P0/P1] PUT /api/skills/{skill_id} Unauthorized Write — FIXED & PASS
+- Vi tri:
+  * ai-skill-gap-system/backend/core-api-backend/src/modules/skills/router.py
+  * ai-skill-gap-system/backend/core-api-backend/src/core/security.py
+- Khac phuc: Bao ve bang require_admin_or_worker_token (ho tro X-AI-Worker-Token
+  least-privilege doc lap hoac Admin JWT) + Pydantic range validation (0..100).
+- Kiem thu: test_sec04_put_skill_rbac_and_worker_token (PASS).
+
+[KG-SEC-006B] [P0 — Moi phat hien] Courses RBAC Bypass, IDOR & Open Redirect — FIXED & PASS
+- Vi tri: ai-skill-gap-system/backend/core-api-backend/src/modules/courses/router.py
+- Nguyen nhan goc:
+  * POST/PUT/DELETE dung get_current_user_optional -> guest/worker/employer
+    tao/sua/xoa duoc khoa hoc bat ky va tu dat status="approved".
+  * GET /redirect/{course_id} khong kiem tra scheme URL (co nguy co javascript:).
+- Khac phuc:
+  * Bat buoc require_role(["course_provider", "provider", "admin"]).
+  * Kiem tra ownership provider_id == current_user.id, chi admin duoc duyet status.
+  * Kiem tra scheme http/https hop le cho URL khoa hoc va redirect.
+- Kiem thu: test_sec05_courses_rbac_ownership_and_redirect (PASS).
+
+[KG-SEC-007] [P1] CV Analyzer Cloud LLM Consent & Privacy — FIXED & PASS
+- Vi tri: ai-skill-gap-system/backend/core-api-backend/src/modules/cv_analyzer/router.py
+- Khac phuc: Them allow_external_llm: bool = False cho /analyze va /upload;
+  mac dinh chay Local ESCO/OCR, tra ro privacy metadata, doc ten model tu env
+  EVIDENCE_GEMINI_MODEL / EVIDENCE_GROQ_MODEL, gioi han max_length=100000.
+- Kiem thu: test_sec11_cv_analyze_blocks_external_llm_without_consent (PASS).
+
+[KG-SEC-008 & KG-DEP-001] [P0/P1] Frontend Hardcoded Localhost & postMessage Wildcard — FIXED & PASS
+- Vi tri:
+  * ai-skill-gap-system/frontend/admin-web-dashboard/src/config.js (NEW)
+  * ai-skill-gap-system/frontend/auth-web/config.js, auth.js, index.html
+  * ai-skill-gap-system/frontend/admin-web-dashboard/index.html
+  * ai-skill-gap-system/frontend/admin-web-dashboard/src/features/auth/profile-and-modals.js
+  * 9 file feature JS khac trong admin-web-dashboard/src/features/
+- Khac phuc:
+  * Tap trung hoa API_BASE va AUTH_URL qua window.getApiBase() / window.getAuthUrl(),
+    tu dong same-origin o prod va :8000/:8081 o local dev.
+  * Bo postMessage(..., '*') -> dung targetOrigin cu the, loai access_token
+    khoi payload postMessage; listener kiem tra chat event.origin va event.source.
+  * Xoa dong goi y tai khoan demo evidence.employer@demo.local khoi employer-evidence.js.
+- Kiem thu: node --check toan bo JS + quet 0 wildcard postMessage (PASS).
+
+[KG-DEP-002] [P0] Immutable Non-Root Production Dockerfiles — FIXED (Docker build BLOCKED)
+- Vi tri:
+  * ai-skill-gap-system/backend/core-api-backend/Dockerfile.prod (NEW)
+  * ai-skill-gap-system/backend/ai-nlp-worker/Dockerfile
+  * ai-skill-gap-system/backend/data-crawler/Dockerfile
+  * ai-skill-gap-system/backend/core-api-backend/src/scripts/run_migrations.py (NEW)
+- Khac phuc: Multi-stage non-root (uid 10001/10002/10003), bo --reload,
+  HEALTHCHECK /health/live, tach one-shot db-migrate khoi web startup.
+
+[KG-DEP-003] [P1] Static Artifact Allowlist & Backup Blocking — FIXED & PASS
+- Vi tri:
+  * ai-skill-gap-system/frontend/admin-web-dashboard/nginx.conf
+  * ai-skill-gap-system/frontend/build_vercel.mjs (NEW)
+  * ai-skill-gap-system/frontend/vercel.json (NEW)
+- Khac phuc: nginx tra 404 that cho *.backup*, dotfiles, .env, .sql, .md;
+  build_vercel.mjs gom 79 file dashboard + 91 file auth vao dist/ sach (0 backup).
+
+[KG-CI-001] [P0] Root GitHub Actions CI & Dependabot — FIXED (Remote CI PENDING)
+- Vi tri:
+  * .github/workflows/ci.yml (NEW — o repo root)
+  * .github/dependabot.yml (NEW)
+- Khac phuc: Pinned Actions SHA, permissions contents: read, 3 job thuc thi that:
+  (1) backend compile + pytest unit/security/worker,
+  (2) frontend JS syntax + Vercel build/audit,
+  (3) bash -n + preflight + compose config + MySQL 8.0 migration idempotency.
+
+[KG-AI-001/002] [P1] AI NLP Worker HTTP Status & Auth — FIXED & PASS
+- Vi tri:
+  * ai-skill-gap-system/backend/ai-nlp-worker/src/gap_analyzer.py
+  * ai-skill-gap-system/backend/ai-nlp-worker/src/main.py
+- Khac phuc: Gui X-AI-Worker-Token, kiem tra HTTP 2xx thuc (khong log Updated gia),
+  bounded retry cho 5xx/429, dung ngay khi 401/403, xu ly SIGTERM graceful shutdown.
+- Kiem thu: tests/test_ai_worker_gap_analyzer.py (3/3 PASS).
+
+[KG-G02B] [P1 — Moi phat hien] Auth Hardening — FIXED & PASS
+- Vi tri: src/modules/auth/controller.py, src/core/security.py
+- Khac phuc: Revoke ca cookie va Bearer token khi logout; tu choi mat khau >72 bytes
+  (chong BCrypt silent truncation); is_token_blacklisted fail-closed o prod;
+  get_client_ip chi tin X-Forwarded-For tu TRUSTED_PROXIES.
+- Kiem thu: test_sec06_register_rejects_over_72_bytes_and_logout_revokes_bearer (PASS).
+
+[KG-DOC-001] [P2] Dong bo tai lieu & Runbooks — FIXED & PASS
+- Vi tri:
+  * README.md
+  * ai-skill-gap-system/docs/DEPLOYMENT_VPS_LINUX.md (NEW)
+  * ai-skill-gap-system/docs/DEPLOYMENT_VERCEL_AND_DNS.md (NEW)
+  * ai-skill-gap-system/docs/OPERATIONS_AND_ENV_MATRIX.md (NEW)
+  * ai-skill-gap-system/docs/PRODUCTION_READINESS_FINAL.md (NEW)
+
+3. KET QUA KIEM THU THUC TE (LOCAL)
+------------------------------------------------------------------------------
+- Core Offline + Security Matrix + AI Worker Suite (chay 2 lan lien tiep):
+  * Files: test_security_matrix.py (18), test_employer_cleanup.py (5),
+    test_ai_worker_gap_analyzer.py (3), test_q3_soft_extraction.py,
+    test_skill_quality_and_extraction.py, test_cv_province_allocation.py,
+    test_template_converter.py, test_overview_industry_and_python_logic.py.
+  * Run 1: 51 passed, 0 failed (15.87s)
+  * Run 2: 51 passed, 0 failed (14.78s)
+- Legacy DB/Provider-Dependent Suites (chay offline khong co MySQL container):
+  * Files: test_evidence.py, test_quick_hire.py, test_recruitment_process.py,
+    test_notifications.py.
+  * Ket qua: 217 passed, 69 failed, 3 errors (loi nen co san: mot so test goi
+    SessionLocal() toi MySQL localhost:3306 bi 1045 Access denied; User.role
+    Enum thieu alias 'provider' trong test_quick_hire; mot so case test_evidence
+    can env/mock key).
+- Python byte-compile (compileall): PASS (exit 0).
+- Frontend JS syntax (node --check toan bo dashboard + auth-web) & vercel.json: PASS (exit 0).
+- Vercel Static Artifact Build (node build_vercel.mjs): PASS (79 dashboard + 91 auth files;
+  index.html.backup_period_restructure bi loai bo).
+- Production Preflight (scripts/deploy/preflight.py):
+  * Template .env.production.example (placeholder): FAIL dung ky vong (exit 1, khong lo secret).
+  * File env hop le (co UTF-8 BOM): PASS (exit 0).
+
+4. RELEASE GATE CHECKLIST (R01 - R20)
+------------------------------------------------------------------------------
+- R01 Repository/base/dirty preserved: PASS
+- R02 Inventory + active routes/roles audited: PASS
+- R03 All reproducible P0/P1 remediated: PASS
+- R04 Security matrix auth/ownership/CORS/CSRF/secret/admin: PASS
+- R05 Unit + integration + regression suites: PARTIAL (51/51 core/security PASS 2x; legacy MySQL tests cho Docker)
+- R06 E2E all active roles + desktop/mobile: BLOCKED (Docker daemon dung)
+- R07 AI correctness/failure + CV privacy + data metrics: PASS (offline)
+- R08 DB fresh + upgrade + idempotent migrate: BLOCKED local (da co job MySQL 8 trong CI)
+- R09 Production env fail-fast + compose + Dockerfiles: PASS config / BLOCKED docker build
+- R10 Gateway routing + private services + healthchecks: PASS config / BLOCKED runtime
+- R11 Vercel artifact + routes + config + secret scan: PASS
+- R12 Linux deployment scripts executed on Linux: BLOCKED (WSL E_ACCESSDENIED; da co bash -n trong CI)
+- R13 Backup/restore + rollback isolated test: BLOCKED (Docker daemon dung)
+- R14 CI quality gate (local vs remote): PASS local / PENDING remote (chua push)
+- R15 Dependency/security scan + residual risks: PARTIAL (chua chay Trivy/pip-audit online)
+- R16 Load/performance measurements & VPS sizing: BLOCKED (Docker daemon dung; da co sizing assumptions)
+- R17 Runbooks + owner input list + DNS plan: PASS
+- R18 External VPS provisioning / SSH deploy: OUT OF SCOPE
+- R19 Actual Vercel preview/prod + live domain TLS: OUT OF SCOPE
+- R20 Live AI/SMTP provider opt-in: NOT APPLICABLE
+
+5. DANH SACH FILE MOI TAO & DA CHINH SUA
+------------------------------------------------------------------------------
+File moi tao:
+- .github/workflows/ci.yml
+- .github/dependabot.yml
+- ai-skill-gap-system/backend/core-api-backend/Dockerfile.prod
+- ai-skill-gap-system/backend/core-api-backend/src/core/config.py
+- ai-skill-gap-system/backend/core-api-backend/src/scripts/run_migrations.py
+- ai-skill-gap-system/backend/core-api-backend/src/scripts/clean_employer_demo.py
+- ai-skill-gap-system/backend/core-api-backend/tests/test_security_matrix.py
+- ai-skill-gap-system/backend/core-api-backend/tests/test_ai_worker_gap_analyzer.py
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/config.js
+- ai-skill-gap-system/frontend/build_vercel.mjs
+- ai-skill-gap-system/frontend/vercel.json
+- ai-skill-gap-system/infra/production/compose.yml
+- ai-skill-gap-system/infra/production/Caddyfile
+- ai-skill-gap-system/infra/production/.env.production.example
+- ai-skill-gap-system/scripts/deploy/preflight.py
+- ai-skill-gap-system/scripts/deploy/deploy_vps.sh
+- ai-skill-gap-system/scripts/deploy/backup_mysql.sh
+- ai-skill-gap-system/scripts/deploy/restore_mysql.sh
+- ai-skill-gap-system/docs/DEPLOYMENT_VPS_LINUX.md
+- ai-skill-gap-system/docs/DEPLOYMENT_VERCEL_AND_DNS.md
+- ai-skill-gap-system/docs/OPERATIONS_AND_ENV_MATRIX.md
+- ai-skill-gap-system/docs/PRODUCTION_READINESS_FINAL.md
+- ai-skill-gap-system/docs/PRODUCTION_READINESS_FINAL.txt
+
+File da chinh sua (31 file tracked):
+- .gitignore, README.md
+- ai-skill-gap-system/backend/core-api-backend/requirements-dev.txt
+- ai-skill-gap-system/backend/core-api-backend/src/main.py
+- ai-skill-gap-system/backend/core-api-backend/src/database.py
+- ai-skill-gap-system/backend/core-api-backend/src/core/security.py
+- ai-skill-gap-system/backend/core-api-backend/src/scripts/create_admin.py
+- ai-skill-gap-system/backend/core-api-backend/src/modules/auth/controller.py
+- ai-skill-gap-system/backend/core-api-backend/src/modules/courses/router.py
+- ai-skill-gap-system/backend/core-api-backend/src/modules/crawler/admin_router.py
+- ai-skill-gap-system/backend/core-api-backend/src/modules/crawler/data_source.py
+- ai-skill-gap-system/backend/core-api-backend/src/modules/cv_analyzer/router.py
+- ai-skill-gap-system/backend/core-api-backend/src/modules/skills/router.py
+- ai-skill-gap-system/backend/ai-nlp-worker/Dockerfile, src/gap_analyzer.py, src/main.py
+- ai-skill-gap-system/backend/data-crawler/Dockerfile
+- ai-skill-gap-system/frontend/admin-web-dashboard/index.html, nginx.conf
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/shared/core-state.js
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/auth/profile-and-modals.js
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/candidates/candidate-applications.js
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/candidates/worker-notifications.js
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/dashboard/charts-and-shifts.js
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/dashboard/filters-and-live-sync.js
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/employers/employer-evidence.js
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/employers/employer-pipeline.js
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/employers/employer-quick-hire.js
+- ai-skill-gap-system/frontend/admin-web-dashboard/src/features/employers/job-modal-and-live-db.js
+- ai-skill-gap-system/frontend/auth-web/config.js, auth.js, index.html
+
+6. OWNER CAN CHUAN BI & CAC BUOC GO-LIVE TIEP THEO
+------------------------------------------------------------------------------
+1. Bat Docker Desktop (hoac mo PR chay GitHub Actions .github/workflows/ci.yml)
+   de xac minh not cac gate container: docker build, MySQL 8 migration,
+   backup/restore thu nghiem va Playwright E2E tren build production.
+2. Chuan bi thong tin that (KHONG gui mat khau/secret qua chat):
+   - Ten mien that (DOMAIN, WEB_DOMAIN, API_DOMAIN) & kiem tra dig NS.
+   - VPS Linux (Ubuntu 22.04/24.04 LTS hoac Debian 12, toi thieu 2 vCPU / 4GB RAM / 40GB SSD).
+   - Tai khoan Vercel & Hostinger hPanel DNS.
+   - Sinh 5 bi mat doc lap tren VPS bang openssl rand.
+3. Thuc hien lan luot theo 3 runbook:
+   - docs/DEPLOYMENT_VPS_LINUX.md
+   - docs/DEPLOYMENT_VERCEL_AND_DNS.md
+   - docs/OPERATIONS_AND_ENV_MATRIX.md
+
+7. XAC NHAN RANH GIOI AN TOAN
+------------------------------------------------------------------------------
+- Khong commit, khong push, khong merge, khong tao release, khong deploy that.
+- Khong sua MathVisionKid, khong sua research/, khong sua allowed_skills.json.
+- Khong thay doi database skill_intelligence dang van hanh.
+- Khong gui CV that hay email that ra ben ngoai.
+==============================================================================

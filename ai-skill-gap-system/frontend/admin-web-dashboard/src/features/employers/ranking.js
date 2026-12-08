@@ -156,7 +156,8 @@
       if (scope) scope.textContent = scopeBase;
       if (badgeText) badgeText.textContent = scopeBase;
       try {
-        const response = await fetch(`/api/dashboard/employers?${key}`, {signal:employerRankingState.controller.signal});
+        const apiBase = (typeof window.getApiBase === 'function') ? window.getApiBase() : ((typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : '');
+        const response = await fetch(`${apiBase}/api/dashboard/employers?${key}`, {signal:employerRankingState.controller.signal});
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         if (sequence !== employerRankingState.sequence) return;
@@ -218,7 +219,8 @@
       body.textContent = 'Đang tải danh sách vị trí và kỹ năng yêu cầu…';
       modal.classList.add('open');
       try {
-        const response = await fetch(`/api/dashboard/employers/${encodeURIComponent(companyId)}?${employerRankingQuery()}`, {signal:employerRankingState.detailController.signal});
+        const apiBase = (typeof window.getApiBase === 'function') ? window.getApiBase() : ((typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : '');
+        const response = await fetch(`${apiBase}/api/dashboard/employers/${encodeURIComponent(companyId)}?${employerRankingQuery()}`, {signal:employerRankingState.detailController.signal});
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         if (sequence !== employerRankingState.detailSequence) return;

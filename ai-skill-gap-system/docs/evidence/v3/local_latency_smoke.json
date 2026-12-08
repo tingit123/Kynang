@@ -1,0 +1,38 @@
+{
+  "environment": "Windows 11 local SQLite in-memory (NOT equivalent to VPS MySQL production)",
+  "scenarios": {
+    "GET /health/live": {
+      "requests": 100,
+      "concurrency": 5,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 166.26,
+      "p50_ms": 24.59,
+      "p95_ms": 62.63,
+      "p99_ms": 94.57,
+      "mean_ms": 29.65
+    },
+    "GET /api/skills/?limit=50": {
+      "requests": 60,
+      "concurrency": 5,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 80.85,
+      "p50_ms": 59.74,
+      "p95_ms": 80.28,
+      "p99_ms": 86.32,
+      "mean_ms": 60.97
+    },
+    "POST /api/cv/analyze (local ESCO, consent=false)": {
+      "requests": 40,
+      "concurrency": 5,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "rps": 112.18,
+      "p50_ms": 34.57,
+      "p95_ms": 73.66,
+      "p99_ms": 76.66,
+      "mean_ms": 43.59
+    }
+  }
+}

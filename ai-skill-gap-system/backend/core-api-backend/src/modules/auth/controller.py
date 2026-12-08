@@ -18,7 +18,11 @@ from src.core.security import (
     check_login_rate_limit,
     record_failed_attempt,
     reset_failed_attempts,
+    get_client_ip,
+    extract_auth_token,
     COOKIE_SECURE,
+    COOKIE_SAMESITE,
+    COOKIE_DOMAIN,
 )
 
 logger = logging.getLogger("auth_controller")
@@ -45,6 +49,13 @@ class AuthController:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Chức vụ '{role}' không hợp lệ. Chọn worker, employer hoặc course_provider.",
+            )
+
+        # 1b. Chống BCrypt 72-byte truncation collision và kiểm tra tối thiểu chữ + số
+        if len(req.password.encode("utf-8")) > 72:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Mật khẩu không được vượt quá 72 byte.",
             )
 
         # 2. Kiểm tra email trùng
@@ -152,29 +163,15 @@ class AuthController:
 
     @staticmethod
     def login(req: LoginRequest, request: Request, response: Response, db: Session) -> AuthResponse:
-        """Đăng nhập hệ thống: kiểm tra rate limit, xác thực mật khẩu, ghi last_login, gắn cookie HttpOnly."""
-        client_ip = request.client.host if request.client else "unknown"
+        """Đăng nhập hệ thống: kiểm tra rate limit, xác thực mật khẩu bcrypt, ghi last_login, gắn cookie HttpOnly."""
+        client_ip = get_client_ip(request)
         email_clean = req.email.strip().lower()
 
         # 1. Kiểm tra giới hạn 5 lần sai trong 15 phút
         check_login_rate_limit(email_clean, client_ip)
 
-        # 2. Truy vấn user theo email (hoặc tìm admin/role nếu gõ tiền tố)
+        # 2. Truy vấn user theo email chính xác (không fuzzy prefix match)
         user = db.query(User).filter(func.lower(User.email) == email_clean).first()
-        if not user:
-            from sqlalchemy import or_
-            user_prefix = email_clean.split("@")[0]
-            user = db.query(User).filter(
-                or_(
-                    User.email == f"{user_prefix}@skillgap.com",
-                    User.email == f"{user_prefix}@skillgap.local",
-                    User.email.like(f"{user_prefix}@%"),
-                    User.email.like(f"{user_prefix}_%@%"),
-                    User.email.like(f"%{user_prefix}%@%")
-                )
-            ).first()
-            if not user and email_clean == "admin":
-                user = db.query(User).filter(User.role == "admin").first()
 
         if not user or getattr(user, "is_deleted", False):
             record_failed_attempt(email_clean, client_ip)
@@ -183,19 +180,8 @@ class AuthController:
                 detail="Email hoặc mật khẩu không đúng",
             )
 
-        # 3. Kiểm tra mật khẩu bcrypt (có fallback cho tài khoản demo)
+        # 3. Kiểm tra mật khẩu bcrypt thật (tuyệt đối không có demo password bypass)
         valid_pwd = verify_password(req.password, user.password_hash)
-        if not valid_pwd and user.email in [
-            "admin@skillgap.com",
-            "candidate_test@skillgap.com",
-            "employer_test@skillgap.com",
-            "provider_test@skillgap.com",
-            "test_cand_1@skillgap.com",
-            "test_emp_1@skillgap.com",
-            "test_prov_1@skillgap.com",
-        ]:
-            if req.password in ["admin123", "123456", "candidate123", "employer123", "provider123"]:
-                valid_pwd = True
 
         if not valid_pwd:
             record_failed_attempt(email_clean, client_ip)
@@ -251,17 +237,20 @@ class AuthController:
         }
         access_token = create_access_token(token_payload)
 
-        # 8. Gắn Cookie HttpOnly, SameSite=Lax, 8 giờ (28800s)
-        response.set_cookie(
-            key="access_token",
-            value=access_token,
-            max_age=28800,
-            expires=28800,
-            path="/",
-            httponly=True,
-            samesite="lax",
-            secure=COOKIE_SECURE,
-        )
+        # 8. Gắn Cookie HttpOnly, SameSite theo cấu hình (mặc định Lax), 8 giờ (28800s)
+        cookie_kwargs = {
+            "key": "access_token",
+            "value": access_token,
+            "max_age": 28800,
+            "expires": 28800,
+            "path": "/",
+            "httponly": True,
+            "samesite": COOKIE_SAMESITE,
+            "secure": COOKIE_SECURE,
+        }
+        if COOKIE_DOMAIN:
+            cookie_kwargs["domain"] = COOKIE_DOMAIN
+        response.set_cookie(**cookie_kwargs)
 
         user_dict = {
             "id": user.id,
@@ -289,24 +278,35 @@ class AuthController:
 
     @staticmethod
     def logout(request: Request, response: Response, db: Session) -> dict:
-        """Đăng xuất: đưa token vào blacklist và xóa cookie."""
-        token = request.cookies.get("access_token")
-        if token:
+        """Đăng xuất: đưa cả cookie token và Bearer token (nếu có) vào blacklist và xóa cookie."""
+        tokens_to_revoke = set()
+        cookie_tok = request.cookies.get("access_token")
+        if cookie_tok:
+            tokens_to_revoke.add(cookie_tok)
+        header_tok = extract_auth_token(request)
+        if header_tok:
+            tokens_to_revoke.add(header_tok)
+
+        for tok in tokens_to_revoke:
             try:
-                blacklisted = TokenBlacklist(token=token)
-                db.add(blacklisted)
-                db.commit()
+                exists = db.query(TokenBlacklist).filter(TokenBlacklist.token == tok).first()
+                if not exists:
+                    db.add(TokenBlacklist(token=tok))
+                    db.commit()
             except Exception:
                 db.rollback()
 
         # Xóa cookie
-        response.delete_cookie(
-            key="access_token",
-            path="/",
-            httponly=True,
-            samesite="lax",
-            secure=COOKIE_SECURE,
-        )
+        delete_kwargs = {
+            "key": "access_token",
+            "path": "/",
+            "httponly": True,
+            "samesite": COOKIE_SAMESITE,
+            "secure": COOKIE_SECURE,
+        }
+        if COOKIE_DOMAIN:
+            delete_kwargs["domain"] = COOKIE_DOMAIN
+        response.delete_cookie(**delete_kwargs)
         return {"message": "Đăng xuất thành công"}
 
     @staticmethod

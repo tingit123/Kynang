@@ -1,0 +1,127 @@
+{
+  "generated_at_utc": "2026-12-08T01:16:19Z",
+  "candidate_head_sha": "bb732b87ec528a01d409f4879fe42687cb612dde",
+  "candidate_manifest_sha256": "d1020f4a88ea6dc3e1c31e9bb1785e9aaf5e744a930632293612a340e000c8b7",
+  "candidate_tracked_diff_sha256": "f975642a59eaebf15d74ad5e6d865a2fe2e6885a74c271f2f37b29e46882acac",
+  "verdict_tiers": {
+    "CODE_VERIFIED": "PASS",
+    "RUNTIME_QUALIFIED_2GB": "PARTIAL (PROFILE_SIMULATED PASS on Docker 29.4.1; whole-host 2 GiB VM soak PENDING)",
+    "READY_FOR_OWNER_DEPLOY": "HOLD (awaiting Playwright full E2E, Trivy image scan, remote CI PR, offsite backup target)",
+    "GO_LIVE_VERIFIED": "PENDING_OWNER_ACTION"
+  },
+  "gates": {
+    "R01": {
+      "status": "PASS_EXECUTED",
+      "summary": "Worktree preserved; full manifest 359 files + SHA256 frozen",
+      "evidence": "docs/evidence/v6/manifest.json"
+    },
+    "R02": {
+      "status": "PASS_EXECUTED",
+      "summary": "Programmatic app.routes matrix exported + 16-commit delta & sync scripts audited",
+      "evidence": "docs/evidence/v6/route_security_matrix.json"
+    },
+    "R03": {
+      "status": "PASS_EXECUTED",
+      "summary": "All confirmed V5/V6 P1 issues fixed + regression tests passing",
+      "evidence": "docs/evidence/v6/finding_register.json"
+    },
+    "R04": {
+      "status": "PARTIAL",
+      "summary": "Offline security matrix + live container probes (/docs 404, /demo/employer 404) PASS; live HTTPS Caddy TLS pending domain",
+      "evidence": "docs/evidence/v6/docker_gates/api_probes_20261208T005402Z-704.txt"
+    },
+    "R05": {
+      "status": "PASS_EXECUTED",
+      "summary": "Clean .venv_v3 0-ignore pytest x2: 356/356 passed (0 fail, 0 skip)",
+      "evidence": "docs/evidence/v6/pytest_v6_run1.xml, pytest_v6_run2.xml"
+    },
+    "R06": {
+      "status": "PENDING_OWNER_ACTION",
+      "summary": "Full multi-role Playwright browser E2E against Docker gateway pending CI/staging run",
+      "evidence": ".github/workflows/ci.yml"
+    },
+    "R07": {
+      "status": "PASS_EXECUTED",
+      "summary": "CV cloud PII redaction, HeavyJobAdmission 503+Retry-After, explicit backend consent verified",
+      "evidence": "docs/evidence/v6/pytest_v6_run2.xml"
+    },
+    "R08": {
+      "status": "PASS_EXECUTED",
+      "summary": "Real isolated Docker MySQL 8.0.40: 27 tables fresh init + 2x GET_LOCK migration + utf8mb4 + max_connections=25 PASS",
+      "evidence": "docs/evidence/v6/docker_gates/mysql_verify_20261208T005402Z-704.txt"
+    },
+    "R09": {
+      "status": "PASS_EXECUTED",
+      "summary": "Preflight + 3 immutable images built (591MB/231MB/222MB) + non-root UID=10001 + ReadonlyRootfs=true PASS",
+      "evidence": "docs/evidence/v6/docker_gates/docker_inspect_20261208T005402Z-704.txt"
+    },
+    "R10": {
+      "status": "PARTIAL",
+      "summary": "Private network zero exposed internal ports (8000/3306 null) + /health/live & /health/ready 200 PASS; public HTTPS Caddy TLS pending domain",
+      "evidence": "docs/evidence/v6/docker_gates/ports_20261208T005402Z-704.txt"
+    },
+    "R11": {
+      "status": "PARTIAL",
+      "subgates": {
+        "local_artifact": "PASS_EXECUTED",
+        "vercel_preview": "PENDING_OWNER_ACTION"
+      },
+      "summary": "Vercel dist clean (88+91 files, 41 JS 0 errors); live Vercel preview awaits owner project"
+    },
+    "R12": {
+      "status": "PASS_EXECUTED",
+      "summary": "All deploy scripts bash -n OK, bootstrap dry-run Ubuntu 24.04 OK, run_v6_docker_gates.sh executed end-to-end exit 0",
+      "evidence": "docs/evidence/v6/docker_gates/summary_v6.json"
+    },
+    "R13": {
+      "status": "PARTIAL",
+      "subgates": {
+        "isolated_backup_restore": "PASS_EXECUTED",
+        "rollback_state_machine": "PASS_EXECUTED",
+        "offsite_backup_drill": "PENDING_OWNER_ACTION"
+      },
+      "summary": "Real MySQL dump+SHA256+restore (27==27 tables) PASS; offsite backup destination awaiting owner"
+    },
+    "R14": {
+      "status": "PARTIAL",
+      "subgates": {
+        "local_ci_equivalent": "PASS_EXECUTED",
+        "remote_github_actions": "PENDING_OWNER_ACTION"
+      },
+      "summary": "ci.yml hardened with always() aggregate gate; remote run awaits owner commit/PR"
+    },
+    "R15": {
+      "status": "PARTIAL",
+      "subgates": {
+        "pip_audit": "PASS_EXECUTED",
+        "trivy_image_scan": "PENDING_OWNER_ACTION"
+      },
+      "summary": "Fresh V6 pip-audit 0 CVE PASS; Trivy image scan awaits CI/Trivy install"
+    },
+    "R16": {
+      "status": "PARTIAL",
+      "subgates": {
+        "profile_simulated_2gb_caps": "PASS_EXECUTED",
+        "whole_host_2gb_vm_soak": "PENDING_OWNER_ACTION"
+      },
+      "summary": "Measured core-api 69.48MiB/448MiB + mysql-db 185.4MiB/576MiB (total 254.88MiB, OOM=0, p95=33.25ms); whole-host 2 GiB VM soak pending"
+    },
+    "R17": {
+      "status": "PASS_EXECUTED",
+      "summary": "TENTEN 2GB Runbook, Owner Checklist & PRODUCTION_RELEASE_OWNER_INPUT.example.env complete",
+      "evidence": "docs/TENTEN_VPS_2GB_DEPLOYMENT.md"
+    },
+    "R18": {
+      "status": "PENDING_OWNER_ACTION",
+      "summary": "Authorized TENTEN Cloud VPS provisioning & first deploy awaiting owner approval"
+    },
+    "R19": {
+      "status": "PENDING_OWNER_ACTION",
+      "summary": "Authorized Vercel production promote & Hostinger DNS/TLS awaiting owner domain"
+    },
+    "R20": {
+      "status": "PASS_EXECUTED",
+      "summary": "Gemini (gemini-3.5-flash-lite) & Groq (qwen/qwen3.8-27b) verified HTTP 200; optional/disabled-safe in prod template"
+    }
+  }
+}

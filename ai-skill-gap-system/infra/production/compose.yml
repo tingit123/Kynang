@@ -1,0 +1,250 @@
+name: kynang-production
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  # ─── MySQL 8.0 (Private DB network only, tuned for 2 GB RAM Cloud VPS) ───
+  mysql-db:
+    image: mysql:8.0.40
+    restart: unless-stopped
+    mem_limit: 576m
+    cpus: 0.75
+    pids_limit: 128
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-skill_intelligence}
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+      - --innodb-buffer-pool-size=160M
+      - --max-connections=25
+      - --performance-schema=OFF
+      - --table-open-cache=200
+      - --tmp-table-size=16M
+      - --max-heap-table-size=16M
+      - --slow-query-log=1
+      - --long-query-time=2
+    volumes:
+      - mysql_prod_data:/var/lib/mysql
+    networks:
+      - db-net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u \"$$MYSQL_USER\" --password=\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    logging: *logging
+
+  # ─── One-shot Database Migration Job (runs before Core API) ───
+  db-migrate:
+    image: kynang-core-api:${RELEASE_SHA:-production}
+    build:
+      context: ../../backend/core-api-backend
+      dockerfile: Dockerfile.prod
+    restart: "no"
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 64
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      APP_STARTUP_DB_WRITES: "false"
+      DB_HOST: mysql-db
+      DB_PORT: "3306"
+      DB_NAME: ${MYSQL_DATABASE:-skill_intelligence}
+      DB_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+    command: ["python", "-m", "src.scripts.run_migrations"]
+    networks:
+      - db-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+  # ─── Core API Backend (Immutable, Non-root, 1 Worker, 2 GB VPS Budget) ───
+  core-api:
+    image: kynang-core-api:${RELEASE_SHA:-production}
+    build:
+      context: ../../backend/core-api-backend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    stop_grace_period: 20s
+    mem_limit: 448m
+    cpus: 0.85
+    pids_limit: 128
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: production
+      APP_STARTUP_DB_WRITES: "false"
+      ENABLE_API_DOCS: "false"
+      ENABLE_EXPIRE_JOBS_CRON: ${ENABLE_EXPIRE_JOBS_CRON:-false}
+      DB_HOST: mysql-db
+      DB_PORT: "3306"
+      DB_NAME: ${MYSQL_DATABASE:-skill_intelligence}
+      DB_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-4}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-2}
+      DB_POOL_TIMEOUT: ${DB_POOL_TIMEOUT:-20}
+      CRAWLER_DB_HOST: mysql-db
+      CRAWLER_DB_PORT: "3306"
+      CRAWLER_DB_NAME: ${MYSQL_DATABASE:-skill_intelligence}
+      CRAWLER_DB_USER: ${CRAWLER_DB_USER:-${MYSQL_USER}}
+      CRAWLER_DB_PASSWORD: ${CRAWLER_DB_PASSWORD:-${MYSQL_PASSWORD}}
+      CRAWLER_ANALYTICS_ENABLED: ${CRAWLER_ANALYTICS_ENABLED:-true}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      COOKIE_SECURE: "true"
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1,::1,172.16.0.0/12}
+      DASHBOARD_URL: ${WEB_ORIGIN:?Set WEB_ORIGIN}
+      CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:?Set CRAWLER_RECRUITMENT_INGEST_TOKEN}
+      AI_WORKER_API_TOKEN: ${AI_WORKER_API_TOKEN:?Set AI_WORKER_API_TOKEN}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      EVIDENCE_PROVIDER: ${EVIDENCE_PROVIDER:-auto}
+      EVIDENCE_GEMINI_MODEL: ${EVIDENCE_GEMINI_MODEL:-gemini-3.5-flash-lite}
+      EVIDENCE_GROQ_MODEL: ${EVIDENCE_GROQ_MODEL:-qwen/qwen3.8-27b}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      NOTIFY_SIMULATE: "0"
+      DEMO_EMPLOYER_LOGIN: "0"
+    networks:
+      - db-net
+      - edge-net
+      - egress-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+  # ─── AI NLP Worker (Opt-in `workers` profile for sequential 2 GB VPS jobs) ───
+  ai-nlp-worker:
+    profiles: ["workers"]
+    image: kynang-ai-nlp-worker:${RELEASE_SHA:-production}
+    build:
+      context: ../../backend/ai-nlp-worker
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    mem_limit: 192m
+    cpus: 0.40
+    pids_limit: 64
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    depends_on:
+      core-api:
+        condition: service_healthy
+    environment:
+      API_BASE_URL: http://core-api:8000
+      AI_WORKER_API_TOKEN: ${AI_WORKER_API_TOKEN:?Set AI_WORKER_API_TOKEN}
+      AI_WORKER_INTERVAL_HOURS: ${AI_WORKER_INTERVAL_HOURS:-2}
+    networks:
+      - edge-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+  # ─── Data Crawler (Opt-in `workers` profile for sequential 2 GB VPS jobs) ───
+  data-crawler:
+    profiles: ["workers"]
+    image: kynang-data-crawler:${RELEASE_SHA:-production}
+    build:
+      context: ../../backend/data-crawler
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    mem_limit: 192m
+    cpus: 0.40
+    pids_limit: 64
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    depends_on:
+      core-api:
+        condition: service_healthy
+    environment:
+      API_BASE_URL: http://core-api:8000
+      CRAWL_INTERVAL_HOURS: ${CRAWL_INTERVAL_HOURS:-6}
+      CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:?Set CRAWLER_RECRUITMENT_INGEST_TOKEN}
+    networks:
+      - edge-net
+      - egress-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+  # ─── Caddy HTTPS Reverse Proxy (ONLY public entrypoint: 80/443) ───
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 64
+    depends_on:
+      core-api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN}
+      CADDY_EMAIL: ${CADDY_EMAIL:?Set CADDY_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge-net
+      - egress-net
+    logging: *logging
+
+networks:
+  db-net:
+    driver: bridge
+    internal: true
+  edge-net:
+    driver: bridge
+    internal: true
+  egress-net:
+    driver: bridge
+
+volumes:
+  mysql_prod_data:
+  caddy_data:
+  caddy_config:

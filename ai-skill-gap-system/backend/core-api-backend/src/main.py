@@ -104,26 +104,8 @@ def wait_for_db_and_init(max_retries: int = 15, delay: int = 4):
             with SessionLocal() as notification_db:
                 recover_interrupted(notification_db)
 
-            # Chèn tài khoản Admin mặc định nếu chưa có
-            try:
-                db = SessionLocal()
-                try:
-                    admin_user = db.query(User).filter(User.email == "admin@skillgap.com").first()
-                    if not admin_user:
-                        admin = User(
-                            email="admin@skillgap.com",
-                            password_hash="$2b$12$7SpBJ3oI.ZvL9uW1Id4MOuUYEHgm.WKCwkuyr93HFuf94q1zeawW2",
-                            full_name="Hệ Thống Admin",
-                            role="admin",
-                            is_active=True,
-                        )
-                        db.add(admin)
-                        db.commit()
-                        log.info("[DB] Đã khởi tạo tài khoản admin mặc định: admin@skillgap.com (pass: admin123)")
-                finally:
-                    db.close()
-            except Exception as seed_err:
-                log.warning(f"[DB] Seed admin user: {seed_err}")
+            # NOTE (KG-SEC-001): Do NOT auto-seed a default admin user or log credentials.
+            # Provision the initial admin explicitly via `python src/scripts/create_admin.py`.
 
             log.info("[DB] Tạo bảng và cấu trúc hoàn tất ✅")
             return
@@ -163,59 +145,107 @@ async def expire_old_jobs_cron():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Startup: chờ DB → tạo bảng. Shutdown: cleanup."""
-    import os
-    startup_writes = os.getenv("APP_STARTUP_DB_WRITES", "true").lower() in ("1", "true", "yes")
+    """Startup: validate production settings -> optional dev DDL/cron. Shutdown: cleanup."""
+    from src.core.config import (
+        is_production,
+        parse_bool_env,
+        validate_production_settings,
+    )
+
+    validate_production_settings()
+
+    default_startup_writes = not is_production()
+    startup_writes = parse_bool_env("APP_STARTUP_DB_WRITES", default=default_startup_writes)
     if startup_writes:
         wait_for_db_and_init()
     else:
         log.info("[DB] Startup read-only: bỏ qua DDL, seed và cron hết hạn tin.")
-    cron_task = asyncio.create_task(expire_old_jobs_cron()) if startup_writes else None
+    enable_cron = parse_bool_env("ENABLE_EXPIRE_JOBS_CRON", default=startup_writes and not is_production())
+    cron_task = asyncio.create_task(expire_old_jobs_cron()) if enable_cron else None
     yield
     if cron_task:
         cron_task.cancel()
     log.info("[API] Shutdown.")
 
 
+from src.core.config import (
+    get_allowed_origins,
+    is_production,
+    parse_bool_env,
+)
+from urllib.parse import urlparse
+
+_enable_docs = parse_bool_env("ENABLE_API_DOCS", default=not is_production())
+
 app = FastAPI(
     title="AI Skill Gap Detection API",
     description="API cho hệ thống phát hiện kỹ năng thiếu hụt – Cần Thơ 2026",
     version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url="/docs" if _enable_docs else None,
+    redoc_url="/redoc" if _enable_docs else None,
+    openapi_url="/openapi.json" if _enable_docs else None,
     lifespan=lifespan,
 )
 
-# CORS: cấu hình allow_origins từ CORS_ORIGINS
-import os
-cors_origins_env = os.getenv(
-    "CORS_ORIGINS",
-    "http://localhost:8080,http://127.0.0.1:8080,http://localhost:8081,http://127.0.0.1:8081,http://localhost:8000,http://127.0.0.1:8000,http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
-)
-ALLOWED_ORIGINS = [orig.strip() for orig in cors_origins_env.split(",") if orig.strip()]
+# CORS: exact allowlist only (never allow_origin_regex wildcard with credentials)
+ALLOWED_ORIGINS = get_allowed_origins()
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"^https?://.*$",
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
 
+_UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+
 @app.middleware("http")
-async def check_post_origin(request, call_next):
-    """Với request POST, từ chối nếu header Origin có gửi và không nằm trong danh sách cho phép."""
-    if request.method == "POST":
-        origin = request.headers.get("origin")
-        if origin and origin not in ALLOWED_ORIGINS:
-            from fastapi.responses import JSONResponse
-            return JSONResponse(
-                status_code=403,
-                content={"detail": "Origin không nằm trong danh sách cho phép."}
+async def security_and_csrf_middleware(request, call_next):
+    """
+    1. Enforce exact Origin/Referer check on all unsafe HTTP methods (POST/PUT/PATCH/DELETE).
+    2. Require trusted Origin/Referer for cookie-authenticated unsafe requests in production.
+    3. Attach baseline security headers and no-store on sensitive auth endpoints.
+    """
+    from fastapi.responses import JSONResponse
+
+    allowed = set(get_allowed_origins())
+    if request.method in _UNSAFE_METHODS:
+        origin = (request.headers.get("origin") or "").strip().rstrip("/")
+        if origin:
+            if origin not in allowed:
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": "Origin không nằm trong danh sách cho phép."},
+                )
+        else:
+            has_cookie_auth = bool(request.cookies.get("access_token"))
+            has_header_auth = bool(
+                request.headers.get("authorization")
+                or request.headers.get("x-crawler-ingest-token")
+                or request.headers.get("x-ai-worker-token")
             )
-    return await call_next(request)
+            if has_cookie_auth and not has_header_auth and is_production():
+                referer = (request.headers.get("referer") or "").strip()
+                ref_origin = ""
+                if referer:
+                    p = urlparse(referer)
+                    if p.scheme and p.netloc:
+                        ref_origin = f"{p.scheme}://{p.netloc}"
+                if ref_origin not in allowed:
+                    return JSONResponse(
+                        status_code=403,
+                        content={"detail": "Thiếu Origin/Referer hợp lệ cho phiên đăng nhập cookie."},
+                    )
+
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.url.path.startswith("/api/auth/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 # Đăng ký các router theo Feature Modules
 from src.modules.auth import router as auth  # noqa
@@ -265,6 +295,30 @@ def root():
 @app.get("/health", tags=["Health"])
 def health_check():
     return {"status": "healthy"}
+
+
+@app.get("/health/live", tags=["Health"])
+def health_live():
+    """Liveness probe: process is running."""
+    return {"status": "alive"}
+
+
+@app.get("/health/ready", tags=["Health"])
+def health_ready():
+    """Readiness probe: verifies MySQL connectivity."""
+    from fastapi.responses import JSONResponse
+    from sqlalchemy import text
+    from src.database import engine
+
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return {"status": "ready", "database": "connected"}
+    except Exception:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "not_ready", "database": "unavailable"},
+        )
 
 
 @app.get("/api/kpi", tags=["KPI Dashboard"])

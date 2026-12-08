@@ -1,6 +1,6 @@
 /* Real application submission. CV extraction stays local to the backend. */
 (function () {
-  const api = `http://${location.hostname || 'localhost'}:8000/api`;
+  const api = `${(typeof window.getApiBase === 'function') ? window.getApiBase() : ''}/api`;
   let generation = 0, submitting = false, previewUrl = null;
   const state = {jobs: null, applications: null};
   function applicationViewer() {

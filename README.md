@@ -1,14 +1,13 @@
 <div align="center">
 
-# 🧠 SkillGap AI
-### Hệ Thống AI Phân Tích & Phát Hiện Kỹ Năng Thiếu Hụt Lao Động
-**Cần Thơ · 2026**
+# 🧠 Skill Lens Lab (Kynang / SkillGap AI)
+### Hệ Thống Phân Tích & Phát Hiện Khoảng Cách Kỹ Năng Lao Động
+**Việt Nam · Cần Thơ · 2026**
 
 [![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110-green?logo=fastapi)](https://fastapi.tiangolo.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.111-green?logo=fastapi)](https://fastapi.tiangolo.com)
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)](https://docker.com)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-orange?logo=mysql)](https://mysql.com)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 </div>
 
@@ -16,188 +15,99 @@
 
 ## 📖 Giới Thiệu
 
-**SkillGap AI** là hệ thống phân tích khoảng cách kỹ năng lao động sử dụng AI, được xây dựng cho thị trường lao động tại Cần Thơ. Hệ thống:
+**Skill Lens Lab** phân tích khoảng cách kỹ năng (Skill Gap = Demand − Supply) giữa tin tuyển dụng (JP) và hồ sơ ứng viên (CV) trên cơ sở dữ liệu hợp nhất MySQL `skill_intelligence`, kết hợp:
 
-- 🕷️ **Cào dữ liệu** 1,000+ tin tuyển dụng từ TopCV và 500 CV sinh viên
-- 🤖 **Dùng LLM (GPT-4o / Gemini)** để làm sạch và trích xuất kỹ năng theo cấu trúc phân cấp
-- 📊 **Tính Gap = Demand – Supply** để tìm kỹ năng thiếu hụt theo từng ngành
-- 🎯 **Gợi ý nghề nghiệp + khóa học** cá nhân hóa cho từng người lao động
+- 📊 **Dashboard Analytics & Xu hướng** theo ngành, địa bàn và kỳ báo cáo (2025–2026).
+- 🤖 **Phân tích CV & Chatbot** hỗ trợ chế độ Local ESCO mặc định và tùy chọn Cloud LLM (Gemini / Groq) khi có sự đồng ý rõ ràng (`allow_external_llm`).
+- 💼 **Tuyển dụng & Đối chiếu dẫn chứng CV**, tiến trình tuyển dụng, lọc nhanh và thông báo.
+- 📚 **Quản trị khóa học** theo vai trò (Course Provider / Admin) với kiểm soát quyền sở hữu.
 
 ---
 
-## 🗂️ Cấu Trúc Dự Án
+## 🗂️ Cấu Trúc Dự Án Thực Tế
 
-```
-ai-skill-gap-system/
-│
-├── 📄 docker-compose.yml          ← Chạy toàn bộ hệ thống 1 lệnh
-├── 📄 .env.example                ← Mẫu biến môi trường (copy → .env)
-│
-├── 📁 database/
-│   ├── init.sql                   ← Script tạo schema MySQL tự động
-│   └── config/
-│
-├── 📁 services/                   ← Các microservice backend
-│   │
-│   ├── 📁 data-crawler/           ← Module 1: Thu thập dữ liệu
-│   │   ├── Dockerfile
-│   │   ├── requirements.txt
-│   │   └── src/
-│   │       ├── crawler.py         ← Cào TopCV / VietnamWorks
-│   │       ├── cleaner.py         ← Làm sạch, loại trùng lặp
-│   │       └── scheduler.py       ← Lịch cào tự động (6h/lần)
-│   │
-│   ├── 📁 ai-nlp-worker/          ← Module 2: AI phân tích
-│   │   ├── Dockerfile
-│   │   ├── requirements.txt
-│   │   └── src/
-│   │       ├── extractor.py       ← Trích xuất kỹ năng từ JD/CV
-│   │       ├── classifier.py      ← Phân loại theo ngành
-│   │       └── gap_analyzer.py    ← Tính Demand, Supply, Gap
-│   │
-│   └── 📁 core-api-backend/       ← Module 3: FastAPI REST API
-│       ├── Dockerfile
-│       ├── requirements.txt
-│       └── src/
-│           ├── main.py
-│           ├── database.py
-│           ├── routers/           ← /skills, /jobs, /surveys, /courses
-│           ├── controllers/
-│           └── models/            ← SQLAlchemy models
-│
-└── 📁 apps/                       ← Frontend
-    ├── 📁 auth-web/               ← 🎃 Cổng Đăng nhập / Đăng ký (Halloween theme)
-    │   └── index.html
-    ├── 📁 admin-web-dashboard/    ← ⭐ Dashboard chính (HTML + Chart.js)
-    │   └── index.html
-    └── 📁 mobile-survey-app/      ← App khảo sát sinh viên
+```text
+Kynang/
+├── .github/workflows/ci.yml              ← CI Quality Gate (pytest, JS/Vercel build, MySQL 8 migration)
+├── .github/dependabot.yml
+└── ai-skill-gap-system/
+    ├── docker-compose.yml                ← Môi trường phát triển Local (dev)
+    ├── .env.example                      ← Mẫu biến môi trường Local
+    ├── backend/
+    │   ├── core-api-backend/             ← FastAPI Modular Monolith (src/modules/*, Dockerfile.prod)
+    │   ├── ai-nlp-worker/                ← Worker đồng bộ Gap Metrics (X-AI-Worker-Token)
+    │   └── data-crawler/                 ← Scheduler thu thập dữ liệu (X-Crawler-Ingest-Token)
+    ├── frontend/
+    │   ├── admin-web-dashboard/          ← Dashboard chính (HTML/CSS/JS + Chart.js)
+    │   ├── auth-web/                     ← Cổng Đăng nhập / Đăng ký
+    │   ├── build_vercel.mjs              ← Script build static artifact sạch cho Vercel
+    │   └── vercel.json                   ← Cấu hình routing & security headers Vercel
+    ├── database/
+    │   └── init_docker/                  ← Snapshot MySQL khởi tạo local
+    ├── infra/production/
+    │   ├── compose.yml                   ← Docker Compose Production (Caddy + Private DB/API/Workers)
+    │   ├── Caddyfile                     ← Reverse Proxy HTTPS & public route allowlist
+    │   └── .env.production.example       ← Mẫu cấu hình Production (fail-fast)
+    ├── scripts/deploy/                   ← preflight.py, deploy_vps.sh, backup_mysql.sh, restore_mysql.sh
+    └── docs/                             ← Runbook VPS Linux, Vercel, Hostinger DNS, Operations
 ```
 
 ---
 
-## 🚀 Hướng Dẫn Cài Đặt & Chạy
+## 🚀 Chạy Nhanh Môi Trường Local (Development)
 
-### Yêu cầu hệ thống
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/Mac/Linux)
-- Git
-
-### Bước 1 – Clone dự án
+### 1. Clone dự án
 ```bash
-git clone https://github.com/<your-username>/ai-skill-gap-system.git
-cd ai-skill-gap-system
+git clone https://github.com/tingit123/Kynang.git
+cd Kynang/ai-skill-gap-system
 ```
 
-### Bước 2 – Cấu hình biến môi trường
+### 2. Tạo file `.env` local
 ```bash
-# Sao chép file mẫu
-copy .env.example .env        # Windows
-# hoặc
-cp .env.example .env          # Linux/Mac
-
-# Mở .env và điền các giá trị thật (OPENAI_API_KEY, v.v.)
+cp .env.example .env
+# Mở .env và đặt mật khẩu local (JWT_SECRET, MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, ...)
 ```
 
-### Bước 3 – Chạy toàn bộ hệ thống
+### 3. Khởi chạy bằng Docker Compose
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
-### Bước 4 – Truy cập ứng dụng
-
-| Dịch vụ | URL |
+| Dịch vụ (Local Dev) | URL |
 |---|---|
-| 🎃 **Đăng Nhập / Đăng Ký (Auth Web)** | http://localhost:8081 |
 | 🖥️ **Dashboard** | http://localhost:8080 |
-| ⚡ **API Docs (Swagger)** | http://localhost:8000/docs |
-| 🗃️ **API Redoc** | http://localhost:8000/redoc |
+| 🔐 **Auth Web** | http://localhost:8081 |
+| ⚡ **Core API Docs (chỉ mở ở dev)** | http://localhost:8000/docs |
 
----
-
-## 🔐 Đăng Nhập & Phân Quyền
-
-Hệ thống sử dụng cơ chế xác thực tập trung qua JWT lưu trong Cookie HttpOnly (`SameSite=Lax`, hết hạn 8 giờ) với 4 chức vụ người dùng:
-
-### 1. Bảng phân quyền 4 chức vụ
-| Chức vụ | Vai trò (`users.role`) | Đăng ký trực tuyến | Quyền hạn trên hệ thống |
-|---|---|---|---|
-| **ADMIN** | `admin` | ❌ (Chỉ tạo thủ công) | Toàn quyền quản trị hệ thống, duyệt đối tác, xem tất cả menu |
-| **Người lao động** | `worker` | ✅ | Xem Dashboard, Kỹ năng mềm, Kỹ năng ngành, Gợi ý nghề nghiệp & phân tích CV |
-| **Nhà tuyển dụng** | `employer` | ✅ (Chờ duyệt) | Xem Dashboard, Kỹ năng mềm, Kỹ năng ngành, Quản lý tin tuyển dụng |
-| **Đơn vị đào tạo** | `course_provider` | ✅ (Chờ duyệt) | Xem Dashboard, Kỹ năng mềm, Kỹ năng ngành, Quản lý khóa học |
-
-### 2. Quy tắc đăng ký
-- Chỉ cho phép đăng ký trực tuyến 3 chức vụ: **Người lao động**, **Nhà tuyển dụng**, **Đơn vị đào tạo**.
-- Mọi nỗ lực gửi `role="admin"` qua API đều bị từ chối với mã lỗi `403 Forbidden`.
-- Tài khoản **Nhà tuyển dụng** và **Đơn vị đào tạo** sau khi đăng ký sẽ ở trạng thái chờ duyệt (`is_verified = 0`).
-
-### 3. Cách tạo tài khoản Admin
-Khởi tạo tài khoản Quản trị viên thông qua dòng lệnh bằng Docker Compose (mật khẩu nhập ẩn an toàn bằng `getpass` và băm `bcrypt`):
+### 4. Tạo tài khoản Admin lần đầu (không tự seed mật khẩu mặc định)
 ```bash
 docker compose exec core-api python src/scripts/create_admin.py
 ```
 
-
----
-
-## ✨ Tính Năng Dashboard
-
-| Trang | Mô tả |
-|---|---|
-| 📊 **Tổng Quan** | KPI: 1,000 JD · 500 CV · Gap trung bình · Biểu đồ |
-| ⭐ **Kỹ Năng Mềm** | Top 10 kỹ năng mềm chung + 3 biểu đồ Demand/Supply/Gap |
-| 💻 **Kỹ Năng Theo Ngành** | 5 tab ngành → Top 10 kỹ năng + phân cấp nhóm |
-| 🎯 **Gợi Ý Nghề Nghiệp** | AI Chẩn đoán lỗ hổng + Kê đơn khóa học bù đắp |
-| 👥 **Người Lao Động** | Quản lý 500 CV đã AI phân loại |
-| 🏢 **Nhà Tuyển Dụng** | Đăng và quản lý tin tuyển dụng |
-| 📚 **Khóa Học** | Nhà cung cấp đăng khóa học theo kỹ năng |
-| ⚙️ **Admin** | Quản lý toàn bộ tài khoản hệ thống |
-
----
-
-## 🛠️ Tech Stack
-
-| Tầng | Công nghệ |
-|---|---|
-| **Frontend Dashboard** | HTML5, Vanilla CSS, Chart.js 4.4 |
-| **Backend API** | Python 3.11, FastAPI, SQLAlchemy |
-| **AI / NLP** | spaCy, GPT-4o (OpenAI), Gemini |
-| **Database** | MySQL 8.0 |
-| **Data Crawler** | Scrapy, Selenium, BeautifulSoup4 |
-| **DevOps** | Docker, docker-compose |
-
----
-
-## 📊 Luồng Dữ Liệu
-
-```
-TopCV (1,000 JD) ──┐
-                   ├──► Data Crawler ──► Raw DB
-CV Sinh viên(500) ─┘         │
-                              ▼
-                         LLM Cleaner (GPT-4o/Gemini)
-                              │
-                         Skill Extractor
-                         (Nhóm lớn → Nhóm nhỏ)
-                              │
-                         Gap Calculator
-                         (Demand – Supply = Gap)
-                              │
-                         MySQL Database
-                              │
-                    ┌─────────┴──────────┐
-                    ▼                    ▼
-              Dashboard UI       Recommendation Engine
-              (Biểu đồ)         (Gợi ý nghề + khóa học)
+### 5. Dừng hệ thống an toàn (giữ nguyên dữ liệu DB)
+```bash
+docker compose stop
+# Không chạy `docker compose down -v` nếu muốn bảo toàn dữ liệu MySQL!
 ```
 
 ---
 
-## 👥 Nhóm Phát Triển
+## 🧪 Kiểm Thử (QA)
 
-> Dự án đồ án – Trường Đại học Cần Thơ · 2026
+```bash
+# Backend unit & security matrix (offline)
+cd ai-skill-gap-system/backend/core-api-backend
+PYTHONPATH=. APP_STARTUP_DB_WRITES=false pytest -v tests/test_security_matrix.py tests/test_employer_cleanup.py
+
+# Frontend syntax & Vercel artifact build
+cd ai-skill-gap-system/frontend
+PUBLIC_API_BASE="" PUBLIC_AUTH_URL="/auth" node build_vercel.mjs
+```
 
 ---
 
-## 📜 License
+## 📦 Tài Liệu Triển Khai Production (Chưa Go-Live)
 
-MIT License – Xem file [LICENSE](LICENSE) để biết thêm chi tiết.
+- [Triển khai VPS Linux (Docker Compose + Caddy + Backup/Rollback)](ai-skill-gap-system/docs/DEPLOYMENT_VPS_LINUX.md)
+- [Triển khai Frontend (Vercel) & Cấu hình DNS (Hostinger)](ai-skill-gap-system/docs/DEPLOYMENT_VERCEL_AND_DNS.md)
+- [Ma trận biến môi trường & Sổ tay vận hành](ai-skill-gap-system/docs/OPERATIONS_AND_ENV_MATRIX.md)

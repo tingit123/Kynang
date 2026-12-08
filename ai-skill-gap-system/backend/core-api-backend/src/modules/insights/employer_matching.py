@@ -113,7 +113,10 @@ def build_pool(profile,filters,cats=None):
 
 def resolve_location(message,filters):
     m=plain(message)
-    with source().connection() as conn:names=conn.execute(text('SELECT province_name FROM provinces')).scalars().all()
+    try:
+        with source().connection() as conn:names=conn.execute(text('SELECT province_name FROM provinces')).scalars().all()
+    except Exception:
+        names=[]
     for name in sorted(names,key=len,reverse=True):
         if re.search(r'(?<!\w)'+re.escape(plain(name))+r'(?!\w)',m):filters['location']=name;break
     if 'toan quoc' in m:filters['location']='all'

@@ -1,0 +1,4 @@
+PROBE_OK: http://127.0.0.1:8000/health/live -> 200
+PROBE_OK: http://127.0.0.1:8000/health/ready -> 200
+PROBE_OK: http://127.0.0.1:8000/docs -> 404
+PROBE_OK: http://127.0.0.1:8000/api/auth/demo/employer -> 404

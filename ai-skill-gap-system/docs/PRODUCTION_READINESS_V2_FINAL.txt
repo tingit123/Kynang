@@ -1,0 +1,93 @@
+==============================================================================
+BAO CAO TONG HOP V2 — DEEP RE-REVIEW, REGRESSION REMEDIATION & RELEASE GATES
+DU AN: KYNANG / SKILLGAP AI / SKILL LENS LAB
+Ngay lap: 04/12/2026 | Tieng Viet | UTF-8
+==============================================================================
+
+1. VERDICT & PHAM VI
+------------------------------------------------------------------------------
+- Verdict V2: PREPARED — PARTIAL (HOLD GO-LIVE)
+- Repo: https://github.com/tingit123/Kynang.git
+- Nhanh & Baseline: Loc tai SHA 7bfbc33d371e303f11ff3a1c6691c266b76dc62b
+  (khop origin/main: 0 ahead / 0 behind; chua commit/push/merge).
+- Tham chieu chi doc: MathVisionKid develop tai SHA
+  351bf33d2705fab7f9433bc13f07bbee9699d070 (khong chinh sua).
+- Moi truong local: Windows 11, Python 3.12.9 (.venv co lap, pytest 8.4.2,
+  pip-audit), Node.js v22.19.0, Docker CLI 29.4.1 (Docker Desktop Linux Engine
+  daemon khong chay tu non-interactive shell: open //./pipe/dockerDesktopLinuxEngine:
+  The system cannot find the file specified).
+
+2. BUOC TIEN LON V2 & DOI SOAT 72 VAN DE (69 FAILED + 3 ERRORS) TU V1
+------------------------------------------------------------------------------
+Toan bo 69 failed + 3 errors cua V1 da duoc dieu tra tan goc va xu ly triet de:
+1) ~40+ failed o test_notifications.py (1045 Access denied MySQL) + 3 failed o
+   test_evidence.py + 2 failed o test_chatbox_cv_independent.py:
+   - Nguyen nhan: cac compatibility shim (src/services/notification_delivery.py,
+     evidence_matcher.py, chatbot_employer_matching.py) dung `from ... import *`
+     khien monkeypatch.setattr chi tac dong len shim, khong patch module that.
+   - Khac phuc: chuyen 3 shim sang `sys.modules[__name__] = _target`.
+2) ~20 failed o test_quick_hire.py / test_evidence.py / test_recruitment_process.py
+   (LookupError: 'provider' is not among the defined enum values):
+   - Khac phuc: bo sung legacy aliases "candidate", "provider" vao SQLAlchemy Enum
+     user_roles trong src/modules/auth/model.py (van giu chan dang ky role la &
+     normalize canonical trong AuthController.register).
+3) 3-5 setup errors tren Windows (ValueError: environment variable longer than
+   32767 characters):
+   - Khac phuc: them ids=[...] vao @pytest.mark.parametrize payload 5MB+1 trong
+     test_evidence.py:287 va test_candidate_applications.py:32 (giu nguyen payload).
+4) 5 failed contract drift o test_notifications.py (73, 191, 304) & test_evidence.py (172):
+   - Khac phuc: cap nhat mocked(*args, **kwargs), doc plain body tren multipart MIME,
+     kiem tra subset + chong lo PII, dong bo status="done" + error_code khi fallback.
+5) test_insights.py (22 errors): xac nhan bang chung la OBSOLETE_LEGACY_CHATBOT_CONTRACT
+   (ham call_llm_insight_analyzer da bi loai bo tu commit f575bd6 khi chuyen sang live_chatbot).
+
+KET QUA CHAY LAI TOAN BO 15 FILE TEST ACTIVE (331 TESTS) — 2 LAN LIEN TIEP:
+- Run 1: 331 passed, 0 failed, 0 errors (exit code 0)
+- Run 2: 331 passed, 0 failed, 0 errors (71.76s, exit code 0)
+
+3. BO SUNG BAO MAT, MIGRATION LOCKING & PIP-AUDIT CVE SCAN TRONG V2
+------------------------------------------------------------------------------
+- Mo rong test_security_matrix.py kiem du 17/17 endpoints của crawler/admin_router.py
+  (guest 401, worker/employer/provider 403), test signed negative gap_pct=-35.0 (200),
+  va test 5 dang unsafe URL (javascript:, data:, //evil, userinfo@, \r\n -> 400).
+- Nang cap courses/router.py (_validate_external_url) chan control chars, //, userinfo.
+- Nang cap src/scripts/run_migrations.py dung MySQL GET_LOCK('kynang_schema_migration_lock', 30)
+  va bang schema_migration_history.
+- Nang cap .github/workflows/ci.yml chay du 331+ tests, build 3 production Dockerfiles
+  va verify non-root UID != 0, cong MySQL 8 migration idempotency 2x.
+- Chay pip-audit that tren requirements.txt (tim thay 49 advisories trong 6 goi):
+  * Da go python-jose==3.3.0 & ecdsa==0.19.2 khoi requirements.txt va chuyen
+    src/core/security.py sang PyJWT>=2.8.0 (con notifications_router.py dung jose cho
+    preview_token can chuyen not truoc khi go hoan toan).
+  * 4 goi con lai can chu du an phe duyet nang cap & test tuong thich:
+    - cryptography 42.0.8 -> >=49.0.0
+    - python-dotenv 1.0.1 -> >=1.2.2
+    - python-multipart 0.0.9 -> >=0.0.31
+    - starlette 0.37.2 (fastapi==0.111.0) -> >=1.3.1 (can nang dong bo fastapi)
+
+4. RELEASE GATES R01 - R20 (V2)
+------------------------------------------------------------------------------
+R01 PASS | R02 PASS | R03 PASS | R04 PASS | R05 PASS (331/331 x2)
+R06 BLOCKED (Docker daemon dung)
+R07 PASS (offline)
+R08 BLOCKED local (da co MySQL 8 job trong CI)
+R09 PASS config / BLOCKED docker build local
+R10 VERIFIED_STATIC / BLOCKED runtime
+R11 PASS artifact / BLOCKED live Vercel preview
+R12 BLOCKED (WSL E_ACCESSDENIED; da co bash -n trong CI)
+R13 BLOCKED (Docker daemon dung)
+R14 PENDING remote CI (chua push)
+R15 PARTIAL (pip-audit da chay that; 4 goi CVE can duyet nang cap)
+R16 BLOCKED (Docker daemon dung)
+R17 PASS (runbooks + OWNER_GO_LIVE_CHECKLIST.md)
+R18 OUT OF SCOPE (chua mua/cap quyen VPS)
+R19 OUT OF SCOPE (chua cap quyen Vercel/DNS)
+R20 NOT_RUN / OPT-IN (khong gui CV/email that)
+
+5. XAC NHAN RANH GIOI AN TOAN
+------------------------------------------------------------------------------
+- Khong commit, khong push, khong merge, khong release, khong deploy/sua DNS that.
+- Khong sua MathVisionKid, khong sua research/, khong sua allowed_skills.json.
+- Khong thay doi database skill_intelligence dang van hanh.
+- Xem chi tiet cac buoc Go-Live tai: ai-skill-gap-system/docs/OWNER_GO_LIVE_CHECKLIST.md
+==============================================================================

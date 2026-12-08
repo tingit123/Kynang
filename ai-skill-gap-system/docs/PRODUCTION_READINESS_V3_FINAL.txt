@@ -1,0 +1,119 @@
+==============================================================================
+BAO CAO TONG HOP V3 — INDEPENDENT DEEP RE-REVIEW, CLEAN-INSTALL CVE ELIMINATION
+& PRODUCTION RELEASE GATES (KYNANG / SKILLGAP AI / SKILL LENS LAB)
+Phien ban: 3.0 | Ngay lap: 05/12/2026 | Tieng Viet | UTF-8
+==============================================================================
+
+1. VERDICT & CANDIDATE FINGERPRINT
+------------------------------------------------------------------------------
+- Verdict V3: CODE_REMEDIATED / PREPARED_PARTIAL (HOLD GO-LIVE)
+- Repo: https://github.com/tingit123/Kynang.git
+- Branch: Loc | Base HEAD = origin/main = 7bfbc33d371e303f11ff3a1c6691c266b76dc62b
+  (0 ahead / 0 behind; chua commit/push/merge)
+- Tracked modified count: 42 | tracked_diff_sha256:
+  10836f531ac406adf5847b68833062641710f5ef883bcd318e603e5ee02386be
+- Tham chieu chi doc: MathVisionKid develop (351bf33d2705fab7f9433bc13f07bbee9699d070)
+- Moi truong kiem thu:
+  * Windows 11, Python 3.12.9 (clean venv V3 moi hoan toan: scratch/.venv_v3),
+    Node.js v22.19.0.
+  * WSL2 Ubuntu that: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux.
+  * Docker Desktop Linux Engine: daemon van dang dung (open
+    //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified).
+
+2. 3 P0 BLOCKERS CUA V2 DA GIAI QUYET DUT DIEM TRONG V3
+------------------------------------------------------------------------------
+(1) DUT DIEM 100% python-jose -> PyJWT TREN CLEAN INSTALL:
+    - Chuyen not src/modules/recruitment/notifications_router.py sang PyJWT
+      (import jwt, InvalidTokenError).
+    - Tang cuong decode_access_token trong src/core/security.py tu choi moi
+      token co `purpose` hoac `type != "access"` (chong dung cheo preview token
+      lam access JWT; da them test_v3_jwt_preview_token_rejected_as_access_token).
+    - Cai dat sach trong clean venv V3: `pip check` -> "No broken requirements
+      found.", 0 python-jose, 0 ecdsa, import src.main thanh cong.
+
+(2) XU LY 100% 49 RUNTIME CVE ADVISORIES (pip-audit BEFORE -> AFTER):
+    - Nang cap thuc te backend/core-api-backend/requirements.txt va cai sach
+      tren .venv_v3:
+      * fastapi==0.165.1, starlette==1.10.0, cryptography==51.0.1,
+        PyJWT==2.15.1, python-dotenv==1.2.4, python-multipart==0.0.34,
+        bcrypt==4.3.0.
+    - Before (docs/evidence/v3/pip_audit_before.json tu HEAD:requirements.txt):
+      49 known vulnerabilities in 6 packages.
+    - After (docs/evidence/v3/pip_audit_after.json tren .venv_v3):
+      0 KNOWN VULNERABILITIES TREN TOAN BO 3/3 BACKEND SERVICES + DEV!
+      * core-api-backend (runtime + dev pytest>=9.0.3): 49 -> 0 (exit 0)
+      * ai-nlp-worker (requests>=2.33.0, python-dotenv>=1.2.2): 6 -> 0 (exit 0)
+      * data-crawler (requests>=2.33.0, lxml>=6.1.0, python-dotenv>=1.2.2): 8 -> 0 (exit 0)
+      (Tong cong da xu ly sach 63/63 CVE advisories tren toan bo Python services!)
+    - Production Compose Config (Docker Compose v5.1.3):
+      `docker compose -f infra/production/compose.yml --env-file ... config --quiet` -> PASS (exit 0).
+    - Local FastAPI Latency Smoke (docs/evidence/v3/local_latency_smoke.json, c=5, SQLite):
+      * GET /health/live (100 req): 0% err, p50=24.59ms, p95=62.63ms, 166.26 RPS
+      * GET /api/skills/?limit=50 (60 req): 0% err, p50=59.74ms, p95=80.28ms, 80.85 RPS
+      * POST /api/cv/analyze local ESCO (40 req): 0% err, p50=34.57ms, p95=73.66ms, 112.18 RPS
+      (Caveat: baseline cuc bo SQLite, khong tuong duong VPS MySQL production.)
+
+(3) 0 --ignore, 0 SETUP ERRORS, 347/347 FULL SUITE PASS 2 LAN LIEN TIEP:
+    - Thay the 22 setup errors cua tests/test_insights.py (legacy
+      call_llm_insight_analyzer da bi xoa tu f575bd6) bang bo test tich hop
+      that chay src.modules.insights.router + live_chatbot (validation, DB down
+      honest fallback, grounded response, 428 CV consent, 4-industry documents
+      download/preview, path traversal & So_Lieu_Bieu_do blocking).
+    - Bo --ignore khoi .github/workflows/ci.yml.
+    - Chay toan bo 16/16 file test backend tren .venv_v3 (0 ignored):
+      * RUN 1: 347 passed, 0 failed, 0 errors, 0 skipped (exit 0)
+      * RUN 2: 347 passed, 0 failed, 0 errors, 0 skipped (77.23s, exit 0)
+      * JUnit XML: ai-skill-gap-system/docs/evidence/v3/pytest_junit_run2.xml
+
+3. KIEM CHUNG LINUX THUC TE TREN WSL2 UBUNTU
+------------------------------------------------------------------------------
+- Kernel: Linux LAPTOP-EOECVQC4 6.6.87.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+- Chuan hoa LF & bash -n: BASH_SYNTAX_OK cho backup_mysql.sh, restore_mysql.sh,
+  deploy_vps.sh.
+- Chay thuc te tren Linux:
+  * PREFLIGHT_PLACEHOLDER_REJECTED_ON_LINUX=OK
+  * RESTORE_GUARD_REJECTED_ON_LINUX=OK
+  * BACKUP_GUARD_REJECTED_ON_LINUX=OK
+
+4. EVIDENCE PACK V3 (ai-skill-gap-system/docs/evidence/v3/)
+------------------------------------------------------------------------------
+- candidate_fingerprint.txt
+- pip_audit_before.json (49 advisories / 6 packages)
+- pip_audit_after.json (0 runtime advisories)
+- pytest_junit_run2.xml (347 passed, 0 failed, 0 errors)
+
+5. RELEASE GATE MATRIX R01 - R20 (V3)
+------------------------------------------------------------------------------
+R01 PASS_EXECUTED | R02 PASS_EXECUTED | R03 PASS_EXECUTED
+R04 PASS_EXECUTED (offline) / BLOCKED (live proxy)
+R05 PASS_EXECUTED (347/347 x2 tren clean venv V3, 0 ignored, JUnit XML)
+R06 BLOCKED (Docker daemon dung)
+R07 PASS_EXECUTED (offline)
+R08 VERIFIED_STATIC / BLOCKED runtime (da co MySQL 8 job trong CI)
+R09 PASS_EXECUTED (preflight) / BLOCKED (docker build)
+R10 VERIFIED_STATIC / BLOCKED runtime
+R11 PASS_EXECUTED (artifact) / BLOCKED (live Vercel preview)
+R12 PASS_EXECUTED (WSL2 Ubuntu syntax & guards) / BLOCKED (docker dry-run)
+R13 BLOCKED (Docker daemon dung)
+R14 PASS_EXECUTED (local equiv) / PENDING (remote CI - chua push)
+R15 PASS_EXECUTED (Python runtime 0 CVEs) / BLOCKED (Trivy image)
+R16 BLOCKED (Docker daemon dung)
+R17 PASS_EXECUTED (runbooks + OWNER_GO_LIVE_CHECKLIST)
+R18 OUT_OF_SCOPE (chua cap quyen VPS)
+R19 OUT_OF_SCOPE (chua cap quyen Vercel/DNS)
+R20 NOT_RUN / OPT-IN (khong gui CV/email that)
+
+6. BUOC CAN CHU DU AN THUC HIEN (CHI CON HA TANG / QUYEN NGOAI PHAM VI AGENT)
+------------------------------------------------------------------------------
+1. Mo Docker Desktop tu Windows Start Menu (hoac ra git diff va mo PR chay
+   .github/workflows/ci.yml tren Ubuntu runner co san Docker + MySQL 8) de
+   khep not cac gate container (R06, R08, R09 build, R10, R13, R15 Trivy, R16).
+2. Khi da mua VPS Linux & xac nhan domain Hostinger, thuc hien theo
+   ai-skill-gap-system/docs/OWNER_GO_LIVE_CHECKLIST.md (va .txt).
+
+7. XAC NHAN RANH GIOI AN TOAN
+------------------------------------------------------------------------------
+- Khong commit/push/merge/release/deploy/sua DNS that.
+- Khong sua MathVisionKid, research/, allowed_skills.json, DB dang van hanh.
+- Khong gui CV that hay email that ra ben ngoai.
+==============================================================================

@@ -591,8 +591,7 @@
         }
       });
       try {
-        const apiHost = (window.location.hostname === 'localhost' || !window.location.hostname) ? '127.0.0.1' : window.location.hostname;
-        const apiBase = `${window.location.protocol}//${apiHost}:8000`;
+        const apiBase = (typeof window.getApiBase === 'function') ? window.getApiBase() : '';
         const source = window.dashboardDataMode === 'simulated' ? 'demo' : 'crawler';
         const periodParam = currentGlobalQuarter || '2026_ALL';
         const resp = await fetch(`${apiBase}/api/dashboard/locations?period=${encodeURIComponent(periodParam)}&data_source=${encodeURIComponent(source)}`);
@@ -979,7 +978,7 @@
 
       const apiBase = (typeof DASHBOARD_AUTH !== 'undefined' && DASHBOARD_AUTH.API_BASE)
         ? DASHBOARD_AUTH.API_BASE
-        : (window.location.protocol + '//' + ((window.location.hostname === 'localhost' || !window.location.hostname) ? '127.0.0.1' : window.location.hostname) + ':8000');
+        : ((typeof window.getApiBase === 'function') ? window.getApiBase() : '');
       const skillType = window.currentGlobalSkillType || 'ALL';
       const url = `${apiBase}/api/dashboard/analytics?data_source=crawler&location_id=${encodeURIComponent(locKey)}&period=${encodeURIComponent(periodKey)}&skill_type=${encodeURIComponent(skillType)}`;
 
@@ -1109,7 +1108,7 @@
       // Biểu đồ Tổng quan
       try { buildOverviewGapChart(); } catch (e) { console.warn('buildOverviewGapChart err:', e); }
       try { buildIndustryPie(); } catch (e) { console.warn('buildIndustryPie err:', e); }
-      try { renderYearShiftData(currentShiftPeriodKey); } catch (e) { console.warn('renderYearShiftData err:', e); }
+      try { if (typeof initYearShiftSection === 'function') initYearShiftSection(); else renderYearShiftData(currentShiftPeriodKey); } catch (e) { console.warn('initYearShiftSection err:', e); }
       try { buildIndustryTrendLineChart(); } catch (e) { console.warn('buildIndustryTrendLineChart err:', e); }
       try { buildIndustryShiftCompareChart(currentShiftPeriodKey); } catch (e) { console.warn('buildIndustryShiftCompareChart err:', e); }
 

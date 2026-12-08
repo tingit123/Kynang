@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from typing import Any, Dict, Iterator, List
 
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import Connection
+from sqlalchemy.engine import Connection, URL
 from src.services.reporting_scope import job_period_predicate, worker_batch
 
 
@@ -21,17 +21,28 @@ CRAWLER_DB_NAME = os.getenv("CRAWLER_DB_NAME", "skill_intelligence")
 CRAWLER_DB_USER = os.getenv("CRAWLER_DB_USER", "")
 CRAWLER_DB_PASSWORD = os.getenv("CRAWLER_DB_PASSWORD", "")
 
+_CACHED_ENGINES: Dict[tuple, Any] = {}
 
-def _build_url() -> str:
-    if not CRAWLER_DB_USER:
+
+def _build_url() -> URL:
+    user = os.getenv("CRAWLER_DB_USER", CRAWLER_DB_USER)
+    password = os.getenv("CRAWLER_DB_PASSWORD", CRAWLER_DB_PASSWORD)
+    host = os.getenv("CRAWLER_DB_HOST", CRAWLER_DB_HOST)
+    port = int(os.getenv("CRAWLER_DB_PORT", str(CRAWLER_DB_PORT)))
+    db_name = os.getenv("CRAWLER_DB_NAME", CRAWLER_DB_NAME)
+    if not user:
         raise RuntimeError("Thiếu CRAWLER_DB_USER; không dùng tài khoản mặc định cho crawler DB")
-    host = CRAWLER_DB_HOST
     # If running on Windows host (not inside container) and host is host.docker.internal, fallback to 127.0.0.1
     if host == "host.docker.internal" and not os.path.exists("/.dockerenv"):
         host = "127.0.0.1"
-    return (
-        f"mysql+pymysql://{CRAWLER_DB_USER}:{CRAWLER_DB_PASSWORD}"
-        f"@{host}:{CRAWLER_DB_PORT}/{CRAWLER_DB_NAME}?charset=utf8mb4"
+    return URL.create(
+        drivername="mysql+pymysql",
+        username=user,
+        password=password,
+        host=host,
+        port=port,
+        database=db_name,
+        query={"charset": "utf8mb4"},
     )
 
 
@@ -39,12 +50,18 @@ class CrawlerDataSource:
     """Small SELECT-only repository for ``skill_intelligence``."""
 
     def __init__(self):
-        self.engine = create_engine(
-            _build_url(),
-            pool_pre_ping=True,
-            pool_recycle=300,
-            connect_args={"connect_timeout": 5, "read_timeout": 20},
-        )
+        url = _build_url()
+        cache_key = (url.host, url.port, url.database, url.username)
+        engine = _CACHED_ENGINES.get(cache_key)
+        if engine is None:
+            engine = create_engine(
+                url,
+                pool_pre_ping=True,
+                pool_recycle=300,
+                connect_args={"connect_timeout": 5, "read_timeout": 20},
+            )
+            _CACHED_ENGINES[cache_key] = engine
+        self.engine = engine
 
     @contextmanager
     def connection(self) -> Iterator[Connection]:

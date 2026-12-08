@@ -1,0 +1,365 @@
+{
+  "ahead_behind_origin_main": "16\t0",
+  "branch": "Loc",
+  "excluded_groups": [
+    ".env*",
+    "*.sql",
+    "venv/.venv*",
+    "node_modules/",
+    "frontend/dist/",
+    "docs/evidence/v4/"
+  ],
+  "files": {
+    ".github/dependabot.yml": {
+      "bytes": 638,
+      "sha256": "92add8ea01382569d5c843cb5a816bf2b0b9f53f11cc3d6f4972fb4a84ee3b07",
+      "status": "added"
+    },
+    ".github/workflows/ci.yml": {
+      "bytes": 6852,
+      "sha256": "4be0962be831b3583dfd6d81de2d2ef66c98933760dee9929bd41d13646844d8",
+      "status": "added"
+    },
+    ".gitignore": {
+      "bytes": 385,
+      "sha256": "8615fad8b6884bc331cb1c715bcc3425eed3288e4fdad9e591f27465aa8d411a",
+      "status": "modified"
+    },
+    "README.md": {
+      "bytes": 5127,
+      "sha256": "0b9c824f639ff9d1e1e52b76aaa1d961a550ef1e5529c3a3a55dad7a688b00c1",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/ai-nlp-worker/Dockerfile": {
+      "bytes": 402,
+      "sha256": "40603f155e9236f976a0d3efcdb581337c7108043df7abe4e8751609d42eed8b",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/ai-nlp-worker/requirements.txt": {
+      "bytes": 102,
+      "sha256": "db31fde6c1faa8c50a95807bd1b39b52e127c6ec2540fa6d410bcbb625d627bc",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/ai-nlp-worker/src/gap_analyzer.py": {
+      "bytes": 4650,
+      "sha256": "86bd96447f692f4686186248fc381a172feccca878bdbabcd3e7f1c61ab80405",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/ai-nlp-worker/src/main.py": {
+      "bytes": 2974,
+      "sha256": "cbdc4fe99eff08459d285393208aff476f49a1cf30a7a59084bf81df45ffc977",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/Dockerfile.prod": {
+      "bytes": 1443,
+      "sha256": "477d08a7a947f13b4c3a87e9670b317353e8b2b3c802b99ca08b09f9cb54e67b",
+      "status": "added"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/requirements-dev.txt": {
+      "bytes": 59,
+      "sha256": "8ca7fb057a9a9353f38e59328b4261cf4e3f18573ae2f76d2e8f536d637031c6",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/requirements.txt": {
+      "bytes": 403,
+      "sha256": "a60e4c7b87dd3bec229eb5d476c1e75a624169f148055649a699224f457bad6c",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/core/config.py": {
+      "bytes": 6529,
+      "sha256": "8fe0b01bd5d00e053d07d8293fbf006652fcd0a652aede9cae872af7031df46e",
+      "status": "added"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/core/security.py": {
+      "bytes": 10870,
+      "sha256": "014b00530fe676db36358697bb15ee6f620f8eba1d2dfafccd5144b218aceaf7",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/database.py": {
+      "bytes": 1321,
+      "sha256": "9210c07a5a115897420d8869eeadabfd52f384c809d0c940ad776938c54cfc8d",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/main.py": {
+      "bytes": 16624,
+      "sha256": "1c5e8856d29a849d0a11b598f74043dcfa91cac4fbf15a3e75169ec389d45eaa",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/auth/controller.py": {
+      "bytes": 13921,
+      "sha256": "dd73090ae376133efe8cfc15491dbf0d7592402a99ff2b4ff0f4870d98fef453",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/auth/model.py": {
+      "bytes": 4202,
+      "sha256": "578800335760fca856babc01dfe5c295fc8e5754b69982c8c9491fb229ebacdf",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/auth/router.py": {
+      "bytes": 6230,
+      "sha256": "e8b790fd3787533fcdd583fc78be5db6190df06ad68abb9b93e42f3882441c33",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/courses/router.py": {
+      "bytes": 15769,
+      "sha256": "89f864dfcac2dc135936770d01ba362f4224861fc21304973432ddb62c0121e1",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/crawler/admin_router.py": {
+      "bytes": 7071,
+      "sha256": "e31e55333a00fa20664f77a4d2f190455adab7ec275b2e7646690e631e39bfaa",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/crawler/data_source.py": {
+      "bytes": 54661,
+      "sha256": "a29cb15d14328daf809ff35a86c19db221b5f35f0451f46b608ef2c7b78d138a",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/cv_analyzer/router.py": {
+      "bytes": 36192,
+      "sha256": "b97c6f274d2cabd3e16300210040a3041ace72cda7c3240ea142fff4319e0bbc",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/insights/employer_matching.py": {
+      "bytes": 15195,
+      "sha256": "753736c03f330878404adf17398f8db68d8d5d0109f67e6562020706f31559a0",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/recruitment/notifications_router.py": {
+      "bytes": 31729,
+      "sha256": "62959695818b9c8f7ec9b0df36d2d514bbb42a5d2beb4676b30b46aaa828fb13",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/modules/skills/router.py": {
+      "bytes": 6569,
+      "sha256": "36b4d4d2199798f26ae18a9e94d8583f04a1d7350849c34fbc5ff6a6eaba0429",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/scripts/clean_employer_demo.py": {
+      "bytes": 2077,
+      "sha256": "05fa125cbb8c7e458dfc36cbc90a6c2b3d8269321701abaac1c7b69cda22feda",
+      "status": "added"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/scripts/run_migrations.py": {
+      "bytes": 2613,
+      "sha256": "404d2e18c82fdd0340b16361d8a028ddcf30058ee5ea1f94ad29e1b0a0463ef6",
+      "status": "added"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/services/chatbot_employer_matching.py": {
+      "bytes": 208,
+      "sha256": "042d9f6407a8c091fe50bb0799c39b038fbb1539aca817b78b972f2926e07d50",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/services/evidence_matcher.py": {
+      "bytes": 212,
+      "sha256": "e800c4281d813a8d16f93f828181c5c11c8a6fc307ae3b7dce673fb1b4cd74f2",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/src/services/notification_delivery.py": {
+      "bytes": 222,
+      "sha256": "648d9177233ea4c0b59d80698014d5d1f507f626cf8274ea4f13939da9d54058",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/tests/test_ai_worker_gap_analyzer.py": {
+      "bytes": 3176,
+      "sha256": "9d73ddeceb553a06fe9c4ec1e27a8a0c838404a588b594be336f41d2d277844c",
+      "status": "added"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/tests/test_candidate_applications.py": {
+      "bytes": 4615,
+      "sha256": "4d5720c9282f205115133ae21aa8fa6b36d8d7dac899b345b107981a9786a1fc",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/tests/test_evidence.py": {
+      "bytes": 14729,
+      "sha256": "393d5b95f743c48eaacb0db327eb1d3cb1e4f313904d48b7147b53e9ed88b535",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/tests/test_insights.py": {
+      "bytes": 5275,
+      "sha256": "80aae8929522b8c46db18b5853b1172d2240716dde891d7ea55e293ed42ce487",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/tests/test_notifications.py": {
+      "bytes": 22905,
+      "sha256": "2f20b4c10a3880f2a680afc6f31d0c9d4ecd096e8647118bcf9dca220775d2b8",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/core-api-backend/tests/test_security_matrix.py": {
+      "bytes": 15949,
+      "sha256": "6a422a4a9f4a68859b5cee6e6a0dc387b73f8f35a344bbc9a803cf57e445fe2e",
+      "status": "added"
+    },
+    "ai-skill-gap-system/backend/data-crawler/Dockerfile": {
+      "bytes": 412,
+      "sha256": "1e3752e4b7907f0f27b03b36bd6d41da5009d0ae7e73f0bfa043fa5c37546fe4",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/backend/data-crawler/requirements.txt": {
+      "bytes": 132,
+      "sha256": "1a23200e5b6d02b544f028527508d92e5525461d17f36e4d5430db0e6b8dce49",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/docs/DEPLOYMENT_VERCEL_AND_DNS.md": {
+      "bytes": 5174,
+      "sha256": "22c0bfe62dde97dbd5157722a165a3bbcc0c9189d09fe2af83cdd7cb5b60115c",
+      "status": "added"
+    },
+    "ai-skill-gap-system/docs/DEPLOYMENT_VPS_LINUX.md": {
+      "bytes": 6340,
+      "sha256": "c2fd646c52243e9d7672f3b406a6ab68b791cd4be8356e537b63fdf753f7efcd",
+      "status": "added"
+    },
+    "ai-skill-gap-system/docs/OPERATIONS_AND_ENV_MATRIX.md": {
+      "bytes": 5142,
+      "sha256": "d668449beb4753815e5591a7919ed41deaefa8bfa3f8da6f88450f9c0455d823",
+      "status": "added"
+    },
+    "ai-skill-gap-system/docs/OWNER_GO_LIVE_CHECKLIST.md": {
+      "bytes": 4496,
+      "sha256": "382f75e18ade33e2ea25be4d339497a04dc9055707a69b5986498199d2ac630c",
+      "status": "added"
+    },
+    "ai-skill-gap-system/docs/OWNER_GO_LIVE_CHECKLIST.txt": {
+      "bytes": 5121,
+      "sha256": "d360a1bd65dec3330869445f17190d15536b1f73d3fae7661d996b6b82cf90f2",
+      "status": "added"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/index.html": {
+      "bytes": 5629,
+      "sha256": "c065d00030c4221a2e80b2e8b4178597086ccbde76977fbcc943d7978bd15958",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/nginx.conf": {
+      "bytes": 1536,
+      "sha256": "e442ed1b039dd46859706ca418911e54a0c0ecb3b5667344ab118da3a0a6fb41",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/config.js": {
+      "bytes": 1622,
+      "sha256": "881a11e58356b3cbb050a5fe155f4fc7fc33fc263a65722659561633ca25326a",
+      "status": "added"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/auth/modals.html": {
+      "bytes": 10634,
+      "sha256": "34e222ad65b65588a2117f72252e08f349a9d95c7fe8a8c0d1ac599150f76fde",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/auth/profile-and-modals.js": {
+      "bytes": 23559,
+      "sha256": "75961c24e1f2758af311466e110efd620f796c4e6b79d3b8f5c53c64919e3612",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/candidates/candidate-applications.js": {
+      "bytes": 16170,
+      "sha256": "a6d510665e01e8ff7b0f968e0d7acfccb0e576931058de7706e0d7b43e1fd742",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/candidates/worker-notifications.js": {
+      "bytes": 4583,
+      "sha256": "4216ecf961f388148ba5636cb530ee5bdea21a74aac063236eeb3ec18098d8c1",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/dashboard/charts-and-shifts.js": {
+      "bytes": 52499,
+      "sha256": "13ff4a560e7dc23be154181cc505a90623a7e520b447da45b9cf8d45ff7547b2",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/dashboard/filters-and-live-sync.js": {
+      "bytes": 137208,
+      "sha256": "79785fe5c1f99e98b0f7837b05324960f3cf3fa5ad85a922d385a7bcc607583c",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/employers/employer-evidence.js": {
+      "bytes": 35529,
+      "sha256": "541a7127bd533615b059b80516d89b5f8dab5f41e73882cfe95ba0553a1c59d1",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/employers/employer-pipeline.js": {
+      "bytes": 28827,
+      "sha256": "eb8a81bd35a03074f774c9300916bf63dc3834aaf7564e2bac48952826a5f9f5",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/employers/employer-quick-hire.js": {
+      "bytes": 48570,
+      "sha256": "c0801f78731d4d6a9665bf694cfaad1717cf7d607978f40ee484a9edfe519d33",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/employers/job-modal-and-live-db.js": {
+      "bytes": 39396,
+      "sha256": "9ad19b32944e5d11739a63692a4ff85f0fbe43f16b1b6641b872a8658b2971fb",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/admin-web-dashboard/src/features/shared/core-state.js": {
+      "bytes": 287831,
+      "sha256": "f3828e387b6f64a7b28685d06a9135f318aae3f0d33cb9b86a4022296c36e4f7",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/auth-web/auth.js": {
+      "bytes": 13615,
+      "sha256": "93376d25f7df44fd011b6170d7cdca1dd2d3a7f2ffa9f4fad073a009ea123060",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/auth-web/config.js": {
+      "bytes": 1511,
+      "sha256": "248979a8693b1091122f7d6e218a642407c17517be218ad17142e61e60ad8995",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/auth-web/index.html": {
+      "bytes": 13772,
+      "sha256": "e459e670a53fd09cf1ce04ca0b29478407ddad1f63a4dda25654d04e10abe477",
+      "status": "modified"
+    },
+    "ai-skill-gap-system/frontend/build_vercel.mjs": {
+      "bytes": 5171,
+      "sha256": "5ed650494062c4b5ce713c05c8169352243e13c5efc06eb49f9fb6b0df0383f7",
+      "status": "added"
+    },
+    "ai-skill-gap-system/frontend/vercel.json": {
+      "bytes": 1105,
+      "sha256": "0b500fe655ce7523597ab2866b7abbd8a929e05e8437bbc6a3f578ebe10de279",
+      "status": "added"
+    },
+    "ai-skill-gap-system/infra/production/.env.production.example": {
+      "bytes": 2464,
+      "sha256": "a122afc76b7e0d409a20f1560ce6cbe65ad3f69a7702df1a6eb4034d03b9e7b1",
+      "status": "added"
+    },
+    "ai-skill-gap-system/infra/production/Caddyfile": {
+      "bytes": 772,
+      "sha256": "02f3df17465de347b3ca98e1ce8baa22f4cfbaa931cd0adbc3d9f04b6f4c7e71",
+      "status": "added"
+    },
+    "ai-skill-gap-system/infra/production/compose.yml": {
+      "bytes": 6459,
+      "sha256": "19f3c7212fc9c99bd2b20d124aea35d458c861a2ed33260cbfcf7c41ad4217a3",
+      "status": "added"
+    },
+    "ai-skill-gap-system/scripts/deploy/backup_mysql.sh": {
+      "bytes": 1571,
+      "sha256": "32d79cfe7caa0408de795f23e3529b09453fc32f8bea6ab3973c76044d59528e",
+      "status": "added"
+    },
+    "ai-skill-gap-system/scripts/deploy/deploy_vps.sh": {
+      "bytes": 2105,
+      "sha256": "f73d1979f127ea13caae417dc8ccc5dce772eb2ebcc2aecf07888b0bc95e6a19",
+      "status": "added"
+    },
+    "ai-skill-gap-system/scripts/deploy/preflight.py": {
+      "bytes": 5767,
+      "sha256": "9061558dd443946cfbe7108b1cc9e7643bb86ea9c9a6e232a9f520659f3e32ac",
+      "status": "added"
+    },
+    "ai-skill-gap-system/scripts/deploy/restore_mysql.sh": {
+      "bytes": 1546,
+      "sha256": "cc27dc8aeb3519803e8f55dcf7385e3aa3d522fec44014a00495f1781a12baee",
+      "status": "added"
+    }
+  },
+  "generated_utc": "2026-12-06T05:57:52Z",
+  "head_sha": "bb732b87ec528a01d409f4879fe42687cb612dde",
+  "origin_main_sha": "7bfbc33d371e303f11ff3a1c6691c266b76dc62b",
+  "repo": "https://github.com/tingit123/Kynang.git",
+  "tracked_diff_sha256": "8894211bd2ef4221e50758e03f25e0a75489b390053e47da5c9c331bcc483ff6",
+  "tracked_modified_count": 46
+}

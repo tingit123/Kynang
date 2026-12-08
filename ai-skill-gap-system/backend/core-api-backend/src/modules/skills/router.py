@@ -5,8 +5,9 @@ from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from src.core.security import require_admin_or_worker_token
 from src.database import get_db
 from src.models.skill import SkillCatalog
 from src.models.course import CourseRecommendation
@@ -40,10 +41,10 @@ class SkillDetailOut(BaseModel):
 
 
 class SkillUpdate(BaseModel):
-    demand_pct: Optional[float] = None
-    supply_pct: Optional[float] = None
-    gap_pct: Optional[float] = None
-    trend_pct: Optional[str] = None
+    demand_pct: Optional[float] = Field(default=None, ge=0.0, le=100.0)
+    supply_pct: Optional[float] = Field(default=None, ge=0.0, le=100.0)
+    gap_pct: Optional[float] = Field(default=None, ge=-100.0, le=100.0)
+    trend_pct: Optional[str] = Field(default=None, max_length=32)
 
 
 # ── Endpoints ────────────────────────────────────────────────────
@@ -158,8 +159,13 @@ def get_skill(skill_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/{skill_id}", response_model=SkillOut)
-def update_skill(skill_id: int, data: SkillUpdate, db: Session = Depends(get_db)):
-    """Cập nhật % demand/supply/gap (dùng bởi AI Worker)."""
+def update_skill(
+    skill_id: int,
+    data: SkillUpdate,
+    db: Session = Depends(get_db),
+    _actor: str = Depends(require_admin_or_worker_token),
+):
+    """Cập nhật % demand/supply/gap (chỉ Admin hoặc AI Worker có token hợp lệ)."""
     skill = db.query(SkillCatalog).filter(SkillCatalog.id == skill_id).first()
     if not skill:
         raise HTTPException(status_code=404, detail="Kỹ năng không tồn tại")

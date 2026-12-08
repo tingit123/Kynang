@@ -1,0 +1,36 @@
+{
+  "generated_utc": "2026-12-06T06:03:00Z",
+  "verdict": "CODE_VERIFIED (LOCAL_RUNTIME_QUALIFICATION_BLOCKED_ON_DOCKER_DAEMON)",
+  "candidate": {
+    "repo": "https://github.com/tingit123/Kynang.git",
+    "branch": "Loc",
+    "head_sha": "bb732b87ec528a01d409f4879fe42687cb612dde",
+    "origin_main_sha": "7bfbc33d371e303f11ff3a1c6691c266b76dc62b",
+    "ahead_behind_origin_main": "16 0",
+    "tracked_modified_count": 46,
+    "tracked_diff_sha256": "8894211bd2ef4221e50758e03f25e0a75489b390053e47da5c9c331bcc483ff6",
+    "manifest_sha256": "f76c1180b036a8e699c28eeebd91e833545ea7544b6ed895aa228563f99e1f91"
+  },
+  "gates": {
+    "R01": {"status": "PASS_EXECUTED", "evidence": "docs/evidence/v4/manifest.json"},
+    "R02": {"status": "PASS_EXECUTED", "evidence": "auth/router.py diff audited; 0 demo bypass; 0 jose imports"},
+    "R03": {"status": "PASS_EXECUTED", "evidence": "V1-V3 P0/P1 fixes preserved on HEAD bb732b8"},
+    "R04": {"status": "PARTIAL", "detail": "Offline security matrix PASS; live proxy/browser cookie blocked on Docker daemon"},
+    "R05": {"status": "PASS_EXECUTED", "evidence": "docs/evidence/v4/pytest_v4_run1.xml & pytest_v4_run2.xml (347/347 x2, 0 ignored)"},
+    "R06": {"status": "BLOCKED", "blocker": "Docker Desktop Linux Engine daemon not running"},
+    "R07": {"status": "PASS_EXECUTED", "detail": "Offline AI/chatbot/worker/CV consent tests PASS"},
+    "R08": {"status": "BLOCKED", "blocker": "Docker Desktop Linux Engine daemon not running (runnable via scripts/deploy/run_v4_docker_gates.sh)"},
+    "R09": {"status": "PARTIAL", "detail": "compose config --quiet PASS (v5.1.3); docker build blocked on Docker daemon"},
+    "R10": {"status": "VERIFIED_STATIC", "blocker": "Docker Desktop Linux Engine daemon not running"},
+    "R11": {"status": "PARTIAL", "detail": "Vercel dist/ rebuilt cleanly on bb732b8 (88+91 files, ALL_DIST_JS_SYNTAX_OK, backup=False); live preview external"},
+    "R12": {"status": "PARTIAL", "detail": "WSL2 Ubuntu 24.04 bash -n & negative guards PASS; isolated docker apply harness ready in run_v4_docker_gates.sh"},
+    "R13": {"status": "BLOCKED", "blocker": "Docker Desktop Linux Engine daemon not running (automated in run_v4_docker_gates.sh)"},
+    "R14": {"status": "PENDING_OWNER_ACTION", "detail": "Not pushed; .github/workflows/ci.yml ready at repo root"},
+    "R15": {"status": "PARTIAL", "detail": "pip-audit 0/63 vulnerabilities across all 3 backend services + dev; Trivy image scan blocked on Docker daemon"},
+    "R16": {"status": "BLOCKED", "detail": "Local SQLite latency smoke recorded in V3; MySQL container load test blocked on Docker daemon"},
+    "R17": {"status": "PASS_EXECUTED", "evidence": "DEPLOYMENT_VPS_LINUX.md, DEPLOYMENT_VERCEL_AND_DNS.md, OPERATIONS_AND_ENV_MATRIX.md, OWNER_GO_LIVE_CHECKLIST.md"},
+    "R18": {"status": "PENDING_OWNER_ACTION", "detail": "External VPS provisioning/deploy out of current scope"},
+    "R19": {"status": "PENDING_OWNER_ACTION", "detail": "External Vercel preview/prod + Hostinger DNS out of current scope"},
+    "R20": {"status": "N/A_WITH_EVIDENCE", "detail": "External AI/SMTP disabled by default; no real CV/email sent"}
+  }
+}

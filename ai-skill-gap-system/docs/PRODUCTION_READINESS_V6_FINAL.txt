@@ -1,0 +1,54 @@
+================================================================================
+PRODUCTION READINESS REPORT — KYNANG / SKILL LENS LAB (V6 FINAL)
+Ngày lập: 08/12/2026 | TENTEN Cloud VPS 2 GB RAM + Vercel + Hostinger DNS
+================================================================================
+
+4-TIER VERDICT:
+  - CODE_VERIFIED:          PASS
+  - RUNTIME_QUALIFIED_2GB:  PARTIAL (PROFILE_SIMULATED PASS on Docker 29.4.1; whole-host 2 GiB VM soak PENDING)
+  - READY_FOR_OWNER_DEPLOY: HOLD (awaiting remote CI PR, Trivy scan, full Playwright E2E, offsite backup target)
+  - GO_LIVE_VERIFIED:       PENDING_OWNER_ACTION
+
+1. FROZEN CANDIDATE FINGERPRINT
+  - Branch / HEAD:        Loc @ bb732b87ec528a01d409f4879fe42687cb612dde (ahead 16 of origin/main 7bfbc33)
+  - Full Source Manifest: docs/evidence/v6/manifest.json (359 files)
+  - manifest_sha256:      d1020f4a88ea6dc3e1c31e9bb1785e9aaf5e744a930632293612a340e000c8b7
+  - tracked_diff_sha256:  f975642a59eaebf15d74ad5e6d865a2fe2e6885a74c271f2f37b29e46882acac
+
+2. NEW V6 ENGINEERING DELIVERABLES
+  - src/core/admission.py: Global Heavy-Job Admission (max_concurrent=1, HTTP 503 + Retry-After, crash-safe release, optional cross-container lockfile) wired into /api/cv/upload & /api/cv/analyze.
+  - infra/production/resource_budget.json: Whole-host 2 GB RAM budget covering all 9 mandatory modes (steady-state hard cap 1,088 MiB).
+  - infra/production/PRODUCTION_RELEASE_OWNER_INPUT.example.env: Safe fail-fast owner input schema (PUBLIC/PRIVATE/SECRET separated).
+  - scripts/deploy/release_manager.py: Atomic os.replace() release state machine with RECOVERY_REQUIRED lock & first-deploy rollback guard.
+  - scripts/deploy/run_v6_docker_gates.sh: Isolated Docker/MySQL/backup-restore/resource gate runner (executed end-to-end exit 0).
+  - .github/workflows/ci.yml: Hardened final `quality-gate` job using `if: always()` checking every required job result == success.
+  - tests/test_v6_admission_and_release.py: Unit & concurrency tests for admission, budget, release state machine, and BOM/special-char preflight parser.
+
+3. EXECUTED EVIDENCE SUMMARY
+  - Backend pytest (clean .venv_v3, 0-ignore):
+      Run 1 (docs/evidence/v6/pytest_v6_run1.xml): 356 passed, 0 failed, 0 errors, 0 skipped (137.35s, exit 0)
+      Run 2 (docs/evidence/v6/pytest_v6_run2.xml): 356 passed, 0 failed, 0 errors, 0 skipped (137.71s, exit 0)
+  - Fresh V6 pip-audit (docs/evidence/v6/pip_audit_v6.json): 0 known vulnerabilities (exit 0); pip check OK.
+  - Programmatic route inventory: docs/evidence/v6/route_security_matrix.json (demo/employer=false).
+  - Real Docker Desktop 29.4.1 V6 Gates (Run 20261208T005402Z-704, exit 0):
+      * 3 immutable images built: core-api (591MB), ai-nlp-worker (231MB), data-crawler (222MB)
+      * core-api: UID=10001 (non-root), ReadonlyRootfs=true, 69.48 MiB / 448 MiB (15.51%), OOMKilled=false, Restarts=0
+      * mysql-db (8.0.40): 185.4 MiB / 576 MiB (32.19%), OOMKilled=false, Restarts=0, utf8mb4, max_connections=25, performance_schema=OFF
+      * Combined steady-state measured RSS: 254.88 MiB (PROFILE_SIMULATED on 7.4 GiB WSL2 host)
+      * Private ports verified: core-api 8000/tcp=null, mysql-db 3306/tcp=null (0 internal ports exposed)
+      * Live API probes: /health/live=200, /health/ready=200, /docs=404, /api/auth/demo/employer=404
+      * Latency smoke (/health/ready, n=30): p50=10.73ms, p95=33.25ms, max=42.07ms
+      * MySQL 8.0.40: 27 tables initialized, 2x GET_LOCK migration idempotent, dump+SHA256+restore verified 27==27 tables
+  - Vercel static build (frontend/dist): 88 dashboard + 91 auth files, 41 JS files 0 syntax errors, backup excluded.
+
+4. RELEASE GATES R01-R20 (docs/evidence/v6/gate_matrix.json)
+  - PASS_EXECUTED (10):        R01, R02, R03, R05, R07, R08, R09, R12, R17, R20
+  - PARTIAL (7):               R04, R10, R11, R13, R14, R15, R16
+  - PENDING_OWNER_ACTION (3):  R06, R18, R19
+
+5. EVIDENCE PACK & CHECKSUMS
+  - docs/evidence/v6/evidence_index.md
+  - docs/evidence/v6/SHA256SUMS.txt
+  - docs/TENTEN_VPS_2GB_DEPLOYMENT.md
+  - docs/OWNER_GO_LIVE_CHECKLIST.md
+================================================================================

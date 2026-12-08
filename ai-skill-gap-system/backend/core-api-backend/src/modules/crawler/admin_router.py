@@ -8,9 +8,10 @@ import queue
 import asyncio
 from fastapi import APIRouter, Depends, Query, Body, HTTPException
 from fastapi.responses import StreamingResponse
+from src.core.security import require_role
 from src.services.crawler_lakehouse_service import CrawlerLakehouseService
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_role(["admin"]))])
 service = CrawlerLakehouseService()
 
 

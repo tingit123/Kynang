@@ -484,9 +484,9 @@
     // ══════════════════════════════════════════════════════
     //  DYNAMIC DATA INTEGRATION (1,000 JDs · 500 CVs)
     // ══════════════════════════════════════════════════════
-    const API_BASE = (typeof DASHBOARD_AUTH !== 'undefined' && DASHBOARD_AUTH.API_BASE)
+    const API_BASE = (typeof DASHBOARD_AUTH !== 'undefined' && typeof DASHBOARD_AUTH.API_BASE === 'string')
       ? DASHBOARD_AUTH.API_BASE
-      : (window.location.protocol + '//' + ((window.location.hostname === 'localhost' || !window.location.hostname) ? '127.0.0.1' : window.location.hostname) + ':8000');
+      : ((typeof window.getApiBase === 'function') ? window.getApiBase() : '');
     let RAW_WORKERS = [...WORKERS_DATA];
     let RAW_JOBS = [...JOBS_DATA];
 

@@ -1,2 +1,5 @@
-"""Backward-compatible re-export shim; implementation moved to `src.modules.cv_analyzer.evidence_matcher`."""
-from src.modules.cv_analyzer.evidence_matcher import *  # noqa: F401,F403
+"""Backward-compatible module alias pointing directly to `src.modules.cv_analyzer.evidence_matcher`."""
+import sys
+import src.modules.cv_analyzer.evidence_matcher as _target
+
+sys.modules[__name__] = _target

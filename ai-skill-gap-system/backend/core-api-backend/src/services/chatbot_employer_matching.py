@@ -1,2 +1,5 @@
-"""Backward-compatible re-export shim; implementation moved to `src.modules.insights.employer_matching`."""
-from src.modules.insights.employer_matching import *  # noqa: F401,F403
+"""Backward-compatible module alias pointing directly to `src.modules.insights.employer_matching`."""
+import sys
+import src.modules.insights.employer_matching as _target
+
+sys.modules[__name__] = _target

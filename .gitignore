@@ -22,12 +22,20 @@ Thumbs.db
 # Local secrets backup
 *.local
 
-# Scratch scripts
-scripts/
+# Scratch scripts (keep deploy & backend migration/admin scripts tracked!)
+/scripts/
+!ai-skill-gap-system/scripts/
+!ai-skill-gap-system/scripts/deploy/
+!ai-skill-gap-system/backend/core-api-backend/src/scripts/
 
-# Local credentials and merge snapshots
+# Local credentials, dumps and merge snapshots
 .env
 .env.*
 !.env.example
+!.env.production.example
+!PRODUCTION_RELEASE_OWNER_INPUT.example.env
+backup_*.sql
+ai-skill-gap-system/frontend/dist/
+.vercel/
 .merge-backup/
 *.bak

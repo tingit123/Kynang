@@ -1,7 +1,7 @@
 /* Employer item-count filtering and confirmed persisted notifications. */
 (function(){
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const api=`http://${location.hostname||'localhost'}:8000/api`;
+ const api=`${(typeof window.getApiBase==='function')?window.getApiBase():''}/api`;
  const status=()=>window.RecruitmentStatuses;
  async function request(path,options={}){
   const token=localStorage.getItem('access_token')||localStorage.getItem('token');

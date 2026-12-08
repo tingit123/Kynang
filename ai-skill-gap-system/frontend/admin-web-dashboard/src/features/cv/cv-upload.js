@@ -235,6 +235,7 @@ KỸ NĂNG:
           formData.append('file', currentCvFile);
           formData.append('target_role', targetRole);
           formData.append('previous_role', prevRole);
+          formData.append('allow_external_llm', 'true');
           if (cvText) formData.append('cv_text', cvText);
           res = await fetch(`${API_BASE}/api/cv/upload`, {
             method: 'POST',
@@ -248,7 +249,8 @@ KỸ NĂNG:
             body: JSON.stringify({
               cv_text: cvText,
               target_role: targetRole,
-              previous_role: prevRole
+              previous_role: prevRole,
+              allow_external_llm: true
             })
           });
         }

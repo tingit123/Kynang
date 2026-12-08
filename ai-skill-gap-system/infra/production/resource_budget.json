@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0",
+  "target_profile": "TENTEN_CLOUD_VPS_2GB_RAM",
+  "units": "MiB",
+  "advertised_ram_mib": 2048,
+  "assumed_usable_ram_mib": 1950,
+  "os_docker_kernel_reserve_mib": 420,
+  "target_steady_headroom_mib": { "min": 250, "max": 350 },
+  "swap_policy": "optional_2048MiB_safety_net_only_not_for_steady_load",
+  "steady_state_hard_limits_mib": {
+    "mysql-db": 576,
+    "core-api": 448,
+    "caddy": 64,
+    "total_steady_cap_mib": 1088
+  },
+  "one_shot_job_hard_limits_mib": {
+    "db-migrate": 256,
+    "ai-nlp-worker": 192,
+    "data-crawler": 192
+  },
+  "qualification_level": "PROFILE_SIMULATED_UNTIL_2GB_WHOLE_HOST_VM_RUN",
+  "modes": [
+    {
+      "mode": "COLD_BOOT",
+      "resident_services": ["mysql-db", "core-api", "caddy"],
+      "parallel_jobs_allowed": [],
+      "cpu_quota_total": 1.85,
+      "estimated_peak_mib": 980,
+      "measured_peak_mib": null,
+      "timeout_s": 120,
+      "oom_expected": 0,
+      "notes": "Sequential startup: mysql-db healthy -> db-migrate -> core-api ready -> caddy"
+    },
+    {
+      "mode": "IDLE_WARM",
+      "resident_services": ["mysql-db", "core-api", "caddy"],
+      "parallel_jobs_allowed": [],
+      "cpu_quota_total": 1.85,
+      "estimated_peak_mib": 680,
+      "measured_peak_mib": null,
+      "timeout_s": 60,
+      "oom_expected": 0,
+      "notes": "Steady warm baseline with InnoDB 160M buffer pool and 1 Uvicorn worker"
+    },
+    {
+      "mode": "NORMAL_WEB",
+      "resident_services": ["mysql-db", "core-api", "caddy"],
+      "parallel_jobs_allowed": ["interactive_api_reads_writes"],
+      "cpu_quota_total": 1.85,
+      "estimated_peak_mib": 880,
+      "measured_peak_mib": null,
+      "timeout_s": 900,
+      "oom_expected": 0,
+      "notes": "Pilot 5-10 concurrent browsing users; p95 target <= 500ms (provisional)"
+    },
+    {
+      "mode": "CV_OCR",
+      "resident_services": ["mysql-db", "core-api", "caddy"],
+      "parallel_jobs_allowed": ["max_1_cv_ocr_via_HeavyJobAdmission"],
+      "cpu_quota_total": 1.85,
+      "estimated_peak_mib": 1050,
+      "measured_peak_mib": null,
+      "timeout_s": 30,
+      "oom_expected": 0,
+      "notes": "Enforced by HeavyJobAdmission(max_concurrent=1); 2nd concurrent OCR receives HTTP 503 + Retry-After"
+    },
+    {
+      "mode": "CRAWLER",
+      "resident_services": ["mysql-db", "core-api", "caddy"],
+      "parallel_jobs_allowed": ["data-crawler_one_shot_via_flock"],
+      "cpu_quota_total": 2.0,
+      "estimated_peak_mib": 1180,
+      "measured_peak_mib": null,
+      "timeout_s": 1800,
+      "oom_expected": 0,
+      "notes": "Scheduled off-peak via --profile workers + flock; NEVER overlaps with NLP, backup, or migration"
+    },
+    {
+      "mode": "NLP",
+      "resident_services": ["mysql-db", "core-api", "caddy"],
+      "parallel_jobs_allowed": ["ai-nlp-worker_one_shot_via_flock"],
+      "cpu_quota_total": 2.0,
+      "estimated_peak_mib": 1180,
+      "measured_peak_mib": null,
+      "timeout_s": 1800,
+      "oom_expected": 0,
+      "notes": "Scheduled off-peak via --profile workers + flock; deterministic ESCO classification"
+    },
+    {
+      "mode": "BACKUP",
+      "resident_services": ["mysql-db", "core-api", "caddy"],
+      "parallel_jobs_allowed": ["mysqldump_gzip_stream_via_flock"],
+      "cpu_quota_total": 2.0,
+      "estimated_peak_mib": 1120,
+      "measured_peak_mib": null,
+      "timeout_s": 600,
+      "oom_expected": 0,
+      "notes": "Streaming mysqldump --single-transaction | gzip; never loads dump into RAM; requires >= 20% free disk"
+    },
+    {
+      "mode": "MIGRATION",
+      "resident_services": ["mysql-db"],
+      "parallel_jobs_allowed": ["db-migrate_one_shot"],
+      "cpu_quota_total": 1.25,
+      "estimated_peak_mib": 820,
+      "measured_peak_mib": null,
+      "timeout_s": 300,
+      "oom_expected": 0,
+      "notes": "Runs during maintenance window with MySQL GET_LOCK before core-api starts"
+    },
+    {
+      "mode": "RECOVERY",
+      "resident_services": ["mysql-db", "core-api", "caddy"],
+      "parallel_jobs_allowed": ["isolated_restore_or_previous_digest_rollback"],
+      "cpu_quota_total": 1.85,
+      "estimated_peak_mib": 1088,
+      "measured_peak_mib": null,
+      "timeout_s": 600,
+      "oom_expected": 0,
+      "notes": "Atomic release state machine detects incomplete migration and halts with RECOVERY_REQUIRED"
+    }
+  ]
+}

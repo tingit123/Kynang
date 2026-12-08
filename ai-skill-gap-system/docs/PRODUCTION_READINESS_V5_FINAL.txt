@@ -1,0 +1,55 @@
+================================================================================
+PRODUCTION READINESS REPORT — KYNANG / SKILL LENS LAB (V5 FINAL)
+Ngày lập: 07/12/2026 | TENTEN Cloud VPS 2 GB RAM + Vercel + Hostinger DNS
+================================================================================
+
+VERDICT: CODE_VERIFIED (LOCAL_RUNTIME_QUALIFICATION BLOCKED ON DOCKER DAEMON — HOLD GO-LIVE)
+
+1. CANDIDATE PROVENANCE (FROZEN)
+- Repo: https://github.com/tingit123/Kynang.git (app root: ai-skill-gap-system/)
+- Branch / HEAD: Loc @ bb732b87ec528a01d409f4879fe42687cb612dde (ahead 16 commits of origin/main 7bfbc33d371e303f11ff3a1c6691c266b76dc62b)
+- Full Source Manifest: docs/evidence/v5/manifest.json (353 files)
+- manifest_sha256:     5f966966761bf22c04eae70e3119c4fe39fc7052a779d7c964222e348bc6dac7
+- tracked_diff_sha256: 01d9fd231316e2ec60348cd441c420244c467af59f73a7a583ecd62e9d082869
+
+2. V4 -> V5 REMEDIATIONS APPLIED & VERIFIED
+- V5-SEC-01 (P1): profile-and-modals.js — added credentials:'include', removed localStorage JWT writes, added legacy key cleanup.
+- V5-SEC-02 (P1): cv_analyzer/router.py — added _redact_cv_pii() masking emails, VN phone numbers, and 9-12 digit IDs before cloud LLM calls.
+- V5-SEC-03 (P1): sync_survey.py & sync_employer_survey.py — removed hardcoded 'skillgap_pass', '127.0.0.1:3307', 'skillgap_db', and 'D:\Kynang\...'; enforced env fail-fast, HTTPS-only URL, --dry-run, --max-batch, lazy pandas import.
+- V5-SEC-04 (P1): Removed all UI Demo Role / Đổi Role switchers (portal-view.html, public-layout.html, topbar.html, auth/modals.html); verified POST /api/auth/demo/employer absent from app.routes.
+- V5-BUG-01 (P2): employers/ranking.js — fixed /api/dashboard/employers fetch to use window.getApiBase().
+- V5-BUG-02 (P2): charts-and-shifts.js & filters-and-live-sync.js — synced live industry-shift-jp API and stripped (count) suffixes.
+- V5-INFRA-01 (P1): infra/production/compose.yml + src/database.py — configured TENTEN 2 GB RAM hard limits (steady-state 1,088 MiB: mysql-db 576m + core-api 448m + caddy 64m; MySQL InnoDB 160M, max_connections=25, performance_schema=OFF; SQLAlchemy pool 4+2; workers moved to opt-in --profile workers sequential jobs).
+
+3. EXECUTED TEST & AUDIT RESULTS
+- Full 0-ignore backend pytest x2 (.venv_v3, Python 3.12.9, pytest 9.2.0):
+  * Run 1 (docs/evidence/v5/pytest_v5_run1.xml): 352 passed, 0 failed, 0 errors, 0 skipped (77.18s, exit 0)
+  * Run 2 (docs/evidence/v5/pytest_v5_run2.xml): 352 passed, 0 failed, 0 errors, 0 skipped (69.58s, exit 0)
+- Fresh V5 Dependency Audit (docs/evidence/v5/pip_audit_v5.json):
+  * pip check: No broken requirements found.
+  * pip-audit: No known vulnerabilities found (0 CVEs, exit 0).
+- Vercel Static Artifact (frontend/dist):
+  * 88 dashboard files + 91 auth files; 41 JS files checked via node --check (0 errors); backup HTML excluded.
+- Linux Deploy & Gate Scripts (WSL2 Ubuntu 24.04.4 LTS):
+  * bash -n exit 0 on check_host_resources.sh, bootstrap_tenten_vps.sh, run_v5_docker_gates.sh.
+  * docker compose -f infra/production/compose.yml --profile workers config --quiet -> exit 0.
+  * bootstrap_tenten_vps.sh DRY-RUN -> PASS.
+  * run_v5_docker_gates.sh live probe -> exit 3 (BLOCKED: Docker daemon unreachable; summary JSON written).
+
+4. RELEASE GATES R01-R20 (HONEST STATUS)
+- PASS_EXECUTED: R01, R02, R03, R05, R07, R17, R20
+- PARTIAL:       R04, R09, R11, R12, R15
+- BLOCKED:       R06, R08, R10, R13, R16 (Docker Desktop Linux Engine stopped on host)
+- PENDING_OWNER_ACTION: R14 (CI remote PR), R18 (TENTEN Cloud VPS confirm/deploy), R19 (Vercel/Hostinger DNS/TLS)
+
+5. MINIMUM OWNER ACTIONS TO UNBLOCK & GO LIVE
+Option A (Local Docker qualification):
+  1. Start Docker Desktop from Start Menu and wait until Engine is Running.
+  2. Run: wsl -- bash /mnt/d/Kynang/ai-skill-gap-system/scripts/deploy/run_v5_docker_gates.sh
+Option B (GitHub Actions Linux CI):
+  1. Review git diff, commit to a release branch, and open a PR to run .github/workflows/ci.yml.
+Go-Live Docs:
+  - docs/TENTEN_VPS_2GB_DEPLOYMENT.md
+  - docs/OWNER_GO_LIVE_CHECKLIST.md
+  - docs/evidence/v5/SHA256SUMS.txt
+================================================================================

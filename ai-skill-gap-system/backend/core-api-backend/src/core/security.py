@@ -2,28 +2,78 @@
 Core Security Module: JWT Token Management, Cookie Auth & Role-Based Access Control (RBAC)
 """
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Union
 
-from fastapi import Depends, HTTPException, status, Request
+from fastapi import Depends, Header, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import InvalidTokenError as JWTError
 from sqlalchemy.orm import Session
 import bcrypt
 
+from src.core.config import (
+    get_cookie_domain,
+    get_cookie_samesite,
+    get_trusted_proxies,
+    is_production,
+    parse_bool_env,
+)
 from src.database import get_db
 from src.models.user import User, TokenBlacklist
 
 # Cấu hình bảo mật & JWT
-SECRET_KEY = os.getenv("JWT_SECRET", "super-secret-key-halloween-2026")
+_DEV_FALLBACK_JWT_SECRET = "dev-local-only-jwt-secret-not-for-production"
+
+
+def _resolve_secret_key() -> str:
+    env_val = os.getenv("JWT_SECRET", "").strip()
+    if env_val:
+        return env_val
+    if is_production():
+        raise RuntimeError("JWT_SECRET is required in production")
+    return _DEV_FALLBACK_JWT_SECRET
+
+
+SECRET_KEY = _resolve_secret_key()
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "480"))  # 8 giờ
-COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() in ("true", "1", "yes")
+COOKIE_SECURE = parse_bool_env("COOKIE_SECURE", default=is_production())
+COOKIE_SAMESITE = get_cookie_samesite()
+COOKIE_DOMAIN = get_cookie_domain()
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 
 # In-memory lưu các lần đăng nhập sai: (email, ip) -> [datetime, ...]
 FAILED_ATTEMPTS: dict[tuple[str, str], list[datetime]] = {}
+
+
+def get_client_ip(request: Request) -> str:
+    """Resolve client IP safely, trusting X-Forwarded-For only from configured trusted proxies."""
+    direct_ip = request.client.host if request.client else "unknown"
+    trusted = get_trusted_proxies()
+    if direct_ip in trusted:
+        xff = request.headers.get("x-forwarded-for", "")
+        if xff:
+            first_ip = xff.split(",")[0].strip()
+            if first_ip:
+                return first_ip
+        xri = request.headers.get("x-real-ip", "").strip()
+        if xri:
+            return xri
+    return direct_ip
+
+
+def extract_auth_token(request: Request, bearer_token: Optional[str] = None) -> Optional[str]:
+    if bearer_token:
+        return bearer_token
+    auth_header = request.headers.get("authorization", "")
+    if auth_header.lower().startswith("bearer "):
+        token = auth_header[7:].strip()
+        if token:
+            return token
+    return request.cookies.get("access_token")
 
 
 def check_login_rate_limit(email: str, ip: str):
@@ -83,9 +133,19 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 
 
 def decode_access_token(token: str) -> Optional[dict]:
-    """Giải mã JWT token và trả về payload."""
+    """Giải mã JWT access token (chỉ chấp nhận thuật toán allowlist và token type='access')."""
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+            options={"require": ["exp", "sub"]},
+        )
+        token_type = payload.get("type")
+        if token_type is not None and token_type != "access":
+            return None
+        if payload.get("purpose") is not None:
+            return None
         return payload
     except JWTError:
         return None
@@ -99,7 +159,8 @@ def is_token_blacklisted(token: str, db: Session) -> bool:
         found = db.query(TokenBlacklist).filter(TokenBlacklist.token == token).first()
         return found is not None
     except Exception:
-        return False
+        # Fail closed in production so revoked tokens cannot bypass auth on DB error.
+        return is_production()
 
 
 def get_current_user_optional(
@@ -208,3 +269,31 @@ def require_role(roles: Union[List[str], str]):
         return current_user
 
     return role_checker
+
+
+def require_admin_or_worker_token(
+    request: Request,
+    token: Optional[str] = Depends(oauth2_scheme),
+    worker_token: Optional[str] = Header(default=None, alias="X-AI-Worker-Token"),
+    db: Session = Depends(get_db),
+) -> str:
+    """
+    Allow either an authenticated admin user OR the dedicated least-privilege
+    AI worker service token (`X-AI-Worker-Token` matching `AI_WORKER_API_TOKEN`).
+    """
+    expected_worker = os.getenv("AI_WORKER_API_TOKEN", "").strip()
+    if worker_token is not None:
+        if expected_worker and secrets.compare_digest(worker_token.encode("utf-8"), expected_worker.encode("utf-8")):
+            return "ai_worker"
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="AI Worker token không hợp lệ.",
+        )
+
+    user = get_current_user(request=request, token=token, db=db)
+    if str(user.role) != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Chỉ quản trị viên hoặc AI Worker được phép cập nhật chỉ số kỹ năng.",
+        )
+    return f"admin:{user.id}"

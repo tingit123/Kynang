@@ -7,7 +7,7 @@
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <div class="breadcrumb">
+          <div class="breadcrumb" style="display:none">
             <span style="color:var(--text3)">SkillGapAI</span>
             <span class="bc-sep">›</span>
             <span class="bc-cur" id="breadcrumbText">Tổng Quan</span>
@@ -15,7 +15,7 @@
           </div>
         </div>
         <div class="topbar-right">
-          <div class="topbar-filters" id="topbarFilters">
+          <div class="topbar-filters" id="topbarFilters" style="display:none">
             <span class="filter-label">📍 Địa bàn</span>
             <select class="filter-select" id="adminLocationSelect" onchange="syncLocationFilter(this.value)" style="min-width:210px;font-weight:700">
 <option value="all">Đang tải danh sách địa bàn…</option>
@@ -60,18 +60,6 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
               Đăng Ký
             </button>
-            <div class="demo-selector-wrap">
-              <button class="btn-demo-pill" id="btnDemoRoleQuick" onclick="toggleDemoDropdown(event)" title="Thử nghiệm phân quyền 4 Roles">
-                <span>⚡ Demo</span>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-              <div class="demo-dropdown-menu" id="demoDropdownMenu">
-                <div class="demo-drop-header">⚡ TRẢI NGHIỆM DEMO ROLE</div>
-                <button class="demo-drop-item" onclick="quickLoginRole('admin')">👑 Admin (Quản trị)</button>
-                <button class="demo-drop-item" onclick="quickLoginRole('employer')">🏢 Employer (Tuyển dụng)</button>
-                <button class="demo-drop-item" onclick="quickLoginRole('candidate')">🎓 Candidate (Sinh viên)</button>
-                              </div>
-            </div>
           </div>
 
           <!-- KHU VỰC KHI ĐÃ ĐĂNG NHẬP (CHỈ HIỂN THỊ KHI ĐÃ CÓ TÀI KHOẢN ĐĂNG NHẬP) -->
@@ -99,10 +87,6 @@
                 <button class="user-dropdown-item" id="menuChangePassword" onclick="openChangePasswordModal()">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                   Đổi mật khẩu
-                </button>
-                <button class="user-dropdown-item" onclick="openAuthModal('demo')">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  Chuyển vai trò khác
                 </button>
                 <div class="user-dropdown-divider"></div>
                 <button class="user-dropdown-item danger" onclick="handleLogout()">

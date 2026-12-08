@@ -10,39 +10,6 @@
 
         <div class="emp-sidebar-profile">
           <button type="button" onclick="openJobModal()" style="background:#16151B; color:#ffffff; border:0; border-radius:9999px; padding:8px 16px; font-size:12.5px; font-weight:750; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 2px 8px rgba(22,21,27,0.16)">+ Đăng tin mới</button>
-          <div style="position:relative;">
-            <button type="button" onclick="toggleEmpDemoMenu(event)" style="background:#F5F3EF; color:#16151B; border:1px solid rgba(22,21,27,0.09); border-radius:9999px; padding:8px 14px; font-size:12.5px; font-weight:750; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s;" onmouseover="this.style.background='#EAE7E1'" onmouseout="this.style.background='#F5F3EF'" title="Chuyển nhanh giữa 3 Role">
-              <span>⚡</span> Đổi Role <span style="font-size:8px;">▼</span>
-            </button>
-            <div id="empDemoRoleDropdown" style="display:none; position:absolute; top:calc(100% + 8px); right:0; background:#0f172a; border:1px solid #334155; border-radius:16px; box-shadow:0 15px 35px rgba(0,0,0,0.5); min-width:245px; z-index:100050; padding:8px; font-family:'Be Vietnam Pro',sans-serif;">
-              <div style="font-size:10.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; padding:6px 12px 8px; border-bottom:1px solid #1e293b; letter-spacing:0.5px;">
-                ⚡ Chuyển Đổi Role Nhanh
-              </div>
-              <div style="display:flex; flex-direction:column; gap:4px; margin-top:6px;">
-                <button type="button" onclick="document.getElementById('empDemoRoleDropdown').style.display='none'; quickLoginRole('candidate')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#047857'" onmouseout="this.style.background='#1e293b'">
-                  <span style="font-size:16px;">🎓</span>
-                  <div>
-                    <div style="color:#ffffff; font-weight:800;">Ứng viên (Candidate)</div>
-                    <div style="font-size:10.5px; color:#94a3b8;">Khóa học AI, CV, Việc làm</div>
-                  </div>
-                </button>
-                <button type="button" onclick="document.getElementById('empDemoRoleDropdown').style.display='none'; quickLoginRole('employer')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#1e293b'">
-                  <span style="font-size:16px;">🏢</span>
-                  <div>
-                    <div style="color:#ffffff; font-weight:800;">Nhà Tuyển Dụng (Employer)</div>
-                    <div style="font-size:10.5px; color:#94a3b8;">Đăng tin, Tìm &amp; Lọc hồ sơ</div>
-                  </div>
-                </button>
-                <button type="button" onclick="document.getElementById('empDemoRoleDropdown').style.display='none'; quickLoginRole('admin')" style="display:flex; align-items:center; gap:10px; width:100%; padding:9px 12px; border-radius:10px; border:none; background:#1e293b; color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; text-align:left; transition:all 0.15s;" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#1e293b'">
-                  <span style="font-size:16px;">👑</span>
-                  <div>
-                    <div style="color:#ffffff; font-weight:800;">Quản Trị Viên (Admin)</div>
-                    <div style="font-size:10.5px; color:#94a3b8;">Toàn quyền Quản trị (/admin)</div>
-                  </div>
-                </button>
-              </div>
-            </div>
-          </div>
           <div class="emp-profile-row" onclick="switchEmpTab('profile')" style="cursor:pointer" title="Xem hồ sơ công ty">
             <div class="emp-avatar-circle" id="empAvatarInitial">M</div>
             <div class="emp-profile-info">

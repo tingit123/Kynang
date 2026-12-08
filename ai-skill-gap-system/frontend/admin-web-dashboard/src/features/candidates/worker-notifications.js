@@ -1,6 +1,6 @@
 (function(){
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const api=`http://${location.hostname||'localhost'}:8000/api`;
+ const api=`${(typeof window.getApiBase==='function')?window.getApiBase():''}/api`;
  async function request(path,options={}){
   const token=localStorage.getItem('access_token')||localStorage.getItem('token');
   const config={credentials:'include',...options,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`} : {})}};

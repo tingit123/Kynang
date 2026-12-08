@@ -1,0 +1,109 @@
+{
+  "generated_at_utc": "2026-12-07T16:41:05Z",
+  "candidate_head_sha": "bb732b87ec528a01d409f4879fe42687cb612dde",
+  "candidate_manifest_sha256": "5f966966761bf22c04eae70e3119c4fe39fc7052a779d7c964222e348bc6dac7",
+  "candidate_tracked_diff_sha256": "01d9fd231316e2ec60348cd441c420244c467af59f73a7a583ecd62e9d082869",
+  "verdict": "CODE_VERIFIED (LOCAL_RUNTIME_QUALIFICATION BLOCKED ON DOCKER DAEMON — HOLD GO-LIVE)",
+  "gates": {
+    "R01": {
+      "status": "PASS_EXECUTED",
+      "summary": "Worktree preserved; full source manifest (353 files) + SHA256 frozen",
+      "evidence": "docs/evidence/v5/manifest.json"
+    },
+    "R02": {
+      "status": "PASS_EXECUTED",
+      "summary": "16-commit delta + route/role/auth/CV/sync_survey audit completed; demo/employer absent",
+      "evidence": "backend/core-api-backend/tests/test_v5_remediation_gates.py"
+    },
+    "R03": {
+      "status": "PASS_EXECUTED",
+      "summary": "Reproducible V5 P1 issues fixed (modal credentials+no-localStorage JWT, CV cloud PII redaction, sync scripts fail-fast env/HTTPS, ranking apiBase, role-switchers removed) + regression tests",
+      "evidence": "docs/evidence/v5/pytest_v5_run2.xml"
+    },
+    "R04": {
+      "status": "PARTIAL",
+      "summary": "Offline auth/CSRF/RBAC/JWT/cookie security matrix PASS; live HTTPS Caddy gateway runtime BLOCKED on Docker daemon",
+      "evidence": "docs/evidence/v5/pytest_v5_run2.xml"
+    },
+    "R05": {
+      "status": "PASS_EXECUTED",
+      "summary": "Clean .venv_v3 0-ignore full pytest x2: run1=352 passed / 0 fail / 0 skip; run2=352 passed / 0 fail / 0 skip",
+      "evidence": "docs/evidence/v5/pytest_v5_run1.xml, docs/evidence/v5/pytest_v5_run2.xml"
+    },
+    "R06": {
+      "status": "BLOCKED",
+      "summary": "Full Playwright browser E2E against Docker production stack BLOCKED (Docker Desktop Linux engine stopped)",
+      "evidence": "docs/evidence/v5/docker_gates/"
+    },
+    "R07": {
+      "status": "PASS_EXECUTED",
+      "summary": "CV cloud PII redaction + explicit backend allow_external_llm guard + grounded analytics verified",
+      "evidence": "docs/evidence/v5/pytest_v5_run2.xml"
+    },
+    "R08": {
+      "status": "BLOCKED",
+      "summary": "Isolated Docker MySQL 8 fresh/upgrade/2x migration runtime BLOCKED (Docker daemon stopped); script ready in run_v5_docker_gates.sh",
+      "evidence": "scripts/deploy/run_v5_docker_gates.sh"
+    },
+    "R09": {
+      "status": "PARTIAL",
+      "summary": "Preflight + 2GB RAM Compose config (--profile workers) PASS; Docker image build + non-root runtime UID check BLOCKED on Docker daemon",
+      "evidence": "infra/production/compose.yml"
+    },
+    "R10": {
+      "status": "BLOCKED",
+      "summary": "Live Caddy gateway + private ports + /health/ready container runtime BLOCKED on Docker daemon",
+      "evidence": "infra/production/Caddyfile"
+    },
+    "R11": {
+      "status": "PARTIAL",
+      "summary": "Vercel static artifact built cleanly (88 dashboard + 91 auth, 41 JS files 0 syntax errors, backup excluded); remote Vercel preview PENDING_OWNER_ACTION",
+      "evidence": "frontend/build_vercel.mjs"
+    },
+    "R12": {
+      "status": "PARTIAL",
+      "summary": "All Linux deploy scripts verified bash -n (exit 0) + bootstrap_tenten_vps.sh dry-run PASS on Ubuntu 24.04.4 LTS; live container deploy BLOCKED on Docker daemon",
+      "evidence": "scripts/deploy/bootstrap_tenten_vps.sh"
+    },
+    "R13": {
+      "status": "BLOCKED",
+      "summary": "Isolated MySQL backup/restore & rollback runtime BLOCKED on Docker daemon; automated stage ready in run_v5_docker_gates.sh",
+      "evidence": "scripts/deploy/run_v5_docker_gates.sh"
+    },
+    "R14": {
+      "status": "PENDING_OWNER_ACTION",
+      "summary": "Root .github/workflows/ci.yml updated & verified locally; remote GitHub Actions run requires owner commit/PR",
+      "evidence": ".github/workflows/ci.yml"
+    },
+    "R15": {
+      "status": "PARTIAL",
+      "summary": "Fresh V5 pip-audit PASS (0 known vulnerabilities, exit 0) + pip check OK; Trivy container image scan BLOCKED on Docker daemon",
+      "evidence": "docs/evidence/v5/pip_audit_v5.json"
+    },
+    "R16": {
+      "status": "BLOCKED",
+      "summary": "2 GB RAM cgroup limits configured (steady-state 1,088 MiB hard cap, workers profile sequential), live load & docker stats proof BLOCKED on Docker daemon",
+      "evidence": "infra/production/compose.yml"
+    },
+    "R17": {
+      "status": "PASS_EXECUTED",
+      "summary": "TENTEN 2 GB VPS deployment runbook + Owner Go-Live Checklist updated and verified",
+      "evidence": "docs/TENTEN_VPS_2GB_DEPLOYMENT.md, docs/OWNER_GO_LIVE_CHECKLIST.md"
+    },
+    "R18": {
+      "status": "PENDING_OWNER_ACTION",
+      "summary": "Authorized TENTEN Cloud VPS provisioning & first deploy awaiting owner infrastructure details & approval",
+      "evidence": "docs/OWNER_GO_LIVE_CHECKLIST.md"
+    },
+    "R19": {
+      "status": "PENDING_OWNER_ACTION",
+      "summary": "Authorized Vercel production promote & Hostinger DNS/TLS verification awaiting owner domain & approval",
+      "evidence": "docs/TENTEN_VPS_2GB_DEPLOYMENT.md"
+    },
+    "R20": {
+      "status": "PASS_EXECUTED",
+      "summary": "External Gemini (gemini-3.5-flash-lite) & Groq (qwen/qwen3.8-27b) keys verified live HTTP 200; optional/disabled-safe in .env.production.example",
+      "evidence": "infra/production/.env.production.example"
+    }
+  }
+}

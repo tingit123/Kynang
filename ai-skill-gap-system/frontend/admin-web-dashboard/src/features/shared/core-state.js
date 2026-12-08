@@ -1,13 +1,9 @@
     // ══════════════════════════════════════════════════════════════════
     //  MỤC 10: SCRIPT BẢO VỆ DASHBOARD & MA TRẬN PHÂN QUYỀN
     // ══════════════════════════════════════════════════════════════════
-    const _getDashboardApiHost = () => {
-      const h = (window.location.hostname === 'localhost' || !window.location.hostname) ? '127.0.0.1' : window.location.hostname;
-      return h;
-    };
     const DASHBOARD_AUTH = {
-      API_BASE: window.location.protocol + '//' + _getDashboardApiHost() + ':8000',
-      AUTH_URL: window.location.protocol + '//' + _getDashboardApiHost() + ':8081',
+      API_BASE: (typeof window.getApiBase === 'function') ? window.getApiBase() : '',
+      AUTH_URL: (typeof window.getAuthUrl === 'function') ? window.getAuthUrl() : '/auth',
       // Ma trận phân quyền hiển thị menu theo chức vụ
       MENU_PERMISSIONS: {
         admin:           ['nav-dashboard', 'nav-softskills', 'nav-recommend', 'nav-cv-upload', 'nav-workers', 'nav-employers', 'nav-courses', 'nav-admin'],
@@ -115,12 +111,8 @@
       }
     }
 
-    // Tự động kiểm tra ngay khi tải trang
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', checkAuthAndProtectDashboard);
-    } else {
-      checkAuthAndProtectDashboard();
-    }
+    // template-loader defers this event until all auth helpers are loaded.
+    document.addEventListener('DOMContentLoaded', checkAuthAndProtectDashboard);
 
     // ══════════════════════════════════════════════════════
     //  MOCK DATA

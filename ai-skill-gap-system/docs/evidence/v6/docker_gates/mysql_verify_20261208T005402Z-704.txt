@@ -1,0 +1,33 @@
+Tables_in_skill_intelligence_v6test
+analysis_runs
+application_evidence
+application_process_events
+application_processes
+application_status_events
+companies
+course_providers
+course_recommendations
+employers
+extracted_skills
+filter_profiles
+job_applications
+job_postings
+notification_attachments
+notification_batches
+notification_recipients
+notification_templates
+quick_hire_batches
+recruiter_contacts
+schema_migration_history
+skill_catalog
+survey_responses
+survey_skill_ratings
+token_blacklist
+user_notifications
+users
+workers
+Variable_name	Value
+character_set_server	utf8mb4
+innodb_buffer_pool_size	268435456
+max_connections	25
+performance_schema	OFF

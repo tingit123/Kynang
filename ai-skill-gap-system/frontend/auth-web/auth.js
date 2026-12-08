@@ -5,9 +5,18 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   const config = window.APP_CONFIG || {
-    API_BASE: 'http://localhost:8000',
-    DASHBOARD_URL: 'http://localhost:8080'
+    API_BASE: '',
+    DASHBOARD_URL: window.location.origin
   };
+  const targetOrigin = (typeof window.getTargetDashboardOrigin === 'function')
+    ? window.getTargetDashboardOrigin()
+    : window.location.origin;
+
+  function sanitizeAuthPayload(raw) {
+    if (!raw || typeof raw !== 'object') return {};
+    const { access_token, ...safeData } = raw;
+    return safeData;
+  }
 
   // Các phần tử DOM chính
   const loginView = document.getElementById('login-view');
@@ -175,8 +184,8 @@ document.addEventListener('DOMContentLoaded', () => {
               window.parent.postMessage({
                 type: 'SKILLGAP_AUTH_SUCCESS',
                 action: 'login',
-                data: data
-              }, '*');
+                data: sanitizeAuthPayload(data)
+              }, targetOrigin);
               return;
             }
           } catch(e) {}
@@ -305,8 +314,8 @@ document.addEventListener('DOMContentLoaded', () => {
                   window.parent.postMessage({
                     type: 'SKILLGAP_AUTH_SUCCESS',
                     action: 'register',
-                    data: loginData
-                  }, '*');
+                    data: sanitizeAuthPayload(loginData)
+                  }, targetOrigin);
                   return;
                 }
               } catch(e) {}

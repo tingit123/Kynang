@@ -14,7 +14,7 @@ from typing import Optional, List, Dict, Any
 # Keep the original CV flow without changing process-wide socket resolution.
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from src.database import get_db
@@ -99,10 +99,11 @@ def save_cv_to_database(db: Session, res: Dict[str, Any], current_user: Optional
         res["analytics_persisted"] = False
 
 class CVAnalyzeRequest(BaseModel):
-    cv_text: str
-    target_role: Optional[str] = "auto"
-    previous_role: Optional[str] = "auto"
-    industry: Optional[str] = "auto"
+    cv_text: str = Field(..., max_length=100000)
+    target_role: Optional[str] = Field(default="auto", max_length=160)
+    previous_role: Optional[str] = Field(default="auto", max_length=160)
+    industry: Optional[str] = Field(default="auto", max_length=100)
+    allow_external_llm: bool = False
 
 def auto_detect_candidate_profile(cv_text: str) -> Dict[str, str]:
     """
@@ -288,12 +289,22 @@ def call_multi_provider_llm_analyzer(cv_text: str) -> Optional[Dict[str, Any]]:
     3. Nếu cả 2 đều không phản hồi -> Trả về None để kích hoạt Local ESCO NLP Engine.
     """
     import httpx
+
+    def _redact_cv_pii(raw_cv: str) -> str:
+        """Mask direct personal contact/ID PII before sending CV text to external cloud LLMs."""
+        masked = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[EMAIL_REDACTED]", raw_cv or "")
+        masked = re.sub(r"(?<!\d)(?:\+?84|0)[\s.\-]?(?:\d[\s.\-]?){8,10}(?!\d)", "[PHONE_REDACTED]", masked)
+        masked = re.sub(r"(?<!\d)\d{9,12}(?!\d)", "[ID_REDACTED]", masked)
+        return masked
+
+    safe_cv_text = _redact_cv_pii(cv_text)
+
     prompt = f"""
 Bạn là Giám đốc Thẩm định CV & Đào tạo Nhân sự hàng đầu (theo tiêu chuẩn kỹ năng ESCO và thị trường Cần Thơ).
 Nhiệm vụ của bạn là TỰ ĐỘNG PHÂN TÍCH TOÀN BỘ CV dưới đây mà người dùng không cần khai báo bất cứ thông tin nào:
 
 [NỘI DUNG CV]:
-\"\"\"{cv_text}\"\"\"
+\"\"\"{safe_cv_text}\"\"\"
 
 [YÊU CẦU TỰ ĐỘNG]:
 1. "candidate_name": Tìm chính xác Họ và Tên ứng viên trong CV.
@@ -345,7 +356,8 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ theo định dạng sau
             raise
 
     if gemini_key and len(gemini_key) > 10:
-        gemini_models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+        configured_gm = os.getenv("EVIDENCE_GEMINI_MODEL", "gemini-2.5-flash").strip()
+        gemini_models = [configured_gm] if configured_gm else ["gemini-2.5-flash"]
         for gm in gemini_models:
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent"
@@ -363,9 +375,10 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ theo định dạng sau
             except Exception as ge:
                 logger.warning("CV provider/parser error: %s", type(ge).__name__)
 
-    # ── 2. Nếu Gemini hết quota / lỗi billing / quá tải, tự động chuyển sang Groq Cloud AI ──
+    # ── 2. Nếu Gemini hết quota / lỗi billing 403, tự động chuyển sang Groq Cloud AI ──
     if groq_key and len(groq_key) > 10:
-        groq_models = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+        configured_qm = os.getenv("EVIDENCE_GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+        groq_models = [configured_qm] if configured_qm else ["llama-3.3-70b-versatile"]
         headers = {"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"}
         for qm in groq_models:
             try:
@@ -397,24 +410,28 @@ async def analyze_cv(
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
-    Tự động phân tích toàn diện CV bằng Gemini AI + Groq Cloud LLM kết hợp ESCO Engine.
-    Hỗ trợ cả người dùng vãng lai (Public) lẫn người dùng đã đăng nhập (Candidate).
+    Phân tích CV bằng Local ESCO Engine mặc định; chỉ gọi Gemini/Groq Cloud LLM
+    khi người dùng bật allow_external_llm=True (explicit consent).
     Kết quả chỉ dùng cho yêu cầu hiện tại; không tự lưu vào thống kê hoặc hồ sơ.
     """
     cv_text = payload.cv_text.strip()
     if not cv_text:
         raise HTTPException(status_code=400, detail="Nội dung CV không được để trống")
 
-    # Gọi AI đa tầng: Gemini -> Groq -> Local ESCO Fallback
-    llm_result = call_multi_provider_llm_analyzer(cv_text)
-    final_res = llm_result if llm_result else fallback_local_analyzer(cv_text, payload.target_role or "auto", payload.previous_role or "auto")
+    from src.core.admission import heavy_job_admission
+    with heavy_job_admission.guard("cv_analyze"):
+        llm_result = call_multi_provider_llm_analyzer(cv_text) if payload.allow_external_llm else None
+        final_res = llm_result if llm_result else fallback_local_analyzer(cv_text, payload.target_role or "auto", payload.previous_role or "auto")
+        final_res["privacy"] = {
+            "persisted": False,
+            "external_llm_consent": bool(payload.allow_external_llm),
+            "external_llm_used": bool(llm_result),
+        }
 
-    # No implicit user snapshot or Analytics persistence.
+        # Compatibility guard only: no database write.
+        save_cv_to_database(db, final_res, current_user)
 
-    # Compatibility guard only: no database write.
-    save_cv_to_database(db, final_res, current_user)
-
-    return final_res
+        return final_res
 
 @router.post("/upload")
 async def upload_cv_file(
@@ -422,22 +439,57 @@ async def upload_cv_file(
     target_role: Optional[str] = Form("auto"),
     previous_role: Optional[str] = Form("auto"),
     cv_text: Optional[str] = Form(""),
+    allow_external_llm: bool = Form(False),
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
-    Nhận file CV tải lên (Ảnh chụp CV: PNG, JPG, JPEG, WEBP hoặc PDF, TXT) và TỰ ĐỘNG PHÂN TÍCH.
+    Nhận file CV tải lên (PNG, JPG, JPEG, WEBP, PDF, DOCX, TXT) và phân tích cục bộ mặc định;
+    chỉ gửi sang Gemini/Groq Cloud khi allow_external_llm=True.
     """
+    from src.core.admission import heavy_job_admission
     from src.services.cv_original import MAX_BYTES, validate_extract
     content_bytes = await file.read(MAX_BYTES + 1)
     if len(content_bytes) > MAX_BYTES:
         raise HTTPException(413, "CV không được vượt quá 5 MB")
     filename = (file.filename or "CV").lower()
+    with heavy_job_admission.guard("cv_upload"):
+        return _process_uploaded_cv(
+            filename=filename,
+            original_filename=file.filename,
+            content_bytes=content_bytes,
+            target_role=target_role,
+            previous_role=previous_role,
+            cv_text=cv_text,
+            allow_external_llm=allow_external_llm,
+            db=db,
+            current_user=current_user,
+        )
+
+
+def _process_uploaded_cv(
+    filename: str,
+    original_filename: Optional[str],
+    content_bytes: bytes,
+    target_role: Optional[str],
+    previous_role: Optional[str],
+    cv_text: Optional[str],
+    allow_external_llm: bool,
+    db: Session,
+    current_user: Optional[User],
+):
+    from src.services.cv_original import validate_extract
     if filename.endswith(".docx"):
-        _, _, body = validate_extract(file.filename, content_bytes)
+        _, _, body = validate_extract(original_filename or filename, content_bytes)
         if not body.strip():
             raise HTTPException(422, "Không đọc được nội dung CV")
-        result = call_multi_provider_llm_analyzer(body) or fallback_local_analyzer(body, target_role or "auto", previous_role or "auto")
+        llm_res = call_multi_provider_llm_analyzer(body) if allow_external_llm else None
+        result = llm_res or fallback_local_analyzer(body, target_role or "auto", previous_role or "auto")
+        result["privacy"] = {
+            "persisted": False,
+            "external_llm_consent": bool(allow_external_llm),
+            "external_llm_used": bool(llm_res),
+        }
         save_cv_to_database(db, result, current_user)
         return result
     
@@ -478,13 +530,15 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
 }
 """
 
-    # A. Nếu là file ảnh, thử trực tiếp qua Gemini Vision với Prompt tự động nhận diện
-    if is_image and GEMINI_API_KEY and len(GEMINI_API_KEY) > 10:
+    # A. Nếu là file ảnh và có consent + API key, thử trực tiếp qua Gemini Vision
+    gemini_key = os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
+    if allow_external_llm and is_image and gemini_key and len(gemini_key) > 10:
         try:
             from google import genai
             from google.genai import types
-            client = genai.Client(api_key=GEMINI_API_KEY)
-            models_to_try = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+            client = genai.Client(api_key=gemini_key)
+            configured_gm = os.getenv("EVIDENCE_GEMINI_MODEL", "gemini-2.5-flash").strip()
+            models_to_try = [configured_gm] if configured_gm else ["gemini-2.5-flash"]
             for m in models_to_try:
                 try:
                     response = client.models.generate_content(
@@ -519,7 +573,7 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
             if img.width > 2200 or img.height > 2200:
                 img.thumbnail((2200, 2200))
             extracted_text = pytesseract.image_to_string(img, lang="vie+eng").strip()
-            logger.info(f"Tesseract OCR extracted {len(extracted_text)} chars from {file.filename}")
+            logger.info(f"Tesseract OCR extracted {len(extracted_text)} chars from {original_filename}")
         except Exception as ocr_err:
             logger.warning("CV provider/parser error: %s", type(ocr_err).__name__)
 
@@ -535,16 +589,17 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
                     if t:
                         pdf_texts.append(t)
                 extracted_text = "\n".join(pdf_texts).strip()
-                logger.info(f"PdfReader extracted {len(extracted_text)} chars from {file.filename}")
+                logger.info(f"PdfReader extracted {len(extracted_text)} chars from {original_filename}")
             except Exception as pdf_err:
                 logger.warning("CV provider/parser error: %s", type(pdf_err).__name__)
 
-            # Nếu PDF là dạng ảnh scan (pypdf không đọc được chữ), gọi trực tiếp Gemini Document Vision
-            if (not extracted_text or len(extracted_text) < 30) and GEMINI_API_KEY and len(GEMINI_API_KEY) > 10:
+            # Nếu PDF là dạng ảnh scan (pypdf không đọc được chữ), chỉ gọi Gemini Document Vision khi có consent
+            if allow_external_llm and (not extracted_text or len(extracted_text) < 30) and gemini_key and len(gemini_key) > 10:
                 try:
                     import base64
                     b64_pdf = base64.b64encode(content_bytes).decode("utf-8")
-                    pdf_models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
+                    configured_gm = os.getenv("EVIDENCE_GEMINI_MODEL", "gemini-2.5-flash").strip()
+                    pdf_models = [configured_gm] if configured_gm else ["gemini-2.5-flash"]
                     for pm in pdf_models:
                         try:
                             url = f"https://generativelanguage.googleapis.com/v1beta/models/{pm}:generateContent"
@@ -557,7 +612,7 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
                                 }]
                             }
                             with httpx.Client(timeout=25.0) as client:
-                                resp = client.post(url, json=payload, headers={"x-goog-api-key": GEMINI_API_KEY})
+                                resp = client.post(url, json=payload, headers={"x-goog-api-key": gemini_key})
                                 if resp.status_code == 200:
                                     raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                                     if raw_text.startswith("```"):
@@ -581,10 +636,15 @@ Hãy trả về duy nhất chuỗi JSON (không kèm markdown):
     final_text = extracted_text if extracted_text else (cv_text or "").strip()
     if not final_text:
         raise HTTPException(422, "Không đọc được nội dung CV; vui lòng dùng tệp rõ hơn hoặc dán văn bản CV.")
-    llm_res = call_multi_provider_llm_analyzer(final_text)
+    llm_res = call_multi_provider_llm_analyzer(final_text) if allow_external_llm else None
     res = llm_res if llm_res else fallback_local_analyzer(final_text, target_role or "auto", previous_role or "auto")
     if is_image and not llm_res:
         res["ai_engine"] = "AI Vision OCR & ESCO SkillGap Engine (Tự Động Phân Tích)"
+    res["privacy"] = {
+        "persisted": False,
+        "external_llm_consent": bool(allow_external_llm),
+        "external_llm_used": bool(llm_res),
+    }
 
     # No implicit user snapshot or Analytics persistence.
 
