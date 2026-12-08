@@ -84,7 +84,7 @@ jobs:
     timeout-minutes: 15
     services:
       mysql:
-        image: mysql:8.0.40
+        image: mysql:8.4.4
         env:
           MYSQL_ROOT_PASSWORD: CiRootPassword!2026#Safe
           MYSQL_DATABASE: skill_intelligence_ci

@@ -7,9 +7,9 @@ x-logging: &logging
     max-file: "5"
 
 services:
-  # ─── MySQL 8.0 (Private DB network only, tuned for 2 GB RAM Cloud VPS) ───
+  # ─── MySQL 8.4 LTS (Private DB network only, tuned for 2 GB RAM Cloud VPS) ───
   mysql-db:
-    image: mysql:8.0.40
+    image: mysql:8.4.4
     restart: unless-stopped
     mem_limit: 576m
     cpus: 0.75
