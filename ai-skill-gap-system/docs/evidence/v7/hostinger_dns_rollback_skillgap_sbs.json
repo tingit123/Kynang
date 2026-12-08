@@ -1,0 +1,15 @@
+{
+  "captured_at_utc": "2026-12-08T16:05:00Z",
+  "domain": "skillgap.sbs",
+  "authoritative_nameservers": [
+    "cosmos.dns-parking.com",
+    "nova.dns-parking.com"
+  ],
+  "previous_records_before_vercel": [
+    {"type": "A", "name": "@", "content": "2.57.91.91", "priority": 0, "ttl": 50, "note": "Hostinger parking IP"},
+    {"type": "CNAME", "name": "www", "content": "skillgap.sbs", "priority": 0, "ttl": 300},
+    {"type": "TXT", "name": "_dmarc", "content": "v=DMARC1; p=reject", "priority": 0, "ttl": 3600, "preserve": true},
+    {"type": "TXT", "name": "@", "content": "v=spf1 -all", "priority": 0, "ttl": 3600, "preserve": true},
+    {"type": "MX", "name": "@", "content": "", "priority": 0, "ttl": 3600, "preserve": true}
+  ]
+}

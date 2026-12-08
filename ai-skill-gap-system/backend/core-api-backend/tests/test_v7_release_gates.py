@@ -39,6 +39,8 @@ def test_vercel_build_defaults_to_safe_frontend_only_mode():
     assert '"DEPLOY_MODE": "FRONTEND_ONLY"' in auth_cfg
     assert "initAuthFrontendOnlyGuard" in auth_cfg
     assert 'name="robots" content="noindex, nofollow"' in index_html
+    auth_html = (fe_dir / "dist" / "auth" / "index.html").read_text(encoding="utf-8")
+    assert '<base href="/auth/" />' in auth_html
 
 
 def test_vercel_build_rejects_full_stack_without_valid_api_origin():

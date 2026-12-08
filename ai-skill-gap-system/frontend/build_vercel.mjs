@@ -109,6 +109,19 @@ fs.mkdirSync(DIST_DIR, { recursive: true });
 const dashCount = copyAllowlisted(DASHBOARD_DIR, DIST_DIR);
 const authCount = copyAllowlisted(AUTH_DIR, path.join(DIST_DIR, 'auth'));
 
+// Ensure /auth (without trailing slash due to trailingSlash:false) resolves relative CSS/JS/images under /auth/
+const authIndexHtmlPath = path.join(DIST_DIR, 'auth', 'index.html');
+if (fs.existsSync(authIndexHtmlPath)) {
+  const authHtml = fs.readFileSync(authIndexHtmlPath, 'utf8');
+  if (!/<base\s+href=/i.test(authHtml)) {
+    fs.writeFileSync(
+      authIndexHtmlPath,
+      authHtml.replace(/<head([^>]*)>/i, '<head$1>\n    <base href="/auth/" />'),
+      'utf8'
+    );
+  }
+}
+
 // Inject noindex meta tag in FRONTEND_ONLY mode (V7 Section 6: default noindex until full stack live)
 if (deployMode === 'FRONTEND_ONLY') {
   for (const htmlFile of [path.join(DIST_DIR, 'index.html'), path.join(DIST_DIR, 'auth', 'index.html')]) {

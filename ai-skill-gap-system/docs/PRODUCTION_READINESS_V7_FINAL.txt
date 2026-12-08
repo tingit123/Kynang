@@ -1,0 +1,35 @@
+================================================================================
+PRODUCTION READINESS REPORT — KYNANG / SKILL LENS LAB (V7 FINAL)
+Ngày lập: 08/12/2026 | Frontend Live First (Vercel + Hostinger) | VPS 2GB Later
+================================================================================
+
+VERDICT SUMMARY:
+  - MAIN_INTEGRATED_VERIFIED: YES (origin/main = e3b9bc9b16472fa581e7bb551174efc68f66dcb5)
+  - GITHUB_ACTIONS_CI (main): PASS (https://github.com/tingit123/Kynang/actions/runs/48097523899)
+  - FRONTEND_ONLY_LIVE:       YES
+      * Custom Domain Apex:   https://skillgap.sbs (HTTP 200, TLS issued exp 2027-03-08)
+      * Custom Domain WWW:    https://www.skillgap.sbs (HTTP 200, TLS issued exp 2027-03-08)
+      * Vercel Production:    https://kynang-skill-lens-lab.vercel.app (dpl_GLH8wyQv89q7tu3g4r22rt1JbKbp)
+  - RUNTIME_QUALIFIED_2GB:    PARTIAL (PROFILE_SIMULATED PASS; whole-host 2GiB soak PENDING)
+  - FULL_STACK_GO_LIVE:       DEFERRED_OWNER_SCOPE (TENTEN Cloud VPS 2GB + api.skillgap.sbs later)
+
+KEY UPGRADES IN V7:
+  1. Branch Inventory & Integration: Loc FF-merged; Tin/Nhien/thien ALREADY_INCLUDED; hoang SUPERSEDED; dependabot/* DEFERRED.
+  2. MySQL 8.4.4 LTS: Upgraded from EOL MySQL 8.0.40 in infra/production/compose.yml and .github/workflows/ci.yml; verified GREEN in GitHub Actions CI.
+  3. Safe FRONTEND_ONLY Mode: Enforced fail-closed in frontend/build_vercel.mjs (noindex, preview banner, locked /auth forms, guarded /api/* 503, zero fake data/PII collection).
+  4. Real Vercel + Hostinger DNS:
+     - Project: loc-1443/kynang-skill-lens-lab (Hobby)
+     - Hostinger DNS updated & verified on cosmos.dns-parking.com & 1.1.1.1:
+         A @     -> 216.198.79.1 (TTL 300)
+         CNAME www -> b86acc25de6e90d6.vercel-dns-017.com (TTL 300)
+     - Preserved untouched: TXT _dmarc, TXT @ (v=spf1 -all), MX @, Nameservers.
+     - Rollback file: docs/evidence/v7/hostinger_dns_rollback_skillgap_sbs.json
+
+KEY ARTIFACTS:
+  - docs/FRONTEND_VERCEL_HOSTINGER_RELEASE.md
+  - docs/PRODUCTION_READINESS_V7_FINAL.md & .txt
+  - docs/evidence/v7/BRANCH_INTEGRATION_MATRIX.md
+  - docs/evidence/v7/hostinger_dns_rollback_skillgap_sbs.json
+  - docs/evidence/v7/checkpoint.json
+  - docs/TENTEN_VPS_2GB_DEPLOYMENT.md (for Phase 2 VPS)
+================================================================================

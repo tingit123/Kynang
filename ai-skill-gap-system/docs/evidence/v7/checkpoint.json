@@ -1,0 +1,16 @@
+{
+  "version": "V7",
+  "updated_at_utc": "2026-12-08T15:46:30Z",
+  "main_head_sha": "e3b9bc9b16472fa581e7bb551174efc68f66dcb5",
+  "loc_head_sha": "e3b9bc9b16472fa581e7bb551174efc68f66dcb5",
+  "previous_main_ci_99bd6596": {
+    "run_id": 48096513143,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/tingit123/Kynang/actions/runs/48096513143"
+  },
+  "active_phase": "FRONTEND_LIVE_VERCEL_LOGIN",
+  "browser_subagent_id": "94bec672-c893-4f44-9339-20709154f1a6",
+  "waiting_for": "OWNER_VERCEL_LOGIN_IN_BROWSER",
+  "deferred_scope": ["TENTEN_CLOUD_VPS_2GB_REAL_DEPLOY", "API_SUBDOMAIN_DNS_RECORD"]
+}
