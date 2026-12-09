@@ -1,0 +1,246 @@
+name: kynang-pc-server
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  # ─── MySQL 8.4 LTS (Private DB network only — ZERO public host port) ───
+  mysql-db:
+    image: mysql:8.4.13.1
+    restart: unless-stopped
+    mem_limit: 1024m
+    cpus: 1.50
+    pids_limit: 256
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-skill_intelligence}
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+      - --innodb-buffer-pool-size=384M
+      - --max-connections=60
+      - --performance-schema=OFF
+      - --table-open-cache=400
+      - --tmp-table-size=32M
+      - --max-heap-table-size=32M
+      - --slow-query-log=1
+      - --long-query-time=2
+    volumes:
+      - kynang_pc_mysql_data:/var/lib/mysql
+      - ../../database/init_docker/01_skill_intelligence.sql.gz:/docker-entrypoint-initdb.d/01_skill_intelligence.sql.gz:ro
+    networks:
+      - db-net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u \"$$MYSQL_USER\" --password=\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    logging: *logging
+
+  # ─── One-shot Database Migration Job (runs before Core API) ───
+  db-migrate:
+    image: kynang-core-api:${RELEASE_SHA:-pc-release}
+    restart: "no"
+    mem_limit: 384m
+    cpus: 0.75
+    pids_limit: 64
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      APP_STARTUP_DB_WRITES: "false"
+      HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
+      DB_HOST: mysql-db
+      DB_PORT: "3306"
+      DB_NAME: ${MYSQL_DATABASE:-skill_intelligence}
+      DB_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+    volumes:
+      - kynang_pc_heavy_locks:/var/run/kynang-locks
+    command: ["python", "-m", "src.scripts.run_migrations"]
+    networks:
+      - db-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+  # ─── Core API Backend (Immutable, Non-root, Production flags) ───
+  core-api:
+    image: kynang-core-api:${RELEASE_SHA:-pc-release}
+    restart: unless-stopped
+    stop_grace_period: 20s
+    mem_limit: 1024m
+    cpus: 2.00
+    pids_limit: 256
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,noexec,nosuid
+    volumes:
+      - kynang_pc_heavy_locks:/var/run/kynang-locks
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      APP_STARTUP_DB_WRITES: "false"
+      HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
+      ENABLE_API_DOCS: "false"
+      ENABLE_EXPIRE_JOBS_CRON: ${ENABLE_EXPIRE_JOBS_CRON:-true}
+      DB_HOST: mysql-db
+      DB_PORT: "3306"
+      DB_NAME: ${MYSQL_DATABASE:-skill_intelligence}
+      DB_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-8}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-4}
+      DB_POOL_TIMEOUT: ${DB_POOL_TIMEOUT:-20}
+      CRAWLER_DB_HOST: mysql-db
+      CRAWLER_DB_PORT: "3306"
+      CRAWLER_DB_NAME: ${MYSQL_DATABASE:-skill_intelligence}
+      CRAWLER_DB_USER: ${CRAWLER_DB_USER:-${MYSQL_USER}}
+      CRAWLER_DB_PASSWORD: ${CRAWLER_DB_PASSWORD:-${MYSQL_PASSWORD}}
+      CRAWLER_ANALYTICS_ENABLED: ${CRAWLER_ANALYTICS_ENABLED:-true}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      COOKIE_SECURE: "true"
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1,::1,172.16.0.0/12}
+      DASHBOARD_URL: ${WEB_ORIGIN:?Set WEB_ORIGIN}
+      CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:?Set CRAWLER_RECRUITMENT_INGEST_TOKEN}
+      AI_WORKER_API_TOKEN: ${AI_WORKER_API_TOKEN:?Set AI_WORKER_API_TOKEN}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      EVIDENCE_PROVIDER: ${EVIDENCE_PROVIDER:-auto}
+      EVIDENCE_GEMINI_MODEL: ${EVIDENCE_GEMINI_MODEL:-gemini-3.5-flash-lite}
+      EVIDENCE_GROQ_MODEL: ${EVIDENCE_GROQ_MODEL:-qwen/qwen3.8-27b}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      NOTIFY_SIMULATE: "0"
+      DEMO_EMPLOYER_LOGIN: "0"
+    networks:
+      - db-net
+      - edge-net
+      - egress-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 8
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+  # ─── Private Caddy Gateway (Loopback-only 127.0.0.1:18080 for Cloudflare Tunnel) ───
+  caddy-pc:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    mem_limit: 96m
+    cpus: 0.50
+    pids_limit: 64
+    depends_on:
+      core-api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PC_GATEWAY_PORT:-18080}:8080"
+    volumes:
+      - ./Caddyfile.pc-server:/etc/caddy/Caddyfile:ro
+    networks:
+      - edge-net
+      - egress-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging: *logging
+
+  # ─── AI NLP Worker (Independent bounded one-shot profile) ───
+  ai-nlp-worker:
+    profiles: ["nlp"]
+    image: kynang-ai-nlp-worker:${RELEASE_SHA:-pc-release}
+    restart: "no"
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 64
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    volumes:
+      - kynang_pc_heavy_locks:/var/run/kynang-locks
+    depends_on:
+      core-api:
+        condition: service_healthy
+    environment:
+      API_BASE_URL: http://core-api:8000
+      AI_WORKER_API_TOKEN: ${AI_WORKER_API_TOKEN:?Set AI_WORKER_API_TOKEN}
+      HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
+    networks:
+      - edge-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+  # ─── Data Crawler (Independent bounded one-shot profile) ───
+  data-crawler:
+    profiles: ["crawler"]
+    image: kynang-data-crawler:${RELEASE_SHA:-pc-release}
+    restart: "no"
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 64
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    volumes:
+      - kynang_pc_heavy_locks:/var/run/kynang-locks
+    depends_on:
+      core-api:
+        condition: service_healthy
+    environment:
+      API_BASE_URL: http://core-api:8000
+      CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:?Set CRAWLER_RECRUITMENT_INGEST_TOKEN}
+      HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
+    networks:
+      - edge-net
+      - egress-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging: *logging
+
+networks:
+  db-net:
+    driver: bridge
+    internal: true
+  edge-net:
+    driver: bridge
+    internal: true
+  egress-net:
+    driver: bridge
+
+volumes:
+  kynang_pc_mysql_data:
+  kynang_pc_heavy_locks:

@@ -1,0 +1,22 @@
+KYNANG / SKILL LENS LAB — OWNER QUICK HANDOFF (V10)
+====================================================
+Web URL         : https://skillgap.sbs (www -> canonical)
+Public API URL  : https://api.skillgap.sbs (Cloudflare Named Tunnel -> 127.0.0.1:18080)
+One-Click Start : D:\Kynang\startAll.bat
+Status Check    : D:\Kynang\statusAll.bat
+Safe Stop       : D:\Kynang\stopAll.bat
+DB Backup       : D:\Kynang\backupAll.bat
+Release Update  : D:\Kynang\updateAll.bat --apply
+First Setup     : D:\Kynang\setupAll.bat --apply
+Restore Power   : powershell -File D:\Kynang\ai-skill-gap-system\scripts\pc\Restore-PowerSettings.ps1
+
+Secrets & Logs (outside Git, owner-only ACL):
+  %LOCALAPPDATA%\KynangServer\config\.env.pc-server
+  %LOCALAPPDATA%\KynangServer\config\tunnel.token
+  %LOCALAPPDATA%\KynangServer\logs\
+  %LOCALAPPDATA%\KynangServer\backups\
+
+Notes:
+- Keep PC powered on (AC plugged in) with Internet for public API uptime.
+- Closing CMD or Chrome does NOT stop Docker containers or tunnel.
+- Real TENTEN 2 GB VPS deployment is DEFERRED_OWNER_SCOPE per owner instruction.

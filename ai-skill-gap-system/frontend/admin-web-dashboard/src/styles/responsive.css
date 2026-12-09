@@ -1,37 +1,231 @@
-    /* ──────────────── RESPONSIVE ──────────────── */
-    @media(max-width:900px) {
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr)
-      }
+/* ──────────────── RESPONSIVE & ACCESSIBILITY (V10 P10 / A08) ────────────────
+ * Covers 14+ viewport matrix: 320px..430px mobile portrait, 844x390 landscape,
+ * 768px..1024px tablet, 1280px..1920px desktop + 125%/150%/200% zoom.
+ * Preserves desktop visual identity while eliminating horizontal overflow and
+ * ensuring every interactive control remains reachable on mobile & keyboard.
+ */
 
-      .charts-grid {
-        grid-template-columns: 1fr
-      }
+/* Prevent global horizontal overflow while allowing intentional local scrollers */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
 
-      .rec-layout {
-        grid-template-columns: 1fr
-      }
+/* Flex & grid children must be allowed to shrink without blowing out viewport width */
+.main-content,
+.content,
+.page,
+.card,
+.kpi-card,
+.chart-card,
+.rec-layout > *,
+.charts-grid > *,
+.kpi-grid > *,
+.admin-grid > *,
+.course-grid > *,
+.employer-layout > *,
+.cv-layout > * {
+  min-width: 0;
+}
 
-      .course-grid {
-        grid-template-columns: 1fr 1fr
-      }
+/* Wrap long Vietnamese words, URLs, emails, and filenames cleanly */
+.card,
+.modal-content,
+.modal-body,
+.chatcv-message,
+.job-card,
+.course-card,
+.candidate-card,
+.notification-item {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 
-      .admin-grid {
-        grid-template-columns: 1fr 1fr
-      }
-    }
+/* Intentional local horizontal scrolling for wide data tables */
+.table-wrap,
+.table-container,
+.data-table-wrap,
+.trend-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
-    @media(max-width:600px) {
-      .kpi-grid {
-        grid-template-columns: 1fr
-      }
+/* Charts scale safely inside responsive containers without zero-width collapse */
+canvas {
+  max-width: 100% !important;
+}
 
-      .course-grid {
-        grid-template-columns: 1fr
-      }
+/* Visible accessible keyboard focus ring across interactive controls */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #0ea5e9;
+  outline-offset: 2px;
+}
 
-      .admin-grid {
-        grid-template-columns: 1fr
-      }
-    }
+/* Modals stay scrollable within short & landscape viewports */
+.modal-content,
+.modal-dialog,
+.modal-card {
+  max-width: min(96vw, 920px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
+/* Tablet & narrow laptop (<= 1024px) */
+@media (max-width: 1024px) {
+  .topbar,
+  .public-topbar,
+  .public-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .charts-grid,
+  .rec-layout,
+  .cv-analyzer-grid,
+  .employer-split-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Tablet portrait & large phones (<= 900px) */
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .charts-grid,
+  .rec-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .course-grid,
+  .admin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Scrollable horizontal tab bars on touch devices */
+  .tabs,
+  .nav-tabs,
+  .employer-tabs,
+  .filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+}
+
+/* Mobile portrait (<= 640px, covers 320px..430px) */
+@media (max-width: 640px) {
+  .kpi-grid,
+  .course-grid,
+  .admin-grid,
+  .form-row,
+  .form-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .page,
+  .content,
+  .main-content {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Minimum 44px touch target height for primary controls on mobile */
+  button,
+  .btn,
+  select,
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"] {
+    min-height: 44px;
+  }
+
+  /* Public header & auth buttons wrap cleanly without clipping on 320px..430px */
+  .public-topbar,
+  .public-header,
+  .public-navbar,
+  .public-nav-row,
+  #publicNavRight,
+  #publicAuthGuest,
+  #publicAuthUser {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    gap: 6px !important;
+  }
+
+  #publicAuthGuest {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  #publicAuthGuest button {
+    padding: 8px 11px !important;
+    font-size: 11.5px !important;
+    min-height: 38px;
+    max-width: 100%;
+  }
+
+  /* Keep AI Chatbox usable on 320px..430px screens */
+  #aiChatboxWindow {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    right: 8px !important;
+    left: 8px !important;
+    bottom: 8px !important;
+    max-height: 82dvh !important;
+  }
+
+  /* Dropdowns & account menus stay inside viewport */
+  .user-dropdown,
+  .account-dropdown,
+  .dropdown-menu {
+    max-width: calc(100vw - 24px);
+    right: 0;
+  }
+}
+
+/* Very narrow phones (<= 380px): add extra top offset when header auth buttons wrap to 2 rows */
+@media (max-width: 380px) {
+  .public-main,
+  .public-content,
+  main.public-workspace {
+    padding-top: 210px !important;
+  }
+}
+
+/* Mobile landscape (e.g. 844x390) */
+@media (max-height: 480px) and (orientation: landscape) {
+  .modal-content,
+  .modal-dialog,
+  .modal-card {
+    max-height: 92dvh;
+    padding: 12px !important;
+  }
+
+  #aiChatboxWindow {
+    max-height: 88dvh !important;
+    bottom: 6px !important;
+  }
+}
+
+/* Respect reduced motion accessibility preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

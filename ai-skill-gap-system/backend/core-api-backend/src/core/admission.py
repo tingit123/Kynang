@@ -31,6 +31,9 @@ class HeavyJobAdmission:
         """Best-effort non-blocking cross-process advisory lock when shared lockfile is configured."""
         if not lock_path:
             return None
+        parent = os.path.dirname(os.path.abspath(lock_path))
+        if parent and not os.path.exists(parent):
+            os.makedirs(parent, exist_ok=True)
         fh = open(lock_path, "a+", encoding="utf-8")
         try:
             if os.name == "posix":
@@ -38,10 +41,18 @@ class HeavyJobAdmission:
                 fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             else:
                 import msvcrt
+                fh.seek(0)
+                if fh.tell() == 0 and os.path.getsize(lock_path) == 0:
+                    fh.write("0")
+                    fh.flush()
+                fh.seek(0)
                 msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
             return fh
         except OSError:
-            fh.close()
+            try:
+                fh.close()
+            except OSError:
+                pass
             raise BlockingIOError("Shared heavy-job lock is currently held by another worker/process.")
 
     def _release_file_lock(self, fh) -> None:
@@ -90,6 +101,17 @@ class HeavyJobAdmission:
                 raise HTTPException(
                     status_code=503,
                     detail="Tác vụ nền (crawler/NLP/backup) đang giữ tài nguyên hệ thống. Vui lòng thử lại sau.",
+                    headers={"Retry-After": str(self._retry_after)},
+                )
+            except OSError:
+                # V8-04: Always release semaphore on PermissionError / FileNotFoundError / ENOSPC
+                # so the admission controller can NEVER deadlock.
+                self._sem.release()
+                with self._lock:
+                    self._rejected += 1
+                raise HTTPException(
+                    status_code=503,
+                    detail="Khóa điều phối tác vụ nặng tạm thời không khả dụng. Vui lòng thử lại sau.",
                     headers={"Retry-After": str(self._retry_after)},
                 )
 

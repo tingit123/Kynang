@@ -1,21 +1,21 @@
     function getAuthHeaders() {
-      const token = localStorage.getItem('access_token') || localStorage.getItem('token');
-      const headers = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      return headers;
+      // V8-06: Browser sessions authenticate strictly via HttpOnly Secure cookies (credentials: 'include').
+      // Never read or persist JWTs in localStorage.
+      return { 'Content-Type': 'application/json' };
     }
 
     async function initAuth() {
-      // auth-web uses an HttpOnly cookie shared across localhost ports.
-      // Keep existing Bearer compatibility, but do not require localStorage.
+      // V8-06: Scrub any legacy browser JWT keys so stale tokens never linger in localStorage.
+      try {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('token');
+      } catch (_) {}
       try {
         const res = await fetch(`${API_BASE}/api/auth/me`, {
           credentials: 'include', headers: getAuthHeaders()
         });
         if (!res.ok) {
           if (res.status === 401) {
-            localStorage.removeItem('access_token');
-            localStorage.removeItem('token');
             localStorage.removeItem('current_user');
           }
           throw new Error('Cannot restore authenticated session');

@@ -80,7 +80,9 @@ htmlcov/
 .Trashes
 ehthumbs.db
 
-scripts/
+scripts/*
+!scripts/deploy/
+!scripts/pc/
 !backend/core-api-backend/src/scripts/
 backend/core-api-backend/src/scripts/*
 !backend/core-api-backend/src/scripts/seed_demo_recruitment.py
@@ -90,6 +92,7 @@ backend/core-api-backend/src/scripts/*
 .env
 .env.*
 !.env.example
+!.env.*.example
 *.pdf
 *.pem
 *.key

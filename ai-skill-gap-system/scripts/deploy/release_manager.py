@@ -118,3 +118,47 @@ class ReleaseStateMachine:
         if not schema_backward_compatible:
             return False, "Schema migration is irreversible; owner-approved DB restore or forward-fix required."
         return True, f"Rollback eligible to {cur['previous_release_id']}"
+
+
+def _cli() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Kynang Immutable Release State Machine CLI")
+    parser.add_argument("--state-dir", required=True, help="Directory storing release_state.json")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("status", help="Print current release state JSON")
+
+    p_tr = sub.add_parser("transition", help="Transition release state atomically")
+    p_tr.add_argument("--state", required=True, choices=sorted(VALID_STATES))
+    p_tr.add_argument("--release-id", required=True)
+    p_tr.add_argument("--image-digest", default="")
+    p_tr.add_argument("--note", default="")
+
+    p_rb = sub.add_parser("can-rollback", help="Check if rollback is eligible")
+    p_rb.add_argument("--irreversible-schema", action="store_true")
+
+    args = parser.parse_args()
+    sm = ReleaseStateMachine(Path(args.state_dir))
+    if args.cmd == "status":
+        cur = sm.read()
+        print(json.dumps(cur or {"state": None}, indent=2, ensure_ascii=False))
+        return 0
+    if args.cmd == "transition":
+        rec = sm.transition(
+            args.state,
+            release_id=args.release_id,
+            image_digest=args.image_digest,
+            note=args.note,
+        )
+        print(json.dumps(rec, indent=2, ensure_ascii=False))
+        return 0
+    if args.cmd == "can-rollback":
+        ok, msg = sm.can_rollback(schema_backward_compatible=not args.irreversible_schema)
+        print(json.dumps({"eligible": ok, "reason": msg}, ensure_ascii=False))
+        return 0 if ok else 1
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

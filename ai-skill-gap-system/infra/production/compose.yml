@@ -9,7 +9,7 @@ x-logging: &logging
 services:
   # ─── MySQL 8.4 LTS (Private DB network only, tuned for 2 GB RAM Cloud VPS) ───
   mysql-db:
-    image: mysql:8.4.4
+    image: mysql:8.4.13.1
     restart: unless-stopped
     mem_limit: 576m
     cpus: 0.75
@@ -59,12 +59,15 @@ services:
     environment:
       APP_ENV: production
       APP_STARTUP_DB_WRITES: "false"
+      HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
       DB_HOST: mysql-db
       DB_PORT: "3306"
       DB_NAME: ${MYSQL_DATABASE:-skill_intelligence}
       DB_USER: ${MYSQL_USER:?Set MYSQL_USER}
       DB_PASS: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+    volumes:
+      - heavy_job_locks:/var/run/kynang-locks
     command: ["python", "-m", "src.scripts.run_migrations"]
     networks:
       - db-net
@@ -88,6 +91,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp:size=64m,noexec,nosuid
+    volumes:
+      - heavy_job_locks:/var/run/kynang-locks
     depends_on:
       mysql-db:
         condition: service_healthy
@@ -96,6 +101,7 @@ services:
     environment:
       APP_ENV: production
       APP_STARTUP_DB_WRITES: "false"
+      HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
       ENABLE_API_DOCS: "false"
       ENABLE_EXPIRE_JOBS_CRON: ${ENABLE_EXPIRE_JOBS_CRON:-false}
       DB_HOST: mysql-db
@@ -150,20 +156,22 @@ services:
       - ALL
     logging: *logging
 
-  # ─── AI NLP Worker (Opt-in `workers` profile for sequential 2 GB VPS jobs) ───
+  # ─── AI NLP Worker (Independent `nlp` profile; one-shot bounded execution on 2 GB VPS) ───
   ai-nlp-worker:
-    profiles: ["workers"]
+    profiles: ["nlp"]
     image: kynang-ai-nlp-worker:${RELEASE_SHA:-production}
     build:
       context: ../../backend/ai-nlp-worker
       dockerfile: Dockerfile
-    restart: unless-stopped
+    restart: "no"
     mem_limit: 192m
     cpus: 0.40
     pids_limit: 64
     read_only: true
     tmpfs:
       - /tmp:size=32m,noexec,nosuid
+    volumes:
+      - heavy_job_locks:/var/run/kynang-locks
     depends_on:
       core-api:
         condition: service_healthy
@@ -171,6 +179,7 @@ services:
       API_BASE_URL: http://core-api:8000
       AI_WORKER_API_TOKEN: ${AI_WORKER_API_TOKEN:?Set AI_WORKER_API_TOKEN}
       AI_WORKER_INTERVAL_HOURS: ${AI_WORKER_INTERVAL_HOURS:-2}
+      HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
     networks:
       - edge-net
     security_opt:
@@ -179,20 +188,22 @@ services:
       - ALL
     logging: *logging
 
-  # ─── Data Crawler (Opt-in `workers` profile for sequential 2 GB VPS jobs) ───
+  # ─── Data Crawler (Independent `crawler` profile; one-shot bounded execution on 2 GB VPS) ───
   data-crawler:
-    profiles: ["workers"]
+    profiles: ["crawler"]
     image: kynang-data-crawler:${RELEASE_SHA:-production}
     build:
       context: ../../backend/data-crawler
       dockerfile: Dockerfile
-    restart: unless-stopped
+    restart: "no"
     mem_limit: 192m
     cpus: 0.40
     pids_limit: 64
     read_only: true
     tmpfs:
       - /tmp:size=32m,noexec,nosuid
+    volumes:
+      - heavy_job_locks:/var/run/kynang-locks
     depends_on:
       core-api:
         condition: service_healthy
@@ -200,6 +211,7 @@ services:
       API_BASE_URL: http://core-api:8000
       CRAWL_INTERVAL_HOURS: ${CRAWL_INTERVAL_HOURS:-6}
       CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:?Set CRAWLER_RECRUITMENT_INGEST_TOKEN}
+      HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
     networks:
       - edge-net
       - egress-net
@@ -211,7 +223,7 @@ services:
 
   # ─── Caddy HTTPS Reverse Proxy (ONLY public entrypoint: 80/443) ───
   caddy:
-    image: caddy:2.8.4-alpine
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
     mem_limit: 64m
     cpus: 0.25
@@ -248,3 +260,4 @@ volumes:
   mysql_prod_data:
   caddy_data:
   caddy_config:
+  heavy_job_locks:

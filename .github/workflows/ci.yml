@@ -64,27 +64,28 @@ jobs:
       - name: Check JS syntax across Dashboard and Auth Web
         run: |
           find admin-web-dashboard/src auth-web -name '*.js' -print0 | xargs -0 -n1 node --check
-      - name: Build production Vercel static artifact (allowlist only)
-        env:
-          PUBLIC_API_BASE: ""
-          PUBLIC_AUTH_URL: "/auth"
+      - name: Build production Vercel static artifacts (FRONTEND_ONLY & FULL_STACK)
         run: |
-          node build_vercel.mjs
+          PUBLIC_DEPLOY_MODE=FRONTEND_ONLY PUBLIC_API_BASE="" PUBLIC_AUTH_URL="/auth" node build_vercel.mjs
           test -f dist/index.html
           test -f dist/auth/index.html
+          test -f dist/release-manifest.json
           test ! -f dist/index.html.backup_period_restructure
           test ! -f dist/nginx.conf
+          PUBLIC_DEPLOY_MODE=FULL_STACK PUBLIC_API_BASE="https://api.skillgap.sbs" PUBLIC_AUTH_URL="/auth" node build_vercel.mjs
+          ! grep -q "frontendOnlyBanner" dist/src/config.js
+          ! grep -q "noindex" dist/index.html
       - name: Validate vercel.json syntax
         run: |
           node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8')); console.log('vercel.json OK')"
 
   infra-preflight-and-mysql-migration:
-    name: Infra Preflight, Compose & MySQL 8 Migration Smoke
+    name: Infra Preflight, Compose & MySQL 8.4 LTS Migration Smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
       mysql:
-        image: mysql:8.4.4
+        image: mysql:8.4.13.1
         env:
           MYSQL_ROOT_PASSWORD: CiRootPassword!2026#Safe
           MYSQL_DATABASE: skill_intelligence_ci
@@ -136,7 +137,8 @@ jobs:
           AI_WORKER_API_TOKEN=CiWorkerToken!2026#IndependentKey456
           EOF
           python ai-skill-gap-system/scripts/deploy/preflight.py --env-file /tmp/ci-valid.env
-          docker compose -f ai-skill-gap-system/infra/production/compose.yml --env-file /tmp/ci-valid.env --profile workers config --quiet
+          docker compose -f ai-skill-gap-system/infra/production/compose.yml --env-file /tmp/ci-valid.env --profile nlp --profile crawler config --quiet
+          ENV_FILE=/tmp/ci-valid.env bash ai-skill-gap-system/scripts/deploy/deploy_vps.sh --dry-run
           rm -f /tmp/ci-valid.env
       - name: Build production Docker images and verify non-root runtime user
         run: |
