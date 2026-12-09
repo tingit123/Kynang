@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, UploadFile, File
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, desc, func, text, bindparam, inspect
+from sqlalchemy.exc import IntegrityError
 from datetime import date, datetime
 from src.database import get_db
 from src.models.job import JobPosting, JobApplication
@@ -39,17 +40,20 @@ class JobOut(BaseModel):
     employer_id: Optional[int] = None
     title: str
     company: str
-    location: str
-    industry: str
-    description: Optional[str]
-    salary_min: Optional[int]
-    salary_max: Optional[int]
-    posted_date: Optional[date]
-    source_url: Optional[str]
-    source_platform: Optional[str]
-    ai_classified: bool
+    location: Optional[str] = None
+    industry: Optional[str] = None
+    description: Optional[str] = None
+    salary_min: Optional[int] = None
+    salary_max: Optional[int] = None
+    posted_date: Optional[date] = None
+    source_url: Optional[str] = None
+    source_platform: Optional[str] = None
+    ai_classified: bool = False
     skills: List[str] = []
     applications_count: int = 0
+    source_origin: str = "job_postings"
+    source_3nf_job_id: Optional[int] = None
+    can_apply: bool = True
 
     class Config:
         from_attributes = True
@@ -77,7 +81,11 @@ class ApplicationOut(BaseModel):
     applied_at: Optional[datetime] = None
 
 
-# ── 3NF `jobs` Fallback Helpers (Production MySQL 3NF Schema) ────
+# ── Canonical Collision-Free 3NF + ORM `job_postings` Engine (F12-01) ────
+# Unmirrored 3NF catalog rows use canonical ID = CATALOG_3NF_ID_OFFSET + jobs.job_id,
+# eliminating any PK collision with native `job_postings.id` (1..999,999).
+CATALOG_3NF_ID_OFFSET = 1_000_000
+
 _INDUSTRY_CODE_MAP = {
     "it": "IT",
     "it & công nghệ": "IT",
@@ -94,6 +102,13 @@ _INDUSTRY_CODE_MAP = {
     "kế toán - kiểm toán - tài chính - thuế": "ACCOUNTING",
 }
 
+_INDUSTRY_ORM_SYNONYMS = {
+    "IT": ["IT", "IT & Công nghệ", "Công nghệ Thông tin", "Công nghệ thông tin"],
+    "TOURISM": ["tourism", "TOURISM", "Du lịch & Khách sạn", "Du lịch - Nhà hàng - Khách sạn"],
+    "LOGISTICS": ["logistics", "LOGISTICS", "Logistics & XNK", "Logistics - Kho vận - Chuỗi cung ứng"],
+    "ACCOUNTING": ["economics", "ACCOUNTING", "Kinh tế & Tài chính", "Kế toán - Kiểm toán - Tài chính - Thuế"],
+}
+
 
 def _has_3nf_jobs_table(db: Session) -> bool:
     try:
@@ -102,21 +117,18 @@ def _has_3nf_jobs_table(db: Session) -> bool:
         return False
 
 
-def _build_3nf_filters(industry: Optional[str], q: Optional[str]):
-    clauses = ["j.status = 'active'"]
-    params = {}
-    if industry and industry != "Tất cả":
-        code = _INDUSTRY_CODE_MAP.get(industry.strip().lower())
-        if code:
-            clauses.append("i.industry_code = :ind_code")
-            params["ind_code"] = code
-        else:
-            clauses.append("i.industry_name_vi = :ind_name")
-            params["ind_name"] = industry.strip()
-    if q and q.strip():
-        clauses.append("(j.title LIKE :q_like OR c.company_name LIKE :q_like OR j.description LIKE :q_like)")
-        params["q_like"] = f"%{q.strip()}%"
-    return " AND ".join(clauses), params
+def _normalize_location(raw: Optional[str]) -> Optional[str]:
+    if not raw:
+        return None
+    parts = sorted({p.strip() for p in str(raw).split(",") if p.strip()})
+    return ", ".join(parts) if parts else None
+
+
+def _normalize_text_opt(raw: Optional[str]) -> Optional[str]:
+    if raw is None:
+        return None
+    s = str(raw).strip()
+    return s if s else None
 
 
 def _fetch_3nf_skills_map(db: Session, job_ids: List[int]) -> dict:
@@ -126,159 +138,359 @@ def _fetch_3nf_skills_map(db: Session, job_ids: List[int]) -> dict:
         "SELECT js.job_id, s.skill_name "
         "FROM job_skills js "
         "JOIN skills s ON js.skill_id = s.skill_id "
-        "WHERE js.job_id IN :job_ids"
+        "WHERE js.job_id IN :job_ids "
+        "ORDER BY js.job_id, s.skill_name"
     ).bindparams(bindparam("job_ids", expanding=True))
-    skills_map = {}
+    skills_map: dict[int, List[str]] = {}
     for row in db.execute(stmt, {"job_ids": job_ids}).fetchall():
         skills_map.setdefault(int(row[0]), []).append(str(row[1]))
     return skills_map
 
 
-def _query_3nf_jobs(
+def _build_unified_filters(industry: Optional[str], q: Optional[str]):
+    jp_clauses = ["jp.is_deleted = 0"]
+    j3_clauses = [
+        "j.status = 'active'",
+        "NOT EXISTS (SELECT 1 FROM job_postings jp_m WHERE jp_m.source_3nf_job_id = j.job_id)",
+    ]
+    params: dict = {"id_offset": CATALOG_3NF_ID_OFFSET}
+    expanding_params: list = []
+
+    if industry and industry.strip() and industry.strip() != "Tất cả":
+        ind_clean = industry.strip()
+        code = _INDUSTRY_CODE_MAP.get(ind_clean.lower())
+        if code:
+            synonyms = list({ind_clean, *_INDUSTRY_ORM_SYNONYMS.get(code, [])})
+            jp_clauses.append("jp.industry IN :jp_ind_list")
+            params["jp_ind_list"] = synonyms
+            expanding_params.append("jp_ind_list")
+            j3_clauses.append("i.industry_code = :ind_code")
+            params["ind_code"] = code
+        else:
+            jp_clauses.append("jp.industry = :ind_exact")
+            j3_clauses.append("i.industry_name_vi = :ind_exact")
+            params["ind_exact"] = ind_clean
+
+    if q and q.strip():
+        q_like = f"%{q.strip()}%"
+        jp_clauses.append("(jp.title LIKE :q_like OR jp.company LIKE :q_like OR jp.description LIKE :q_like)")
+        j3_clauses.append("(j.title LIKE :q_like OR c.company_name LIKE :q_like OR j.description LIKE :q_like)")
+        params["q_like"] = q_like
+
+    return " AND ".join(jp_clauses), " AND ".join(j3_clauses), params, expanding_params
+
+
+def _query_unified_jobs(
     db: Session,
     industry: Optional[str] = None,
     q: Optional[str] = None,
     limit: int = 50,
     offset: int = 0,
-    exclude_ids: Optional[set] = None,
 ) -> tuple[int, List[JobOut]]:
+    """
+    Canonical SQL UNION across active native `job_postings` and unmirrored active 3NF `jobs`.
+    - Deduplicates mirrored jobs via `job_postings.source_3nf_job_id` (deleted mirrors stay hidden).
+    - Uses collision-free canonical IDs (`id` for ORM rows, `1_000_000 + job_id` for 3NF catalog).
+    - Performs filter, exact total count, deterministic ordering, and LIMIT/OFFSET inside SQL.
+    - Preserves truthful nullable location/industry/ai_classified provenance (zero fabricated defaults).
+    """
     if not _has_3nf_jobs_table(db):
-        return 0, []
-    where_sql, params = _build_3nf_filters(industry, q)
-    count_sql = text(
-        f"SELECT COUNT(DISTINCT j.job_id) "
-        f"FROM jobs j "
-        f"LEFT JOIN companies c ON j.company_id = c.company_id "
-        f"LEFT JOIN positions p ON j.position_id = p.position_id "
-        f"LEFT JOIN industries i ON p.industry_id = i.industry_id "
-        f"WHERE {where_sql}"
+        query = db.query(JobPosting).filter(JobPosting.is_deleted == False)
+        if industry and industry.strip() and industry.strip() != "Tất cả":
+            code = _INDUSTRY_CODE_MAP.get(industry.strip().lower())
+            if code:
+                synonyms = list({industry.strip(), *_INDUSTRY_ORM_SYNONYMS.get(code, [])})
+                query = query.filter(JobPosting.industry.in_(synonyms))
+            else:
+                query = query.filter(JobPosting.industry == industry.strip())
+        if q and q.strip():
+            ql = f"%{q.strip()}%"
+            query = query.filter(
+                or_(
+                    JobPosting.title.ilike(ql),
+                    JobPosting.company.ilike(ql),
+                    JobPosting.description.ilike(ql),
+                )
+            )
+        total = query.count()
+        rows = query.order_by(desc(JobPosting.id)).offset(max(0, offset)).limit(limit).all()
+        job_ids = [j.id for j in rows]
+        extracted = (
+            db.query(ExtractedSkill).filter(ExtractedSkill.job_id.in_(job_ids)).all()
+            if job_ids
+            else []
+        )
+        skills_map: dict[int, List[str]] = {}
+        for es in extracted:
+            skills_map.setdefault(es.job_id, []).append(es.skill_name)
+        items = [
+            JobOut(
+                id=j.id,
+                employer_id=j.employer_id,
+                title=j.title,
+                company=j.company,
+                location=_normalize_location(j.location),
+                industry=_normalize_text_opt(j.industry),
+                description=j.description,
+                salary_min=j.salary_min,
+                salary_max=j.salary_max,
+                posted_date=j.posted_date,
+                source_url=j.source_url,
+                source_platform=j.source_platform,
+                ai_classified=bool(j.ai_classified),
+                skills=skills_map.get(j.id, []),
+                source_origin="employer" if j.employer_id else "job_postings",
+                source_3nf_job_id=j.source_3nf_job_id,
+                can_apply=True,
+            )
+            for j in rows
+        ]
+        return total, items
+
+    jp_where, j3_where, params, expanding_params = _build_unified_filters(industry, q)
+
+    count_stmt = text(
+        f"SELECT ("
+        f"  (SELECT COUNT(*) FROM job_postings jp WHERE {jp_where}) + "
+        f"  (SELECT COUNT(*) FROM jobs j "
+        f"   LEFT JOIN companies c ON j.company_id = c.company_id "
+        f"   LEFT JOIN positions p ON j.position_id = p.position_id "
+        f"   LEFT JOIN industries i ON p.industry_id = i.industry_id "
+        f"   WHERE {j3_where})"
+        f") AS total_cnt"
     )
-    total = int(db.execute(count_sql, params).scalar() or 0)
+    for ep in expanding_params:
+        count_stmt = count_stmt.bindparams(bindparam(ep, expanding=True))
+    total = int(db.execute(count_stmt, params).scalar() or 0)
     if total == 0:
         return 0, []
 
-    rows_sql = text(
-        f"SELECT "
-        f"  j.job_id, "
-        f"  j.posted_by_employer_id, "
-        f"  j.title, "
-        f"  COALESCE(c.company_name, 'Doanh nghiệp') AS company_name, "
-        f"  COALESCE(MIN(pr.province_name), 'Cần Thơ') AS location_name, "
-        f"  COALESCE(i.industry_name_vi, 'Công nghệ Thông tin') AS industry_name, "
-        f"  j.description, "
-        f"  j.salary_min_vnd, "
-        f"  j.salary_max_vnd, "
-        f"  j.posted_date "
-        f"FROM jobs j "
-        f"LEFT JOIN companies c ON j.company_id = c.company_id "
-        f"LEFT JOIN positions p ON j.position_id = p.position_id "
-        f"LEFT JOIN industries i ON p.industry_id = i.industry_id "
-        f"LEFT JOIN job_locations jl ON j.job_id = jl.job_id "
-        f"LEFT JOIN provinces pr ON jl.province_id = pr.province_id "
-        f"WHERE {where_sql} "
-        f"GROUP BY j.job_id, j.posted_by_employer_id, j.title, c.company_name, "
-        f"         i.industry_name_vi, j.description, j.salary_min_vnd, j.salary_max_vnd, j.posted_date "
-        f"ORDER BY j.posted_date DESC, j.job_id DESC "
+    union_stmt = text(
+        f"SELECT * FROM ("
+        f"  SELECT "
+        f"    jp.id AS canonical_id, "
+        f"    jp.employer_id AS employer_id, "
+        f"    jp.title AS title, "
+        f"    jp.company AS company_name, "
+        f"    jp.location AS location_name, "
+        f"    jp.industry AS industry_name, "
+        f"    jp.description AS description, "
+        f"    jp.salary_min AS salary_min, "
+        f"    jp.salary_max AS salary_max, "
+        f"    jp.posted_date AS posted_date, "
+        f"    jp.source_url AS source_url, "
+        f"    jp.source_platform AS source_platform, "
+        f"    CASE WHEN jp.ai_classified THEN 1 ELSE 0 END AS ai_classified, "
+        f"    jp.source_3nf_job_id AS source_3nf_job_id, "
+        f"    1 AS is_native, "
+        f"    CASE WHEN jp.employer_id IS NOT NULL THEN 0 ELSE 1 END AS sort_bucket "
+        f"  FROM job_postings jp "
+        f"  WHERE {jp_where} "
+        f"  UNION ALL "
+        f"  SELECT "
+        f"    (j.job_id + :id_offset) AS canonical_id, "
+        f"    j.posted_by_employer_id AS employer_id, "
+        f"    j.title AS title, "
+        f"    COALESCE(c.company_name, 'Chưa xác định') AS company_name, "
+        f"    (SELECT GROUP_CONCAT(DISTINCT pr.province_name) "
+        f"     FROM job_locations jl "
+        f"     JOIN provinces pr ON jl.province_id = pr.province_id "
+        f"     WHERE jl.job_id = j.job_id) AS location_name, "
+        f"    i.industry_name_vi AS industry_name, "
+        f"    j.description AS description, "
+        f"    j.salary_min_vnd AS salary_min, "
+        f"    j.salary_max_vnd AS salary_max, "
+        f"    j.posted_date AS posted_date, "
+        f"    NULL AS source_url, "
+        f"    'Skill Intelligence 3NF' AS source_platform, "
+        f"    CASE WHEN EXISTS (SELECT 1 FROM job_skills js2 WHERE js2.job_id = j.job_id) THEN 1 ELSE 0 END AS ai_classified, "
+        f"    j.job_id AS source_3nf_job_id, "
+        f"    0 AS is_native, "
+        f"    CASE WHEN j.posted_by_employer_id IS NOT NULL THEN 1 ELSE 2 END AS sort_bucket "
+        f"  FROM jobs j "
+        f"  LEFT JOIN companies c ON j.company_id = c.company_id "
+        f"  LEFT JOIN positions p ON j.position_id = p.position_id "
+        f"  LEFT JOIN industries i ON p.industry_id = i.industry_id "
+        f"  WHERE {j3_where}"
+        f") AS unified_jobs "
+        f"ORDER BY sort_bucket ASC, (posted_date IS NULL) ASC, posted_date DESC, canonical_id DESC "
         f"LIMIT :lim OFFSET :off"
     )
-    query_params = {**params, "lim": int(limit), "off": int(offset)}
-    rows = db.execute(rows_sql, query_params).fetchall()
-    excluded = exclude_ids or set()
-    kept_rows = [r for r in rows if int(r[0]) not in excluded]
-    skills_map = _fetch_3nf_skills_map(db, [int(r[0]) for r in kept_rows])
+    for ep in expanding_params:
+        union_stmt = union_stmt.bindparams(bindparam(ep, expanding=True))
+    rows = db.execute(union_stmt, {**params, "lim": int(limit), "off": max(0, int(offset))}).fetchall()
+
+    native_ids = [int(r[0]) for r in rows if int(r[14]) == 1]
+    catalog_3nf_ids = [int(r[13]) for r in rows if int(r[14]) == 0 and r[13] is not None]
+    mirrored_3nf_ids = [int(r[13]) for r in rows if int(r[14]) == 1 and r[13] is not None]
+
+    orm_skills: dict[int, List[str]] = {}
+    if native_ids:
+        for es in db.query(ExtractedSkill).filter(ExtractedSkill.job_id.in_(native_ids)).all():
+            orm_skills.setdefault(es.job_id, []).append(es.skill_name)
+    nf_skills = _fetch_3nf_skills_map(db, list(set(catalog_3nf_ids + mirrored_3nf_ids)))
 
     items: List[JobOut] = []
-    for r in kept_rows:
-        jid = int(r[0])
+    for r in rows:
+        cid = int(r[0])
+        emp_id = int(r[1]) if r[1] is not None else None
+        is_native = int(r[14]) == 1
+        src_3nf_id = int(r[13]) if r[13] is not None else None
+        if is_native:
+            skills = orm_skills.get(cid) or (nf_skills.get(src_3nf_id, []) if src_3nf_id else [])
+            origin = "employer" if emp_id else "job_postings"
+            can_apply = True
+        else:
+            skills = nf_skills.get(src_3nf_id, []) if src_3nf_id else []
+            origin = "3nf_catalog"
+            can_apply = emp_id is not None
+
         items.append(
             JobOut(
-                id=jid,
-                employer_id=int(r[1]) if r[1] is not None else None,
+                id=cid,
+                employer_id=emp_id,
                 title=str(r[2] or ""),
-                company=str(r[3] or "Doanh nghiệp"),
-                location=str(r[4] or "Cần Thơ").strip() or "Cần Thơ",
-                industry=str(r[5] or "Công nghệ Thông tin"),
+                company=str(r[3] or "Chưa xác định"),
+                location=_normalize_location(r[4]),
+                industry=_normalize_text_opt(r[5]),
                 description=r[6],
                 salary_min=int(r[7]) if r[7] is not None else None,
                 salary_max=int(r[8]) if r[8] is not None else None,
                 posted_date=r[9],
-                source_url=None,
-                source_platform="Skill Intelligence 3NF",
-                ai_classified=True,
-                skills=skills_map.get(jid, []),
+                source_url=r[10],
+                source_platform=r[11],
+                ai_classified=bool(r[12]),
+                skills=skills,
+                source_origin=origin,
+                source_3nf_job_id=src_3nf_id,
+                can_apply=can_apply,
             )
         )
     return total, items
 
 
-def _get_3nf_job(db: Session, job_id: int) -> Optional[JobOut]:
+def _get_3nf_job(db: Session, raw_3nf_id: int) -> Optional[JobOut]:
     if not _has_3nf_jobs_table(db):
         return None
     row = db.execute(
         text(
             "SELECT "
             "  j.job_id, j.posted_by_employer_id, j.title, "
-            "  COALESCE(c.company_name, 'Doanh nghiệp'), "
-            "  COALESCE(MIN(pr.province_name), 'Cần Thơ'), "
-            "  COALESCE(i.industry_name_vi, 'Công nghệ Thông tin'), "
-            "  j.description, j.salary_min_vnd, j.salary_max_vnd, j.posted_date "
+            "  COALESCE(c.company_name, 'Chưa xác định'), "
+            "  (SELECT GROUP_CONCAT(DISTINCT pr.province_name) "
+            "   FROM job_locations jl "
+            "   JOIN provinces pr ON jl.province_id = pr.province_id "
+            "   WHERE jl.job_id = j.job_id), "
+            "  i.industry_name_vi, "
+            "  j.description, j.salary_min_vnd, j.salary_max_vnd, j.posted_date, "
+            "  CASE WHEN EXISTS (SELECT 1 FROM job_skills js2 WHERE js2.job_id = j.job_id) THEN 1 ELSE 0 END "
             "FROM jobs j "
             "LEFT JOIN companies c ON j.company_id = c.company_id "
             "LEFT JOIN positions p ON j.position_id = p.position_id "
             "LEFT JOIN industries i ON p.industry_id = i.industry_id "
-            "LEFT JOIN job_locations jl ON j.job_id = jl.job_id "
-            "LEFT JOIN provinces pr ON jl.province_id = pr.province_id "
-            "WHERE j.job_id = :jid AND j.status = 'active' "
-            "GROUP BY j.job_id, j.posted_by_employer_id, j.title, c.company_name, "
-            "         i.industry_name_vi, j.description, j.salary_min_vnd, j.salary_max_vnd, j.posted_date"
+            "WHERE j.job_id = :jid AND j.status = 'active'"
         ),
-        {"jid": int(job_id)},
+        {"jid": int(raw_3nf_id)},
     ).fetchone()
     if not row:
         return None
-    skills_map = _fetch_3nf_skills_map(db, [int(row[0])])
+    jid = int(row[0])
+    emp_id = int(row[1]) if row[1] is not None else None
+    skills_map = _fetch_3nf_skills_map(db, [jid])
     return JobOut(
-        id=int(row[0]),
-        employer_id=int(row[1]) if row[1] is not None else None,
+        id=CATALOG_3NF_ID_OFFSET + jid,
+        employer_id=emp_id,
         title=str(row[2] or ""),
-        company=str(row[3] or "Doanh nghiệp"),
-        location=str(row[4] or "Cần Thơ").strip() or "Cần Thơ",
-        industry=str(row[5] or "Công nghệ Thông tin"),
+        company=str(row[3] or "Chưa xác định"),
+        location=_normalize_location(row[4]),
+        industry=_normalize_text_opt(row[5]),
         description=row[6],
         salary_min=int(row[7]) if row[7] is not None else None,
         salary_max=int(row[8]) if row[8] is not None else None,
         posted_date=row[9],
         source_url=None,
         source_platform="Skill Intelligence 3NF",
-        ai_classified=True,
-        skills=skills_map.get(int(row[0]), []),
+        ai_classified=bool(row[10]),
+        skills=skills_map.get(jid, []),
+        source_origin="3nf_catalog",
+        source_3nf_job_id=jid,
+        can_apply=emp_id is not None,
     )
 
 
-def _ensure_job_posting_from_3nf(db: Session, job_id: int) -> Optional[JobPosting]:
-    job = db.query(JobPosting).filter(JobPosting.id == job_id, JobPosting.is_deleted == False).first()
-    if job:
+def _resolve_job_for_apply(db: Session, job_id: int) -> JobPosting:
+    """
+    Resolve a canonical job ID into a concrete active `JobPosting` row for application.
+    - Native ORM ID (< 1_000_000): must exist and not be deleted.
+    - Canonical 3NF catalog ID (>= 1_000_000):
+      * Never resurrects soft-deleted mirrors.
+      * Rejects unowned crawled catalog jobs (posted_by_employer_id IS NULL) with 409 Conflict
+        so candidates are never falsely told they applied to a nonexistent employer.
+      * For employer-owned 3NF jobs, performs race-safe savepoint get-or-create mirror
+        using auto-increment PK + UNIQUE(source_3nf_job_id) with zero PK collision.
+    """
+    if job_id < CATALOG_3NF_ID_OFFSET:
+        job = db.query(JobPosting).filter(JobPosting.id == job_id, JobPosting.is_deleted == False).first()
+        if not job:
+            raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng hoặc tin đã hết hạn")
         return job
-    fallback = _get_3nf_job(db, job_id)
-    if not fallback:
-        return None
-    mirrored = JobPosting(
-        id=fallback.id,
-        employer_id=fallback.employer_id,
-        title=fallback.title,
-        company=fallback.company,
-        location=fallback.location,
-        industry=fallback.industry,
-        description=fallback.description,
-        salary_min=fallback.salary_min,
-        salary_max=fallback.salary_max,
-        posted_date=fallback.posted_date,
-        source_platform=fallback.source_platform,
-        ai_classified=True,
-    )
-    db.add(mirrored)
-    db.flush()
-    return mirrored
+
+    raw_3nf_id = job_id - CATALOG_3NF_ID_OFFSET
+    existing_mirror = db.query(JobPosting).filter(JobPosting.source_3nf_job_id == raw_3nf_id).first()
+    if existing_mirror:
+        if existing_mirror.is_deleted:
+            raise HTTPException(status_code=404, detail="Tin tuyển dụng này đã đóng hoặc bị xóa")
+        return existing_mirror
+
+    catalog_job = _get_3nf_job(db, raw_3nf_id)
+    if not catalog_job:
+        raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng hoặc tin đã hết hạn")
+    if catalog_job.employer_id is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Tin tuyển dụng tham khảo từ thị trường chưa có Nhà tuyển dụng tiếp nhận trực tiếp trên hệ thống. Vui lòng chọn tin 'Tuyển trực tiếp' để nộp hồ sơ.",
+        )
+
+    try:
+        with db.begin_nested():
+            mirrored = JobPosting(
+                employer_id=catalog_job.employer_id,
+                source_3nf_job_id=raw_3nf_id,
+                title=catalog_job.title,
+                company=catalog_job.company,
+                location=catalog_job.location,
+                industry=catalog_job.industry,
+                description=catalog_job.description,
+                salary_min=catalog_job.salary_min,
+                salary_max=catalog_job.salary_max,
+                posted_date=catalog_job.posted_date,
+                source_platform=catalog_job.source_platform,
+                ai_classified=catalog_job.ai_classified,
+            )
+            db.add(mirrored)
+            db.flush()
+            for skill_name in dict.fromkeys(catalog_job.skills):
+                db.add(
+                    ExtractedSkill(
+                        job_id=mirrored.id,
+                        skill_name=skill_name,
+                        skill_category=catalog_job.industry or "general",
+                        confidence=0.95,
+                    )
+                )
+            db.flush()
+            return mirrored
+    except IntegrityError:
+        # Under MySQL InnoDB REPEATABLE READ, a fresh transaction snapshot (rollback)
+        # is required to observe the concurrently committed mirror row.
+        db.rollback()
+        winner = db.query(JobPosting).filter(
+            JobPosting.source_3nf_job_id == raw_3nf_id,
+            JobPosting.is_deleted == False,
+        ).first()
+        if winner:
+            return winner
+        raise HTTPException(status_code=404, detail="Tin tuyển dụng không còn khả dụng")
 
 
 # ── Endpoints ────────────────────────────────────────────────────
@@ -286,72 +498,14 @@ def _ensure_job_posting_from_3nf(db: Session, job_id: int) -> Optional[JobPostin
 def list_jobs(
     industry: Optional[str] = Query(None, description="Lọc theo ngành"),
     q: Optional[str] = Query(None, description="Tìm kiếm từ khóa"),
-    limit: int = Query(50, le=2000),
-    offset: int = 0,
+    limit: int = Query(50, ge=1, le=2000),
+    offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
 ):
-    """Lấy danh sách tin tuyển dụng có kèm kỹ năng trích xuất."""
-    query = db.query(JobPosting).filter(JobPosting.is_deleted == False)
-    if industry and industry != "Tất cả":
-        query = query.filter(JobPosting.industry == industry)
-    if q:
-        query = query.filter(
-            or_(
-                JobPosting.title.ilike(f"%{q}%"),
-                JobPosting.company.ilike(f"%{q}%"),
-                JobPosting.description.ilike(f"%{q}%")
-            )
-        )
-    
-    jobs = query.order_by(desc(JobPosting.id)).offset(offset).limit(limit).all()
-
-    # Lấy kèm kỹ năng cho các jobs
-    job_ids = [j.id for j in jobs]
-    extracted = (
-        db.query(ExtractedSkill)
-        .filter(ExtractedSkill.job_id.in_(job_ids))
-        .all()
-    ) if job_ids else []
-
-    skills_map = {}
-    for es in extracted:
-        skills_map.setdefault(es.job_id, []).append(es.skill_name)
-
-    results = []
-    for j in jobs:
-        loc = (j.location and j.location.strip()) or "Cần Thơ"
-        out = JobOut(
-            id=j.id,
-            employer_id=j.employer_id,
-            title=j.title,
-            company=j.company,
-            location=loc,
-            industry=j.industry,
-            description=j.description,
-            salary_min=j.salary_min,
-            salary_max=j.salary_max,
-            posted_date=j.posted_date,
-            source_url=j.source_url,
-            source_platform=j.source_platform,
-            ai_classified=bool(j.ai_classified),
-            skills=skills_map.get(j.id, [])
-        )
-        results.append(out)
-
-    # Supplement from 3NF `jobs` table on production MySQL when `job_postings` is empty or sparse
-    remaining = min(limit, 250) - len(results)
-    if remaining > 0 and _has_3nf_jobs_table(db):
-        _, fallback_items = _query_3nf_jobs(
-            db,
-            industry=industry,
-            q=q,
-            limit=remaining,
-            offset=offset if not results else 0,
-            exclude_ids={r.id for r in results},
-        )
-        results.extend(fallback_items)
-
-    return results
+    """Lấy danh sách tin tuyển dụng hợp nhất (ORM + 3NF) có kèm kỹ năng trích xuất."""
+    effective_limit = min(limit, 250) if _has_3nf_jobs_table(db) else limit
+    _, items = _query_unified_jobs(db, industry=industry, q=q, limit=effective_limit, offset=offset)
+    return items
 
 
 @router.get("/paged", response_model=JobListResponse)
@@ -359,72 +513,20 @@ def list_jobs(
 def list_jobs_paged(
     page: int = Query(1, ge=1),
     limit: int = Query(12, ge=1, le=100),
-    offset: Optional[int] = Query(None, description="Bỏ qua số bản ghi (offset)"),
+    offset: Optional[int] = Query(None, ge=0, description="Bỏ qua số bản ghi (offset)"),
     industry: Optional[str] = None,
     q: Optional[str] = None,
     db: Session = Depends(get_db),
 ):
-    """Phân trang tin tuyển dụng cho giao diện người dùng."""
-    query = db.query(JobPosting).filter(JobPosting.is_deleted == False)
-    if industry and industry != "Tất cả":
-        query = query.filter(JobPosting.industry == industry)
-    if q:
-        query = query.filter(
-            or_(
-                JobPosting.title.ilike(f"%{q}%"),
-                JobPosting.company.ilike(f"%{q}%"),
-                JobPosting.description.ilike(f"%{q}%")
-            )
-        )
-
-    total = query.count()
+    """Phân trang tin tuyển dụng hợp nhất (ORM + 3NF) cho giao diện người dùng."""
     if offset is not None:
         actual_offset = max(0, offset)
         page = (actual_offset // limit) + 1
     else:
         actual_offset = (page - 1) * limit
 
-    if total == 0 and _has_3nf_jobs_table(db):
-        total_3nf, items_3nf = _query_3nf_jobs(
-            db, industry=industry, q=q, limit=limit, offset=actual_offset
-        )
-        return JobListResponse(total=total_3nf, page=page, limit=limit, items=items_3nf)
-
-    jobs = query.order_by(desc(JobPosting.id)).offset(actual_offset).limit(limit).all()
-
-    job_ids = [j.id for j in jobs]
-    extracted = (
-        db.query(ExtractedSkill)
-        .filter(ExtractedSkill.job_id.in_(job_ids))
-        .all()
-    ) if job_ids else []
-
-    skills_map = {}
-    for es in extracted:
-        skills_map.setdefault(es.job_id, []).append(es.skill_name)
-
-    results = []
-    for j in jobs:
-        loc = (j.location and j.location.strip()) or "Cần Thơ"
-        out = JobOut(
-            id=j.id,
-            employer_id=j.employer_id,
-            title=j.title,
-            company=j.company,
-            location=loc,
-            industry=j.industry,
-            description=j.description,
-            salary_min=j.salary_min,
-            salary_max=j.salary_max,
-            posted_date=j.posted_date,
-            source_url=j.source_url,
-            source_platform=j.source_platform,
-            ai_classified=bool(j.ai_classified),
-            skills=skills_map.get(j.id, [])
-        )
-        results.append(out)
-
-    return JobListResponse(total=total, page=page, limit=limit, items=results)
+    total, items = _query_unified_jobs(db, industry=industry, q=q, limit=limit, offset=actual_offset)
+    return JobListResponse(total=total, page=page, limit=limit, items=items)
 
 
 @router.get("/my-jobs", response_model=List[JobOut])
@@ -591,24 +693,35 @@ def my_applications(db: Session = Depends(get_db), user: User = Depends(require_
 
 @router.get("/{job_id}", response_model=JobOut)
 def get_job(job_id: int, db: Session = Depends(get_db)):
-    job = db.query(JobPosting).filter(JobPosting.id == job_id, JobPosting.is_deleted == False).first()
-    if not job:
-        fallback = _get_3nf_job(db, job_id)
-        if fallback:
-            return fallback
-        raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng hoặc tin đã bị xóa")
-    
-    extracted = db.query(ExtractedSkill).filter(ExtractedSkill.job_id == job_id).all()
+    if job_id >= CATALOG_3NF_ID_OFFSET:
+        raw_3nf_id = job_id - CATALOG_3NF_ID_OFFSET
+        mirrored = db.query(JobPosting).filter(JobPosting.source_3nf_job_id == raw_3nf_id).first()
+        if mirrored:
+            if mirrored.is_deleted:
+                raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng hoặc tin đã bị xóa")
+            job = mirrored
+        else:
+            catalog = _get_3nf_job(db, raw_3nf_id)
+            if not catalog:
+                raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng hoặc tin đã bị xóa")
+            return catalog
+    else:
+        job = db.query(JobPosting).filter(JobPosting.id == job_id, JobPosting.is_deleted == False).first()
+        if not job:
+            raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng hoặc tin đã bị xóa")
+
+    extracted = db.query(ExtractedSkill).filter(ExtractedSkill.job_id == job.id).all()
     skills = [es.skill_name for es in extracted]
-    loc = (job.location and job.location.strip()) or "Cần Thơ"
+    if not skills and job.source_3nf_job_id and _has_3nf_jobs_table(db):
+        skills = _fetch_3nf_skills_map(db, [job.source_3nf_job_id]).get(job.source_3nf_job_id, [])
 
     return JobOut(
         id=job.id,
         employer_id=job.employer_id,
         title=job.title,
         company=job.company,
-        location=loc,
-        industry=job.industry,
+        location=_normalize_location(job.location),
+        industry=_normalize_text_opt(job.industry),
         description=job.description,
         salary_min=job.salary_min,
         salary_max=job.salary_max,
@@ -616,7 +729,10 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
         source_url=job.source_url,
         source_platform=job.source_platform,
         ai_classified=bool(job.ai_classified),
-        skills=skills
+        skills=skills,
+        source_origin="employer" if job.employer_id else "job_postings",
+        source_3nf_job_id=job.source_3nf_job_id,
+        can_apply=True,
     )
 
 
@@ -648,13 +764,11 @@ def apply_to_job(
     current_user: User = Depends(require_role(["candidate", "admin"])),
 ):
     """Sinh viên / Ứng viên ứng tuyển vào tin tuyển dụng."""
-    job = _ensure_job_posting_from_3nf(db, job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tin tuyển dụng hoặc tin đã hết hạn")
+    job = _resolve_job_for_apply(db, job_id)
 
     db.query(User).filter_by(id=current_user.id).with_for_update().one()
     existing = db.query(JobApplication).filter(
-        JobApplication.job_id == job_id,
+        JobApplication.job_id == job.id,
         JobApplication.candidate_id == current_user.id,
     ).first()
     if existing:
@@ -662,7 +776,7 @@ def apply_to_job(
 
     snapshot = payload.cv_snapshot_text if payload else (current_user.latest_cv_analysis or "Hồ sơ ứng viên")
     app = JobApplication(
-        job_id=job_id,
+        job_id=job.id,
         candidate_id=current_user.id,
         cv_snapshot_text=snapshot,
         status="applied",
@@ -671,11 +785,16 @@ def apply_to_job(
         cv_original_mime="text/plain",
     )
     db.add(app)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Bạn đã gửi đơn ứng tuyển vào vị trí này rồi")
     db.refresh(app)
     return {
         "message": f"Ứng tuyển thành công vị trí '{job.title}' tại '{job.company}'",
         "application_id": app.id,
+        "job_id": job.id,
     }
 
 
@@ -685,23 +804,25 @@ async def apply_with_cv(job_id: int, file: UploadFile = File(...), db: Session =
     """Validate the complete CV before saving a real application; no cloud analysis."""
     from src.services.cv_original import MAX_BYTES, validate_extract
     from starlette.concurrency import run_in_threadpool
-    job = _ensure_job_posting_from_3nf(db, job_id)
-    if not job:
-        raise HTTPException(404, "Không tìm thấy tin tuyển dụng hoặc tin đã hết hạn")
+    job = _resolve_job_for_apply(db, job_id)
     content = await file.read(MAX_BYTES + 1)
     await file.close()
     filename, mime, text = await run_in_threadpool(validate_extract, file.filename, content)
     # The same row lock also serializes concurrent text and file submissions.
     db.query(User).filter_by(id=user.id).with_for_update().one()
-    if db.query(JobApplication).filter_by(job_id=job_id, candidate_id=user.id).first():
+    if db.query(JobApplication).filter_by(job_id=job.id, candidate_id=user.id).first():
         raise HTTPException(400, "Bạn đã gửi đơn ứng tuyển vào vị trí này rồi")
-    application = JobApplication(job_id=job_id, candidate_id=user.id, status="applied",
+    application = JobApplication(job_id=job.id, candidate_id=user.id, status="applied",
         cv_snapshot_text=text, cv_original_filename=filename, cv_original_mime=mime,
         cv_original_blob=content, cv_original_text=text if mime == "text/plain" else None)
     db.add(application)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(400, "Bạn đã gửi đơn ứng tuyển vào vị trí này rồi")
     db.refresh(application)
-    return {"application_id": application.id, "message": "Đã nộp hồ sơ và CV gốc",
+    return {"application_id": application.id, "job_id": job.id, "message": "Đã nộp hồ sơ và CV gốc",
             "extraction_status": "ready" if len("".join(text.split())) >= 40 else "unreadable"}
 
 

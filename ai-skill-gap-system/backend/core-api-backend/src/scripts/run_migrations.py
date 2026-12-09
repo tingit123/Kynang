@@ -16,7 +16,7 @@ logging.basicConfig(
 )
 log = logging.getLogger("db_migrate")
 
-MIGRATION_VERSION = "20261204_v2_baseline"
+MIGRATION_VERSION = "20261209_v12_jobs_canonical_identity"
 LOCK_NAME = "kynang_schema_migration_lock"
 
 

@@ -149,7 +149,7 @@ jobs:
           test "$(docker run --rm --entrypoint id kynang-core-api:ci -u)" != "0"
           test "$(docker run --rm --entrypoint id kynang-ai-worker:ci -u)" != "0"
           test "$(docker run --rm --entrypoint id kynang-crawler:ci -u)" != "0"
-      - name: Run one-shot DB migration twice (idempotency & advisory lock check) against MySQL 8
+      - name: Run one-shot DB migration twice (idempotency & advisory lock check) + F12-01 canonical jobs test against MySQL 8.4
         working-directory: ai-skill-gap-system/backend/core-api-backend
         env:
           PYTHONPATH: .
@@ -161,9 +161,16 @@ jobs:
           DB_PASS: CiAppPassword!2026#Safe
           JWT_SECRET: CiJwtSecret!2026#LongRandomKey987654321
         run: |
-          pip install -q -r requirements.txt
+          pip install -q -r requirements.txt pytest
           python -m src.scripts.run_migrations
           python -m src.scripts.run_migrations
+          pytest -q tests/test_f12_01_jobs_canonical.py
+      - name: Multi-service Python dependency vulnerability audit (core-api, ai-nlp-worker, data-crawler)
+        run: |
+          pip install -q pip-audit
+          pip-audit -r ai-skill-gap-system/backend/core-api-backend/requirements.txt --progress-spinner off
+          pip-audit -r ai-skill-gap-system/backend/ai-nlp-worker/requirements.txt --progress-spinner off
+          pip-audit -r ai-skill-gap-system/backend/data-crawler/requirements.txt --progress-spinner off
 
   quality-gate:
     name: Release Quality Gate

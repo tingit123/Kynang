@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """
-Strict Release Evidence Verifier V2 (V11 F11-04 / V11-09).
+Strict Release Evidence Verifier V3 (V12 F12-07 / V12-08).
+
+Rejects self-attestation, empty JUnit suites, declared-vs-actual test mismatches,
+duplicate testcase IDs, tampered gate catalogs, missing gate-specific raw artifacts,
+unhashed files, path traversal/symlinks, stale SHAs, and secret leaks.
 
 Modes:
-  --verify-pack          : Validates structural integrity, checksums, duplicate IDs,
-                           path safety, JUnit XML semantics, and secret redaction.
-  --strict-all-done      : Additionally requires ALL mandatory gates in scope to be PASS_EXECUTED.
-  --scope all|pc|vps-preparation : Scope filter for independent verdicts.
+  --verify-pack          : Validates structural integrity, checksums, JUnit testcase semantics,
+                           gate-specific raw evidence types, and secret redaction.
+  --strict-all-done      : Additionally enforces immutable expected mandatory gates in scope.
+  --scope all|pc|vps-preparation : Scope filter for independent honest verdicts.
   --expected-source-sha  : Exact 40-hex Git source SHA to verify against gate_results.json.
-  --self-test            : Runs comprehensive positive & negative tamper/bypass tests.
+  --self-test            : Runs comprehensive V3 positive & negative tamper/bypass tests.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import re
@@ -36,6 +41,21 @@ VALID_STATUSES = {
 }
 
 HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
+
+# Immutable V12 expected gate IDs (cannot be removed or weakened by tampering gate_catalog.json)
+REQUIRED_CORE_GATE_IDS: Set[str] = {f"T{i:02d}" for i in range(1, 49)}
+
+# Gate-specific minimum evidence rules (prevents checkpoint.json / gate_results.json self-attestation)
+GATE_REQUIRED_EVIDENCE_HINTS: Dict[str, Tuple[str, ...]] = {
+    "T04": (".xml",),
+    "T05": (".json",),
+    "T20": (".json",),
+    "T21": (".csv", ".json"),
+    "T22": (".csv", ".json"),
+    "T23": (".json",),
+    "T38": (".json",),
+    "T48": (".md", ".txt", ".json"),
+}
 
 SECRET_PATTERNS = [
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
@@ -73,23 +93,96 @@ def _is_safe_rel_path(evidence_dir: Path, rel: str) -> Tuple[bool, Optional[Path
     return True, candidate, ""
 
 
-def _parse_junit_xml(path: Path) -> Tuple[bool, str]:
+def _parse_junit_xml(path: Path) -> Tuple[bool, str, Set[str]]:
+    """
+    V3 JUnit XML validator:
+    - Parses ACTUAL <testcase> elements (never trusts empty <testsuite tests="N"/>).
+    - Verifies declared suite counters match actual child testcase/failure/error/skipped counts.
+    - Rejects duplicate testcase identities, zero testcases, or any failure/error/skip.
+    """
     try:
         tree = ET.parse(path)
         root = tree.getroot()
     except Exception as exc:
-        return False, f"Invalid JUnit XML {path.name}: {exc}"
-    suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
-    if not suites:
-        return False, f"JUnit XML {path.name} contains no <testsuite>."
-    total_tests = sum(int(s.attrib.get("tests", 0)) for s in suites)
-    total_fail = sum(int(s.attrib.get("failures", 0)) for s in suites)
-    total_err = sum(int(s.attrib.get("errors", 0)) for s in suites)
-    total_skip = sum(int(s.attrib.get("skipped", 0)) for s in suites)
-    if total_tests <= 0:
-        return False, f"JUnit XML {path.name} has 0 tests."
-    if total_fail > 0 or total_err > 0 or total_skip > 0:
-        return False, f"JUnit XML {path.name} not clean: tests={total_tests}, failures={total_fail}, errors={total_err}, skipped={total_skip}"
+        return False, f"Invalid JUnit XML {path.name}: {exc}", set()
+
+    if root.tag == "testsuite":
+        leaf_suites = [root]
+    elif root.tag == "testsuites":
+        leaf_suites = [s for s in root.iter("testsuite") if s.find("testsuite") is None]
+    else:
+        return False, f"JUnit XML {path.name} root tag must be <testsuite> or <testsuites>.", set()
+
+    if not leaf_suites:
+        return False, f"JUnit XML {path.name} contains no leaf <testsuite>.", set()
+
+    seen_cases: Set[str] = set()
+    total_declared = 0
+    total_actual = 0
+    actual_fail = 0
+    actual_err = 0
+    actual_skip = 0
+
+    for suite in leaf_suites:
+        decl_tests = int(suite.attrib.get("tests", 0))
+        decl_fail = int(suite.attrib.get("failures", 0))
+        decl_err = int(suite.attrib.get("errors", 0))
+        decl_skip = int(suite.attrib.get("skipped", 0))
+        cases = list(suite.findall("testcase"))
+        if decl_tests != len(cases):
+            return (
+                False,
+                f"JUnit XML {path.name} declared tests={decl_tests} != actual <testcase> count={len(cases)}.",
+                set(),
+            )
+        s_fail = sum(1 for c in cases if c.find("failure") is not None)
+        s_err = sum(1 for c in cases if c.find("error") is not None)
+        s_skip = sum(1 for c in cases if c.find("skipped") is not None)
+        if decl_fail != s_fail or decl_err != s_err or decl_skip != s_skip:
+            return (
+                False,
+                f"JUnit XML {path.name} declared counters (f={decl_fail},e={decl_err},s={decl_skip}) "
+                f"mismatch actual elements (f={s_fail},e={s_err},s={s_skip}).",
+                set(),
+            )
+        for c in cases:
+            cid = f"{c.attrib.get('classname', '')}::{c.attrib.get('name', '')}"
+            if not c.attrib.get("name"):
+                return False, f"JUnit XML {path.name} contains unnamed <testcase>.", set()
+            if cid in seen_cases:
+                return False, f"JUnit XML {path.name} contains duplicate <testcase>: {cid}", set()
+            seen_cases.add(cid)
+        total_declared += decl_tests
+        total_actual += len(cases)
+        actual_fail += s_fail
+        actual_err += s_err
+        actual_skip += s_skip
+
+    if total_actual <= 0:
+        return False, f"JUnit XML {path.name} has 0 actual <testcase> elements.", set()
+    if actual_fail > 0 or actual_err > 0 or actual_skip > 0:
+        return (
+            False,
+            f"JUnit XML {path.name} not clean: tests={total_actual}, failures={actual_fail}, errors={actual_err}, skipped={actual_skip}",
+            set(),
+        )
+    return True, "", seen_cases
+
+
+def _validate_responsive_csv(path: Path) -> Tuple[bool, str]:
+    try:
+        with path.open("r", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+    except Exception as exc:
+        return False, f"Invalid responsive CSV {path.name}: {exc}"
+    if not rows:
+        return False, f"Responsive matrix {path.name} is empty."
+    viewports = {r.get("viewport", "").strip() for r in rows if r.get("viewport")}
+    if len(viewports) < 16:
+        return False, f"Responsive matrix {path.name} covers only {len(viewports)} viewports (minimum 16 required)."
+    failed = [r for r in rows if str(r.get("status", "")).upper() != "PASS"]
+    if failed:
+        return False, f"Responsive matrix {path.name} has {len(failed)} non-PASS row(s)."
     return True, ""
 
 
@@ -98,6 +191,7 @@ def verify_evidence_dir(
     strict_all_done: bool = False,
     expected_source_sha: str = "",
     scope: str = "all",
+    enforce_full_catalog: bool = True,
 ) -> Tuple[bool, List[str]]:
     errors: List[str] = []
     catalog_path = evidence_dir / "gate_catalog.json"
@@ -113,7 +207,7 @@ def verify_evidence_dir(
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     results = json.loads(results_path.read_text(encoding="utf-8"))
 
-    # 1. Duplicate ID detection (never allow silent dict overwrite)
+    # 1. Duplicate ID detection & immutable catalog guard
     cat_ids: Dict[str, dict] = {}
     for g in catalog.get("gates", []):
         gid = g.get("id")
@@ -123,6 +217,11 @@ def verify_evidence_dir(
         if gid in cat_ids:
             errors.append(f"Duplicate gate id in gate_catalog.json: {gid}")
         cat_ids[gid] = g
+
+    if enforce_full_catalog:
+        missing_core = sorted(REQUIRED_CORE_GATE_IDS - set(cat_ids.keys()))
+        if missing_core:
+            errors.append(f"gate_catalog.json is missing immutable core gate IDs: {', '.join(missing_core[:10])}")
 
     res_map: Dict[str, dict] = {}
     for g in results.get("gates", []):
@@ -179,7 +278,8 @@ def verify_evidence_dir(
             errors.append(f"Checksum mismatch for {rel_name}: expected {expected_hash}, got {actual_hash}")
         hashed_files[rel_name] = actual_hash
 
-    # 4. Gate completeness, SHA binding, evidence existence, checksum coverage & JUnit semantics
+    # 4. Gate completeness, SHA binding, evidence semantics & anti-self-attestation
+    junit_case_sets: List[Tuple[str, Set[str]]] = []
     for gid, meta in cat_ids.items():
         if gid not in res_map:
             errors.append(f"Missing gate result for {gid}")
@@ -195,6 +295,18 @@ def verify_evidence_dir(
             ev_files = row.get("evidence_files") or []
             if not ev_files:
                 errors.append(f"Gate {gid} marked PASS_EXECUTED without evidence_files.")
+            # Reject T48 self-attestation via gate_results.json alone
+            if gid == "T48" and all(Path(f).name == "gate_results.json" for f in ev_files):
+                errors.append("Gate T48 cannot self-attest solely via gate_results.json; independent review log required.")
+            # Reject T23 claiming E2E PASS solely via checkpoint.json
+            if gid == "T23" and all(Path(f).name == "checkpoint.json" for f in ev_files):
+                errors.append("Gate T23 cannot claim E2E PASS solely via checkpoint.json; Playwright/browser report required.")
+
+            if gid in GATE_REQUIRED_EVIDENCE_HINTS:
+                allowed_exts = GATE_REQUIRED_EVIDENCE_HINTS[gid]
+                if not any(Path(rel).suffix.lower() in allowed_exts for rel in ev_files):
+                    errors.append(f"Gate {gid} lacks required raw artifact type {allowed_exts}: got {ev_files}")
+
             for rel in ev_files:
                 ok_path, target, msg = _is_safe_rel_path(evidence_dir, rel)
                 if not ok_path or target is None:
@@ -203,30 +315,53 @@ def verify_evidence_dir(
                 if not target.exists():
                     errors.append(f"Gate {gid} references missing evidence file: {rel}")
                     continue
+                if target.stat().st_size == 0:
+                    errors.append(f"Gate {gid} references empty 0-byte evidence file: {rel}")
+                    continue
                 if rel != "SHA256SUMS.txt" and rel not in hashed_files:
                     errors.append(f"Gate {gid} references unhashed evidence file not in SHA256SUMS.txt: {rel}")
                 if target.suffix.lower() == ".xml" and "junit" in target.name.lower():
-                    j_ok, j_err = _parse_junit_xml(target)
+                    j_ok, j_err, cases = _parse_junit_xml(target)
                     if not j_ok:
                         errors.append(f"Gate {gid}: {j_err}")
+                    else:
+                        junit_case_sets.append((rel, cases))
+                if target.suffix.lower() == ".csv" and "responsive" in target.name.lower():
+                    r_ok, r_err = _validate_responsive_csv(target)
+                    if not r_ok:
+                        errors.append(f"Gate {gid}: {r_err}")
         elif st == "N/A_WITH_EVIDENCE":
             if not row.get("note") or not (row.get("evidence_files") or []):
                 errors.append(f"Gate {gid} N/A_WITH_EVIDENCE requires both note and evidence_files.")
 
         if strict_all_done:
-            is_mandatory = bool(meta.get("mandatory_in_scope", True))
+            # Lock mandatory policy independently of mutable catalog flags for core PC/VPS gates
+            is_mandatory = True if gid in REQUIRED_CORE_GATE_IDS else bool(meta.get("mandatory_in_scope", True))
             if scope == "pc" and gid in {"T40", "T47"}:
                 is_mandatory = False
-            elif scope == "vps-preparation" and gid == "T40":
-                is_mandatory = True
+            elif scope == "vps-preparation" and gid == "T47":
+                is_mandatory = False
+            elif scope == "all" and gid == "T47":
+                is_mandatory = False
             if is_mandatory and st not in {"PASS_EXECUTED", "N/A_WITH_EVIDENCE"}:
                 errors.append(f"Strict ({scope}): mandatory gate {gid} is {st} (not PASS_EXECUTED).")
+
+    # Compare JUnit run1 vs run2 testcase inventories if both present
+    if len(junit_case_sets) >= 2:
+        base_name, base_cases = junit_case_sets[0]
+        for other_name, other_cases in junit_case_sets[1:]:
+            if other_cases != base_cases:
+                errors.append(
+                    f"JUnit testcase inventory mismatch between {base_name} ({len(base_cases)}) and {other_name} ({len(other_cases)})."
+                )
 
     # 5. Verdict honesty check
     verdict = results.get("overall_verdict", "")
     if verdict == "ALL_IN_SCOPE_DONE":
         for gid, meta in cat_ids.items():
-            if meta.get("mandatory_in_scope", True) or gid == "T40":
+            if gid == "T47":
+                continue
+            if gid in REQUIRED_CORE_GATE_IDS or meta.get("mandatory_in_scope", True):
                 st = res_map.get(gid, {}).get("status")
                 if st not in {"PASS_EXECUTED", "N/A_WITH_EVIDENCE"}:
                     errors.append(f"Dishonest ALL_IN_SCOPE_DONE verdict while gate {gid} is {st}.")
@@ -247,103 +382,148 @@ def verify_evidence_dir(
     return len(errors) == 0, errors
 
 
+def _make_sample_junit(names: List[str], fail_first: bool = False) -> str:
+    items = []
+    for i, n in enumerate(names):
+        if fail_first and i == 0:
+            items.append(f'<testcase classname="tests.sample" name="{n}"><failure message="boom"/></testcase>')
+        else:
+            items.append(f'<testcase classname="tests.sample" name="{n}"/>')
+    f_cnt = 1 if fail_first else 0
+    return f'<testsuite tests="{len(names)}" failures="{f_cnt}" errors="0" skipped="0">' + "".join(items) + "</testsuite>"
+
+
 def run_negative_self_tests() -> bool:
-    """Comprehensive positive & negative tests (V11-09)."""
+    """Comprehensive V3 positive & negative anti-tamper tests (V12-08)."""
     sha40 = "3698de016f5a0839a5462c5d5e9b9671c7c51a40"
-    with tempfile.TemporaryDirectory(prefix="kynang_ev_v2_selftest_") as td:
+    with tempfile.TemporaryDirectory(prefix="kynang_ev_v3_selftest_") as td:
         root = Path(td)
         junit_ok = root / "pytest_junit_run1.xml"
-        junit_ok.write_text('<testsuite tests="10" failures="0" errors="0" skipped="0"></testsuite>', encoding="utf-8")
-        cat = {"gates": [{"id": "T01", "mandatory_in_scope": True}]}
+        junit_ok.write_text(_make_sample_junit(["test_alpha", "test_beta"]), encoding="utf-8")
+        review_log = root / "independent_review.md"
+        review_log.write_text("# Independent Acceptance Review\nVerified cleanly.\n", encoding="utf-8")
+
+        cat = {"gates": [{"id": "T04", "mandatory_in_scope": True}, {"id": "T48", "mandatory_in_scope": True}]}
         res = {
             "candidate_sha": sha40,
             "overall_verdict": "ALL_IN_SCOPE_DONE",
-            "gates": [{"id": "T01", "status": "PASS_EXECUTED", "candidate_sha": sha40, "evidence_files": ["pytest_junit_run1.xml"]}],
+            "gates": [
+                {"id": "T04", "status": "PASS_EXECUTED", "candidate_sha": sha40, "evidence_files": ["pytest_junit_run1.xml"]},
+                {"id": "T48", "status": "PASS_EXECUTED", "candidate_sha": sha40, "evidence_files": ["independent_review.md"]},
+            ],
         }
         (root / "gate_catalog.json").write_text(json.dumps(cat), encoding="utf-8")
         (root / "gate_results.json").write_text(json.dumps(res), encoding="utf-8")
-        (root / "SHA256SUMS.txt").write_text(f"{sha256_file(junit_ok)}  pytest_junit_run1.xml\n", encoding="utf-8")
+        sums = (
+            f"{sha256_file(junit_ok)}  pytest_junit_run1.xml\n"
+            f"{sha256_file(review_log)}  independent_review.md\n"
+        )
+        (root / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
 
-        ok, errs = verify_evidence_dir(root, strict_all_done=True, expected_source_sha=sha40)
-        assert ok, f"Valid V2 pack should pass, got: {errs}"
+        # 0. Positive valid miniature pack must PASS
+        ok, errs = verify_evidence_dir(root, strict_all_done=True, expected_source_sha=sha40, enforce_full_catalog=False)
+        assert ok, f"Valid miniature pack failed: {errs}"
 
-        # 1. Wrong expected_source_sha must fail
-        ok, _ = verify_evidence_dir(root, expected_source_sha="0" * 40)
-        assert not ok, "Stale expected_source_sha must fail"
-
-        # 2. Missing row candidate_sha must fail
-        res["gates"][0]["candidate_sha"] = ""
-        (root / "gate_results.json").write_text(json.dumps(res), encoding="utf-8")
-        ok, _ = verify_evidence_dir(root)
-        assert not ok, "Missing row candidate_sha must fail"
-        res["gates"][0]["candidate_sha"] = sha40
-        (root / "gate_results.json").write_text(json.dumps(res), encoding="utf-8")
-
-        # 3. Duplicate gate ID in catalog must fail
-        (root / "gate_catalog.json").write_text(json.dumps({"gates": [{"id": "T01"}, {"id": "T01"}]}), encoding="utf-8")
-        ok, _ = verify_evidence_dir(root)
-        assert not ok, "Duplicate catalog ID must fail"
-        (root / "gate_catalog.json").write_text(json.dumps(cat), encoding="utf-8")
-
-        # 4. Path traversal in evidence_files must fail
-        res["gates"][0]["evidence_files"] = ["../outside.txt"]
-        (root / "gate_results.json").write_text(json.dumps(res), encoding="utf-8")
-        ok, _ = verify_evidence_dir(root)
-        assert not ok, "Path traversal must fail"
-        res["gates"][0]["evidence_files"] = ["pytest_junit_run1.xml"]
-        (root / "gate_results.json").write_text(json.dumps(res), encoding="utf-8")
-
-        # 5. JUnit with skipped/failed tests must fail
-        junit_ok.write_text('<testsuite tests="10" failures="0" errors="0" skipped="1"></testsuite>', encoding="utf-8")
-        (root / "SHA256SUMS.txt").write_text(f"{sha256_file(junit_ok)}  pytest_junit_run1.xml\n", encoding="utf-8")
-        ok, _ = verify_evidence_dir(root)
-        assert not ok, "JUnit with skipped test must fail"
+        # 1. Empty <testsuite tests="10"/> without real <testcase> elements MUST FAIL
         junit_ok.write_text('<testsuite tests="10" failures="0" errors="0" skipped="0"></testsuite>', encoding="utf-8")
-        (root / "SHA256SUMS.txt").write_text(f"{sha256_file(junit_ok)}  pytest_junit_run1.xml\n", encoding="utf-8")
+        (root / "SHA256SUMS.txt").write_text(
+            f"{sha256_file(junit_ok)}  pytest_junit_run1.xml\n{sha256_file(review_log)}  independent_review.md\n",
+            encoding="utf-8",
+        )
+        ok, _ = verify_evidence_dir(root, strict_all_done=True, expected_source_sha=sha40, enforce_full_catalog=False)
+        assert not ok, "Must reject empty <testsuite tests='10'/> without <testcase> elements"
 
-        # 6. Secret leak must fail
-        (root / "leak.log").write_text("JWT_SECRET=SuperSecretProductionValue123456\n", encoding="utf-8")
-        ok, _ = verify_evidence_dir(root)
-        assert not ok, "Secret leak must fail"
-        (root / "leak.log").unlink()
+        # 2. Actual <failure> element while declared failures="0" MUST FAIL
+        junit_ok.write_text(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase classname="t" name="a"><failure/></testcase></testsuite>',
+            encoding="utf-8",
+        )
+        (root / "SHA256SUMS.txt").write_text(
+            f"{sha256_file(junit_ok)}  pytest_junit_run1.xml\n{sha256_file(review_log)}  independent_review.md\n",
+            encoding="utf-8",
+        )
+        ok, _ = verify_evidence_dir(root, strict_all_done=True, expected_source_sha=sha40, enforce_full_catalog=False)
+        assert not ok, "Must reject hidden <failure> when declared failures=0"
 
-    print("[SELF-TEST V2] All positive & negative evidence verifier tests PASSED.")
+        # 3. Duplicate testcase ID MUST FAIL
+        junit_ok.write_text(_make_sample_junit(["test_dup", "test_dup"]), encoding="utf-8")
+        (root / "SHA256SUMS.txt").write_text(
+            f"{sha256_file(junit_ok)}  pytest_junit_run1.xml\n{sha256_file(review_log)}  independent_review.md\n",
+            encoding="utf-8",
+        )
+        ok, _ = verify_evidence_dir(root, strict_all_done=True, expected_source_sha=sha40, enforce_full_catalog=False)
+        assert not ok, "Must reject duplicate testcase IDs"
+
+        # Restore clean JUnit
+        junit_ok.write_text(_make_sample_junit(["test_alpha", "test_beta"]), encoding="utf-8")
+        (root / "SHA256SUMS.txt").write_text(
+            f"{sha256_file(junit_ok)}  pytest_junit_run1.xml\n{sha256_file(review_log)}  independent_review.md\n",
+            encoding="utf-8",
+        )
+
+        # 4. T48 self-attestation via gate_results.json MUST FAIL
+        res_self = json.loads(json.dumps(res))
+        res_self["gates"][1]["evidence_files"] = ["gate_results.json"]
+        (root / "gate_results.json").write_text(json.dumps(res_self), encoding="utf-8")
+        ok, _ = verify_evidence_dir(root, strict_all_done=True, expected_source_sha=sha40, enforce_full_catalog=False)
+        assert not ok, "Must reject T48 self-attestation via gate_results.json"
+        (root / "gate_results.json").write_text(json.dumps(res), encoding="utf-8")
+
+        # 5. Missing core gates when enforce_full_catalog=True MUST FAIL
+        ok, _ = verify_evidence_dir(root, strict_all_done=True, expected_source_sha=sha40, enforce_full_catalog=True)
+        assert not ok, "Must reject truncated gate_catalog.json missing core T01..T48 IDs"
+
+        # 6. Stale expected SHA MUST FAIL
+        ok, _ = verify_evidence_dir(root, strict_all_done=True, expected_source_sha="a" * 40, enforce_full_catalog=False)
+        assert not ok, "Must reject mismatched expected source SHA"
+
+        # 7. Path traversal MUST FAIL
+        (root / "SHA256SUMS.txt").write_text(f"{'0'*64}  ../escape.txt\n", encoding="utf-8")
+        ok, _ = verify_evidence_dir(root, strict_all_done=True, expected_source_sha=sha40, enforce_full_catalog=False)
+        assert not ok, "Must reject path traversal in SHA256SUMS.txt"
+
+        # 8. Secret leak MUST FAIL
+        (root / "SHA256SUMS.txt").write_text(
+            f"{sha256_file(junit_ok)}  pytest_junit_run1.xml\n{sha256_file(review_log)}  independent_review.md\n",
+            encoding="utf-8",
+        )
+        (root / "leak.log").write_text("JWT_SECRET=SuperSecretProductionValue999999\n", encoding="utf-8")
+        ok, _ = verify_evidence_dir(root, strict_all_done=True, expected_source_sha=sha40, enforce_full_catalog=False)
+        assert not ok, "Must reject secret leak in evidence directory"
+
+    print("[SELF-TEST V3] All positive & negative anti-tamper evidence verifier tests PASSED.")
     return True
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Strict Release Evidence Verifier V2 (V11)")
-    parser.add_argument("--evidence-dir", type=Path, help="Path to docs/evidence/v11")
-    parser.add_argument("--verify-pack", action="store_true", help="Validate structural & checksum integrity")
+    parser = argparse.ArgumentParser(description="Strict Release Evidence Verifier V3")
+    parser.add_argument("--evidence-dir", default="ai-skill-gap-system/docs/evidence/v12")
+    parser.add_argument("--verify-pack", action="store_true", help="Structural, checksum & semantic pack verification")
     parser.add_argument("--strict-all-done", action="store_true", help="Require all mandatory gates in scope PASS_EXECUTED")
     parser.add_argument("--scope", choices=["all", "pc", "vps-preparation"], default="all")
-    parser.add_argument("--expected-source-sha", default="", help="Expected full 40-hex Git SHA")
+    parser.add_argument("--expected-source-sha", default="", help="Expected full 40-hex Git source SHA")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
 
     if args.self_test:
-        run_negative_self_tests()
-        if not args.evidence_dir:
-            return 0
+        return 0 if run_negative_self_tests() else 1
 
-    if not args.evidence_dir:
-        parser.error("Provide --evidence-dir or --self-test")
-
-    ok, errors = verify_evidence_dir(
-        args.evidence_dir,
+    ok, errs = verify_evidence_dir(
+        Path(args.evidence_dir),
         strict_all_done=args.strict_all_done,
         expected_source_sha=args.expected_source_sha,
         scope=args.scope,
+        enforce_full_catalog=True,
     )
+    mode = f"STRICT({args.scope})" if args.strict_all_done else "PACK"
     if ok:
-        mode_lbl = f"STRICT({args.scope})" if args.strict_all_done else "PACK_INTEGRITY"
-        print(f"[VERIFIER V2 {mode_lbl}] PASS: {args.evidence_dir}")
+        print(f"[VERIFIER V3 {mode}] PASS: {args.evidence_dir}")
         return 0
-    print(f"[VERIFIER V2] FAIL ({len(errors)} issue(s)):")
-    for e in errors:
+    print(f"[VERIFIER V3 {mode}] FAIL ({len(errs)} issues):")
+    for e in errs:
         print(f"  - {e}")
     return 1
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

@@ -639,15 +639,13 @@
         if (res.ok) {
           const data = await res.json();
           const totalCount = (data.total !== undefined) ? data.total : (data.items ? data.items.length : 0);
-          const currentLoc = (typeof currentGlobalLocation !== 'undefined') ? currentGlobalLocation : 'all';
-          const displayCount = (currentLoc === 'all') ? 3007 : (currentLoc === 'HN' || currentLoc === 'HCM' ? 1000 : (currentLoc === 'CT' ? 1007 : totalCount));
           if (badge) {
-            badge.textContent = `${displayCount.toLocaleString()} Tin Tuyển Dụng`;
+            badge.textContent = `${totalCount.toLocaleString()} Tin Tuyển Dụng`;
           }
           if (Array.isArray(data.items)) {
             const mapped = data.items.map(j => {
               const sal = j.salary_min ? `${(j.salary_min / 1000000).toFixed(0)}–${(j.salary_max / 1000000).toFixed(0)}tr/th` : 'Thương lượng';
-              const loc = (j.location && j.location.trim() && j.location !== 'Chưa cập nhật') ? j.location : 'Cần Thơ';
+              const loc = (j.location && j.location.trim() && j.location !== 'Chưa cập nhật') ? j.location : 'Chưa xác định';
               return {
                 id: `JB${String(j.id).padStart(4, '0')}`,
                 dbId: j.id,

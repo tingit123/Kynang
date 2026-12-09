@@ -198,7 +198,7 @@ def test_jobs_3nf_fallback_returns_real_3nf_rows_when_job_postings_empty():
     from sqlalchemy.orm import sessionmaker
     from src.models.job import JobPosting
     from src.models.skill import ExtractedSkill
-    from src.modules.jobs.router import list_jobs, list_jobs_paged, get_job
+    from src.modules.jobs.router import list_jobs, list_jobs_paged, get_job, CATALOG_3NF_ID_OFFSET
 
     engine = create_engine("sqlite:///:memory:")
     JobPosting.__table__.create(bind=engine)
@@ -230,18 +230,22 @@ def test_jobs_3nf_fallback_returns_real_3nf_rows_when_job_postings_empty():
     SessionTest = sessionmaker(bind=engine)
     db = SessionTest()
     try:
+        expected_cid = CATALOG_3NF_ID_OFFSET + 501
         items = list_jobs(industry="IT", q="Python", limit=20, offset=0, db=db)
         assert len(items) == 1
-        assert items[0].id == 501
+        assert items[0].id == expected_cid
+        assert items[0].source_3nf_job_id == 501
+        assert items[0].source_origin == "3nf_catalog"
+        assert items[0].can_apply is False
         assert items[0].company == "Cong Ty QA 3NF"
         assert set(items[0].skills) == {"Python", "FastAPI"}
 
         paged = list_jobs_paged(page=1, limit=12, offset=None, industry=None, q=None, db=db)
         assert paged.total == 1
         assert len(paged.items) == 1
-        assert paged.items[0].id == 501
+        assert paged.items[0].id == expected_cid
 
-        single = get_job(501, db=db)
+        single = get_job(expected_cid, db=db)
         assert single.title == "Senior Python FastAPI Engineer"
     finally:
         db.close()

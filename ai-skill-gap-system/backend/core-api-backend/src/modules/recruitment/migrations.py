@@ -19,6 +19,13 @@ def migrate(engine, session_factory):
                 definition = next((c for c in inspect(connection).get_columns(table) if c["name"] == column), None)
                 if definition and not definition["nullable"]:
                     connection.execute(text(f"ALTER TABLE {table} MODIFY COLUMN {column} {definition['type']} NULL"))
+            # F12-01: Collision-free 3NF mapping column on job_postings
+            jp_cols = {c["name"] for c in inspect(connection).get_columns("job_postings")}
+            if "source_3nf_job_id" not in jp_cols:
+                connection.execute(text("ALTER TABLE job_postings ADD COLUMN source_3nf_job_id INT NULL UNIQUE"))
+            jp_ind = next((c for c in inspect(connection).get_columns("job_postings") if c["name"] == "industry"), None)
+            if jp_ind and not jp_ind["nullable"]:
+                connection.execute(text("ALTER TABLE job_postings MODIFY COLUMN industry VARCHAR(100) NULL"))
     with session_factory() as db:
         for profile in db.query(FilterProfile).all():
             items = [{key: item[key] for key in ("label", "kind", "level")} for item in profile.items]

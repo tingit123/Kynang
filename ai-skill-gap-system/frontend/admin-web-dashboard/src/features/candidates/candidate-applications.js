@@ -139,23 +139,32 @@
       logistics: 'Logistics & XNK',
       economics: 'Kinh tế & Tài chính'
     };
-    const location = (job.location || 'TP. Cần Thơ').replace(/^cần thơ$/i, 'Cần Thơ');
+    const rawLoc = (job.location || '').trim();
+    const location = rawLoc ? rawLoc.replace(/^cần thơ$/i, 'Cần Thơ') : 'Chưa xác định';
     const isDirectEmployer = Boolean(job.employer_id);
+    const canApply = job.can_apply !== false;
+    const sourceOrigin = job.source_origin || (isDirectEmployer ? 'employer' : 'job_postings');
 
     return {
       ...job,
       serverId: job.id,
       isDirectEmployer,
+      canApply,
+      sourceOrigin,
       avatar: (job.company || 'D').trim().charAt(0).toUpperCase(),
       avatarBg: '#16151B',
       companyFull: job.company,
       industry: industryKey,
-      industryLabel: industryLabels[industryKey] || job.industry || 'Đa ngành',
+      industryLabel: industryLabels[industryKey] || job.industry || 'Chưa xác định',
       salary,
       salaryDetail,
       location,
       postedTime: formatRelativePosted(job.posted_date),
-      jobType: isDirectEmployer ? 'Tuyển trực tiếp' : (job.source_platform ? `Nguồn ${job.source_platform}` : 'Toàn thời gian'),
+      jobType: isDirectEmployer
+        ? 'Tuyển trực tiếp'
+        : (sourceOrigin === '3nf_catalog'
+            ? 'Tin tham khảo thị trường'
+            : (job.source_platform ? `Nguồn ${job.source_platform}` : 'Toàn thời gian')),
       skills,
       requirements: Array.isArray(job.requirements) && job.requirements.length ? job.requirements : [
         `Thành thạo hoặc có nền tảng thực tế về: ${skills.slice(0, 4).join(', ')}`,

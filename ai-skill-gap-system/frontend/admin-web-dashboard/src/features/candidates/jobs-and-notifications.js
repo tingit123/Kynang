@@ -573,7 +573,9 @@
           ? `<button type="button" onclick="openCandidateApplyModal(${job.id})" class="jobs-apply-btn">ỨNG TUYỂN NGAY <span aria-hidden="true">→</span></button>`
           : externalUrl
             ? `<a href="${externalUrl}" target="_blank" rel="noopener noreferrer" class="jobs-apply-btn">ỨNG TUYỂN (${job.source_platform || 'NGUỒN GỐC'}) ↗</a>`
-            : `<button type="button" onclick="openCandidateApplyModal(${job.id})" class="jobs-apply-btn">ỨNG TUYỂN NGAY <span aria-hidden="true">→</span></button>`;
+            : rawJob.canApply === false
+              ? `<span class="jobs-apply-btn" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;cursor:default" title="Tin tổng hợp thị trường chưa có Nhà tuyển dụng tiếp nhận trực tiếp trên hệ thống">📊 Tin tham khảo thị trường</span>`
+              : `<button type="button" onclick="openCandidateApplyModal(${job.id})" class="jobs-apply-btn">ỨNG TUYỂN NGAY <span aria-hidden="true">→</span></button>`;
 
       detailEl.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">

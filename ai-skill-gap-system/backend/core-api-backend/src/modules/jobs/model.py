@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, Date, Boolean, Enum, TIMESTAMP, ForeignKey, LargeBinary
+from sqlalchemy import Column, Integer, String, Text, Date, Boolean, Enum, TIMESTAMP, ForeignKey, LargeBinary, UniqueConstraint
 from sqlalchemy.dialects.mysql import MEDIUMBLOB
 from sqlalchemy.orm import deferred
 from sqlalchemy.sql import func
@@ -10,10 +10,11 @@ class JobPosting(Base):
 
     id               = Column(Integer, primary_key=True, autoincrement=True)
     employer_id      = Column(UnsignedInt, ForeignKey("users.user_id"), nullable=True)
+    source_3nf_job_id = Column(Integer, unique=True, nullable=True, index=True)
     title            = Column(String(300), nullable=False)
     company          = Column(String(200), nullable=False)
-    location         = Column(String(100), default="Cần Thơ")
-    industry         = Column(String(50), nullable=False)
+    location         = Column(String(100), nullable=True)
+    industry         = Column(String(100), nullable=True)
     description      = Column(Text)
     salary_min       = Column(Integer)
     salary_max       = Column(Integer)
