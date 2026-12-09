@@ -1,0 +1,28 @@
+{
+  "version": "v11",
+  "updated_at_utc": "2026-12-09T04:04:00Z",
+  "summary": {
+    "total": 17,
+    "closed": 17,
+    "open_in_scope": 0
+  },
+  "bugs": [
+    {"id": "V10-BUG-01", "ref": "V8-01", "severity": "P0", "area": "deploy_vps.sh", "summary": "deploy_vps.sh built images on VPS", "status": "CLOSED"},
+    {"id": "V10-BUG-02", "ref": "V8-02", "severity": "P0", "area": "deploy_vps.sh & release_manager.py", "summary": "Default DRY_RUN=false, skipped stopped-DB backup, no release_manager CLI", "status": "CLOSED"},
+    {"id": "V10-BUG-03", "ref": "V8-03", "severity": "P1", "area": "compose.yml", "summary": "Shared workers profile with restart: unless-stopped", "status": "CLOSED"},
+    {"id": "V10-BUG-04", "ref": "V8-04", "severity": "P0", "area": "src/core/admission.py & compose.yml", "summary": "Semaphore leak on OSError; no shared lock volume", "status": "CLOSED"},
+    {"id": "V10-BUG-05", "ref": "V8-05/V8-10", "severity": "P0", "area": "frontend/build_vercel.mjs", "summary": "Implicit mode switching, fetch monkeypatch, permissive startsWith('/')", "status": "CLOSED"},
+    {"id": "V10-BUG-06", "ref": "V8-06", "severity": "P1", "area": "auth-and-guards.js", "summary": "Browser localStorage JWT reads", "status": "CLOSED"},
+    {"id": "V10-BUG-07", "ref": "V8-07", "severity": "P1", "area": "compose & CI", "summary": "MySQL 8.4.4 / Caddy 2.8.4 behind latest patches (upgraded to 8.4.13.1 / 2.11.9-alpine)", "status": "CLOSED"},
+    {"id": "V10-BUG-08", "ref": "V8-11", "severity": "P1", "area": "build_vercel.mjs & vercel.json", "summary": "Unscoped .docx/.json allowlist and minimal CSP", "status": "CLOSED"},
+    {"id": "V10-BUG-09", "ref": "PC-RUNTIME-01", "severity": "P0", "area": "compose.pc-server.yml", "summary": "caddy-pc only on internal edge-net blocked 127.0.0.1:18080", "status": "CLOSED"},
+    {"id": "V10-BUG-10", "ref": "PC-RUNTIME-02", "severity": "P2", "area": "Backup-All.ps1", "summary": "mysqldump PROCESS privilege warning (fixed with --no-tablespaces)", "status": "CLOSED"},
+    {"id": "V10-BUG-11", "ref": "UI-MOBILE-01", "severity": "P1", "area": "responsive.css", "summary": "Header 'Đăng ký' button clipped at 320x568 & 390x844", "status": "CLOSED"},
+    {"id": "V10-BUG-12", "ref": "PC-TUNNEL-01", "severity": "P1", "area": "compose.pc-server.yml & Start-All.ps1", "summary": "Native cloudflared exited on parent shell exit; moved into persistent Docker container", "status": "CLOSED"},
+    {"id": "V11-BUG-13", "ref": "F11-01", "severity": "P0", "area": "Start-All.ps1 & Status-All.ps1", "summary": "Start-All exited 0 on missing tunnel/frontend mismatch; fixed with strict PUBLIC_FULL_STACK mode & non-zero codes", "status": "CLOSED"},
+    {"id": "V11-BUG-14", "ref": "F11-02", "severity": "P0", "area": "ai-nlp-worker/src/main.py & data-crawler/src/scheduler.py", "summary": "Workers ran infinite schedule loop even under one-shot profile; added --once / WORKER_RUN_MODE=once + shared lock", "status": "CLOSED"},
+    {"id": "V11-BUG-15", "ref": "F11-03", "severity": "P0", "area": "Watchdog-PcServer.ps1", "summary": "Watchdog lacked mutex, skipped Docker recovery and didn't restart unhealthy containers", "status": "CLOSED"},
+    {"id": "V11-BUG-16", "ref": "F11-04", "severity": "P0", "area": "verify_release_evidence.py", "summary": "Verifier lacked duplicate ID check, path traversal check, JUnit XML semantic check, full 40-hex SHA & --scope pc", "status": "CLOSED"},
+    {"id": "V11-BUG-17", "ref": "F11-05", "severity": "P1", "area": ".github/workflows/ci.yml", "summary": "CI did not run verify_release_evidence.py --self-test", "status": "CLOSED"}
+  ]
+}
