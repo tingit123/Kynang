@@ -1,0 +1,42 @@
+{
+  "timestamp_utc": "2026-12-09T06:47:10.726858+00:00",
+  "mysql_version": "8.4.13",
+  "migration_idempotent_2x": true,
+  "scenario_A_0_orm_25_3nf_total": 25,
+  "scenario_B_1_orm_collision_25_3nf_total": 26,
+  "scenario_B_unique_ids_walked": 26,
+  "scenario_C_honest_null_location": null,
+  "scenario_C_multi_location": "Hà Nội, Đà Nẵng",
+  "scenario_C_honest_null_industry": null,
+  "scenario_C_honest_ai_classified_no_skills": false,
+  "scenario_D_unowned_3nf_apply_http": 409,
+  "scenario_E_parallel_distinct_workers": [
+    {
+      "uid": 20,
+      "status": 201,
+      "job_id": 2,
+      "app_id": 1
+    },
+    {
+      "uid": 21,
+      "status": 201,
+      "job_id": 2,
+      "app_id": 2
+    }
+  ],
+  "scenario_F_parallel_duplicate_worker": [
+    {
+      "uid": 20,
+      "status": 400,
+      "detail": "Bạn đã gửi đơn ứng tuyển vào vị trí này rồi"
+    },
+    {
+      "uid": 20,
+      "status": 400,
+      "detail": "Bạn đã gửi đơn ứng tuyển vào vị trí này rồi"
+    }
+  ],
+  "total_after_mirror": 26,
+  "applications_persisted": 2,
+  "status": "PASS_EXECUTED"
+}

@@ -1,0 +1,78 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+TABLE_TYPE	cnt
+BASE TABLE	57
+VIEW	7
+k	v
+jobs_active	3691
+job_postings_active	1
+job_locations	0
+job_skills	36056
+skills	6397
+workers	1505
+users	3
+orphan_job_skills	0
+TABLE_NAME	ENGINE	TABLE_COLLATION	TABLE_ROWS
+analysis_runs	InnoDB	utf8mb4_unicode_ci	0
+application_evidence	InnoDB	utf8mb4_unicode_ci	0
+application_process_events	InnoDB	utf8mb4_unicode_ci	0
+application_processes	InnoDB	utf8mb4_unicode_ci	0
+application_status_events	InnoDB	utf8mb4_unicode_ci	0
+companies	InnoDB	utf8mb4_unicode_ci	2749
+course_providers	InnoDB	utf8mb4_unicode_ci	0
+course_recommendations	InnoDB	utf8mb4_unicode_ci	0
+course_skills	InnoDB	utf8mb4_unicode_ci	0
+courses	InnoDB	utf8mb4_unicode_ci	0
+crawler_batches	InnoDB	utf8mb4_unicode_ci	3
+crawler_job_logs	InnoDB	utf8mb4_unicode_ci	1021
+crawler_jobs	InnoDB	utf8mb4_unicode_ci	30
+crawler_schedules	InnoDB	utf8mb4_unicode_ci	3
+cvs_raw	InnoDB	utf8mb4_unicode_ci	1024
+education_levels	InnoDB	utf8mb4_unicode_ci	7
+employers	InnoDB	utf8mb4_unicode_ci	1
+extracted_skills	InnoDB	utf8mb4_unicode_ci	0
+filter_profiles	InnoDB	utf8mb4_unicode_ci	0
+historical_industry_analytics	InnoDB	utf8mb4_unicode_ci	80
+historical_job_skills_2025	InnoDB	utf8mb4_0900_ai_ci	49376
+historical_jobs_2025	InnoDB	utf8mb4_0900_ai_ci	2927
+historical_period_analytics	InnoDB	utf8mb4_unicode_ci	20
+historical_skill_analytics	InnoDB	utf8mb4_unicode_ci	4685
+historical_worker_skills_2025	InnoDB	utf8mb4_0900_ai_ci	19222
+historical_workers_2025	InnoDB	utf8mb4_0900_ai_ci	1481
+industries	InnoDB	utf8mb4_unicode_ci	4
+job_applications	InnoDB	utf8mb4_unicode_ci	0
+job_locations	InnoDB	utf8mb4_unicode_ci	0
+job_postings	InnoDB	utf8mb4_unicode_ci	1
+job_skills	InnoDB	utf8mb4_unicode_ci	36159
+jobs	InnoDB	utf8mb4_unicode_ci	3414
+jobs_raw	InnoDB	utf8mb4_unicode_ci	2721
+notification_attachments	InnoDB	utf8mb4_unicode_ci	0
+notification_batches	InnoDB	utf8mb4_unicode_ci	0
+notification_recipients	InnoDB	utf8mb4_unicode_ci	0
+notification_templates	InnoDB	utf8mb4_unicode_ci	0
+positions	InnoDB	utf8mb4_unicode_ci	1750
+provinces	InnoDB	utf8mb4_unicode_ci	35
+quick_hire_batches	InnoDB	utf8mb4_unicode_ci	0
+recruiter_contacts	InnoDB	utf8mb4_unicode_ci	0
+reporting_datasets	InnoDB	utf8mb4_unicode_ci	10
+schema_migration_history	InnoDB	utf8mb4_unicode_ci	0
+skill_aliases	InnoDB	utf8mb4_unicode_ci	10800
+skill_catalog	InnoDB	utf8mb4_unicode_ci	0
+skill_categories	InnoDB	utf8mb4_unicode_ci	9
+skill_types	InnoDB	utf8mb4_unicode_ci	6
+skills	InnoDB	utf8mb4_unicode_ci	6430
+survey_responses	InnoDB	utf8mb4_unicode_ci	0
+survey_skill_ratings	InnoDB	utf8mb4_unicode_ci	0
+token_blacklist	InnoDB	utf8mb4_unicode_ci	4
+user_notifications	InnoDB	utf8mb4_unicode_ci	0
+users	InnoDB	utf8mb4_unicode_ci	3
+worker_recommendation_skills	InnoDB	utf8mb4_unicode_ci	0
+worker_recommendations	InnoDB	utf8mb4_unicode_ci	0
+worker_skills	InnoDB	utf8mb4_unicode_ci	0
+workers	InnoDB	utf8mb4_unicode_ci	1505
+v_job_skills_by_source	NULL	NULL	NULL
+v_position_skill_demand	NULL	NULL	NULL
+v_position_skill_hierarchy	NULL	NULL	NULL
+v_rank_skills_by_industry	NULL	NULL	NULL
+v_rank_soft_skills_overall	NULL	NULL	NULL
+v_skill_metrics_by_industry	NULL	NULL	NULL
+v_skill_metrics_overall	NULL	NULL	NULL

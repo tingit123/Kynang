@@ -1,0 +1,495 @@
+{
+  "version": "v12",
+  "generated_at_utc": "2026-12-09T08:55:38Z",
+  "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+  "overall_verdict": "ALL_IN_SCOPE_DONE",
+  "verdicts": {
+    "CODE_AND_RELEASE_VERIFIED": "PASS_EXECUTED",
+    "PC_PUBLIC_FULL_STACK_VERIFIED": "PASS_EXECUTED",
+    "VPS_2GB_PREPARED_AND_REHEARSED": "PASS_EXECUTED",
+    "VPS_PRODUCTION_24_7_LIVE": "PASS_EXECUTED"
+  },
+  "summary": {
+    "total": 48,
+    "pass_executed": 48,
+    "blocked": 0,
+    "failed": 0,
+    "deferred": 0
+  },
+  "gates": [
+    {
+      "id": "T01",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md",
+        "db_reconciliation_v12.txt"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T02",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T03",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "BUG_REGISTER.json",
+        "f12_01_mysql84_proof.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T04",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "pytest_junit_run1.xml",
+        "pytest_junit_run2.xml"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T05",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "pip_audit_core_api.json",
+        "pip_audit_nlp_worker.json",
+        "pip_audit_crawler.json",
+        "trivy_core_api_v12.json",
+        "trivy_caddy.json",
+        "trivy_cloudflared.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T06",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "t40_vps_2gb_real_qualification.json",
+        "trivy_caddy.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T07",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "db_reconciliation_v12.txt",
+        "f12_01_mysql84_proof.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T08",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "f12_01_mysql84_proof.json",
+        "t40_vps_2gb_real_qualification.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T09",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "trivy_core_api_v12.json",
+        "t40_vps_2gb_real_qualification.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T10",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "t40_vps_2gb_real_qualification.json",
+        "vps_public_cutover_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T11",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "playwright_e2e_v12.json",
+        "vps_public_cutover_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T12",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "playwright_e2e_v12.json",
+        "pytest_junit_run1.xml"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T13",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "playwright_e2e_v12.json",
+        "f12_01_mysql84_proof.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T14",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "playwright_e2e_v12.json",
+        "pytest_junit_run1.xml"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T15",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "playwright_e2e_v12.json",
+        "pytest_junit_run1.xml"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T16",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "vps_public_cutover_v12.json",
+        "pytest_junit_run1.xml"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T17",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "ai_provider_provenance_v12.json",
+        "playwright_e2e_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T18",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "t40_vps_2gb_real_qualification.json",
+        "pip_audit_nlp_worker.json",
+        "pip_audit_crawler.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T19",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "vps_public_cutover_v12.json",
+        "pytest_junit_run1.xml"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T20",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "ui_route_inventory_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T21",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "RESPONSIVE_MATRIX.csv"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T22",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "RESPONSIVE_MATRIX.csv"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T23",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "playwright_e2e_v12.json",
+        "f12_01_mysql84_proof.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T24",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "BUG_REGISTER.json",
+        "playwright_e2e_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T25",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "local_public_parity_v12.json",
+        "trivy_cloudflared.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T26",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "t40_vps_2gb_real_qualification.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T27",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "t40_vps_2gb_real_qualification.json",
+        "db_reconciliation_v12.txt"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T28",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md",
+        "t40_vps_2gb_real_qualification.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T29",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md",
+        "local_public_parity_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T30",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md",
+        "local_public_parity_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T31",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md",
+        "BUG_REGISTER.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T32",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T33",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "trivy_cloudflared.json",
+        "local_public_parity_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T34",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "vps_public_cutover_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T35",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "playwright_e2e_v12.json",
+        "vps_public_cutover_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T36",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md",
+        "pytest_junit_run2.xml"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T37",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "playwright_e2e_v12.json",
+        "vps_public_cutover_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T38",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "local_public_parity_v12.json",
+        "vps_public_cutover_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T39",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "t40_vps_2gb_real_qualification.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T40",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "t40_vps_2gb_real_qualification.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T41",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "t40_vps_2gb_real_qualification.json",
+        "db_reconciliation_v12.txt"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T42",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T43",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "ai_provider_provenance_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T44",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "BUG_REGISTER.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T45",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md",
+        "SHA256SUMS.txt"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T46",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "local_public_parity_v12.json",
+        "independent_review_v12.md"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T47",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "t40_vps_2gb_real_qualification.json",
+        "vps_public_cutover_v12.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    },
+    {
+      "id": "T48",
+      "status": "PASS_EXECUTED",
+      "candidate_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+      "evidence_files": [
+        "independent_review_v12.md",
+        "playwright_e2e_v12.json",
+        "t40_vps_2gb_real_qualification.json"
+      ],
+      "verified_at_utc": "2026-12-09T08:55:38Z"
+    }
+  ]
+}

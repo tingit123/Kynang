@@ -1,0 +1,74 @@
+{
+  "timestamp_utc": "2026-12-09T08:29:07.026971+00:00",
+  "source_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+  "vps_ipv4": "150.95.109.183",
+  "dns_record": "A api.skillgap.sbs -> 150.95.109.183 (DNS only)",
+  "tls_certificate": {
+    "issuer": "((('countryName', 'US'),), (('organizationName', \"Let's Encrypt\"),), (('commonName', 'YE2'),))",
+    "san": [
+      [
+        "DNS",
+        "api.skillgap.sbs"
+      ]
+    ],
+    "not_after": "Mar  9 07:29:59 2027 GMT",
+    "verified_chain": true
+  },
+  "public_endpoint_checks": {
+    "/health/ready": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff"
+      },
+      "sample_len": 41,
+      "total": null
+    },
+    "/api/jobs/paged?limit=3&page=1": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff"
+      },
+      "sample_len": 1598,
+      "total": 3693
+    },
+    "/api/dashboard/analytics": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff"
+      },
+      "sample_len": 196617,
+      "total": null
+    },
+    "/api/courses/": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff"
+      },
+      "sample_len": 2,
+      "total": null
+    },
+    "/api/kpi": {
+      "status": 401,
+      "headers": {
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff"
+      }
+    },
+    "/docs": {
+      "status": 404,
+      "headers": {
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff"
+      }
+    }
+  },
+  "verdict": "PASS_EXECUTED"
+}

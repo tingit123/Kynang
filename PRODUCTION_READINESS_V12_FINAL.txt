@@ -1,0 +1,24 @@
+PRODUCTION READINESS FINAL REPORT — V12 + REAL 24/7 CLOUD VPS CUTOVER
+======================================================================
+Du an: Kynang / Skill Lens Lab (https://github.com/tingit123/Kynang.git)
+Ngay niem phong: 2026-12-09 UTC
+Source SHA (Loc == origin/main): 1d412513327d72440420026d8dcadea3c2120f17
+GitHub Actions CI Run: 48260355081 (completed / success - 4/4 jobs green)
+Frontend Live: https://skillgap.sbs (Vercel dpl_C6aYGV8T49oLXe6n75BQCL6SyTQV, FULL_STACK)
+Backend 24/7 VPS: https://api.skillgap.sbs -> A 150.95.109.183 (DNS only, Let's Encrypt TLS)
+
+KET LUAN NGHIEM THU (48/48 GATES PASS_EXECUTED):
+- CODE_AND_RELEASE_VERIFIED      : PASS_EXECUTED (383/383 pytest x2, MySQL 8.4 F12-01, pip-audit 0/0/0, Trivy)
+- PC_PUBLIC_FULL_STACK_VERIFIED  : PASS_EXECUTED (startAll.bat + UTF-8 Backup-All.ps1 + rollback tunnel preserved)
+- VPS_2GB_PREPARED_AND_REHEARSED : PASS_EXECUTED (Real 2GB VPS 150.95.109.183: c=5/10 0% err, lock exit 75, 0 OOM, 0 restarts)
+- VPS_PRODUCTION_24_7_LIVE       : PASS_EXECUTED (Let's Encrypt HTTPS, 57 tables/7 views/3691 jobs, Chrome E2E + Gemini AI 200, 0 QA users)
+
+Strict Evidence Verifier V3:
+  python ai-skill-gap-system/scripts/deploy/verify_release_evidence.py \
+    --evidence-dir ai-skill-gap-system/docs/evidence/v12 \
+    --strict-all-done --scope all \
+    --expected-source-sha 1d412513327d72440420026d8dcadea3c2120f17
+  Result: PASS (exit 0, 22 hashed artifacts, 0 secret leaks).
+
+Chi tiet day du xem tai: ai-skill-gap-system/docs/PRODUCTION_READINESS_V12_FINAL.md
+va ai-skill-gap-system/docs/evidence/v12/independent_review_v12.md.

@@ -1,0 +1,10 @@
+{
+  "version": "v12",
+  "updated_at_utc": "2026-12-09T08:55:38Z",
+  "source_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+  "ci_run_id": 48260355081,
+  "vercel_deployment": "dpl_C6aYGV8T49oLXe6n75BQCL6SyTQV",
+  "live_vps_ipv4": "150.95.109.183",
+  "gates_passed": "48/48",
+  "verdict": "ALL_IN_SCOPE_DONE"
+}

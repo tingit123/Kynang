@@ -1,0 +1,73 @@
+{
+  "timestamp_utc": "2026-12-09T07:02:22.936886+00:00",
+  "candidate_sha": "c95891d56ccc0c8dfb9c9397fbbce833de5a8bb4",
+  "all_exact_equal": true,
+  "endpoints": [
+    {
+      "endpoint": "/health/live",
+      "local_status": 200,
+      "public_status": 200,
+      "local_bytes": 18,
+      "public_bytes": 18,
+      "exact_json_equal": true
+    },
+    {
+      "endpoint": "/health/ready",
+      "local_status": 200,
+      "public_status": 200,
+      "local_bytes": 41,
+      "public_bytes": 41,
+      "exact_json_equal": true
+    },
+    {
+      "endpoint": "/api/jobs/paged?page=1&limit=12",
+      "local_status": 200,
+      "public_status": 200,
+      "local_bytes": 8107,
+      "public_bytes": 8107,
+      "exact_json_equal": true,
+      "total": 3693
+    },
+    {
+      "endpoint": "/api/jobs/search?q=Python&limit=5",
+      "local_status": 200,
+      "public_status": 200,
+      "local_bytes": 2557,
+      "public_bytes": 2557,
+      "exact_json_equal": true,
+      "total": 54
+    },
+    {
+      "endpoint": "/api/jobs/?limit=10",
+      "local_status": 200,
+      "public_status": 200,
+      "local_bytes": 6760,
+      "public_bytes": 6760,
+      "exact_json_equal": true
+    },
+    {
+      "endpoint": "/api/dashboard/reporting-datasets",
+      "local_status": 200,
+      "public_status": 200,
+      "local_bytes": 5929,
+      "public_bytes": 5929,
+      "exact_json_equal": true
+    },
+    {
+      "endpoint": "/api/dashboard/analytics?data_source=crawler&location_id=all&period=2026_ALL&skill_type=ALL",
+      "local_status": 200,
+      "public_status": 200,
+      "local_bytes": 431978,
+      "public_bytes": 431978,
+      "exact_json_equal": true
+    },
+    {
+      "endpoint": "/api/courses/",
+      "local_status": 200,
+      "public_status": 200,
+      "local_bytes": 2,
+      "public_bytes": 2,
+      "exact_json_equal": true
+    }
+  ]
+}

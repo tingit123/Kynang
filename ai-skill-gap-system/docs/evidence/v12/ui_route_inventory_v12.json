@@ -1,0 +1,80 @@
+{
+  "generated_at_utc": "2026-12-09T08:55:38Z",
+  "source_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+  "canonical_origin": "https://skillgap.sbs",
+  "api_origin": "https://api.skillgap.sbs",
+  "routes": [
+    {
+      "route": "/",
+      "role_access": "public",
+      "purpose": "Overview Dashboard & Live Market Analytics"
+    },
+    {
+      "route": "/auth",
+      "role_access": "public",
+      "purpose": "Login & Registration (Worker, Employer, Provider)"
+    },
+    {
+      "route": "/#/jobs",
+      "role_access": "public+worker",
+      "purpose": "Canonical 3NF + Employer Job Board (24-card progressive pagination)"
+    },
+    {
+      "route": "/#/cv-upload",
+      "role_access": "public+worker",
+      "purpose": "CV Upload/OCR & Live Gemini AI Skill Gap Analysis"
+    },
+    {
+      "route": "/#/diagnostics",
+      "role_access": "public+worker",
+      "purpose": "Skill Gap Diagnostics & Career Roadmap"
+    },
+    {
+      "route": "/#/courses",
+      "role_access": "public+worker",
+      "purpose": "AI Recommended Courses Catalog"
+    },
+    {
+      "route": "/#/notifications",
+      "role_access": "authenticated",
+      "purpose": "Worker/Employer Notifications"
+    },
+    {
+      "route": "/#/employer/dashboard",
+      "role_access": "employer",
+      "purpose": "Employer Portal Overview & KPIs"
+    },
+    {
+      "route": "/#/employer/jobs",
+      "role_access": "employer",
+      "purpose": "Employer Job Postings CRUD"
+    },
+    {
+      "route": "/#/employer/candidates",
+      "role_access": "employer",
+      "purpose": "Candidate Discovery & Quick Hire"
+    },
+    {
+      "route": "/#/employer/recruitment",
+      "role_access": "employer",
+      "purpose": "Recruitment Pipeline State Machine"
+    },
+    {
+      "route": "/#/provider",
+      "role_access": "course_provider",
+      "purpose": "Course Provider Studio & Submissions"
+    },
+    {
+      "route": "/#/admin",
+      "role_access": "admin",
+      "purpose": "Admin Approval, User Management & KPIs"
+    }
+  ],
+  "security_invariants": {
+    "zero_localstorage_jwt_reads": true,
+    "httponly_cookie_auth_only": true,
+    "multi_tab_session_sync": true,
+    "zero_preview_banner_or_noindex": true,
+    "honest_3nf_market_reference_label": true
+  }
+}

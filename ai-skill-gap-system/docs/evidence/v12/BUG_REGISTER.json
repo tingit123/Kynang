@@ -1,0 +1,72 @@
+{
+  "version": "v12",
+  "generated_at_utc": "2026-12-09T08:55:38Z",
+  "source_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+  "total_closed": 9,
+  "open_p0_p3": 0,
+  "bugs": [
+    {
+      "id": "V10-BUG-01",
+      "severity": "P0",
+      "title": "Production frontend stuck in FRONTEND_ONLY preview mode",
+      "status": "CLOSED",
+      "fix_sha": "e0087fa00789885420ce9ab8512b5807cf37b3a2"
+    },
+    {
+      "id": "V11-BUG-19",
+      "severity": "P0",
+      "title": "Multi-tab role desync & legacy localStorage JWT reads causing cross-role 403",
+      "status": "CLOSED",
+      "fix_sha": "8a278ac"
+    },
+    {
+      "id": "V12-BUG-20",
+      "severity": "P0",
+      "title": "F12-01 Jobs 3NF fallback hidden once 1 ORM job exists + raw PK collision",
+      "status": "CLOSED",
+      "fix_sha": "c95891d56ccc0c8dfb9c9397fbbce833de5a8bb4"
+    },
+    {
+      "id": "V12-BUG-21",
+      "severity": "P0",
+      "title": "Data dishonesty: fabricated Can Tho/IT defaults & fake apply on unowned 3NF jobs",
+      "status": "CLOSED",
+      "fix_sha": "c95891d56ccc0c8dfb9c9397fbbce833de5a8bb4"
+    },
+    {
+      "id": "V12-BUG-22",
+      "severity": "P1",
+      "title": "MySQL 8.4 REPEATABLE READ race condition during concurrent 3NF apply mirroring",
+      "status": "CLOSED",
+      "fix_sha": "c95891d56ccc0c8dfb9c9397fbbce833de5a8bb4"
+    },
+    {
+      "id": "V12-BUG-23",
+      "severity": "P1",
+      "title": "Evidence Verifier V2 trusted empty JUnit testsuite counters & lacked T48/T23 anti-self-attestation",
+      "status": "CLOSED",
+      "fix_sha": "c95891d56ccc0c8dfb9c9397fbbce833de5a8bb4"
+    },
+    {
+      "id": "V12-BUG-24",
+      "severity": "P1",
+      "title": "#/jobs rendering 250 complex cards at once froze Chrome renderer",
+      "status": "CLOSED",
+      "fix_sha": "4b5bcba033007f08693b76db292a12da7a925a31"
+    },
+    {
+      "id": "V12-BUG-25",
+      "severity": "P2",
+      "title": "Fixed-top pending-verification banner overlapped top navbar buttons",
+      "status": "CLOSED",
+      "fix_sha": "4b5bcba033007f08693b76db292a12da7a925a31"
+    },
+    {
+      "id": "V12-BUG-26",
+      "severity": "P1",
+      "title": "Windows Backup-All.ps1 wrote UTF-16LE SQL incompatible with Linux MySQL restore + Caddy 64m tight on 2GB VPS",
+      "status": "CLOSED",
+      "fix_sha": "1d412513327d72440420026d8dcadea3c2120f17"
+    }
+  ]
+}

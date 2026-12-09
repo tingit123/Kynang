@@ -1,0 +1,92 @@
+{
+  "gate_id": "T40",
+  "qualified_on": "REAL_2GB_CLOUD_VPS",
+  "timestamp_utc": "2026-12-09T08:23:48.121901+00:00",
+  "host": {
+    "ipv4": "150.95.109.183",
+    "os": "Linux 6.12.0-122.el10.x86_64 x86_64",
+    "distro": "CentOS Stream release 10 (Coughlan)",
+    "vcpus": 2,
+    "cgroup_fs": "cgroup2fs",
+    "swappiness": 10,
+    "meminfo": {
+      "MemTotal": "1746040 kB",
+      "MemAvailable": "565524 kB",
+      "SwapTotal": "2097148 kB",
+      "SwapFree": "1996944 kB"
+    },
+    "firewall_services_and_ports": [
+      "services: dhcpv6-client http https ssh",
+      "ports: 443/udp",
+      "forward-ports:",
+      "source-ports:"
+    ]
+  },
+  "caddy_limit_tuned_mib": 128,
+  "load_pilot": {
+    "c5": {
+      "concurrency": 5,
+      "total_requests": 40,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "elapsed_s": 7.14,
+      "rps": 5.6,
+      "p50_ms": 131.63,
+      "p95_ms": 3630.52,
+      "p99_ms": 3817.84,
+      "max_ms": 3817.84
+    },
+    "c10": {
+      "concurrency": 10,
+      "total_requests": 40,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "elapsed_s": 7.698,
+      "rps": 5.2,
+      "p50_ms": 209.07,
+      "p95_ms": 6500.1,
+      "p99_ms": 6535.48,
+      "max_ms": 6535.48
+    }
+  },
+  "worker_lock_proof": {
+    "idle_exit_code": 0,
+    "contended_lock_exit_code": 75,
+    "expected_contended_exit_code": 75,
+    "pass": true
+  },
+  "backup_and_disposable_restore": {
+    "archive": "kynang_20261209T082237Z.sql.gz",
+    "sha256_verified": true,
+    "restored_counts": {
+      "tables": 57,
+      "views": 7,
+      "jobs_3nf": 3691,
+      "job_postings": 2,
+      "users": 3
+    },
+    "cleanup_dropped_verify_db": true
+  },
+  "stability": {
+    "kernel_oom_events": 0,
+    "container_restarts": [
+      "/kynang-production-mysql-db-1=0",
+      "/kynang-production-core-api-1=0",
+      "/kynang-production-caddy-1=0"
+    ],
+    "idle_free_mb": "Mem 1705 total / 1012 used / 692 avail | Swap 2047 total / 14 used",
+    "post_load_free_mb": "Mem 1705 total / 1146 used / 558 avail | Swap 2047 total / 15 used",
+    "final_free_lines": [
+      "total        used        free      shared  buff/cache   available",
+      "Mem:            1705        1128         124           8         642         576",
+      "Swap:           2047          97        1950"
+    ],
+    "final_docker_stats": [
+      "kynang-production-caddy-1|0.00%|14.73MiB / 128MiB|11.51%",
+      "kynang-production-core-api-1|0.19%|131.8MiB / 448MiB|29.41%",
+      "kynang-production-mysql-db-1|0.70%|571.5MiB / 576MiB|99.22%"
+    ]
+  },
+  "cron_installed": "/etc/cron.d/kynang-vps-ops",
+  "verdict": "PASS_EXECUTED"
+}

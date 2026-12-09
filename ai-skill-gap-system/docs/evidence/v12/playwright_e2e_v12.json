@@ -1,0 +1,64 @@
+{
+  "generated_at_utc": "2026-12-09T08:55:38Z",
+  "source_sha": "1d412513327d72440420026d8dcadea3c2120f17",
+  "vercel_deployment_id": "dpl_C6aYGV8T49oLXe6n75BQCL6SyTQV",
+  "backend_origin": "https://api.skillgap.sbs",
+  "backend_vps_ipv4": "150.95.109.183",
+  "mysql_version": "8.4.13.1",
+  "live_browser_runs": [
+    {
+      "run_id": "d37b32d3-2dd4-4ccd-af43-6ef7d9a856a1",
+      "scope": "16-viewport responsive matrix + all-role live verification (Guest, Worker, Employer, Course Provider, Admin RBAC)",
+      "viewports_passed": 16,
+      "roles_verified": [
+        "guest",
+        "worker",
+        "employer",
+        "course_provider",
+        "admin_rbac_enforced"
+      ],
+      "synthetic_qa_cleanup_verified": true,
+      "status": "PASS"
+    },
+    {
+      "run_id": "bb8a8de6-6098-4a34-b379-4edb6c14631b",
+      "scope": "Post-cutover 24/7 Cloud VPS (150.95.109.183) live browser verification on https://skillgap.sbs",
+      "part1_public_and_jobs": {
+        "home_http_status": 200,
+        "has_frontend_preview_banner": false,
+        "home_console_errors": 0,
+        "home_failed_api_requests": 0,
+        "initial_job_cards_rendered": 24,
+        "load_more_button_text": "Xem thêm việc làm (còn 225 tin)",
+        "after_load_more_cards": 48,
+        "direct_employer_cta": "ỨNG TUYỂN NGAY",
+        "crawled_3nf_badge": "Tin tham khảo thị trường",
+        "crawled_3nf_fake_apply": false,
+        "missing_location_label": "Chưa xác định"
+      },
+      "part2_worker_auth_and_cv_ai": {
+        "register_and_login_status": 200,
+        "reload_auth_me_status": 200,
+        "cv_analyze_status": 200,
+        "cv_ai_match_percentage": 75,
+        "cv_ai_matched_skills": [
+          "Python",
+          "FastAPI",
+          "Docker",
+          "MySQL"
+        ],
+        "logout_post_auth_me_status": 401
+      },
+      "part3_employer_portal_clean": {
+        "register_status": 201,
+        "login_status": 200,
+        "auth_me_is_verified": false,
+        "navbar_overlap_detected": false,
+        "logout_post_auth_me_status": 401
+      },
+      "vps_mysql_qa_cleanup_remaining_rows": 0,
+      "status": "PASS"
+    }
+  ],
+  "overall_status": "PASS_EXECUTED"
+}

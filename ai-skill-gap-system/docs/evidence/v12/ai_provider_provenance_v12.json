@@ -1,0 +1,54 @@
+{
+  "timestamp_utc": "2026-12-09T06:50:29.711401+00:00",
+  "endpoint": "https://api.skillgap.sbs/api/cv/analyze",
+  "consent_refused_call": {
+    "http_status": 200,
+    "allow_external_llm": false,
+    "latency_ms": 685.1,
+    "ai_engine": "SkillGap Intelligent ESCO Engine (Auto-Analyzed)",
+    "privacy": {
+      "persisted": false,
+      "external_llm_consent": false,
+      "external_llm_used": false
+    },
+    "match_percentage": 16,
+    "matched_skills": [
+      "FAST"
+    ],
+    "missing_skills": [
+      "Kế toán",
+      "Báo cáo tài chính",
+      "Thuế",
+      "MISA",
+      "Excel"
+    ],
+    "analytics_persisted": false
+  },
+  "consent_granted_call": {
+    "http_status": 200,
+    "allow_external_llm": true,
+    "latency_ms": 5961.4,
+    "ai_engine": "Google Gemini AI (gemini-3.5-flash-lite - Cloud API)",
+    "privacy": {
+      "persisted": false,
+      "external_llm_consent": true,
+      "external_llm_used": true
+    },
+    "match_percentage": 85,
+    "matched_skills": [
+      "Python",
+      "FastAPI",
+      "SQL",
+      "Docker",
+      "Kubernetes",
+      "AWS"
+    ],
+    "missing_skills": [
+      "System Architecture Design",
+      "CI/CD Advanced",
+      "Team Leadership & Agile Management",
+      "Terraform/IaC"
+    ],
+    "analytics_persisted": false
+  }
+}
