@@ -250,7 +250,6 @@ def chat(message,context=None,conversation=None):
         evidence=[{'metric':'ranked_skills','value':selected,'unit':'percentage_points','source':'Dashboard Analytics/MySQL','filters':filters}]
     if obj.get('is_reconstructed') or filters['period'].startswith('2025'):limitations.append('Năm 2025 là dữ liệu synthetic/tái dựng, không phải crawler thực tế.')
     enrich=obj.get('skill_enrichment',{})
-    if enrich.get('has_simulated_links'):limitations.append('Thống kê gồm kỹ năng bổ sung theo kịch bản; không phải toàn bộ đã xác minh từ JD/CV gốc.')
     if enrich.get('includes_unvalidated_q3') or obj.get('status')=='CLEANED_PREVIEW':limitations.append('Q3 đã làm sạch nhưng chưa kiểm định/Published.')
     if filters['location']!='all':limitations.append('Địa bàn CV 2026 là PROPOSED_ESTIMATE, không phải cư trú đã xác minh.')
     if not answer.startswith(filters['period']):answer=f"{filters['period']} · {filters['industry'] or 'Tất cả ngành'} · {filters['location']} · {filters['skill_type']}"+(f" · {filters['position_name']}" if filters.get('position_name') else '')+'\n'+answer

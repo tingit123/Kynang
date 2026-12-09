@@ -39,7 +39,7 @@
     };
 
     const scripts = [
-      '/src/features/chatbot/ai-chat-prompts.js?v=20261204-v1',
+      '/src/features/chatbot/ai-chat-prompts.js?v=20261209-v2',
       '/src/features/chatbot/chatbox-cv.js?v=20261204-v1',
       '/src/features/admin/admin-boot.js?v=20261202-v1',
       '/src/features/shared/core-state.js?v=20261202-v1',

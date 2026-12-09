@@ -3,7 +3,6 @@
   const prompts = [
     { label: 'Giải thích biểu đồ', question: 'Giải thích biểu đồ này' },
     { label: 'Kỹ năng tăng cầu', question: 'Kỹ năng nào đang tăng nhu cầu?' },
-    { label: 'Điểm bất thường?', question: 'Có điểm bất thường nào không?' },
     { label: 'Xu hướng chú ý', question: 'Tôi nên chú ý xu hướng nào?' }
   ];
 

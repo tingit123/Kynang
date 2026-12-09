@@ -30,7 +30,6 @@ export default function AIChatbox({ context = {} }) {
   const quickPrompts = [
     { text: 'Giải thích biểu đồ này', icon: '📊' },
     { text: 'Kỹ năng nào đang tăng nhu cầu?', icon: '📈' },
-    { text: 'Có điểm bất thường nào không?', icon: '🔍' },
     { text: 'Tôi nên chú ý xu hướng nào?', icon: '🎯' }
   ];
 
