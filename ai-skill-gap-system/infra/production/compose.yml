@@ -179,6 +179,7 @@ services:
       API_BASE_URL: http://core-api:8000
       AI_WORKER_API_TOKEN: ${AI_WORKER_API_TOKEN:?Set AI_WORKER_API_TOKEN}
       AI_WORKER_INTERVAL_HOURS: ${AI_WORKER_INTERVAL_HOURS:-2}
+      WORKER_RUN_MODE: ${WORKER_RUN_MODE:-once}
       HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
     networks:
       - edge-net
@@ -211,6 +212,7 @@ services:
       API_BASE_URL: http://core-api:8000
       CRAWL_INTERVAL_HOURS: ${CRAWL_INTERVAL_HOURS:-6}
       CRAWLER_RECRUITMENT_INGEST_TOKEN: ${CRAWLER_RECRUITMENT_INGEST_TOKEN:?Set CRAWLER_RECRUITMENT_INGEST_TOKEN}
+      WORKER_RUN_MODE: ${WORKER_RUN_MODE:-once}
       HEAVY_JOB_LOCK_FILE: /var/run/kynang-locks/heavy.lock
     networks:
       - edge-net

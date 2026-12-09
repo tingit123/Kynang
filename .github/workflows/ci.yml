@@ -39,6 +39,7 @@ jobs:
       - name: Byte-compile all backend Python modules
         run: |
           python -m compileall -q src ../ai-nlp-worker/src ../data-crawler/src ../../scripts/deploy
+          python ../../scripts/deploy/verify_release_evidence.py --self-test
       - name: Run full backend pytest suite (0 ignored files, 0 failures required)
         env:
           PYTHONPATH: .
