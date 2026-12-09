@@ -1297,7 +1297,21 @@
       if (typeof selectedSkills !== 'undefined' && selectedSkills && selectedSkills.size > 0) {
         const recNameEl = document.getElementById('recName');
         const customName = recNameEl && recNameEl.value ? recNameEl.value.trim() : '';
-        return { name: customName || CANDIDATE_PROFILE.name, skills: Array.from(selectedSkills) };
+        const authName = (typeof currentUser !== 'undefined' && currentUser && !currentUser.is_guest)
+          ? (currentUser.full_name || currentUser.display_name || currentUser.email || '').trim()
+          : '';
+        return { name: customName || authName || CANDIDATE_PROFILE.name, skills: Array.from(selectedSkills) };
+      }
+      if (typeof currentUser !== 'undefined' && currentUser && !currentUser.is_guest) {
+        const authName = (currentUser.full_name || currentUser.display_name || currentUser.email || '').trim();
+        if (authName) {
+          return {
+            name: authName,
+            skills: Array.isArray(currentUser.skills) && currentUser.skills.length > 0
+              ? currentUser.skills
+              : [...CANDIDATE_PROFILE.skills]
+          };
+        }
       }
       return { name: CANDIDATE_PROFILE.name, skills: [...CANDIDATE_PROFILE.skills] };
     }

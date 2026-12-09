@@ -162,6 +162,7 @@ textarea:focus-visible,
   }
 
   /* Public header & auth buttons wrap cleanly without clipping on 320px..430px */
+  body.candidate-purple-theme #publicNavbar,
   #publicNavbar,
   .public-top-navbar {
     position: sticky !important;
@@ -169,6 +170,8 @@ textarea:focus-visible,
     height: auto !important;
   }
 
+  body.candidate-purple-theme .main-content,
+  body.candidate-purple-theme #publicMainContent,
   #publicMainContent,
   .public-main-content {
     padding-top: 16px !important;
