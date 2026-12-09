@@ -19,7 +19,7 @@ Write-Host ("Timestamp UTC : " + (Get-Date).ToUniversalTime().ToString('yyyy-MM-
 Write-Host ("Desired State : " + $desired)
 Write-Host ("Docker Linux  : " + $(if ($dockerReady) { 'READY' } else { 'STOPPED/UNAVAILABLE' }))
 Write-Host ("Config Env    : " + $(if (Test-Path -LiteralPath $paths.EnvFile) { 'PRESENT' } else { 'MISSING (run setupAll.bat)' }))
-Write-Host ("Tunnel Token  : " + $(if (Test-Path -LiteralPath $paths.TunnelToken) { 'PRESENT' } else { 'NOT_CONFIGURED' }))
+Write-Host ("Tunnel Config : " + $(if ((Test-Path -LiteralPath $paths.TunnelConfig) -or (Test-Path -LiteralPath $paths.TunnelToken)) { 'PRESENT' } else { 'NOT_CONFIGURED' }))
 Write-Host ("Tunnel Proc   : " + $(if ($cfProc) { "RUNNING (PID $($cfProc.Id))" } else { 'STOPPED' }))
 
 $localOk = $false

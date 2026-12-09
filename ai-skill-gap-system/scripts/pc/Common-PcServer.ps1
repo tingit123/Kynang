@@ -28,6 +28,7 @@ function Get-KynangPaths {
         ConfigDir     = $configDir
         EnvFile       = Join-Path $configDir '.env.pc-server'
         TunnelToken   = Join-Path $configDir 'tunnel.token'
+        TunnelConfig  = Join-Path $configDir 'cloudflared.yml'
         StateDir      = $stateDir
         DesiredState  = Join-Path $stateDir 'desired_state.json'
         TunnelPidFile = Join-Path $stateDir 'cloudflared.pid'

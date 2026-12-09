@@ -120,7 +120,10 @@ try {
     Write-KynangLog -LogFile $logFile -Message '=== [09/12] Starting Cloudflare Named Tunnel connector ==='
     $tunnelStatus = 'NOT_CONFIGURED'
     $cfExe = Get-CloudflaredExe -Paths $paths
-    if ($cfExe -and (Test-Path -LiteralPath $paths.TunnelToken)) {
+    $tunnelName = if ($envMap.ContainsKey('CLOUDFLARED_TUNNEL_NAME') -and $envMap['CLOUDFLARED_TUNNEL_NAME']) { $envMap['CLOUDFLARED_TUNNEL_NAME'] } else { 'kynang-pc-api' }
+    $hasConfig = Test-Path -LiteralPath $paths.TunnelConfig
+    $hasToken = Test-Path -LiteralPath $paths.TunnelToken
+    if ($cfExe -and ($hasConfig -or $hasToken)) {
         $existingProc = Test-CloudflaredRunning -Paths $paths
         if ($existingProc) {
             Write-KynangLog -LogFile $logFile -Message "cloudflared already running (PID $($existingProc.Id))."
@@ -128,12 +131,17 @@ try {
         } else {
             $cfLogOut = Join-Path $paths.LogDir 'cloudflared_stdout.log'
             $cfLogErr = Join-Path $paths.LogDir 'cloudflared_stderr.log'
-            $proc = Start-Process -FilePath $cfExe -ArgumentList @('tunnel', '--no-autoupdate', 'run', '--token-file', $paths.TunnelToken) `
+            $cfArgs = if ($hasConfig) {
+                @('tunnel', '--no-autoupdate', '--config', $paths.TunnelConfig, 'run', $tunnelName)
+            } else {
+                @('tunnel', '--no-autoupdate', 'run', '--token-file', $paths.TunnelToken)
+            }
+            $proc = Start-Process -FilePath $cfExe -ArgumentList $cfArgs `
                 -WindowStyle Hidden -RedirectStandardOutput $cfLogOut -RedirectStandardError $cfLogErr -PassThru
             Set-Content -LiteralPath $paths.TunnelPidFile -Value $proc.Id -Encoding ASCII
-            Start-Sleep -Seconds 4
+            Start-Sleep -Seconds 5
             if (-not $proc.HasExited) {
-                Write-KynangLog -LogFile $logFile -Message "cloudflared started in background (PID $($proc.Id))."
+                Write-KynangLog -LogFile $logFile -Message "cloudflared started in background (PID $($proc.Id), tunnel=$tunnelName)."
                 $tunnelStatus = 'RUNNING'
             } else {
                 Write-KynangLog -LogFile $logFile -Level 'WARN' -Message "cloudflared exited early (code $($proc.ExitCode)). Check $cfLogErr."
@@ -141,7 +149,7 @@ try {
             }
         }
     } else {
-        Write-KynangLog -LogFile $logFile -Level 'WARN' -Message "Tunnel token not configured at $($paths.TunnelToken). Local PC backend is healthy; run setupAll.bat to bind Cloudflare Named Tunnel."
+        Write-KynangLog -LogFile $logFile -Level 'WARN' -Message "Tunnel config not found at $($paths.TunnelConfig). Local PC backend is healthy."
     }
 
     Write-KynangLog -LogFile $logFile -Message '=== [10/12] Checking Public HTTPS API & Frontend ($webOrigin) ==='
