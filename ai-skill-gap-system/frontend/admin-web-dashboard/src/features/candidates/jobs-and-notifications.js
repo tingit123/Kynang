@@ -23,6 +23,13 @@
     let u429ActiveIdx = -1;
     let u429IsOpen = false;
     let u429CurrentList = [];
+    let candJobsPageLimit = 24;
+    let candJobsLastFilterSig = '';
+
+    function loadMoreCandidateJobs() {
+      candJobsPageLimit += 24;
+      renderCandidateJobs();
+    }
 
     function escAttrSafe(val) {
       return String(val || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -445,6 +452,12 @@
       const animateSlide = jobsShouldSlideCards && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       jobsShouldSlideCards = false;
 
+      const filterSig = `${currentCandidateCategory}|${industry}|${locationVal}|${keyword}`;
+      if (filterSig !== candJobsLastFilterSig) {
+        candJobsLastFilterSig = filterSig;
+        candJobsPageLimit = 24;
+      }
+
       if (filtered.length === 0) {
         listEl.innerHTML = `
           <div style="background:var(--ux-surface-2);border-radius:20px;border:1.5px dashed var(--ux-line-2);padding:38px 20px;text-align:center">
@@ -454,7 +467,9 @@
           </div>
         `;
       } else {
-        listEl.innerHTML = filtered.map((rawJob, idx) => {
+        const visibleJobs = filtered.slice(0, candJobsPageLimit);
+        const remainingCount = Math.max(0, filtered.length - visibleJobs.length);
+        listEl.innerHTML = visibleJobs.map((rawJob, idx) => {
           const j = window.CandidateApplications.safeView(rawJob);
           const isSelected = j.id === currentSelectedJobId;
           const isApplied = appliedIds.includes(j.id);
@@ -519,7 +534,14 @@
               `}
             </div>
           `;
-        }).join('');
+        }).join('') + (remainingCount > 0 ? `
+          <div style="text-align:center;padding:14px 0 6px">
+            <button type="button" id="candJobsLoadMoreBtn" onclick="loadMoreCandidateJobs()"
+              style="padding:10px 20px;border-radius:12px;border:1.5px solid var(--ux-line-2);background:#fff;color:var(--ux-ink);font-weight:800;font-size:13px;cursor:pointer">
+              Xem thêm việc làm (còn ${remainingCount} tin)
+            </button>
+          </div>
+        ` : '');
 
         if (animateSlide) {
           requestAnimationFrame(() => {

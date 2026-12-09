@@ -91,16 +91,20 @@
           }
         });
 
-        // Banner thông báo nếu tài khoản chưa được duyệt
+        // Banner thông báo nếu tài khoản chưa được duyệt (đặt gọn dưới thanh điều hướng, không che nút header)
+        const existingBanner = document.getElementById('pending-verification-banner');
         if ((user.role === 'employer' || user.role === 'course_provider' || user.role === 'provider') && !user.is_verified) {
-          let banner = document.getElementById('pending-verification-banner');
-          if (!banner) {
-            banner = document.createElement('div');
+          if (!existingBanner) {
+            const banner = document.createElement('div');
             banner.id = 'pending-verification-banner';
-            banner.style.cssText = 'background:#fef3c7;color:#92400e;padding:12px 16px;text-align:center;font-weight:700;font-size:13px;border-bottom:1px solid #fde68a;position:sticky;top:0;z-index:9999;';
-            banner.innerHTML = '⚠️ Tài khoản của bạn đang chờ quản trị viên phê duyệt (is_verified = 0). Các chức năng quản lý chính thức sẽ được kích hoạt sau khi được phê duyệt.';
-            document.body.prepend(banner);
+            banner.setAttribute('role', 'status');
+            banner.style.cssText = 'background:#fef3c7;color:#92400e;padding:10px 16px;text-align:center;font-weight:700;font-size:13px;border:1px solid #fde68a;border-radius:10px;margin:108px auto 12px;max-width:1280px;width:calc(100% - 24px);box-sizing:border-box;position:relative;z-index:20;';
+            banner.textContent = '⚠️ Tài khoản của bạn đang chờ quản trị viên phê duyệt (is_verified = 0). Các chức năng quản lý chính thức sẽ được kích hoạt sau khi được phê duyệt.';
+            const host = document.getElementById('publicMainContent') || document.querySelector('.main-content') || document.body;
+            host.prepend(banner);
           }
+        } else if (existingBanner) {
+          existingBanner.remove();
         }
       } catch (err) {
         console.warn('Phiên đăng nhập chưa khởi tạo hoặc dùng chế độ khách:', err);
