@@ -227,7 +227,7 @@ services:
   caddy:
     image: caddy:2.11.9-alpine
     restart: unless-stopped
-    mem_limit: 64m
+    mem_limit: 128m
     cpus: 0.25
     pids_limit: 64
     depends_on:
