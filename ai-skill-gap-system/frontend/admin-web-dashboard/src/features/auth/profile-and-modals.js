@@ -216,12 +216,27 @@
 
     function openHalloweenAuthModal(tab = 'login', role = '') {
       const halloweenModal = document.getElementById('halloweenAuthModal');
-      const frame = document.getElementById('halloweenAuthFrame');
-      if (halloweenModal && frame) {
+      if (halloweenModal) {
         const viewParam = (tab === 'register') ? 'register' : 'login';
         const roleParam = role ? `&role=${encodeURIComponent(role)}` : '';
         const authBase = (typeof window.getAuthUrl === 'function') ? window.getAuthUrl() : '/auth';
-        frame.src = `${authBase}/?view=${viewParam}${roleParam}&t=${Date.now()}`;
+        const targetUrl = `${authBase}/?view=${viewParam}${roleParam}&t=${Date.now()}`;
+
+        // Tạo mới iframe thay vì đổi frame.src trên iframe đã gắn DOM để KHÔNG chèn rác vào lịch sử nút Back của trình duyệt
+        const oldFrame = document.getElementById('halloweenAuthFrame');
+        if (oldFrame) oldFrame.remove();
+        const newFrame = document.createElement('iframe');
+        newFrame.id = 'halloweenAuthFrame';
+        newFrame.style.cssText = 'width:100vw;height:100vh;border:none;display:block';
+        newFrame.src = targetUrl;
+        newFrame.addEventListener('load', () => {
+          try {
+            if (halloweenModal.style.display === 'flex' && newFrame.contentWindow && newFrame.contentWindow.location.href === 'about:blank') {
+              closeHalloweenAuthModal();
+            }
+          } catch (_) {}
+        });
+        halloweenModal.appendChild(newFrame);
         halloweenModal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
       } else {
@@ -247,7 +262,7 @@
       const modal = document.getElementById('halloweenAuthModal');
       const frame = document.getElementById('halloweenAuthFrame');
       if (modal) modal.style.display = 'none';
-      if (frame) frame.src = 'about:blank';
+      if (frame) frame.remove();
       document.body.style.overflow = '';
     }
 
@@ -530,6 +545,12 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       initRecommend();
+      // Hiển thị ngay layout công khai (nếu không phải /admin hay /employer) để tránh màn hình trắng hoặc nháy Admin khi F5
+      const initialRoute = (typeof getNormalizedRoute === 'function') ? getNormalizedRoute() : '/';
+      const isProtectedInitial = initialRoute === '/admin' || initialRoute.startsWith('/admin/') || initialRoute === '/employer' || initialRoute.startsWith('/employer/');
+      if (!isProtectedInitial && typeof handleRouting === 'function') {
+        handleRouting(initialRoute, true);
+      }
       fetchLiveDBData();
       await initAuth();
       handleRouting();
@@ -540,8 +561,24 @@
       if (typeof updateNotificationBadges === 'function') updateNotificationBadges();
     });
 
-    window.addEventListener('popstate', () => handleRouting());
-    window.addEventListener('hashchange', () => handleRouting());
+    function _closeAuthModalsOnNavigation() {
+      const hModal = document.getElementById('halloweenAuthModal');
+      if (hModal && hModal.style.display !== 'none') closeHalloweenAuthModal();
+      const stdModal = document.getElementById('authModal');
+      if (stdModal && (stdModal.classList.contains('open') || stdModal.style.display === 'flex')) closeAuthModal();
+    }
+
+    window.addEventListener('popstate', () => {
+      _closeAuthModalsOnNavigation();
+      handleRouting();
+    });
+    window.addEventListener('hashchange', () => {
+      _closeAuthModalsOnNavigation();
+      handleRouting();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') _closeAuthModalsOnNavigation();
+    });
 
 
     // ══════════════════════════════════════════════════════

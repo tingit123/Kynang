@@ -58,7 +58,7 @@
       '/src/features/provider/portal-and-market.js?v=20261202-v1',
       '/src/features/courses/classroom-and-cert.js?v=20261202-v1',
       '/src/features/provider/courses-crud.js?v=20261202-v1',
-      '/src/features/auth/profile-and-modals.js?v=20261204-v1',
+      '/src/features/auth/profile-and-modals.js?v=20261209-v4',
       '/src/features/cv/cv-upload.js?v=20261206-v3',
       '/src/features/courses/zalopay-and-studio.js?v=20261202-v1',
       '/src/features/dashboard/filters-and-live-sync.js?v=20261206-v1',
