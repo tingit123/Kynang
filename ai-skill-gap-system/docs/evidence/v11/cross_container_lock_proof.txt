@@ -1,0 +1,18 @@
+KYNANG V11 — LIVE CROSS-CONTAINER SHARED LOCK & --ONCE WORKER PROOF (2026-12-09T04:46Z)
+======================================================================================
+Images:
+  kynang-core-api      : sha256:c206242431003724cbf86527474ce3622deb5c28c7bf6a53c00285db2dd9edc9 (UID 10001:10001)
+  kynang-ai-nlp-worker : sha256:7b43f5bda246b6141f211dadf3bece2b1257b93b07e17b53a24eb7fed5e919b6 (UID 10002:10001)
+  kynang-data-crawler  : sha256:10ef46daee045f46a294dc6531e0eb5646ed819cd21dd4c9c7948ccf47bdf425 (UID 10003:10001)
+
+Volume: kynang-pc-server_kynang_pc_heavy_locks -> /var/run/kynang-locks (owner 10001:10001, mode 2775, lock file 0664)
+
+Test 1 — core-api (UID 10001) acquires /var/run/kynang-locks/heavy.lock:
+  Result: PASS (CORE_API_OK: {'job_type': 'cv_ocr', 'started_at': 8566.321170657})
+
+Test 2 — ai-nlp-worker (UID 10002) runs WORKER_RUN_MODE=once against live http://core-api:8000:
+  Result: PASS (IDLE_WORKER_RC=0, completed 1 bounded cycle and exited cleanly)
+
+Test 3 — Cross-container contention (core-api holds heavy.lock while ai-nlp-worker --once starts):
+  Output: WARNING Skipping cycle because shared heavy lock is held: Shared heavy-job lock busy at /var/run/kynang-locks/heavy.lock
+  Result: PASS (CONTENTION_WORKER_RC=75, zero deadlock, zero crash)

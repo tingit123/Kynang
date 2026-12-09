@@ -1,40 +1,67 @@
 {
-  "version": "v10",
-  "updated_at_utc": "2026-12-09T02:18:00Z",
-  "base_main_sha": "8fb084355b66bad841c6dbaf4b37ba6ca73c7d7b",
-  "live_frontend_url": "https://skillgap.sbs",
-  "live_frontend_deployment_id": "dpl_ExkkQ145PvDwUnn7Wnon4cAzGFJs",
-  "live_frontend_mode": "FRONTEND_ONLY",
-  "target_api_url": "https://api.skillgap.sbs",
-  "target_gateway_loopback": "http://127.0.0.1:18080",
-  "completed_independent_stages": [
-    "PC hardware/port/tool survey (15.28 GB RAM, 8 CPU, port 443 VisualSVN avoided)",
-    "V8-01..V8-11 source fixes (admission.py, deploy_vps.sh, release_manager.py, compose.yml MySQL 8.4.13.1 + Caddy 2.11.9-alpine + independent nlp/crawler profiles + shared lock volume, auth-and-guards.js no localStorage JWT, build_vercel.mjs strict URL + explicit mode + path-scoped allowlist, vercel.json expanded CSP)",
-    "PC Server production stack (compose.pc-server.yml, Caddyfile.pc-server, .env.pc-server.example)",
-    "7 Root one-click BATs + PowerShell lifecycle/watchdog/power-restore scripts verified (setupAll plan, statusAll from C:\\, updateAll plan)",
-    "cloudflared 2026.12.0 installed to %LOCALAPPDATA%\\KynangServer\\bin\\cloudflared.exe",
-    "Responsive CSS overhaul (responsive.css) + JS syntax 0 failures",
-    "verify_release_evidence.py strict verifier + negative self-tests PASSED"
+  "version": "v11",
+  "updated_at_utc": "2026-12-09T05:58:00Z",
+  "source_sha": "e0087fa00789885420ce9ab8512b5807cf37b3a2",
+  "backend_commit_sha": "06325d403a33ae43dc729fdc2384e04302554621",
+  "backend_image": "kynang-core-api:06325d403a33ae43dc729fdc2384e04302554621",
+  "backend_image_digest": "sha256:9533a16758a343885ff15cc4a5d55dfa7293c99e767d7db725266e9b8708ec01",
+  "vercel_deployment_id": "dpl_9MTbwmcD4bBaBig2Ku53YkEecJMx",
+  "vercel_production_url": "https://skillgap.sbs",
+  "canonical_www_redirect": "308 Permanent Redirect -> https://skillgap.sbs/",
+  "api_public_url": "https://api.skillgap.sbs",
+  "github_ci_run_id": 48239499353,
+  "github_ci_conclusion": "success (4/4 jobs)",
+  "pytest_clean_runs": {
+    "run1_passed": 379,
+    "run2_passed": 379,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "post_html_targeted_passed": 23
+  },
+  "pip_audit_vulnerabilities": 0,
+  "openapi_routes_count": 118,
+  "pc_server_containers": [
+    "kynang-pc-server-mysql-db-1 (mysql:8.4.13.1, healthy)",
+    "kynang-pc-server-core-api-1 (kynang-core-api:06325d403a33ae43dc729fdc2384e04302554621, healthy)",
+    "kynang-pc-server-caddy-pc-1 (caddy:2.11.9-alpine, healthy, 127.0.0.1:18080)",
+    "kynang-pc-server-cloudflared-1 (cloudflare/cloudflared:latest, named tunnel kynang-pc-api, running)"
   ],
-  "pending_owner_actions": [
-    {
-      "id": "OWNER-01",
-      "service": "Docker Desktop (Windows)",
-      "reason": "com.docker.service is Stopped/Manual after PC restart; Docker Linux Engine pipe //./pipe/dockerDesktopLinuxEngine is not yet available.",
-      "action": "Open Docker Desktop from Start Menu/Desktop and wait until Engine shows Running (green whale icon)."
-    },
-    {
-      "id": "OWNER-02",
-      "service": "Cloudflare Zero Trust + Hostinger DNS (skillgap.sbs)",
-      "reason": "Needed to bind a permanent fixed HTTPS hostname https://api.skillgap.sbs (Cloudflare Named Tunnel -> http://127.0.0.1:18080) without Quick Tunnel URL churn.",
-      "action": "Confirm Cloudflare account login in Chrome (or provide tunnel token file placement at %LOCALAPPDATA%\\KynangServer\\config\\tunnel.token — never paste secret in chat) and approve DNS setup for api.skillgap.sbs."
-    }
-  ],
-  "next_actions_after_unblock": [
-    "Run setupAll.bat --apply & startAll.bat --no-browser to build/start PC MySQL 8.4.13.1 + Core API + Caddy + Tunnel",
-    "Verify full schema + 35-table/7-view dataset parity, backup/restore, and real full-stack browser responsive & multi-role E2E QA",
-    "Run 2x full pytest + commit/PR/merge to main + verify remote GitHub Actions CI green on final SHA",
-    "Deploy FULL_STACK production build to Vercel (https://skillgap.sbs) and verify live end-to-end in Chrome",
-    "Seal docs/evidence/v10/* and run verify_release_evidence.py"
-  ]
+  "live_mysql_inventory": {
+    "base_tables": 57,
+    "views": 7,
+    "jobs_3nf": 3691,
+    "skills": 6397,
+    "workers": 1500,
+    "synthetic_qa_users_remaining": 0
+  },
+  "live_chrome_qa": {
+    "viewports_verified_zero_overflow_zero_overlap": [
+      "320x568 (+164px header clearance)",
+      "360x800 (+164px header clearance)",
+      "375x812 (+164px header clearance)",
+      "390x844",
+      "768x1024",
+      "1024x768",
+      "1366x768"
+    ],
+    "auth_mobile_verified": "320x568 & 390x844 zero overflow, vertical #status",
+    "jobs_page_live_count": 250,
+    "profile_badge_synced": "QA V11 Badge User (6 kỹ năng)",
+    "cv_analyze_live_http": 200,
+    "cv_analyze_match_pct": 70,
+    "session_cookie_reload_logout": "PASS"
+  },
+  "cross_container_lock_proof": {
+    "core_api_uid_gid": "10001:10001",
+    "worker_uid_gid": "10002:10001",
+    "idle_worker_once_exit": 0,
+    "contended_worker_once_exit": 75
+  },
+  "verdicts": {
+    "CODE_AND_RELEASE_VERIFIED": "PASS_EXECUTED",
+    "PC_PUBLIC_FULL_STACK_VERIFIED": "PASS_EXECUTED",
+    "VPS_2GB_PREPARED_AND_REHEARSED": "PARTIAL_PROFILE_SIMULATED (T40 BLOCKED: no 2GiB whole-host VM hypervisor on dev PC)",
+    "VPS_GO_LIVE": "DEFERRED_OWNER_SCOPE"
+  }
 }

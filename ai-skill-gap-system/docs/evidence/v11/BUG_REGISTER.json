@@ -1,9 +1,10 @@
 {
   "version": "v11",
-  "updated_at_utc": "2026-12-09T04:04:00Z",
+  "updated_at_utc": "2026-12-09T05:58:00Z",
+  "source_sha": "e0087fa00789885420ce9ab8512b5807cf37b3a2",
   "summary": {
-    "total": 17,
-    "closed": 17,
+    "total": 23,
+    "closed": 23,
     "open_in_scope": 0
   },
   "bugs": [
@@ -23,6 +24,12 @@
     {"id": "V11-BUG-14", "ref": "F11-02", "severity": "P0", "area": "ai-nlp-worker/src/main.py & data-crawler/src/scheduler.py", "summary": "Workers ran infinite schedule loop even under one-shot profile; added --once / WORKER_RUN_MODE=once + shared lock", "status": "CLOSED"},
     {"id": "V11-BUG-15", "ref": "F11-03", "severity": "P0", "area": "Watchdog-PcServer.ps1", "summary": "Watchdog lacked mutex, skipped Docker recovery and didn't restart unhealthy containers", "status": "CLOSED"},
     {"id": "V11-BUG-16", "ref": "F11-04", "severity": "P0", "area": "verify_release_evidence.py", "summary": "Verifier lacked duplicate ID check, path traversal check, JUnit XML semantic check, full 40-hex SHA & --scope pc", "status": "CLOSED"},
-    {"id": "V11-BUG-17", "ref": "F11-05", "severity": "P1", "area": ".github/workflows/ci.yml", "summary": "CI did not run verify_release_evidence.py --self-test", "status": "CLOSED"}
+    {"id": "V11-BUG-17", "ref": "F11-05", "severity": "P1", "area": ".github/workflows/ci.yml", "summary": "CI did not run verify_release_evidence.py --self-test", "status": "CLOSED"},
+    {"id": "V11-BUG-18", "ref": "KERNEL-LOCK-01", "severity": "P0", "area": "Dockerfile.prod, ai-nlp-worker/Dockerfile, data-crawler/Dockerfile, admission.py", "summary": "Linux fs.protected_regular=2 blocked cross-UID O_CREAT on shared /var/run/kynang-locks/heavy.lock; unified GID 10001 + chmod 2775 + r+ open; verified live 3/3 (idle exit 0, contention exit 75)", "status": "CLOSED"},
+    {"id": "V11-BUG-19", "ref": "LIVE-JOBS-3NF", "severity": "P1", "area": "backend/core-api-backend/src/modules/jobs/router.py", "summary": "#/jobs returned 0 jobs when job_postings empty despite 3691 active 3NF jobs; added parameterized 3NF fallback + on-demand apply mirror; verified live 250 jobs on #/jobs & total=3691 on /api/jobs/paged", "status": "CLOSED"},
+    {"id": "V11-BUG-20", "ref": "LIVE-MOBILE-HEADER", "severity": "P1", "area": "frontend/admin-web-dashboard/index.html & responsive.css", "summary": "#publicNavbar overlapped <h1> by +26.93px on 320-375px and clipped nav tab 1 at 1024px; moved responsive.css?v=20261209-v11 last in cascade with body.candidate-purple-theme override; verified live +164px clearance across 320-375px", "status": "CLOSED"},
+    {"id": "V11-BUG-21", "ref": "LIVE-AUTH-MOBILE", "severity": "P1", "area": "frontend/auth-web/auth.css", "summary": "/auth?view=register #status squeezed form horizontally and overflowed 320x568; fixed .form-panel flex-direction: column & <=380px clamp; verified live zero overflow & vertical status stack", "status": "CLOSED"},
+    {"id": "V11-BUG-22", "ref": "LIVE-WWW-CANONICAL", "severity": "P1", "area": "frontend/vercel.json & Vercel Edge Domain", "summary": "https://www.skillgap.sbs/ returned 200 instead of canonical 308 redirect; added vercel.json redirect & Vercel Edge 308 domain redirect; verified live HTTP/1.1 308 -> https://skillgap.sbs/", "status": "CLOSED"},
+    {"id": "V11-BUG-23", "ref": "LIVE-PROFILE-BADGE", "severity": "P2", "area": "auth-and-guards.js & router.js", "summary": "#candProfileBadge showed hardcoded 'Nguyễn Văn An' for logged-in users; synced getCandidateProfileSummary() with authenticated currentUser; verified live 'QA V11 Badge User (6 kỹ năng)'", "status": "CLOSED"}
   ]
 }
