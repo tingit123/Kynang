@@ -2377,11 +2377,9 @@ function toggleAIChatMicrophone() {
         msgs.scrollTop = msgs.scrollHeight;
 
         try {
-          const base = (typeof DASHBOARD_AUTH !== 'undefined' && DASHBOARD_AUTH.API_BASE) || `http://${location.hostname || 'localhost'}:8000`;
+          const base = (typeof DASHBOARD_AUTH !== 'undefined' && DASHBOARD_AUTH.API_BASE) || (typeof window.getApiBase === 'function' ? window.getApiBase() : '');
           const ctx = typeof getAIChatContext === 'function' ? getAIChatContext() : {};
-          const token = localStorage.getItem('access_token') || localStorage.getItem('token');
           const headers = { 'Content-Type': 'application/json' };
-          if (token) headers['Authorization'] = `Bearer ${token}`;
 
           const resp = await fetch(`${base}/api/insights/chat`, {
             credentials: 'include',

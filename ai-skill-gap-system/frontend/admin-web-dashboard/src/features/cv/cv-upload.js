@@ -226,9 +226,6 @@ KỸ NĂNG:
       btn.classList.add('is-load');
 
       try {
-        const token = localStorage.getItem('access_token') || localStorage.getItem('token');
-        const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
-
         let res;
         if (currentCvFile) {
           const formData = new FormData();
@@ -239,13 +236,14 @@ KỸ NĂNG:
           if (cvText) formData.append('cv_text', cvText);
           res = await fetch(`${API_BASE}/api/cv/upload`, {
             method: 'POST',
-            headers: authHeaders,
+            credentials: 'include',
             body: formData
           });
         } else {
           res = await fetch(`${API_BASE}/api/cv/analyze`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...authHeaders },
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               cv_text: cvText,
               target_role: targetRole,

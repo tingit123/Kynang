@@ -4,9 +4,8 @@
  const api=`${(typeof window.getApiBase==='function')?window.getApiBase():''}/api`;
  const status=()=>window.RecruitmentStatuses;
  async function request(path,options={}){
-  const token=localStorage.getItem('access_token')||localStorage.getItem('token');
-  const config={credentials:'include',...options,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`} : {}),...options.headers}};
-  let r=await fetch(api+path,config);if(r.status===401&&token)r=await fetch(api+path,{...config,credentials:'omit'});
+  const config={credentials:'include',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}};
+  const r=await fetch(api+path,config);
   if(!r.ok){const d=await r.json().catch(()=>({}));const error=Error(typeof d.detail==='string'?d.detail:d.detail?.message||d.detail?.map?.(x=>x.msg).join('; ')||'Không tải được dữ liệu. Thử lại.');error.status=r.status;throw error;}return r.json();
  }
  function mount(root,job,openEvidence,previous,options={}){

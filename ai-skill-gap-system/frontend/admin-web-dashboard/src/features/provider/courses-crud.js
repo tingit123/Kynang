@@ -47,10 +47,10 @@
 
     async function loadProviderCoursesFromAPI() {
       try {
-        const token = localStorage.getItem('access_token') || localStorage.getItem('token');
-        const endpoint = token ? `${API_BASE}/api/courses/my-courses` : `${API_BASE}/api/courses/`;
+        const isAuth = typeof currentUser !== 'undefined' && currentUser && !currentUser.is_guest && ['course_provider', 'provider', 'admin'].includes(String(currentUser.role || '').toLowerCase());
+        const endpoint = isAuth ? `${API_BASE}/api/courses/my-courses` : `${API_BASE}/api/courses/`;
         const res = await fetch(endpoint, {
-          headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+          credentials: 'include'
         });
         if (res.ok) {
           const data = await res.json();
@@ -504,12 +504,11 @@
       try {
         if (isEditing) {
           const editId = parseInt(editIdStr, 10);
-          const token = localStorage.getItem('access_token') || localStorage.getItem('token');
           const res = await fetch(`${API_BASE}/api/courses/${editId}`, {
             method: 'PUT',
+            credentials: 'include',
             headers: {
-              'Content-Type': 'application/json',
-              ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+              'Content-Type': 'application/json'
             },
             body: JSON.stringify(payload)
           });
@@ -548,12 +547,11 @@
           }
         } else {
           // THÊM MỚI
-          const token = localStorage.getItem('access_token') || localStorage.getItem('token');
           const res = await fetch(`${API_BASE}/api/courses/`, {
             method: 'POST',
+            credentials: 'include',
             headers: {
-              'Content-Type': 'application/json',
-              ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+              'Content-Type': 'application/json'
             },
             body: JSON.stringify({ ...payload, status: 'pending' })
           });
@@ -614,10 +612,9 @@
     async function provDeleteCourseItem(id) {
       if (confirm('Bạn có chắc chắn muốn xóa khóa học này?')) {
         try {
-          const token = localStorage.getItem('access_token') || localStorage.getItem('token');
           const res = await fetch(`${API_BASE}/api/courses/${id}`, {
             method: 'DELETE',
-            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+            credentials: 'include'
           });
           if (res.status === 403) {
             alert('Lỗi 403 Forbidden: Bạn không có quyền xóa khóa học này (Chỉ được xóa khóa học của chính bạn tạo)!');

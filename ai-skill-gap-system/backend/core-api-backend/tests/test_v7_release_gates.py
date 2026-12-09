@@ -245,3 +245,21 @@ def test_jobs_3nf_fallback_returns_real_3nf_rows_when_job_postings_empty():
         assert single.title == "Senior Python FastAPI Engineer"
     finally:
         db.close()
+
+
+def test_frontend_zero_localstorage_jwt_reads_and_has_multitab_session_sync():
+    import re
+    fe_root = APP_ROOT / "frontend"
+    bad = []
+    pattern = re.compile(r"localStorage\.(getItem|setItem)\(\s*['\"](access_token|token)['\"]")
+    for js_file in fe_root.rglob("*.js"):
+        if "dist" in js_file.parts or "node_modules" in js_file.parts:
+            continue
+        txt = js_file.read_text(encoding="utf-8", errors="ignore")
+        if pattern.search(txt):
+            bad.append(str(js_file.relative_to(fe_root)))
+    assert not bad, f"Legacy localStorage JWT access found in: {bad}"
+
+    guards_js = (fe_root / "admin-web-dashboard" / "src" / "features" / "auth" / "auth-and-guards.js").read_text(encoding="utf-8")
+    assert "syncSessionAcrossTabs" in guards_js
+    assert "visibilitychange" in guards_js

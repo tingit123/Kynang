@@ -54,10 +54,8 @@
     return value;
   }
   async function request(path, options = {}) {
-    const token = localStorage.getItem('access_token') || localStorage.getItem('token');
-    const config = {...options, credentials:'include', headers:{...(token ? {Authorization:`Bearer ${token}`} : {}), ...options.headers}};
-    let response = await fetch(api + path, config);
-    if (response.status === 401 && token) response = await fetch(api + path, {...config, credentials:'omit'});
+    const config = {...options, credentials:'include', headers:{...options.headers}};
+    const response = await fetch(api + path, config);
     const data = await response.json();
     if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Không thể xử lý yêu cầu. Hãy thử lại.');
     return data;

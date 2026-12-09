@@ -7,11 +7,8 @@
   const api = `${(typeof window.getApiBase === 'function') ? window.getApiBase() : ''}/api`;
   let mounted;
   async function request(path, options = {}, kind='json') {
-    const token = localStorage.getItem('access_token') || localStorage.getItem('token');
-    const config = { credentials: 'include', ...options, headers: { ...(options.body instanceof FormData ? {} : {'Content-Type':'application/json'}), ...(token ? {Authorization: `Bearer ${token}`} : {}), ...options.headers } };
-    let response = await fetch(api + path, config);
-    // A stale cookie must not prevent an otherwise valid existing Bearer session.
-    if (response.status === 401 && token) response = await fetch(api + path, {...config, credentials: 'omit'});
+    const config = { credentials: 'include', ...options, headers: { ...(options.body instanceof FormData ? {} : {'Content-Type':'application/json'}), ...options.headers } };
+    const response = await fetch(api + path, config);
     if (!response.ok) {
       let detail; try { detail = (await response.json()).detail; } catch (_) {}
       const error = new Error(typeof detail === 'string' ? detail : 'Không tải được dữ liệu. Thử lại.');

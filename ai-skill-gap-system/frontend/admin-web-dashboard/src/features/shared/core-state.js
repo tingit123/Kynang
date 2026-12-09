@@ -27,13 +27,11 @@
 
     async function checkAuthAndProtectDashboard() {
       try {
-        const token = localStorage.getItem('access_token') || localStorage.getItem('token');
         const res = await fetch(`${DASHBOARD_AUTH.API_BASE}/api/auth/me`, {
           method: 'GET',
           credentials: 'include',
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Content-Type': 'application/json'
           }
         });
 

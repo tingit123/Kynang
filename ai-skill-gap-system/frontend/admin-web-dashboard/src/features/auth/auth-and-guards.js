@@ -40,6 +40,36 @@
       applyRoleGuards();
     }
 
+    // Multi-tab session sync: if another tab logs in as a different role or logs out,
+    // immediately re-sync currentUser from /api/auth/me so UI never shows a stale role!
+    let _lastAuthSyncAt = 0;
+    async function syncSessionAcrossTabs(force = false) {
+      const now = Date.now();
+      if (!force && now - _lastAuthSyncAt < 1500) return;
+      _lastAuthSyncAt = now;
+      const prevId = currentUser?.id || currentUser?.user_id || 0;
+      const prevRole = String(currentUser?.role || 'guest').toLowerCase();
+      await initAuth();
+      const nextId = currentUser?.id || currentUser?.user_id || 0;
+      const nextRole = String(currentUser?.role || 'guest').toLowerCase();
+      if ((prevId !== nextId || prevRole !== nextRole) && window.CandidateApplications?.load) {
+        try { window.CandidateApplications.load(); } catch (_) {}
+      }
+    }
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'current_user' || ev.key === null) {
+        syncSessionAcrossTabs(true);
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncSessionAcrossTabs(false);
+      }
+    });
+    window.addEventListener('focus', () => {
+      syncSessionAcrossTabs(false);
+    });
+
     function updateUserUI() {
       const isGuest = !currentUser || currentUser.is_guest || currentUser.role === 'guest' || currentUser.id === 0;
       document.querySelectorAll('.u430').forEach(r => r._u430Sync && r._u430Sync());
@@ -143,10 +173,10 @@
       const isGuest = !currentUser || currentUser.is_guest || currentUser.role === 'guest' || currentUser.id === 0;
       const userRole = String(currentUser?.role || 'guest').toLowerCase().trim().replace('userrole.', '');
 
-      // 1. Nút "+ Đăng Tin Mới" ở Cổng Nhà Tuyển Dụng phải bị ẩn nếu role là 'candidate' HOẶC 'guest'
+      // 1. Nút "+ Đăng Tin Mới" ở Cổng Nhà Tuyển Dụng phải bị ẩn nếu role là 'candidate'/'worker' HOẶC 'guest'
       const btnCreateJob = document.getElementById('btnCreateJobPosting');
       if (btnCreateJob) {
-        if (isGuest || userRole === 'candidate') {
+        if (isGuest || userRole === 'candidate' || userRole === 'worker') {
           btnCreateJob.style.display = 'none';
         } else {
           btnCreateJob.style.display = 'inline-flex';

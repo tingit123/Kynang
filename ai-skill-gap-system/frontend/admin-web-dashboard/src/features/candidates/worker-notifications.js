@@ -2,9 +2,8 @@
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const api=`${(typeof window.getApiBase==='function')?window.getApiBase():''}/api`;
  async function request(path,options={}){
-  const token=localStorage.getItem('access_token')||localStorage.getItem('token');
-  const config={credentials:'include',...options,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`} : {})}};
-  let response=await fetch(api+path,config);if(response.status===401&&token)response=await fetch(api+path,{...config,credentials:'omit'});
+  const config={credentials:'include',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}};
+  const response=await fetch(api+path,config);
   if(!response.ok)throw Error(response.status===401?'Hãy đăng nhập để xem thông báo.':'Không tải được thông báo. Thử lại.');return response.json();
  }
  function setBadge(count){document.querySelectorAll('[data-worker-unread]').forEach(e=>{e.textContent=String(count);e.hidden=count===0;});}
