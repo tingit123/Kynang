@@ -106,6 +106,14 @@
         if (pubDropdownName) pubDropdownName.textContent = name;
         if (pubDropdownRole) pubDropdownRole.textContent = roleLabel;
 
+        // Sync candidate profile badge & apply modal fields with real authenticated user (remove stale placeholder)
+        const candBadgeSpan = document.querySelector('#candProfileBadge span');
+        if (candBadgeSpan) candBadgeSpan.textContent = name;
+        const candApplyName = document.getElementById('candApplyName');
+        if (candApplyName) candApplyName.value = name;
+        const candApplyEmail = document.getElementById('candApplyEmail');
+        if (candApplyEmail && currentUser.email) candApplyEmail.value = currentUser.email;
+
         // Bật/tắt các lối tắt theo chức vụ trong menu
         if (pubMenuAdmin) {
           pubMenuAdmin.style.display = (currentRole === 'admin') ? 'flex' : 'none';

@@ -78,6 +78,15 @@ textarea:focus-visible,
   -webkit-overflow-scrolling: touch;
 }
 
+/* Narrow desktop & tablet (<= 1180px): prevent centered horizontal nav from clipping first tab */
+@media (max-width: 1180px) {
+  .public-nav-center {
+    justify-content: flex-start !important;
+    gap: 8px;
+    padding: 0 12px;
+  }
+}
+
 /* Tablet & narrow laptop (<= 1024px) */
 @media (max-width: 1024px) {
   .topbar,
@@ -153,9 +162,22 @@ textarea:focus-visible,
   }
 
   /* Public header & auth buttons wrap cleanly without clipping on 320px..430px */
+  #publicNavbar,
+  .public-top-navbar {
+    position: sticky !important;
+    top: 0 !important;
+    height: auto !important;
+  }
+
+  #publicMainContent,
+  .public-main-content {
+    padding-top: 16px !important;
+  }
+
   .public-topbar,
   .public-header,
   .public-navbar,
+  .public-navbar-top-row,
   .public-nav-row,
   #publicNavRight,
   #publicAuthGuest,
@@ -177,6 +199,15 @@ textarea:focus-visible,
     max-width: 100%;
   }
 
+  /* Wrap skill-type tablist cleanly on narrow phones so no tab is clipped */
+  [role="tablist"],
+  .skill-type-tabs,
+  .u048-tabs {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    gap: 6px !important;
+  }
+
   /* Keep AI Chatbox usable on 320px..430px screens */
   #aiChatboxWindow {
     width: calc(100vw - 16px) !important;
@@ -196,12 +227,11 @@ textarea:focus-visible,
   }
 }
 
-/* Very narrow phones (<= 380px): add extra top offset when header auth buttons wrap to 2 rows */
+/* Very narrow phones (<= 380px): keep compact main padding since navbar is sticky */
 @media (max-width: 380px) {
-  .public-main,
-  .public-content,
-  main.public-workspace {
-    padding-top: 210px !important;
+  #publicMainContent,
+  .public-main-content {
+    padding-top: 12px !important;
   }
 }
 

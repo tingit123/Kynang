@@ -154,3 +154,94 @@ def test_vercel_build_rejects_invalid_full_stack_api_origins(bad_api):
     env.pop("ALLOW_LOCALHOST_BUILD", None)
     res = subprocess.run(["node", "build_vercel.mjs"], cwd=str(fe_dir), env=env, capture_output=True, text=True)
     assert res.returncode != 0, f"Should have rejected PUBLIC_API_BASE={bad_api!r}"
+
+
+def test_vercel_json_enforces_www_canonical_redirect():
+    cfg = json.loads((APP_ROOT / "frontend" / "vercel.json").read_text(encoding="utf-8"))
+    redirects = cfg.get("redirects") or []
+    assert any(
+        r.get("destination", "").startswith("https://skillgap.sbs/")
+        and r.get("permanent") is True
+        and any(h.get("type") == "host" and h.get("value") == "www.skillgap.sbs" for h in (r.get("has") or []))
+        for r in redirects
+    ), "vercel.json must permanently redirect www.skillgap.sbs to https://skillgap.sbs/"
+
+
+def test_dockerfiles_share_lock_gid_10001_for_protected_regular():
+    dockerfiles = [
+        APP_ROOT / "backend" / "core-api-backend" / "Dockerfile.prod",
+        APP_ROOT / "backend" / "ai-nlp-worker" / "Dockerfile",
+        APP_ROOT / "backend" / "data-crawler" / "Dockerfile",
+    ]
+    for df in dockerfiles:
+        txt = df.read_text(encoding="utf-8")
+        assert "10001" in txt, f"{df} must use shared lock group GID 10001"
+        assert "2775 /var/run/kynang-locks" in txt, f"{df} must set setgid 2775 on /var/run/kynang-locks"
+
+
+def test_responsive_css_prevents_mobile_header_overlap_and_nav_clip():
+    css = (APP_ROOT / "frontend" / "admin-web-dashboard" / "src" / "styles" / "responsive.css").read_text(encoding="utf-8")
+    assert "position: sticky !important" in css
+    assert "#publicMainContent" in css
+    assert "justify-content: flex-start !important" in css
+    assert "flex-wrap: wrap !important" in css
+
+
+def test_auth_css_stacks_status_vertically_without_squeezing_form():
+    css = (APP_ROOT / "frontend" / "auth-web" / "auth.css").read_text(encoding="utf-8")
+    assert "flex-direction: column !important" in css
+    assert "@media (max-width: 380px)" in css
+
+
+def test_jobs_3nf_fallback_returns_real_3nf_rows_when_job_postings_empty():
+    from sqlalchemy import create_engine, text as sa_text
+    from sqlalchemy.orm import sessionmaker
+    from src.models.job import JobPosting
+    from src.models.skill import ExtractedSkill
+    from src.modules.jobs.router import list_jobs, list_jobs_paged, get_job
+
+    engine = create_engine("sqlite:///:memory:")
+    JobPosting.__table__.create(bind=engine)
+    ExtractedSkill.__table__.create(bind=engine)
+    with engine.begin() as conn:
+        conn.execute(sa_text("CREATE TABLE industries (industry_id INTEGER PRIMARY KEY, industry_code TEXT, industry_name_vi TEXT)"))
+        conn.execute(sa_text("CREATE TABLE positions (position_id INTEGER PRIMARY KEY, industry_id INTEGER, position_name TEXT)"))
+        conn.execute(sa_text("CREATE TABLE companies (company_id INTEGER PRIMARY KEY, company_name TEXT)"))
+        conn.execute(sa_text("CREATE TABLE provinces (province_id INTEGER PRIMARY KEY, province_name TEXT)"))
+        conn.execute(sa_text("CREATE TABLE skills (skill_id INTEGER PRIMARY KEY, skill_name TEXT)"))
+        conn.execute(sa_text(
+            "CREATE TABLE jobs (job_id INTEGER PRIMARY KEY, posted_by_employer_id INTEGER, title TEXT, company_id INTEGER, "
+            "position_id INTEGER, description TEXT, salary_min_vnd INTEGER, salary_max_vnd INTEGER, posted_date DATE, status TEXT)"
+        ))
+        conn.execute(sa_text("CREATE TABLE job_locations (job_location_id INTEGER PRIMARY KEY, job_id INTEGER, province_id INTEGER)"))
+        conn.execute(sa_text("CREATE TABLE job_skills (job_id INTEGER, skill_id INTEGER)"))
+
+        conn.execute(sa_text("INSERT INTO industries VALUES (1, 'IT', 'Công nghệ Thông tin')"))
+        conn.execute(sa_text("INSERT INTO positions VALUES (1, 1, 'Backend Engineer')"))
+        conn.execute(sa_text("INSERT INTO companies VALUES (1, 'Cong Ty QA 3NF')"))
+        conn.execute(sa_text("INSERT INTO provinces VALUES (1, 'Cần Thơ')"))
+        conn.execute(sa_text("INSERT INTO skills VALUES (1, 'Python'), (2, 'FastAPI')"))
+        conn.execute(sa_text(
+            "INSERT INTO jobs VALUES (501, NULL, 'Senior Python FastAPI Engineer', 1, 1, 'Build APIs', 20000000, 35000000, '2026-09-15', 'active')"
+        ))
+        conn.execute(sa_text("INSERT INTO job_locations VALUES (1, 501, 1)"))
+        conn.execute(sa_text("INSERT INTO job_skills VALUES (501, 1), (501, 2)"))
+
+    SessionTest = sessionmaker(bind=engine)
+    db = SessionTest()
+    try:
+        items = list_jobs(industry="IT", q="Python", limit=20, offset=0, db=db)
+        assert len(items) == 1
+        assert items[0].id == 501
+        assert items[0].company == "Cong Ty QA 3NF"
+        assert set(items[0].skills) == {"Python", "FastAPI"}
+
+        paged = list_jobs_paged(page=1, limit=12, offset=None, industry=None, q=None, db=db)
+        assert paged.total == 1
+        assert len(paged.items) == 1
+        assert paged.items[0].id == 501
+
+        single = get_job(501, db=db)
+        assert single.title == "Senior Python FastAPI Engineer"
+    finally:
+        db.close()

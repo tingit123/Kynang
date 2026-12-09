@@ -34,7 +34,14 @@ class HeavyJobAdmission:
         parent = os.path.dirname(os.path.abspath(lock_path))
         if parent and not os.path.exists(parent):
             os.makedirs(parent, exist_ok=True)
-        fh = open(lock_path, "a+", encoding="utf-8")
+        try:
+            fh = open(lock_path, "r+", encoding="utf-8")
+        except FileNotFoundError:
+            fh = open(lock_path, "a+", encoding="utf-8")
+        try:
+            os.chmod(lock_path, 0o664)
+        except OSError:
+            pass
         try:
             if os.name == "posix":
                 import fcntl

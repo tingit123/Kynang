@@ -36,7 +36,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /install /usr/local
 COPY --chown=appuser:appgroup src/ ./src/
 
-RUN mkdir -p /tmp/kynang && chown -R appuser:appgroup /tmp/kynang
+RUN mkdir -p /tmp/kynang /var/run/kynang-locks && chown -R appuser:appgroup /tmp/kynang /var/run/kynang-locks && chmod 2775 /var/run/kynang-locks
 
 USER 10001:10001
 

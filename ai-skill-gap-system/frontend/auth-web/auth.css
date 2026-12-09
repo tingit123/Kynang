@@ -28,11 +28,34 @@
 
 /* ── 2. Cuộn mượt cho Form khi view dài (đặc biệt trên màn hình nhỏ) ── */
 .form-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
   max-height: 92svh;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: rgba(20, 141, 157, 0.4) transparent;
+}
+
+@media (max-width: 380px) {
+  html, body {
+    max-width: 100vw;
+    overflow-x: clip;
+  }
+  .login-shell,
+  .login-card,
+  .form-panel {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .form-panel {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
 }
 
 .form-panel::-webkit-scrollbar {
