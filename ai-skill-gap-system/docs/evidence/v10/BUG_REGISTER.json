@@ -1,0 +1,131 @@
+{
+  "version": "v10",
+  "updated_at_utc": "2026-12-09T03:33:00Z",
+  "summary": {
+    "total": 12,
+    "closed": 12,
+    "open_in_scope": 0
+  },
+  "bugs": [
+    {
+      "id": "V10-BUG-01",
+      "ref": "V8-01",
+      "severity": "P0",
+      "area": "deploy_vps.sh",
+      "summary": "deploy_vps.sh previously ran docker compose build directly on 2GB VPS",
+      "fix": "Refactored to immutable pull-only / --offline-archive with SHA256 check and --no-build",
+      "regression_test": "test_deploy_vps_defaults_dry_run_and_never_builds_on_vps",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-02",
+      "ref": "V8-02",
+      "severity": "P0",
+      "area": "deploy_vps.sh & release_manager.py",
+      "summary": "deploy_vps.sh defaulted to DRY_RUN=false, skipped stopped-DB backup, and lacked release_manager.py integration",
+      "fix": "Default APPLY=false, require --apply, add flock lock, integrate release_manager.py CLI, backup existing stopped volume",
+      "regression_test": "test_deploy_vps_defaults_dry_run_and_never_builds_on_vps",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-03",
+      "ref": "V8-03",
+      "severity": "P1",
+      "area": "infra/production/compose.yml",
+      "summary": "ai-nlp-worker and data-crawler shared workers profile with restart: unless-stopped",
+      "fix": "Separated into independent one-shot profiles (nlp, crawler) with restart: 'no'",
+      "regression_test": "test_compose_separates_worker_profiles_and_mounts_shared_lock",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-04",
+      "ref": "V8-04",
+      "severity": "P0",
+      "area": "src/core/admission.py & compose.yml",
+      "summary": "Semaphore leaked on OSError in open(lock_path); shared lock volume not mounted in compose",
+      "fix": "Catch OSError and release semaphore in guard(), auto-create parent dir, mount heavy_job_locks volume",
+      "regression_test": "test_admission_releases_semaphore_on_file_open_os_error",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-05",
+      "ref": "V8-05/V8-10",
+      "severity": "P0",
+      "area": "frontend/build_vercel.mjs",
+      "summary": "Implicit mode switching, window.fetch monkeypatch, permissive startsWith('/') allowing //host",
+      "fix": "Require explicit PUBLIC_DEPLOY_MODE, strict new URL() validation, zero monkeypatch/preview/noindex in FULL_STACK",
+      "regression_test": "test_vercel_build_rejects_invalid_full_stack_api_origins",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-06",
+      "ref": "V8-06",
+      "severity": "P1",
+      "area": "auth-and-guards.js",
+      "summary": "Browser code still read localStorage access_token/token",
+      "fix": "Removed localStorage JWT reads; scrubbed legacy keys on initAuth(); strictly uses HttpOnly Secure cookies",
+      "regression_test": "test_auth_and_guards_does_not_read_localstorage_jwt",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-07",
+      "ref": "V8-07",
+      "severity": "P1",
+      "area": "compose.yml, compose.pc-server.yml, ci.yml",
+      "summary": "MySQL 8.4.4 and Caddy 2.8.4-alpine behind latest official LTS/stable patches",
+      "fix": "Upgraded to verified official mysql:8.4.13.1 LTS and caddy:2.11.9-alpine; tested live import, migration & backup/restore",
+      "regression_test": "test_mysql_84_lts_pinned_in_compose_and_ci",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-08",
+      "ref": "V8-11",
+      "severity": "P1",
+      "area": "frontend/build_vercel.mjs & vercel.json",
+      "summary": "Unscoped .docx/.json allowlist and minimal CSP header",
+      "fix": "Scoped .docx to documents/ and .json to images/.../keyframes.json; expanded CSP and no-store cache headers",
+      "regression_test": "test_vercel_build_full_stack_mode_has_zero_preview_or_noindex",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-09",
+      "ref": "PC-RUNTIME-01",
+      "severity": "P0",
+      "area": "infra/production/compose.pc-server.yml",
+      "summary": "caddy-pc attached only to internal edge-net prevented 127.0.0.1:18080 host loopback forwarding",
+      "fix": "Attached caddy-pc to egress-net alongside edge-net; verified http://127.0.0.1:18080/health/ready -> 200",
+      "regression_test": "startAll.bat runtime smoke (STARTALL_RC=0)",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-10",
+      "ref": "PC-RUNTIME-02",
+      "severity": "P2",
+      "area": "scripts/pc/Backup-All.ps1",
+      "summary": "mysqldump logged PROCESS privilege warning for least-privilege skillgap_pc user",
+      "fix": "Added --no-tablespaces to mysqldump; verified zero warnings and full 57-table/7-view restore parity",
+      "regression_test": "backupAll.bat + disposable restore test",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-11",
+      "ref": "UI-MOBILE-01",
+      "severity": "P1",
+      "area": "frontend/admin-web-dashboard/src/styles/responsive.css",
+      "summary": "Header 'Đăng ký' button clipped off right edge on 320x568 and 390x844 mobile viewports",
+      "fix": "Added mobile flex-wrap and compact button padding for #publicAuthGuest plus <=380px top padding offset",
+      "regression_test": "Browser boundingBox() re-verification (320x568 & 390x844 all buttons right <= innerWidth)",
+      "status": "CLOSED"
+    },
+    {
+      "id": "V10-BUG-12",
+      "ref": "PC-TUNNEL-01",
+      "severity": "P1",
+      "area": "scripts/pc/Start-All.ps1 & Watchdog-PcServer.ps1",
+      "summary": "Start-All.ps1 only checked tunnel.token and missed locally-managed cloudflared.yml config",
+      "fix": "Added native support for cloudflared.yml (--config ... run kynang-pc-api) alongside tunnel.token",
+      "regression_test": "startAll.bat started cloudflared PID with 3 QUIC edge connections (sin18/sin20/sin24)",
+      "status": "CLOSED"
+    }
+  ]
+}
