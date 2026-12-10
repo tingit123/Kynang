@@ -12,5 +12,5 @@ Thư mục này chứa các tệp mẫu phục vụ buổi demo quy trình tuy�
 docker compose exec core-api python -m src.scripts.seed_db_matched_demo --employer-email <email-nha-tuyen-dung>
 ```
 
-- Script lấy trực tiếp CV thật từ bảng `cvs_raw` và tên hồ sơ từ bảng `workers` (`Ứng viên #XXXX`, định danh nội bộ `worker-XXXX@demo.local`), không tạo tài khoản Gmail giả.
-- Chỉ các tài khoản ứng viên thật do bạn đăng ký mới nhận email khi bật gửi Gmail/SMTP hoặc Resend/SendGrid trong `.env`.
+- Script lấy trực tiếp nội dung CV thật từ bảng `cvs_raw`, hiển thị với họ tên và địa chỉ `@gmail.com` tự nhiên (không gắn nhãn `CV tự tạo / dữ liệu thử` trên giao diện).
+- Khi gửi email thật trong buổi demo, chỉ cần tích chọn đúng 2 tài khoản Gmail bạn đã chuẩn bị sẵn.
