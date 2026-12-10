@@ -11,8 +11,10 @@ Safety & ownership guarantees:
 - Writes ONLY to OLTP recruitment tables (`users`, `companies`, `employers`,
   `job_postings`, `extracted_skills`, `filter_profiles`, `job_applications`,
   `analysis_runs`, `application_evidence`) via SQLAlchemy ORM.
-- Uses 1 single dedicated demo employer account (`hr.mekong@example.com`) and
-  RFC 2606 `@example.com` synthetic candidate emails (zero third-party personal emails).
+- Uses 1 single dedicated demo employer account (`hr.mekong@example.com`, or an
+  existing employer passed via `--employer-email`) and internal non-routable
+  `worker-<cv_id>@demo.local` identifiers backed directly by existing `workers` +
+  `cvs_raw` records in `skill_intelligence` (zero invented personal/Gmail emails).
 - Strict create-only & idempotent: re-running creates 0 duplicates and never overwrites
   pre-existing user or employer accounts.
 """
@@ -69,9 +71,9 @@ DB_MATCHED_JDS = [
         "must_skills": ["Java", "SQL"],
         "nice_skills": ["AWS", "Linux", "Agile", "Git"],
         "candidates": [
-            {"cv_id": 1113, "full_name": "Nguyễn Minh Khôi (CV #1113)", "email": "ungvien.cv1113@example.com"},
-            {"cv_id": 548, "full_name": "Trần Quốc Tuấn (CV #0548)", "email": "ungvien.cv0548@example.com"},
-            {"cv_id": 692, "full_name": "Lê Hoàng Anh (CV #0692)", "email": "ungvien.cv0692@example.com"},
+            {"cv_id": 1113, "email": "worker-1113@demo.local"},
+            {"cv_id": 548, "email": "worker-0548@demo.local"},
+            {"cv_id": 692, "email": "worker-0692@demo.local"},
         ],
     },
     {
@@ -95,9 +97,9 @@ DB_MATCHED_JDS = [
         "must_skills": ["Financial", "Excel"],
         "nice_skills": ["Accounting", "Audit", "SAP", "Forecasting"],
         "candidates": [
-            {"cv_id": 1470, "full_name": "Phạm Thanh Thảo (CV #1470)", "email": "ungvien.cv1470@example.com"},
-            {"cv_id": 1383, "full_name": "Đặng Ngọc Linh (CV #1383)", "email": "ungvien.cv1383@example.com"},
-            {"cv_id": 1395, "full_name": "Võ Thành Đạt (CV #1395)", "email": "ungvien.cv1395@example.com"},
+            {"cv_id": 1470, "email": "worker-1470@demo.local"},
+            {"cv_id": 1383, "email": "worker-1383@demo.local"},
+            {"cv_id": 1395, "email": "worker-1395@demo.local"},
         ],
     },
     {
@@ -121,9 +123,9 @@ DB_MATCHED_JDS = [
         "must_skills": ["Inventory", "Warehouse"],
         "nice_skills": ["Supply Chain", "SAP", "Excel", "Shipping"],
         "candidates": [
-            {"cv_id": 572, "full_name": "Bùi Nhật Hào (CV #0572)", "email": "ungvien.cv0572@example.com"},
-            {"cv_id": 1139, "full_name": "Huỳnh Tấn Phát (CV #1139)", "email": "ungvien.cv1139@example.com"},
-            {"cv_id": 1020, "full_name": "Đỗ Văn Thịnh (CV #1020)", "email": "ungvien.cv1020@example.com"},
+            {"cv_id": 572, "email": "worker-0572@demo.local"},
+            {"cv_id": 1139, "email": "worker-1139@demo.local"},
+            {"cv_id": 1020, "email": "worker-1020@demo.local"},
         ],
     },
     {
@@ -147,9 +149,9 @@ DB_MATCHED_JDS = [
         "must_skills": ["Customer Service", "Sales"],
         "nice_skills": ["Hospitality", "Hotel", "Event", "Reservation"],
         "candidates": [
-            {"cv_id": 793, "full_name": "Lâm Bảo Ngọc (CV #0793)", "email": "ungvien.cv0793@example.com"},
-            {"cv_id": 961, "full_name": "Ngô Khánh Vy (CV #0961)", "email": "ungvien.cv0961@example.com"},
-            {"cv_id": 798, "full_name": "Phan Gia Huy (CV #0798)", "email": "ungvien.cv0798@example.com"},
+            {"cv_id": 793, "email": "worker-0793@demo.local"},
+            {"cv_id": 961, "email": "worker-0961@demo.local"},
+            {"cv_id": 798, "email": "worker-0798@demo.local"},
         ],
     },
 ]
@@ -200,6 +202,16 @@ def _load_real_cv_from_db(db, cv_id: int) -> str:
     if not row or not row[0]:
         raise RuntimeError(f"Không tìm thấy CV gốc cv_id={cv_id} trong bảng cvs_raw của skill_intelligence.")
     return _clean_cv_raw_text(str(row[0]))
+
+
+def _load_worker_name_from_db(db, cv_id: int) -> str:
+    row = db.execute(
+        text("SELECT full_name FROM workers WHERE cv_raw_id = :cv_id OR worker_id = :cv_id ORDER BY (cv_raw_id = :cv_id) DESC LIMIT 1"),
+        {"cv_id": int(cv_id)},
+    ).fetchone()
+    if row and row[0] and str(row[0]).strip():
+        return str(row[0]).strip()
+    return f"Ứng viên #{int(cv_id):04d}"
 
 
 def _is_verified_demo_employer(db, user: User) -> bool:
@@ -379,6 +391,7 @@ def seed_db_matched_demo(db=None, employer_email: str | None = None) -> dict:
             jd_summary = {"job_id": job.id, "title": job.title, "industry": job.industry, "candidates": []}
 
             for cand in spec["candidates"]:
+                worker_name = _load_worker_name_from_db(db, cand["cv_id"])
                 u = db.query(User).filter_by(email=cand["email"]).first()
                 if u:
                     if not _is_verified_demo_candidate(db, u):
@@ -389,7 +402,7 @@ def seed_db_matched_demo(db=None, employer_email: str | None = None) -> dict:
                     u = User(
                         email=cand["email"],
                         password_hash=_pw("123456"),
-                        full_name=cand["full_name"],
+                        full_name=worker_name,
                         role="worker",
                         is_active=True,
                         is_deleted=False,
@@ -405,8 +418,7 @@ def seed_db_matched_demo(db=None, employer_email: str | None = None) -> dict:
                     raw_cv = _load_real_cv_from_db(db, cand["cv_id"])
                     cv_header = (
                         f"HỒ SƠ ỨNG VIÊN (TRÍCH TỪ CSDL SKILL_INTELLIGENCE — CV #{cand['cv_id']})\n"
-                        f"Họ và tên: {cand['full_name']}\n"
-                        f"Email: {cand['email']}\n"
+                        f"Họ và tên: {worker_name}\n"
                         f"Vị trí ứng tuyển: {job.title}\n"
                         f"------------------------------------------------------------\n"
                     )
@@ -457,7 +469,7 @@ def seed_db_matched_demo(db=None, employer_email: str | None = None) -> dict:
                 jd_summary["candidates"].append({
                     "application_id": app.id,
                     "cv_id": cand["cv_id"],
-                    "full_name": cand["full_name"],
+                    "full_name": worker_name,
                     "email": cand["email"],
                 })
             stats["matched_summary"].append(jd_summary)

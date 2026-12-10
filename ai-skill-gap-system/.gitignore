@@ -95,6 +95,7 @@ backend/core-api-backend/src/scripts/*
 !.env.example
 !.env.*.example
 *.pdf
+!demo-assets/*.pdf
 *.pem
 *.key
 .merge-backup/
