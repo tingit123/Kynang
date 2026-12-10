@@ -29,20 +29,20 @@
     style="display:none;position:fixed;bottom:24px;right:24px;width:345px;max-width:calc(100vw - 32px);height:470px;max-height:calc(100vh - 80px);z-index:99999;flex-direction:column;overflow:hidden;font-family:'Be Vietnam Pro',system-ui,sans-serif;animation:aiChatFadeIn 0.22s ease-out">
 
     <!-- Header -->
-    <div
-      style="background:linear-gradient(135deg,#6A57F2 0%,#5845E0 100%);color:#ffffff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(106,87,242,0.22)">
-      <div style="display:flex;align-items:center;gap:10px">
+    <div class="chatbox-header-bar"
+      style="background:linear-gradient(135deg,#6A57F2 0%,#5845E0 100%);color:#ffffff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 8px rgba(106,87,242,0.22)">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
         <div
-          style="position:relative;width:34px;height:34px;background:rgba(255,255,255,0.2);border-radius:50%;border:1.5px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#ffffff">
+          style="position:relative;flex-shrink:0;width:32px;height:32px;background:rgba(255,255,255,0.2);border-radius:50%;border:1.5px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11.5px;color:#ffffff">
           AI
           <span
             style="position:absolute;bottom:0;right:0;width:9px;height:9px;background:#10b981;border:2px solid #ffffff;border-radius:50%"></span>
         </div>
-        <div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap">
-            <h3 style="margin:0;font-size:14px;font-weight:800;color:#ffffff;line-height:1.2;white-space:nowrap">AI Chatbox</h3>
-            <span
-              style="font-size:10px;color:rgba(255,255,255,0.88);font-weight:600;white-space:nowrap">· Trend Insights</span>
+        <div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow:hidden">
+            <h3 style="margin:0;font-size:13.5px;font-weight:800;color:#ffffff;line-height:1.2;white-space:nowrap">AI Chatbox</h3>
+            <span class="chatbox-header-subtitle"
+              style="font-size:10px;color:rgba(255,255,255,0.88);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">· Trend Insights</span>
           </div>
           <div style="font-size:10.5px;color:rgba(255,255,255,0.9);display:flex;align-items:center;gap:4px">
             <span style="width:6px;height:6px;border-radius:50%;background:#34d399"></span>
@@ -52,19 +52,19 @@
       </div>
 
       <!-- Action Buttons -->
-      <div style="display:flex;align-items:center;gap:6px">
-        <button type="button" onclick="resetAIChatbox()" title="Tạo cuộc hội thoại mới"
-          style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:#ffffff;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.15s">
+      <div class="chatbox-header-actions" style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+        <button type="button" class="chatbox-new-btn" onclick="resetAIChatbox()" title="Tạo cuộc hội thoại mới"
+          style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:#ffffff;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all 0.15s">
           + Chat mới
         </button>
-        <button type="button" onclick="resetAIChatbox()" title="Làm mới"
-          style="background:rgba(255,255,255,0.2);border:none;color:#ffffff;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer">
+        <button type="button" class="chatbox-hdr-icon" onclick="resetAIChatbox()" title="Làm mới"
+          style="background:rgba(255,255,255,0.2);border:none;color:#ffffff;width:28px;height:28px;flex-shrink:0;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
           </svg>
         </button>
-        <button type="button" onclick="toggleAIChatbox(false)" title="Đóng cửa sổ"
-          style="background:rgba(255,255,255,0.2);border:none;color:#ffffff;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer">
+        <button type="button" class="chatbox-hdr-icon" onclick="toggleAIChatbox(false)" title="Đóng cửa sổ"
+          style="background:rgba(255,255,255,0.2);border:none;color:#ffffff;width:28px;height:28px;flex-shrink:0;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />

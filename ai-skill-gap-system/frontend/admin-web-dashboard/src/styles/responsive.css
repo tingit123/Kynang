@@ -1,8 +1,6 @@
-/* ──────────────── RESPONSIVE & ACCESSIBILITY (V10 P10 / A08) ────────────────
- * Covers 14+ viewport matrix: 320px..430px mobile portrait, 844x390 landscape,
- * 768px..1024px tablet, 1280px..1920px desktop + 125%/150%/200% zoom.
- * Preserves desktop visual identity while eliminating horizontal overflow and
- * ensuring every interactive control remains reachable on mobile & keyboard.
+/* ──────────────── RESPONSIVE & MOBILE UX (2026-12-10 QR Mobile Polish) ────────────────
+ * Preserves desktop visual identity (> 900px) while giving phone users (320px..640px)
+ * a clean, scannable, native-feeling experience right after scanning the QR code.
  */
 
 /* Prevent global horizontal overflow while allowing intentional local scrollers */
@@ -18,9 +16,18 @@ html, body {
 .card,
 .kpi-card,
 .chart-card,
+.shift-chart-card,
+.jobs-board-shell,
+.jobs-master-detail,
+.jobs-master-detail > *,
+.jobs-list-col,
+.jobs-detail-col,
+.job-card-item,
 .rec-layout > *,
 .charts-grid > *,
 .kpi-grid > *,
+.industry-kpi-grid > *,
+.shift-charts-row > *,
 .admin-grid > *,
 .course-grid > *,
 .employer-layout > *,
@@ -28,24 +35,36 @@ html, body {
   min-width: 0;
 }
 
-/* Wrap long Vietnamese words, URLs, emails, and filenames cleanly */
+/* Wrap long Vietnamese words, URLs, emails, and filenames cleanly — NEVER break tables letter-by-letter */
 .card,
 .modal-content,
 .modal-body,
 .chatcv-message,
 .job-card,
+.job-card-item,
 .course-card,
 .candidate-card,
 .notification-item {
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+table,
+table thead,
+table tbody,
+table tr,
+table th,
+table td {
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 /* Intentional local horizontal scrolling for wide data tables */
 .table-wrap,
 .table-container,
 .data-table-wrap,
-.trend-table-wrap {
+.trend-table-wrap,
+.market-modal-table-wrap {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
@@ -78,6 +97,12 @@ textarea:focus-visible,
   -webkit-overflow-scrolling: touch;
 }
 
+/* Mobile-only menu button & drawer (hidden on desktop/tablet > 768px) */
+.pub-mobile-menu-btn,
+.pub-mobile-nav-drawer {
+  display: none;
+}
+
 /* Narrow desktop & tablet (<= 1180px): prevent centered horizontal nav from clipping first tab */
 @media (max-width: 1180px) {
   .public-nav-center {
@@ -99,7 +124,8 @@ textarea:focus-visible,
   .charts-grid,
   .rec-layout,
   .cv-analyzer-grid,
-  .employer-split-grid {
+  .employer-split-grid,
+  .shift-charts-row {
     grid-template-columns: 1fr !important;
   }
 }
@@ -132,25 +158,738 @@ textarea:focus-visible,
   }
 }
 
-/* Mobile portrait (<= 640px, covers 320px..430px) */
+/* Touch / Tablet & Phone (<= 768px): hide desktop keyboard shortcuts like Ctrl K */
+@media (max-width: 768px) {
+  .u429-kb {
+    display: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * MOBILE PORTRAIT (<= 640px, covers 320px..430px iPhone & Android QR scan)
+ * ═══════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 640px) {
-  .kpi-grid,
-  .course-grid,
-  .admin-grid,
-  .form-row,
-  .form-grid-2 {
-    grid-template-columns: 1fr !important;
+  /* 1. Compact Sticky Header (~88px total instead of 187px) + Mobile Drawer */
+  body.candidate-purple-theme #publicNavbar,
+  #publicNavbar,
+  .public-top-navbar {
+    position: sticky !important;
+    top: 0 !important;
+    height: auto !important;
+    box-shadow: 0 2px 12px rgba(22, 21, 27, 0.06) !important;
+  }
+
+  .public-navbar-top-row {
+    flex-wrap: nowrap !important;
+    padding: 8px 12px !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+
+  .public-nav-left {
+    flex-shrink: 0;
+  }
+
+  .public-logo {
+    gap: 7px !important;
+  }
+
+  .public-logo > span:first-child {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .public-logo > span:last-child {
+    font-size: 16.5px !important;
+    white-space: nowrap;
+  }
+
+  #publicNavRight {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    min-width: 0;
+    flex: 1;
+  }
+
+  /* Move secondary CTA ("Đăng tuyển & tìm hồ sơ") & extra auth pills into mobile drawer */
+  .pub-employer-cta-btn,
+  .pub-auth-pill-extra {
+    display: none !important;
+  }
+
+  #publicAuthGuest {
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+  }
+
+  #publicAuthGuest button {
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+    min-height: 34px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  #publicAuthUser {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+
+  .pub-notif-icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+
+  /* Sleek Hamburger Menu button on mobile */
+  .pub-mobile-menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid rgba(22, 21, 27, 0.12);
+    background: #F5F3EF;
+    color: #16151B;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .pub-mobile-menu-btn[aria-expanded="true"] {
+    background: #16151B;
+    color: #ffffff;
+    border-color: #16151B;
+  }
+
+  /* Full 2-column mobile navigation drawer */
+  .pub-mobile-nav-drawer {
+    display: none;
+    width: 100%;
+    background: #ffffff;
+    border-top: 1px solid rgba(22, 21, 27, 0.08);
+    padding: 12px;
+    box-shadow: 0 18px 36px rgba(22, 21, 27, 0.14);
+    box-sizing: border-box;
+  }
+
+  .pub-mobile-nav-drawer.is-open {
+    display: block !important;
+  }
+
+  .pub-mobile-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pub-mobile-nav-grid button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 10px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(22, 21, 27, 0.08);
+    background: #F8F7F4;
+    color: #16151B;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    min-height: 40px;
+  }
+
+  .pub-mobile-nav-grid button:active {
+    background: #EAE7E1;
+  }
+
+  .pub-mobile-nav-footer {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(22, 21, 27, 0.07);
+  }
+
+  .pub-mobile-employer-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(106, 87, 242, 0.28);
+    background: rgba(106, 87, 242, 0.08);
+    color: #5845E0;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 40px;
+  }
+
+  /* Compact scrollable sub-row with subtle right-edge fade hint */
+  .public-navbar-sub-row {
+    padding: 0 !important;
+    position: relative;
+  }
+
+  .public-navbar-sub-row::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 28px;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.96));
+  }
+
+  .public-nav-center {
+    padding: 0 28px 0 10px !important;
+    gap: 2px !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pub-nav-link {
+    padding: 9px 10px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+    min-height: 36px !important;
+  }
+
+  /* 2. Eliminate the giant 140px blank gap above Hero H1 on EVERY page */
+  body.candidate-purple-theme .main,
+  body.candidate-purple-theme #main,
+  body.candidate-purple-theme .main-content,
+  body.candidate-purple-theme #publicMainContent,
+  #publicMainContent,
+  .public-main-content {
+    padding-top: 10px !important;
+    padding-bottom: 92px !important;
+    min-height: auto !important;
   }
 
   .page,
   .content,
-  .main-content {
-    padding-left: 12px !important;
-    padding-right: 12px !important;
+  .main-content,
+  .public-page-placeholder {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    padding-top: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 
-  /* Minimum 44px touch target height for primary controls on mobile */
-  button,
+  /* 3. Crisp, balanced Hero Titles & disable skewed word-clip animation on small screens */
+  #page-dashboard .page-header,
+  .page-header {
+    margin-bottom: 14px !important;
+    min-height: 0 !important;
+  }
+
+  #page-dashboard .page-title,
+  .jobs-hero-title,
+  html body .u419-h1,
+  html body .page .u419-h1,
+  html body .page .page-title.u419-h1,
+  html body #page-dashboard .page-title.u419-h1,
+  html body.candidate-purple-theme #page-dashboard .page-title.u419-h1,
+  html body.candidate-purple-theme #page-cv-upload .page-title.u419-h1,
+  html body.candidate-purple-theme .page .u419-h1 {
+    font-size: clamp(24px, 6.8vw, 31px) !important;
+    line-height: 1.22 !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  .u419-w {
+    overflow: visible !important;
+    padding: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .u419-w > span {
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .page-sub,
+  .jobs-hero-sub {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    margin-top: 6px !important;
+  }
+
+  /* Compact PDF Export widget on Dashboard mobile */
+  #page-dashboard .page-header .u004-box {
+    margin-top: 10px !important;
+    gap: 6px !important;
+  }
+
+  .u004-file {
+    font-size: 11.5px !important;
+  }
+
+  .u004-btn {
+    padding: 9px 16px !important;
+    font-size: 13px !important;
+    min-height: 40px !important;
+  }
+
+  /* 4. Compact Filter Toolbar Card */
+  .overview-toolbar-banner {
+    padding: 14px !important;
+    border-radius: 18px !important;
+    margin-bottom: 14px !important;
+    gap: 10px !important;
+  }
+
+  .overview-toolbar-banner > div:first-child {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .overview-toolbar-banner > div:first-child > div {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+  }
+
+  .overview-toolbar-banner .u031-f,
+  .overview-toolbar-banner .u031-btn {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* 5. FIX CATASTROPHIC GIANT BLACK BLOB ON .u039-tabs (Dashboard & Jobs) */
+  .u039-tabs-wrapper {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 6px !important;
+    border-radius: 16px !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .u039-pill {
+    display: none !important;
+  }
+
+  .u039-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    border-radius: 12px !important;
+    width: 100% !important;
+  }
+
+  .u039-tab,
+  .u039-tabs .u039-tab,
+  .u039-tabs .u039-tab.tab-btn {
+    height: auto !important;
+    min-height: 40px !important;
+    padding: 8px 10px !important;
+    border-radius: 11px !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    font-size: 12px !important;
+    text-align: center !important;
+    background: #F5F3EF !important;
+    color: #57535F !important;
+    border: 1px solid rgba(22, 21, 27, 0.06) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .u039-tab[aria-selected="true"],
+  .u039-tab.active,
+  .u039-tab.is-active,
+  .u039-tabs .u039-tab.tab-btn[aria-selected="true"],
+  .u039-tabs .u039-tab.tab-btn.active {
+    background: #16151B !important;
+    color: #ffffff !important;
+    border-color: #16151B !important;
+    box-shadow: 0 4px 12px rgba(22, 21, 27, 0.18) !important;
+  }
+
+  /* 6. Single-column & 2-column Grids + Clean Compact Cards */
+  .kpi-grid,
+  .industry-kpi-grid,
+  .shift-charts-row,
+  .course-grid,
+  .admin-grid,
+  .form-row,
+  .form-grid-2,
+  .emp-jobs-grid,
+  #jobPostsGrid,
+  #provCoursesGridMvp {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* Compact 3 Industry KPI Cards */
+  .industry-kpi-grid > div {
+    padding: 16px 18px !important;
+    border-radius: 16px !important;
+  }
+
+  #exploreKpiJobs,
+  #exploreKpiSalary,
+  #exploreKpiMissing {
+    font-size: clamp(24px, 7vw, 30px) !important;
+    line-height: 1.15 !important;
+  }
+
+  /* 4 Industry Shift Stat Cards in clean 2x2 grid */
+  #shiftStatCardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 16px !important;
+  }
+
+  #shiftStatCardsGrid > div {
+    padding: 12px !important;
+    border-radius: 14px !important;
+  }
+
+  #shiftStatCardsGrid span[id$="Growth"] {
+    font-size: 19px !important;
+  }
+
+  /* Compact card paddings so charts & tables get maximum horizontal width */
+  .card,
+  .shift-chart-card,
+  #dashboardIndustryGlidePanel > div:not(.industry-kpi-grid) {
+    padding: 16px 12px !important;
+    border-radius: 18px !important;
+    margin-bottom: 16px !important;
+  }
+
+  /* Balanced chart aspect ratio on mobile */
+  #dashboardIndustryAnalysis .chart-wrap {
+    height: 300px !important;
+  }
+
+  /* Period pills wrap cleanly */
+  .shift-period-pill {
+    font-size: 11.5px !important;
+    padding: 7px 12px !important;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  #cardYearShiftTrend > div:first-child > div:last-child {
+    width: 100%;
+    flex-wrap: wrap !important;
+    border-radius: 14px !important;
+  }
+
+  /* Shift compare header stats fit cleanly */
+  #shiftCompareSectorName {
+    font-size: 18px !important;
+  }
+
+  /* 7. FIX ALL UNREADABLE VERTICAL-LETTER TABLES + Smooth Touch Horizontal Scroll */
+  #shiftLineSummaryBox {
+    padding: 10px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #shiftLineSummaryBox table {
+    min-width: 410px !important;
+    font-size: 11.5px !important;
+  }
+
+  #shiftLineSummaryBox th,
+  #shiftLineSummaryBox td {
+    white-space: nowrap !important;
+    padding: 6px 8px !important;
+  }
+
+  #dashboardIndustryAnalysis table {
+    min-width: 660px !important;
+    font-size: 12.5px !important;
+  }
+
+  #cardYearShiftTrend > div:last-child {
+    padding: 14px 12px !important;
+  }
+
+  #cardYearShiftTrend > div:last-child table {
+    min-width: 680px !important;
+    font-size: 12px !important;
+  }
+
+  #dashboardIndustryAnalysis table thead th,
+  #cardYearShiftTrend table thead th {
+    white-space: nowrap !important;
+  }
+
+  /* Subtle mobile swipe cue above wide tables */
+  #dashboardIndustryAnalysis div[style*="overflow-x:auto"]::before,
+  #cardYearShiftTrend div[style*="overflow-x:auto"]::before,
+  #shiftLineSummaryBox::before {
+    content: "← Vuốt ngang để xem đầy đủ bảng →";
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6A57F2;
+    margin-bottom: 6px;
+    text-align: right;
+  }
+
+  /* Small info icons (i) inside table headers stay 18x18 circles */
+  #formulaBtnDelta,
+  #formulaBtnShare {
+    width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    min-width: 18px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 8. FIX JOBS PAGE CARD CLIPPING & LAYOUT */
+  .jobs-hero {
+    padding-top: 4px !important;
+  }
+
+  .jobs-search-card {
+    padding: 14px !important;
+    border-radius: 18px !important;
+  }
+
+  .jobs-board-shell {
+    padding: 14px 10px !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+  }
+
+  .jobs-meta-bar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .jobs-profile-wrap {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .jobs-profile-pill {
+    max-width: 100%;
+    white-space: normal !important;
+    text-align: left;
+    line-height: 1.3;
+  }
+
+  .jobs-master-detail {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+
+  .jobs-list-col,
+  .jobs-detail-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .job-card-item {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 14px !important;
+    border-radius: 18px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .job-card-item > div:first-child {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .job-card-item * {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .job-match-chip {
+    font-size: 11px !important;
+    padding: 3px 8px !important;
+    max-width: 100%;
+  }
+
+  .jobs-detail-col {
+    padding: 14px 12px !important;
+    border-radius: 18px !important;
+    scroll-margin-top: 96px;
+  }
+
+  /* 9. FIX DIAGNOSIS CAROUSEL DOTS (no longer tall vertical needles!) */
+  .u422-hint {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+
+  .u422-hint-dots {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .u422-hint-dots button {
+    width: 8px !important;
+    height: 8px !important;
+    min-width: 8px !important;
+    min-height: 8px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    flex: 0 0 auto !important;
+  }
+
+  .u422-hint-dots button[aria-selected="true"],
+  .u422-hint-dots button.is-on {
+    width: 22px !important;
+    min-width: 22px !important;
+  }
+
+  /* 10. FIX MARKET DETAIL MODAL (2-col KPIs, circular close X, clean footer) */
+  #marketDetailModal {
+    padding: 8px !important;
+  }
+
+  #marketDetailModal > div {
+    width: 100% !important;
+    max-height: 94dvh !important;
+    border-radius: 16px !important;
+  }
+
+  #marketDetailModal > div > div:first-child {
+    padding: 14px 14px 12px !important;
+  }
+
+  #marketModalTitle {
+    font-size: 17px !important;
+    margin: 4px 0 10px !important;
+  }
+
+  .market-modal-close {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .market-modal-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .market-modal-kpi-grid > div {
+    padding: 9px 10px !important;
+  }
+
+  .market-modal-kpi-grid > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .market-modal-kpi-grid div[id^="modalKpi"] {
+    font-size: 18px !important;
+    margin-top: 2px !important;
+  }
+
+  .market-modal-table-wrap {
+    padding: 0 12px !important;
+  }
+
+  .market-modal-footer {
+    padding: 10px 14px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+
+  /* 11. FIX AI CHATBOX & COMPACT FLOATING BUTTONS */
+  .u450-wrap {
+    right: 10px !important;
+    bottom: 12px !important;
+  }
+
+  .u450 {
+    gap: 8px !important;
+  }
+
+  .u450-open {
+    width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    opacity: 0.95;
+  }
+
+  .u450-top {
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    opacity: 0.92;
+  }
+
+  #aiChatboxWindow {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    right: 8px !important;
+    left: 8px !important;
+    bottom: 8px !important;
+    height: min(78dvh, 540px) !important;
+    max-height: 82dvh !important;
+    border-radius: 20px !important;
+  }
+
+  .chatbox-header-bar {
+    padding: 10px 12px !important;
+  }
+
+  .chatbox-new-btn {
+    padding: 4px 8px !important;
+    font-size: 10.5px !important;
+    min-height: 28px !important;
+    white-space: nowrap !important;
+  }
+
+  .chatbox-hdr-icon {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+  }
+
+  /* 12. FIX SOFT SKILLS, CV UPLOAD, COURSES, EMPLOYER PORTAL GRIDS */
+  #page-softskills .charts-grid,
+  #page-softskills div[style*="minmax(360px"],
+  #page-cv-upload div[style*="grid-template-columns:1fr 1fr"],
+  #page-courses div[style*="minmax(340px"],
+  #page-courses div[style*="minmax(300px"],
+  #employerPortalLayout div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Comfortable touch targets for form inputs & primary buttons (WITHOUT breaking tiny icons/dots) */
   .btn,
   select,
   input[type="text"],
@@ -158,67 +897,7 @@ textarea:focus-visible,
   input[type="password"],
   input[type="search"],
   input[type="number"] {
-    min-height: 44px;
-  }
-
-  /* Public header & auth buttons wrap cleanly without clipping on 320px..430px */
-  body.candidate-purple-theme #publicNavbar,
-  #publicNavbar,
-  .public-top-navbar {
-    position: sticky !important;
-    top: 0 !important;
-    height: auto !important;
-  }
-
-  body.candidate-purple-theme .main-content,
-  body.candidate-purple-theme #publicMainContent,
-  #publicMainContent,
-  .public-main-content {
-    padding-top: 16px !important;
-  }
-
-  .public-topbar,
-  .public-header,
-  .public-navbar,
-  .public-navbar-top-row,
-  .public-nav-row,
-  #publicNavRight,
-  #publicAuthGuest,
-  #publicAuthUser {
-    flex-wrap: wrap !important;
-    max-width: 100% !important;
-    gap: 6px !important;
-  }
-
-  #publicAuthGuest {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  #publicAuthGuest button {
-    padding: 8px 11px !important;
-    font-size: 11.5px !important;
-    min-height: 38px;
-    max-width: 100%;
-  }
-
-  /* Wrap skill-type tablist cleanly on narrow phones so no tab is clipped */
-  [role="tablist"],
-  .skill-type-tabs,
-  .u048-tabs {
-    flex-wrap: wrap !important;
-    max-width: 100% !important;
-    gap: 6px !important;
-  }
-
-  /* Keep AI Chatbox usable on 320px..430px screens */
-  #aiChatboxWindow {
-    width: calc(100vw - 16px) !important;
-    max-width: calc(100vw - 16px) !important;
-    right: 8px !important;
-    left: 8px !important;
-    bottom: 8px !important;
-    max-height: 82dvh !important;
+    min-height: 42px;
   }
 
   /* Dropdowns & account menus stay inside viewport */
@@ -230,11 +909,19 @@ textarea:focus-visible,
   }
 }
 
-/* Very narrow phones (<= 380px): keep compact main padding since navbar is sticky */
+/* Very narrow phones (<= 380px): keep compact navbar and buttons crisp */
 @media (max-width: 380px) {
-  #publicMainContent,
-  .public-main-content {
-    padding-top: 12px !important;
+  .public-logo > span:last-child {
+    font-size: 15px !important;
+  }
+
+  #publicAuthGuest button {
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+  }
+
+  .chatbox-header-subtitle {
+    display: none !important;
   }
 }
 

@@ -44,7 +44,7 @@
       '/src/features/admin/admin-boot.js?v=20261202-v1',
       '/src/features/shared/core-state.js?v=20261202-v1',
       '/src/features/layout/router.js?v=20261209-v7',
-      '/src/features/candidates/jobs-and-notifications.js?v=20261209-v2',
+      '/src/features/candidates/jobs-and-notifications.js?v=20261210-v3',
       '/src/features/employers/ranking.js?v=20261209-v2',
       '/src/features/dashboard/charts-and-shifts.js?v=20261209-v2',
       '/src/features/skills/soft-skills.js?v=20261209-v4',

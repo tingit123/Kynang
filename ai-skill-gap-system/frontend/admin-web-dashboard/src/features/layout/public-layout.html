@@ -16,7 +16,7 @@
         <div class="public-nav-right" id="publicNavRight">
           <!-- 1. Trạng thái Chưa đăng nhập (Guest) -->
           <div class="public-auth-guest" id="publicAuthGuest" style="display:flex;align-items:center;gap:8px">
-            <button onclick="handleEmployerPortalClick()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);font-weight:700;font-size:12px;padding:8px 16px;border-radius:9999px;cursor:pointer;letter-spacing:0.2px;transition:all 0.15s" onmouseover="this.style.background='#EAE7E1';this.style.color='#16151B'" onmouseout="this.style.background='#F5F3EF';this.style.color='#57535F'">
+            <button class="pub-employer-cta-btn" onclick="handleEmployerPortalClick()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);font-weight:700;font-size:12px;padding:8px 16px;border-radius:9999px;cursor:pointer;letter-spacing:0.2px;transition:all 0.15s" onmouseover="this.style.background='#EAE7E1';this.style.color='#16151B'" onmouseout="this.style.background='#F5F3EF';this.style.color='#57535F'">
               Đăng tuyển &amp; tìm hồ sơ
             </button>
             <button onclick="openAuthModal('login')" style="background:#F5F3EF;color:#16151B;font-weight:800;font-size:12px;padding:8px 18px;border-radius:9999px;border:1px solid rgba(22,21,27,0.09);cursor:pointer;letter-spacing:0.2px;transition:all 0.15s" onmouseover="this.style.background='#EAE7E1'" onmouseout="this.style.background='#F5F3EF'">
@@ -29,17 +29,17 @@
 
           <!-- 2. Trạng thái Đã đăng nhập (Authenticated) -->
           <div class="public-auth-user" id="publicAuthUser" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;position:relative">
-            <button id="pubBtnAppliedJobs" onclick="openAppliedDrawer()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);border-radius:9999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap" title="Danh sách việc làm bạn đã nộp hồ sơ">
+            <button id="pubBtnAppliedJobs" class="pub-auth-pill-extra" onclick="openAppliedDrawer()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);border-radius:9999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap" title="Danh sách việc làm bạn đã nộp hồ sơ">
               <span>📋</span> Việc đã nộp <span class="pubAppliedBadge" style="background:#6A57F2;color:#ffffff;border-radius:9999px;padding:1px 6px;font-size:10px;font-weight:800;display:inline-block">0</span>
             </button>
-            <button onclick="openSavedJobsDrawer()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);border-radius:9999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap" title="Danh sách việc làm bạn đã lưu">
+            <button class="pub-auth-pill-extra" onclick="openSavedJobsDrawer()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);border-radius:9999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap" title="Danh sách việc làm bạn đã lưu">
               <span style="color:#f59e0b">★</span> Tin đã lưu <span class="pubSavedCountBadge" style="background:#f59e0b;color:#ffffff;border-radius:9999px;padding:1px 6px;font-size:10px;font-weight:800;display:inline-block">0</span>
             </button>
-            <button onclick="toggleNotificationDropdown(event)" style="background:#F5F3EF;color:#16151B;border:1px solid rgba(22,21,27,0.08);border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all 0.15s;flex-shrink:0" title="Thông báo ứng tuyển">
+            <button class="pub-notif-icon-btn" onclick="toggleNotificationDropdown(event)" style="background:#F5F3EF;color:#16151B;border:1px solid rgba(22,21,27,0.08);border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all 0.15s;flex-shrink:0" title="Thông báo ứng tuyển">
               <span style="font-size:15px">🔔</span>
               <span class="notifBadge" style="position:absolute;top:-2px;right:-2px;background:#ef4444;color:#ffffff;border-radius:9999px;font-size:9.5px;font-weight:900;padding:1px 5px;min-width:12px;text-align:center;display:none;border:1.5px solid #ffffff">0</span>
             </button>
-            <button onclick="handleEmployerPortalClick()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);border-radius:9999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap">
+            <button class="pub-employer-cta-btn" onclick="handleEmployerPortalClick()" style="background:#F5F3EF;color:#57535F;border:1px solid rgba(22,21,27,0.08);border-radius:9999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap">
               Đăng tuyển &amp; tìm hồ sơ
             </button>
             <div class="ux u408" id="publicU408Account">
@@ -60,6 +60,31 @@
               </div>
             </div>
           </div>
+
+          <!-- 3. Nút Menu Mobile (chỉ hiện trên màn hình nhỏ <= 640px) -->
+          <button type="button" id="pubMobileMenuBtn" class="pub-mobile-menu-btn" aria-label="Mở danh mục trang" aria-expanded="false" aria-controls="pubMobileNavDrawer"
+            onclick="var d=document.getElementById('pubMobileNavDrawer');if(!d)return;var open=d.classList.toggle('is-open');this.setAttribute('aria-expanded',String(open));">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Menu danh mục đầy đủ cho điện thoại -->
+      <div id="pubMobileNavDrawer" class="pub-mobile-nav-drawer" aria-label="Menu điều hướng điện thoại">
+        <div class="pub-mobile-nav-grid">
+          <button type="button" onclick="navigate('/');document.getElementById('pubMobileNavDrawer').classList.remove('is-open');">📊 Tổng quan</button>
+          <button type="button" onclick="navigate('/employer-ranking');document.getElementById('pubMobileNavDrawer').classList.remove('is-open');">🏢 Nhà Tuyển Dụng</button>
+          <button type="button" onclick="navigate('/ai-diagnosis');document.getElementById('pubMobileNavDrawer').classList.remove('is-open');">🎯 Chẩn đoán &amp; Lộ trình</button>
+          <button type="button" onclick="navigate('/cv-upload');document.getElementById('pubMobileNavDrawer').classList.remove('is-open');">📄 Phân tích CV</button>
+          <button type="button" onclick="navigate('/jobs');document.getElementById('pubMobileNavDrawer').classList.remove('is-open');">💼 Việc làm</button>
+          <button type="button" onclick="navigate('/courses');document.getElementById('pubMobileNavDrawer').classList.remove('is-open');">🎓 Khóa học AI</button>
+          <button type="button" onclick="navigate('/notifications');document.getElementById('pubMobileNavDrawer').classList.remove('is-open');">🔔 Thông báo</button>
+          <button type="button" onclick="navigate('/soft-skills');document.getElementById('pubMobileNavDrawer').classList.remove('is-open');">📘 Kỹ năng mềm</button>
+        </div>
+        <div class="pub-mobile-nav-footer">
+          <button type="button" class="pub-mobile-employer-btn" onclick="handleEmployerPortalClick();document.getElementById('pubMobileNavDrawer').classList.remove('is-open');">
+            ✨ Đăng tuyển &amp; tìm hồ sơ (Nhà tuyển dụng)
+          </button>
         </div>
       </div>
 

@@ -500,8 +500,8 @@
           const totalReq = (j.skills || []).length;
 
           return `
-            <div role="button" tabindex="0" onclick="selectCandidateJob(${j.id})"
-              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCandidateJob(${j.id});}"
+            <div role="button" tabindex="0" onclick="selectCandidateJob(${j.id}, true)"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCandidateJob(${j.id}, true);}"
               id="candJobCard-${j.id}"
               class="job-card-item u039-slide-row ${isSelected ? 'is-selected' : ''}"
               style="${animateSlide ? `transform:translateX(${jobsSlideDirection * 40}%);opacity:0;` : ''}transition-delay:${Math.min(idx, 8) * 45}ms">
@@ -596,7 +596,7 @@
       }
     }
 
-    function selectCandidateJob(id) {
+    function selectCandidateJob(id, scrollOnMobile) {
       currentSelectedJobId = id;
       const allJobs = getAllCandidateJobs();
       const appliedIds = getCandidateAppliedJobIds();
@@ -610,6 +610,12 @@
 
       if (selectedJob) {
         renderCandidateJobDetail(selectedJob, appliedIds.includes(selectedJob.id));
+        if (scrollOnMobile && window.innerWidth <= 960) {
+          const detailEl = document.getElementById('candJobDetailPanel');
+          if (detailEl && typeof detailEl.scrollIntoView === 'function') {
+            detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
       }
     }
 
