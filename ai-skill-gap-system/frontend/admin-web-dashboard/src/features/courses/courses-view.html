@@ -1,271 +1,208 @@
       <div class="page" id="page-courses" style="max-width:1280px; margin:0 auto; width:100%;">
-        <!-- Admin Quick Switch Bar (visible only in Admin layout) -->
-        <div id="adminCourseQuickBar" style="display:none; background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #0f172a; border-radius:12px; padding:12px 18px; margin-bottom:18px; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-          <div style="font-size:13px; font-weight:700; color:#0f172a;">Bạn đang xem trước trang Khóa học của Học viên từ chế độ Quản trị (Admin).</div>
-          <div style="display:flex; gap:8px;">
-            <button type="button" onclick="adminOpenCourseEditor(null)" style="background:#0068ff; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">＋ Tạo Khóa Học Mới</button>
-            <button type="button" onclick="switchPage('admin', document.getElementById('nav-admin')); setTimeout(()=>{document.getElementById('adminCourseStudio')?.scrollIntoView({behavior:'smooth'});}, 120);" style="background:#0f172a; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Mở Studio Quản Trị Toàn Quyền →</button>
+        <!-- Admin Quick Switch Bar (visible when Admin previews /courses) -->
+        <div id="adminCourseQuickBar" style="display:none; background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #0f172a; border-radius:12px; padding:12px 18px; margin-bottom:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:13px; font-weight:700; color:#0f172a;">Bạn đang xem Sàn Khóa Học AI dưới góc nhìn Học viên (Admin đang kích hoạt đồng bộ).</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" onclick="aiMktOpenEditor(null, 'admin')" style="background:#0fa39e; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">＋ Đăng Khóa Học Mới</button>
+            <button type="button" onclick="switchPage('admin', document.getElementById('nav-admin')); setTimeout(()=>{document.getElementById('adminCourseStudio')?.scrollIntoView({behavior:'smooth'});}, 120);" style="background:#0f172a; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Mở Quản Trị &amp; Hoa Hồng (/admin) →</button>
           </div>
         </div>
-        
-        <!-- ── SECTION 1: MINIMALIST HERO BANNER ── -->
-        <div style="background:#0f172a; border-radius:20px; padding:40px 40px 36px; color:#ffffff; margin-bottom:28px; border:1px solid #1e293b;">
-          <div style="max-width:860px;">
-            <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); padding:5px 12px; border-radius:9999px; margin-bottom:16px;">
-              <span style="width:6px; height:6px; border-radius:50%; background:#10b981;"></span>
-              <span style="font-size:11px; font-weight:700; color:#e2e8f0; text-transform:uppercase; letter-spacing:0.8px;">SkillGap AI Academy · Chuẩn Kỹ Năng 2026</span>
-            </div>
 
-            <h1 style="font-size:32px; font-weight:900; line-height:1.25; margin:0 0 12px 0; color:#ffffff; letter-spacing:-0.6px;">
-              Lấp Đầy Lỗ Hổng Kỹ Năng — Đầu Tư Đúng Chỗ, Bứt Phá Thu Nhập
+        <!-- ── HEADER SÀN KHÓA HỌC AI (2-SIDED MARKETPLACE) ── -->
+        <div class="ai-mkt-hero">
+          <div style="max-width:660px;">
+            <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.16); padding:4px 12px; border-radius:9999px; margin-bottom:12px;">
+              <span style="width:7px; height:7px; border-radius:50%; background:#14b8a6;"></span>
+              <span style="font-size:11px; font-weight:800; color:#ccfbf1; letter-spacing:0.6px; text-transform:uppercase;">Sàn Khóa Học AI · Kết Nối Học Viên &amp; Giảng Viên</span>
+            </div>
+            <h1 style="font-size:28px; font-weight:900; line-height:1.25; margin:0 0 8px 0; color:#ffffff; letter-spacing:-0.4px;">
+              Khóa Học AI Thực Chiến &amp; Sàn Kết Nối Giảng Viên
             </h1>
-
-            <p style="font-size:14.5px; line-height:1.65; color:#94a3b8; margin:0 0 28px 0; max-width:740px;">
-              Thiết kế trực tiếp từ <strong style="color:#f8fafc;">3.200+ tin tuyển dụng thực tế</strong>. Bắt đầu miễn phí để lấp lỗ hổng căn bản, nâng cấp Premium qua <strong style="color:#60a5fa;">ZaloPay</strong> khi bạn sẵn sàng làm chủ hệ thống AI, Agentic Workflow và Data Lakehouse thực chiến.
+            <p style="font-size:14px; line-height:1.6; color:#cbd5e1; margin:0;">
+              Học ngay các khóa <strong>Miễn phí tự thiết kế trực tiếp trên web</strong> (Video, Lab AI &amp; Quiz), hoặc chọn mua <strong>Khóa chuyên sâu từ Người bán</strong> để nhận link học chính thức &amp; hỗ trợ trực tiếp.
             </p>
-
-            <!-- 3 Minimalist Metrics with hairline dividers -->
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:20px; padding:18px 0; border-top:1px solid rgba(255,255,255,0.1); border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:26px;">
-              <div>
-                <div style="font-size:22px; font-weight:900; color:#34d399;">0 VNĐ</div>
-                <div style="font-size:12.5px; font-weight:700; color:#f8fafc; margin-top:2px;">Khóa nền tảng miễn phí</div>
-                <div style="font-size:11.5px; color:#94a3b8;">Học thử ngay, cấp chứng nhận số</div>
-              </div>
-              <div>
-                <div style="font-size:22px; font-weight:900; color:#f8fafc;">8+ Khóa Thực Chiến & PRO</div>
-                <div style="font-size:12.5px; font-weight:700; color:#f8fafc; margin-top:2px;">Mentor 1-on-1 & $100+ Cloud Credit</div>
-                <div style="font-size:11.5px; color:#94a3b8;">Đồ án Production & Code Review</div>
-              </div>
-              <div>
-                <div style="font-size:22px; font-weight:900; color:#60a5fa;">ZaloPay Instant</div>
-                <div style="font-size:12.5px; font-weight:700; color:#f8fafc; margin-top:2px;">Nâng cấp Premium 1 chạm</div>
-                <div style="font-size:11.5px; color:#94a3b8;">Hoàn tiền 100% trong 14 ngày</div>
-              </div>
-            </div>
-
-            <!-- Clean Minimalist CTAs -->
-            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-              <button onclick="navigate('/cv-upload')" style="background:#ffffff; color:#0f172a; border:none; padding:11px 22px; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer; transition:opacity 0.15s;" onmouseover="this.style.opacity='0.92'" onmouseout="this.style.opacity='1'">
-                Phân tích CV &amp; Gợi ý khóa học →
-              </button>
-              <button onclick="provScrollToSection('freeVsPremiumSection')" style="background:#0068ff; color:#ffffff; border:none; padding:11px 22px; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer;">
-                Nâng cấp Premium (ZaloPay)
-              </button>
-              <button onclick="provScrollToSection('provSkillGapFinder')" style="background:transparent; color:#cbd5e1; border:1px solid rgba(255,255,255,0.22); padding:11px 20px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer;">
-                Chẩn đoán theo ngành
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── SECTION 2: BỘ CHẨN ĐOÁN LỖ HỔNG KỸ NĂNG (MINIMALIST) ── -->
-        <div id="provSkillGapFinder" style="background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; padding:26px 28px; margin-bottom:28px;">
-          <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px;">
-            <div>
-              <div style="font-size:11px; font-weight:800; color:#0f766e; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Chẩn Đoán Nhanh Theo Vị Trí</div>
-              <h2 style="font-size:20px; font-weight:900; color:#0f172a; margin:0 0 4px 0;">Nhận diện khuyết điểm kỹ năng theo mục tiêu nghề nghiệp</h2>
-              <p style="font-size:13px; color:#64748b; margin:0;">Hoặc dùng tính năng Phân tích CV để bóc tách trực tiếp từ hồ sơ của bạn.</p>
-            </div>
-
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <button onclick="provSelectRoleDiagnostic('it')" id="btnDiagRole_it" style="padding:8px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #0f172a; background:#0f172a; color:#ffffff;">Lập trình &amp; AI</button>
-              <button onclick="provSelectRoleDiagnostic('data')" id="btnDiagRole_data" style="padding:8px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #cbd5e1; background:#ffffff; color:#334155;">Dữ liệu (DA/BI)</button>
-              <button onclick="provSelectRoleDiagnostic('mkt')" id="btnDiagRole_mkt" style="padding:8px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #cbd5e1; background:#ffffff; color:#334155;">Marketing AI</button>
-              <button onclick="provSelectRoleDiagnostic('ops')" id="btnDiagRole_ops" style="padding:8px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #cbd5e1; background:#ffffff; color:#334155;">Vận hành &amp; Kho</button>
-            </div>
           </div>
 
-          <div id="provDiagnosticCard" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:22px 24px;"></div>
-        </div>
-
-        <!-- ── SECTION 3: DANH MỤC KHÓA HỌC ĐỘNG & LOGIC (ĐỒNG BỘ TỪ ADMIN) ── -->
-        <div style="background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; padding:26px 28px; margin-bottom:28px;">
-          <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:18px;">
-            <div>
-              <div style="font-size:11px; font-weight:800; color:#0f766e; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Lộ Trình Chuẩn Hóa · Từ Nền Tảng Đến Chuyên Sâu</div>
-              <h2 style="font-size:22px; font-weight:900; color:#0f172a; margin:0 0 4px 0;">Danh Mục Khóa Học Trọng Tâm</h2>
-              <p style="font-size:13px; color:#64748b; margin:0;">Học theo đúng trình tự năng lực: Nền tảng (Free 0đ) → Thực chiến Doanh nghiệp → Chuyên sâu PRO.</p>
-            </div>
-
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <button id="pillAll" onclick="provFilterPill('all')" style="padding:8px 16px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #0f172a; background:#0f172a; color:#ffffff;">Tất cả (8)</button>
-              <button id="pillFree" onclick="provFilterPill('free')" style="padding:8px 16px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #cbd5e1; background:#ffffff; color:#047857;">Miễn phí (0đ)</button>
-              <button id="pillPractice" onclick="provFilterPill('practice')" style="padding:8px 16px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #cbd5e1; background:#ffffff; color:#b45309;">Thực chiến</button>
-              <button id="pillPro" onclick="provFilterPill('pro')" style="padding:8px 16px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid #cbd5e1; background:#ffffff; color:#6d28d9;">Chuyên sâu PRO</button>
-            </div>
-          </div>
-
-          <!-- Logical Learning Track & Search/Sort Strip -->
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:12px 16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:22px;">
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px; color:#475569;">
-              <span style="font-weight:800; color:#0f172a;">Lộ trình logic:</span>
-              <span style="background:#ecfdf5; color:#047857; padding:3px 9px; border-radius:6px; font-weight:700;">1. Nền tảng (0đ)</span>
-              <span style="color:#94a3b8;">→</span>
-              <span style="background:#fffbeb; color:#b45309; padding:3px 9px; border-radius:6px; font-weight:700;">2. Thực chiến (550k)</span>
-              <span style="color:#94a3b8;">→</span>
-              <span style="background:#f5f3ff; color:#6d28d9; padding:3px 9px; border-radius:6px; font-weight:700;">3. Chuyên sâu PRO / All-Access</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <input type="text" id="mvpCourseSearchInput" placeholder="Tìm kỹ năng, tên khóa học..." oninput="renderUserMvpCourseCards()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px; min-width:210px; outline:none; background:#ffffff; color:#0f172a;" />
-              <select id="mvpCourseSortSelect" onchange="renderUserMvpCourseCards()" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px; font-weight:600; background:#ffffff; color:#0f172a; outline:none; cursor:pointer;">
-                <option value="recommended">Thứ tự lộ trình</option>
-                <option value="price_asc">Học phí: Thấp → Cao</option>
-                <option value="price_desc">Học phí: Cao → Thấp</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Dynamic Grid Rendered From MVP_COURSES_DETAILED (Synced with Admin) -->
-          <div id="provCoursesGridMvp" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:18px;"></div>
-        </div>
-
-        <!-- ── SECTION 4: BẢNG NÂNG CẤP TỪ FREE LÊN PREMIUM (THANH TOÁN ZALOPAY) ── -->
-        <div id="freeVsPremiumSection" style="background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; padding:32px; margin-bottom:32px;">
-          <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
-            <div>
-              <div id="freeVsPremiumPlanBadge" style="display:inline-block; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; border:1px solid #cbd5e1; background:#f1f5f9; color:#475569; margin-bottom:8px;">GÓI HIỆN TẠI: FREE (0Đ)</div>
-              <h2 style="font-size:22px; font-weight:900; color:#0f172a; margin:0 0 4px 0;">So Sánh Gói Free &amp; Nâng Cấp Lên Premium</h2>
-              <p style="font-size:13px; color:#64748b; margin:0;">Bắt đầu từ gói Free 0đ và nâng cấp lên Premium All-Access qua ZaloPay để mở khóa toàn bộ 8+ khóa học &amp; Mentor 1-1.</p>
-            </div>
-            <button id="btnFreeToPremiumUpgrade" onclick="openZaloPayModal('premium_all_access')" style="background:#0068ff; color:#ffffff; border:none; padding:12px 22px; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 6px 18px rgba(0,104,255,0.22);">
-              Nâng cấp Premium ngay (1.990.000đ) · ZaloPay →
+          <div class="ai-mkt-nav-tabs">
+            <button type="button" class="ai-mkt-tab-btn active" id="aiMktTabExploreBtn" onclick="aiMktSwitchMode('explore')">
+              <span>🛍️ Khám phá khóa học</span>
+              <span id="aiMktTotalBadge" style="background:#0fa39e; color:#ffffff; border-radius:9999px; padding:1px 8px; font-size:11px; font-weight:800;">0</span>
+            </button>
+            <button type="button" class="ai-mkt-tab-btn" id="aiMktTabEnrolledBtn" onclick="aiMktSwitchMode('my-courses')">
+              <span>🎓 Khóa học đã đăng ký</span>
+              <span id="aiMktEnrolledBadge" style="background:rgba(255,255,255,0.22); color:#ffffff; border-radius:9999px; padding:1px 8px; font-size:11px; font-weight:800;">0</span>
+            </button>
+            <button type="button" class="ai-mkt-tab-btn is-seller" id="aiMktTabSellerBtn" onclick="aiMktSwitchMode('seller')">
+              <span>🏫 Kênh Người Bán</span>
             </button>
           </div>
-
-          <div style="overflow-x:auto;">
-            <table style="width:100%; border-collapse:collapse; min-width:720px; font-size:13px;">
-              <thead>
-                <tr style="border-bottom:2px solid #e2e8f0;">
-                  <th style="text-align:left; padding:14px 16px; color:#475569; font-weight:700; width:30%;">Quyền lợi hội viên</th>
-                  <th style="text-align:center; padding:14px 16px; color:#0f172a; font-weight:800; width:22%; background:#f8fafc;">Gói Free (0đ)</th>
-                  <th style="text-align:center; padding:14px 16px; color:#b45309; font-weight:800; width:22%;">Thực chiến (550k/khóa)</th>
-                  <th style="text-align:center; padding:14px 16px; color:#0068ff; font-weight:900; width:26%; background:#f0f7ff; border-radius:10px 10px 0 0;">Premium All-Access (1.990k/năm)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:13px 16px; font-weight:600; color:#0f172a;">Phân tích CV &amp; Đề xuất khóa học AI</td>
-                  <td style="text-align:center; padding:13px 16px; color:#64748b; background:#f8fafc;">3 lượt / tháng</td>
-                  <td style="text-align:center; padding:13px 16px; color:#334155;">10 lượt / tháng</td>
-                  <td style="text-align:center; padding:13px 16px; color:#0f172a; font-weight:700; background:#f0f7ff;">✓ Không giới hạn</td>
-                </tr>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:13px 16px; font-weight:600; color:#0f172a;">Quyền truy cập thư viện khóa học</td>
-                  <td style="text-align:center; padding:13px 16px; color:#64748b; background:#f8fafc;">2 khóa AI Nền tảng</td>
-                  <td style="text-align:center; padding:13px 16px; color:#334155;">Mở khóa lớp đã đăng ký</td>
-                  <td style="text-align:center; padding:13px 16px; color:#0f172a; font-weight:700; background:#f0f7ff;">✓ Toàn bộ 8+ khóa Thực chiến &amp; PRO</td>
-                </tr>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:13px 16px; font-weight:600; color:#0f172a;">Cloud GPU / API Credits &amp; Starter Kits</td>
-                  <td style="text-align:center; padding:13px 16px; color:#cbd5e1; background:#f8fafc;">—</td>
-                  <td style="text-align:center; padding:13px 16px; color:#334155;">Colab Free + Source mẫu</td>
-                  <td style="text-align:center; padding:13px 16px; color:#0f172a; font-weight:700; background:#f0f7ff;">✓ $100+ API/GPU Credit + Full Kits</td>
-                </tr>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:13px 16px; font-weight:600; color:#0f172a;">Cố vấn Mentor 1-on-1 &amp; Mock Interview</td>
-                  <td style="text-align:center; padding:13px 16px; color:#cbd5e1; background:#f8fafc;">Cộng đồng hỏi đáp</td>
-                  <td style="text-align:center; padding:13px 16px; color:#334155;">1 buổi Code Review</td>
-                  <td style="text-align:center; padding:13px 16px; color:#0f172a; font-weight:700; background:#f0f7ff;">✓ Hàng tuần + Luyện phỏng vấn 1-1</td>
-                </tr>
-                <tr style="border-bottom:1px solid #f1f5f9;">
-                  <td style="padding:13px 16px; font-weight:600; color:#0f172a;">Chứng chỉ số &amp; Kết nối 95+ Doanh nghiệp</td>
-                  <td style="text-align:center; padding:13px 16px; color:#334155; background:#f8fafc;">Chứng nhận cơ bản</td>
-                  <td style="text-align:center; padding:13px 16px; color:#334155;">Chứng chỉ Thực chiến</td>
-                  <td style="text-align:center; padding:13px 16px; color:#0f172a; font-weight:700; background:#f0f7ff;">✓ Chứng chỉ PRO + Ưu tiên tuyển dụng</td>
-                </tr>
-                <tr>
-                  <td style="padding:16px; font-weight:700; color:#0f172a;">Thanh toán &amp; Kích hoạt</td>
-                  <td style="text-align:center; padding:16px; background:#f8fafc;">
-                    <button onclick="provOpenQuickEnroll('genai_free')" style="background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; padding:8px 16px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Bắt đầu Free</button>
-                  </td>
-                  <td style="text-align:center; padding:16px;">
-                    <button onclick="openZaloPayModal('rag_practice')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:8px 16px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Mua lẻ ZaloPay</button>
-                  </td>
-                  <td style="text-align:center; padding:16px; background:#f0f7ff; border-radius:0 0 10px 10px;">
-                    <button onclick="openZaloPayModal('premium_all_access')" style="background:#0068ff; color:#ffffff; border:none; padding:9px 18px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">Nâng cấp ZaloPay →</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
 
-        <!-- ── SECTION 5: LỘ TRÌNH 3 BƯỚC MINIMALIST ── -->
-        <div style="background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; padding:28px 32px; margin-bottom:32px;">
-          <div style="margin-bottom:20px;">
-            <div style="font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Quy Trình Khép Kín</div>
-            <h2 style="font-size:20px; font-weight:900; color:#0f172a; margin:0;">3 Bước Từ Phân Tích CV Đến Làm Chủ Kỹ Năng</h2>
+        <!-- ══════════════════════════════════════════════════════ -->
+        <!-- PANEL 1: KHÁM PHÁ KHÓA HỌC AI (USER VIEW)             -->
+        <!-- ══════════════════════════════════════════════════════ -->
+        <div id="aiMktExplorePanel">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;" id="aiMktSourcePills">
+            <button type="button" class="ai-mkt-pill active" id="aiMktSrcBtn_all" onclick="aiMktSetSource('all', this)">🌐 Tất cả khóa học (<span id="aiMktSrcCount_all">0</span>)</button>
+            <button type="button" class="ai-mkt-pill" id="aiMktSrcBtn_platform" onclick="aiMktSetSource('platform', this)">🎓 Khóa Tự Thiết Kế Trên Web · Miễn Phí (<span id="aiMktSrcCount_platform">0</span>)</button>
+            <button type="button" class="ai-mkt-pill" id="aiMktSrcBtn_seller" onclick="aiMktSetSource('seller', this)">🏫 Khóa Từ Người Bán · Link Ngoài (<span id="aiMktSrcCount_seller">0</span>)</button>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:18px;">
-            <div style="background:#f8fafc; border-radius:14px; padding:20px; border:1px solid #e2e8f0;">
-              <div style="font-size:12px; font-weight:900; color:#0f172a; margin-bottom:8px;">01 / Phân Tích CV</div>
-              <p style="font-size:13px; color:#475569; line-height:1.55; margin:0;">Tải CV lên để AI bóc tách chính xác những kỹ năng còn thiếu so với chuẩn tuyển dụng thực tế.</p>
-            </div>
-            <div style="background:#f8fafc; border-radius:14px; padding:20px; border:1px solid #e2e8f0;">
-              <div style="font-size:12px; font-weight:900; color:#0f172a; margin-bottom:8px;">02 / Học Free &amp; Thực Chiến</div>
-              <p style="font-size:13px; color:#475569; line-height:1.55; margin:0;">Đăng ký ngay khóa học được kê đơn, thực hành Lab Sandbox hoặc nâng cấp Premium qua ZaloPay.</p>
-            </div>
-            <div style="background:#f8fafc; border-radius:14px; padding:20px; border:1px solid #e2e8f0;">
-              <div style="font-size:12px; font-weight:900; color:#0f172a; margin-bottom:8px;">03 / Chứng Chỉ &amp; Việc Làm</div>
-              <p style="font-size:13px; color:#475569; line-height:1.55; margin:0;">Hoàn thành bài kiểm tra để nhận chứng chỉ xác thực cùng Mentor 1-1 và kết nối trực tiếp 95+ doanh nghiệp đối tác.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- ── SECTION 6: THƯ VIỆN KHÓA HỌC MỞ RỘNG (36+ KHÓA) ── -->
-        <div style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0; padding:18px 24px; margin-top:24px; margin-bottom:16px;">
-          <div style="font-size:11px; font-weight:800; color:#0f766e; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Kho Học Liệu Toàn Diện</div>
-          <h2 style="font-size:20px; font-weight:900; color:#0f172a; margin:0 0 4px 0;">Thư Viện Khóa Học Toàn Ngành ĐBSCL &amp; Quốc Tế</h2>
-          <p style="font-size:13px; color:#64748b; margin:0;">Tìm kiếm và lọc theo ngành nghề hoặc kỹ năng chuyên môn.</p>
-        </div>
-
-        <div class="course-filter-toolbar">
-          <div class="course-filter-chips" id="courseIndustryFilters">
-            <div class="course-filter-chip active" onclick="filterCoursesByIndustry('all',this)">Tất cả ngành</div>
-            <div class="course-filter-chip" onclick="filterCoursesByIndustry('IT',this)">IT &amp; Công nghệ</div>
-            <div class="course-filter-chip" onclick="filterCoursesByIndustry('tourism',this)">Du lịch &amp; Khách sạn</div>
-            <div class="course-filter-chip" onclick="filterCoursesByIndustry('logistics',this)">Logistics &amp; XNK</div>
-            <div class="course-filter-chip" onclick="filterCoursesByIndustry('economics',this)">Kinh tế &amp; Tài chính</div>
-            <div class="course-filter-chip" onclick="filterCoursesByIndustry('softskills',this)">Kỹ năng mềm</div>
-          </div>
-
-          <div>
-            <span class="course-stat-badge" id="courseStatCount">Đang hiển thị: 36 / 36 khóa học</span>
-          </div>
-
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
-            <div style="flex:1; max-width:600px; min-width:280px;">
-              <input type="text" id="courseSearchInput" placeholder="Tìm theo tên khóa học, kỹ năng, trường..." oninput="onCourseSearch(this.value)" style="width:100%; box-sizing:border-box; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px 16px; font-size:13.5px; color:#0f172a; outline:none; font-family:inherit;" />
-            </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Lọc kỹ năng</span>
-              <select class="filter-select" id="courseSkillSelect" onchange="onCourseSkillSelect(this.value)" style="border:1px solid #cbd5e1; border-radius:10px; padding:9px 16px; font-size:13px; font-weight:600; color:#0f172a; background:#ffffff; min-width:190px; outline:none; cursor:pointer;">
-                <option value="all">Tất cả kỹ năng</option>
+          <div class="ai-mkt-filter-box">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <div style="flex:1; min-width:230px; position:relative;">
+                <input type="text" id="aiMktSearchInput" placeholder="Tìm khóa học AI (VD: ChatGPT, RAG, Excel, n8n, Python, CV)..." oninput="aiMktDebouncedLoad()" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:10px; font-size:13.5px; color:#0f172a; outline:none;" />
+              </div>
+              <select id="aiMktLevelSelect" onchange="aiMktLoadMarketplace()" style="padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; font-weight:600; color:#0f172a; background:#ffffff;">
+                <option value="all">Mọi trình độ</option>
+                <option value="Cơ bản">Cơ bản</option>
+                <option value="Trung cấp">Trung cấp</option>
+                <option value="Nâng cao">Nâng cao</option>
               </select>
+              <select id="aiMktPriceSelect" onchange="aiMktLoadMarketplace()" style="padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; font-weight:600; color:#0f172a; background:#ffffff;">
+                <option value="all">Tất cả học phí</option>
+                <option value="free">Chỉ Miễn phí (0đ)</option>
+                <option value="paid">Khóa Trả phí</option>
+              </select>
+              <select id="aiMktSortSelect" onchange="aiMktLoadMarketplace()" style="padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px; font-weight:600; color:#0f172a; background:#ffffff;">
+                <option value="featured">Sắp xếp: Nổi bật nhất</option>
+                <option value="popular">Đông học viên nhất</option>
+                <option value="price_asc">Giá thấp → cao</option>
+                <option value="price_desc">Giá cao → thấp</option>
+                <option value="newest">Mới đăng gần đây</option>
+              </select>
+              <div id="aiMktResultCount" style="font-size:12.5px; font-weight:700; color:#475569; margin-left:auto;">Đang tải khóa học...</div>
+            </div>
+            <div class="ai-mkt-pill-row" id="aiMktCategoryPills">
+              <button type="button" class="ai-mkt-pill active" onclick="aiMktSetCategory('all', this)">Tất cả chủ đề</button>
+            </div>
+          </div>
+
+          <div class="ai-mkt-grid" id="aiMktCourseGrid">
+            <div style="grid-column:1/-1; text-align:center; padding:48px 20px; color:#64748b; background:#ffffff; border:1px solid #e2e8f0; border-radius:16px;">
+              Đang tải danh sách khóa học AI...
+            </div>
+          </div>
+
+          <!-- Bảng phân biệt ngắn gọn 2 hình thức khóa học (giữ tinh thần thiết kế cũ gọn đẹp) -->
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:22px 24px; margin-top:24px; margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+              <div>
+                <div style="font-size:11px; font-weight:800; color:#0f766e; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Lộ Trình Học Tập &amp; Kết Nối</div>
+                <h2 style="margin:0; font-size:18px; font-weight:900; color:#0f172a;">So Sánh Khóa Miễn Phí Tự Thiết Kế &amp; Khóa Người Bán Chuyên Sâu</h2>
+              </div>
+              <button type="button" onclick="aiMktSwitchMode('seller')" style="background:#0f172a; color:#ffffff; border:none; padding:9px 16px; border-radius:9px; font-size:12.5px; font-weight:800; cursor:pointer;">🏫 Bạn có khóa học AI? Mở Kênh Người Bán →</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+              <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:12px; padding:16px 18px;">
+                <div style="font-size:14px; font-weight:900; color:#0f766e; margin-bottom:6px;">🎓 Khóa Tự Thiết Kế Trên Web (Miễn phí 0đ)</div>
+                <div style="font-size:13px; color:#334155; line-height:1.6;">
+                  • Học trực tiếp ngay trong phòng học tương tác của Skill Lens Lab.<br/>
+                  • Bao gồm Video bài giảng, Lab thực hành Prompt/Code, Quiz &amp; Chứng chỉ số.
+                </div>
+              </div>
+              <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:16px 18px;">
+                <div style="font-size:14px; font-weight:900; color:#0f172a; margin-bottom:6px;">🏫 Khóa Từ Người Bán / Giảng Viên (Trả phí)</div>
+                <div style="font-size:13px; color:#334155; line-height:1.6;">
+                  • Đăng bán trực tiếp bởi giảng viên và trung tâm đào tạo chuyên sâu.<br/>
+                  • Sau khi đăng ký mua qua sàn, bạn nhận ngay <strong>Link vào khóa học</strong> &amp; hỗ trợ trực tiếp từ Người bán.
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="course-grid" id="courseGrid"></div>
-
-        <!-- ── SECTION 7: ĐÁNH GIÁ HỌC VIÊN (MINIMALIST) ── -->
-        <div style="background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; padding:26px 28px; margin-bottom:24px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
-            <h2 style="font-size:18px; font-weight:900; color:#0f172a; margin:0;">Phản Hồi Từ Học Viên</h2>
-            <span style="font-size:12.5px; font-weight:700; color:#0f172a;">★ 4.95 / 5.0 · 4.800+ đánh giá</span>
-          </div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:18px 20px;">
-              <div style="font-size:13px; color:#334155; line-height:1.6; margin-bottom:12px;">
-                "Từ một bạn chuyên ngành Kế toán ngại code, mình học lớp Free rồi nâng cấp Premium qua ZaloPay để học Data &amp; Power BI PRO. Hiện mình đã tự động hóa báo cáo và nhận việc Data Specialist 16.5 triệu."
+        <!-- ══════════════════════════════════════════════════════ -->
+        <!-- PANEL 2: KHÓA HỌC ĐÃ ĐĂNG KÝ (USER MY COURSES)        -->
+        <!-- ══════════════════════════════════════════════════════ -->
+        <div id="aiMktMyCoursesPanel" style="display:none;">
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:22px 24px; margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #f1f5f9;">
+              <div>
+                <h2 style="margin:0; font-size:18px; font-weight:900; color:#0f172a;">Khóa Học AI Bạn Đã Đăng Ký / Mua</h2>
+                <p style="margin:4px 0 0; font-size:13px; color:#64748b;">Truy cập link bài học bất cứ lúc nào và liên hệ trực tiếp giảng viên / người bán khi cần hỗ trợ.</p>
               </div>
-              <div style="font-size:12.5px; font-weight:800; color:#0f172a;">Lê Hoàng Hưng · Data Specialist</div>
+              <button type="button" onclick="aiMktLoadMyOrders()" style="background:#f8fafc; border:1px solid #cbd5e1; color:#0f172a; padding:8px 14px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer;">↻ Làm mới</button>
             </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:18px 20px;">
-              <div style="font-size:13px; color:#334155; line-height:1.6; margin-bottom:12px;">
-                "Khóa Agentic Systems PRO và RAG cực kỳ đáng tiền nhờ bộ Starter Kit và 4 buổi Mentor review 1-1. Mình dùng chính đồ án LangGraph để pass phỏng vấn AI Engineer."
+            <div id="aiMktMyCoursesList"></div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════ -->
+        <!-- PANEL 3: KÊNH NGƯỜI BÁN KHÓA HỌC (/provider)          -->
+        <!-- ══════════════════════════════════════════════════════ -->
+        <div id="aiMktSellerPanel" style="display:none;">
+          <div id="aiMktSellerGuard" style="display:none; background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:36px 28px; text-align:center; margin-bottom:24px;">
+            <div style="font-size:36px; margin-bottom:10px;">🏫</div>
+            <h2 style="margin:0 0 8px; font-size:20px; font-weight:900; color:#0f172a;">Trở Thành Người Bán Khóa Học Trên Skill Lens Lab</h2>
+            <p style="max-width:600px; margin:0 auto 20px; font-size:14px; color:#64748b; line-height:1.6;">
+              Bạn có toàn quyền đăng bán, chỉnh sửa đề cương, đặt giá và theo dõi học viên mua khóa học. Sàn chỉ thu một phần hoa hồng nhỏ trên mỗi đơn thành công.
+            </p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" onclick="openAuthModal('login')" style="background:#0f172a; color:#ffffff; border:none; padding:11px 22px; border-radius:10px; font-size:13.5px; font-weight:800; cursor:pointer;">🔑 Đăng nhập tài khoản Người Bán</button>
+              <button type="button" onclick="aiMktOpenSellerRegister()" style="background:#0fa39e; color:#ffffff; border:none; padding:11px 22px; border-radius:10px; font-size:13.5px; font-weight:800; cursor:pointer;">📝 Đăng ký tài khoản Người Bán ngay</button>
+            </div>
+          </div>
+
+          <div id="aiMktSellerWorkspace" style="display:none;">
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:20px 24px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <h2 style="margin:0; font-size:19px; font-weight:900; color:#0f172a;">Kênh Quản Lý Người Bán Khóa Học</h2>
+                  <span id="aiMktSellerCommissionPill" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:9999px;">Hoa hồng sàn: 15%</span>
+                </div>
+                <p style="margin:4px 0 0; font-size:13px; color:#64748b;">Mọi chỉnh sửa được đồng bộ tức thì lên Sàn User và Quản trị Admin.</p>
               </div>
-              <div style="font-size:12.5px; font-weight:800; color:#0f172a;">Trần Thanh Trúc · AI Engineer</div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" onclick="aiMktLoadSellerDashboard()" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:9px 14px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer;">↻ Đồng bộ</button>
+                <button type="button" onclick="aiMktOpenEditor(null, 'seller')" style="background:#0fa39e; color:#ffffff; border:none; padding:10px 18px; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(15,163,158,0.28);">＋ Đăng Bán Khóa Học Mới</button>
+              </div>
+            </div>
+
+            <div class="ai-mkt-kpi-grid" id="aiMktSellerKpis"></div>
+
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:20px 24px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
+                <button type="button" id="aiMktSellerSubTab_courses" onclick="aiMktSwitchSellerTab('courses')" style="background:#0f172a; color:#ffffff; border:none; padding:8px 16px; border-radius:9px; font-size:13px; font-weight:700; cursor:pointer;">📚 Khóa học của tôi</button>
+                <button type="button" id="aiMktSellerSubTab_orders" onclick="aiMktSwitchSellerTab('orders')" style="background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:8px 16px; border-radius:9px; font-size:13px; font-weight:700; cursor:pointer;">🧾 Đơn hàng &amp; Hoa hồng</button>
+              </div>
+
+              <div id="aiMktSellerCoursesPanel">
+                <div class="table-wrap">
+                  <table class="data-table" style="width:100%;">
+                    <thead>
+                      <tr>
+                        <th>Khóa học &amp; Chủ đề</th>
+                        <th>Học phí</th>
+                        <th>Hoa hồng áp dụng</th>
+                        <th>Đơn / Học viên</th>
+                        <th>Thực nhận (Net)</th>
+                        <th>Trạng thái</th>
+                        <th>Quản lý</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aiMktSellerCoursesBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="aiMktSellerOrdersPanel" style="display:none;">
+                <div class="table-wrap">
+                  <table class="data-table" style="width:100%;">
+                    <thead>
+                      <tr>
+                        <th>Mã đơn &amp; Ngày</th>
+                        <th>Khóa học</th>
+                        <th>Người mua</th>
+                        <th>Giá bán</th>
+                        <th>Hoa hồng sàn</th>
+                        <th>Người bán thực nhận</th>
+                        <th>Đối soát</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aiMktSellerOrdersBody"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -63,6 +63,7 @@
       '/src/features/courses/zalopay-and-studio.js?v=20261202-v1',
       '/src/features/dashboard/filters-and-live-sync.js?v=20261206-v1',
       '/src/features/shared/u419-hero-title.js?v=20261204-v4',
+      '/src/features/courses/marketplace.js?v=20261210-v2',
     ];
 
     for (const src of scripts) {

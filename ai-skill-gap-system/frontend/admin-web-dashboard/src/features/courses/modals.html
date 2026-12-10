@@ -17,297 +17,261 @@
     </div>
   </div>
 
-  
-    <!-- ══════════════════════════════════════════════════════════════════ -->
-  <!-- MODAL: ĐÀO TẠO THỰC CHIẾN — AI PRACTICAL DEMO                        -->
   <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- MODAL 1: CHI TIẾT KHÓA HỌC AI (USER & PREVIEW)                      -->
   <!-- ══════════════════════════════════════════════════════════════════ -->
-  <!-- MODAL 4: ĐÀO TẠO THỰC CHIẾN — AI PRACTICAL DEMO (MỤC 9 MENTOR)        -->
+  <div id="aiMktDetailModal" onclick="if(event.target===this) aiMktCloseDetailModal()" style="display:none; position:fixed; inset:0; z-index:100040; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+    <div style="background:#ffffff; border-radius:20px; width:min(900px, 100%); max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(15,23,42,0.32); border:1px solid #e2e8f0; display:flex; flex-direction:column;">
+      <div style="background:linear-gradient(135deg, #0f172a 0%, #13313f 100%); color:#ffffff; padding:24px 28px; display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-top-left-radius:20px; border-top-right-radius:20px;">
+        <div style="flex:1;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;" id="aiMktDetailTags"></div>
+          <h2 id="aiMktDetailTitle" style="margin:0 0 6px; font-size:21px; font-weight:900; line-height:1.35; color:#ffffff;">Chi tiết khóa học</h2>
+          <p id="aiMktDetailSubtitle" style="margin:0; font-size:13.5px; color:#cbd5e1; line-height:1.55;"></p>
+        </div>
+        <button type="button" onclick="aiMktCloseDetailModal()" aria-label="Đóng chi tiết khóa học" style="width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,0.3); background:rgba(255,255,255,0.12); color:#ffffff; font-size:16px; cursor:pointer; flex-shrink:0;">✕</button>
+      </div>
+
+      <div style="padding:24px 28px; display:grid; grid-template-columns:1.6fr 1fr; gap:24px;" class="ai-mkt-detail-grid">
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div>
+            <h3 style="margin:0 0 8px; font-size:15px; font-weight:800; color:#0f172a;">Giới thiệu khóa học</h3>
+            <p id="aiMktDetailDesc" style="margin:0; font-size:13.5px; line-height:1.65; color:#334155;"></p>
+          </div>
+
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:16px 18px;">
+            <h3 style="margin:0 0 10px; font-size:14.5px; font-weight:800; color:#0f172a;">Bạn sẽ đạt được gì sau khóa học?</h3>
+            <ul id="aiMktDetailOutcomes" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:13px; color:#334155; line-height:1.5;"></ul>
+          </div>
+
+          <div>
+            <h3 style="margin:0 0 8px; font-size:14.5px; font-weight:800; color:#0f172a;">Kỹ năng &amp; Công cụ thực hành</h3>
+            <div id="aiMktDetailSkillsTools" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+
+          <div>
+            <h3 style="margin:0 0 10px; font-size:14.5px; font-weight:800; color:#0f172a;">Đề cương lộ trình học tập</h3>
+            <div id="aiMktDetailSyllabus" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:16px; padding:20px; box-shadow:0 6px 20px rgba(15,23,42,0.06);">
+            <div id="aiMktDetailPriceBox" style="margin-bottom:14px;"></div>
+            <div id="aiMktDetailActions" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div style="margin-top:12px; padding-top:12px; border-top:1px solid #f1f5f9; font-size:12px; color:#64748b; line-height:1.5;">
+              Skill Lens Lab đóng vai trò nền tảng trung gian kết nối bạn với giảng viên/đơn vị đào tạo, đảm bảo thông tin minh bạch trước khi đăng ký.
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:16px 18px; font-size:12.5px; color:#334155; display:flex; flex-direction:column; gap:8px;" id="aiMktDetailMetaCard"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ══════════════════════════════════════════════════════════════════ -->
-  <div id="provPracticalDemoModal" onclick="if(event.target===this) provClosePracticalDemo()" style="display:none; position:fixed; inset:0; z-index:100030; background:rgba(15,23,42,0.7); backdrop-filter:blur(5px); align-items:center; justify-content:center; padding:20px; box-sizing:border-box;">
-    <div style="background:#ffffff; border-radius:28px; width:100%; max-width:860px; max-height:92vh; overflow-y:auto; box-shadow:0 25px 60px rgba(0,0,0,0.4); border:1px solid #e2e8f0; font-family:'Be Vietnam Pro',system-ui,sans-serif;">
-      <!-- Header Gradient Xanh Ngọc - Tím -->
-      <div style="background:linear-gradient(135deg, #094741 0%, #4c1d95 100%); padding:24px 28px; display:flex; justify-content:space-between; align-items:center; color:#ffffff; border-top-left-radius:28px; border-top-right-radius:28px;">
+  <!-- MODAL 2: ĐĂNG KÝ / MUA KHÓA HỌC AI (CHECKOUT TRUNG GIAN)           -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <div id="aiMktOrderModal" onclick="if(event.target===this) aiMktCloseOrderModal()" style="display:none; position:fixed; inset:0; z-index:100050; background:rgba(15,23,42,0.68); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+    <div style="background:#ffffff; border-radius:20px; width:min(540px, 100%); max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(15,23,42,0.34); border:1px solid #e2e8f0; padding:24px 26px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px;">
         <div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:24px;">⚡</span>
-            <h3 id="ppdCourseTitle" style="font-size:20px; font-weight:900; margin:0;">
-              Lớp Học Thực Chiến AI (AI-Powered Practical Demo)
-            </h3>
-            <span style="background:#10b981; color:#ffffff; font-size:10.5px; font-weight:900; padding:2px 10px; border-radius:9999px;">STEP-BY-STEP</span>
-          </div>
-          <div style="font-size:12.5px; color:#ccfbf1; margin-top:4px;">
-            Quan sát AI giải quyết một bài toán doanh nghiệp thực tế theo từng bước, giải thích nguyên nhân và đối thoại tương tác.
-          </div>
+          <div style="font-size:11px; font-weight:800; color:#0fa39e; text-transform:uppercase; letter-spacing:0.6px;">Xác Nhận Đăng Ký Khóa Học</div>
+          <h3 id="aiMktOrderHeading" style="margin:4px 0 0; font-size:18px; font-weight:900; color:#0f172a;">Đăng ký tham gia</h3>
         </div>
-        <button onclick="provClosePracticalDemo()" style="width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,0.3); background:rgba(255,255,255,0.15); color:#ffffff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+        <button type="button" onclick="aiMktCloseOrderModal()" style="width:32px; height:32px; border-radius:50%; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:15px; cursor:pointer;">✕</button>
       </div>
 
-      <!-- Body Demo -->
-      <div style="padding:26px 28px; display:flex; flex-direction:column; gap:22px;">
-        
-        <!-- Bài toán thực tế & Dữ liệu đầu vào (Problem & Input Data) -->
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:20px; padding:20px 24px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:12px; font-weight:800; color:#0d9488; text-transform:uppercase; letter-spacing:0.8px;">
-              🎯 BÀI TOÁN DOANH NGHIỆP THỰC TẾ (REAL-WORLD SCENARIO)
-            </span>
-            <span style="font-size:11px; color:#64748b; font-weight:600;">Dataset: 1.000 đơn hàng giao dịch mẫu</span>
-          </div>
-          <h4 id="ppdProblemTitle" style="font-size:16px; font-weight:900; color:#0f172a; margin:0 0 6px 0;">
-            Xây dựng hệ thống phát hiện gian lận thanh toán thời gian thực cho nền tảng thương mại điện tử
-          </h4>
-          <p id="ppdProblemDesc" style="font-size:13px; color:#475569; line-height:1.6; margin:0;">
-            <strong>Bối cảnh:</strong> Doanh nghiệp ghi nhận 3.5% giao dịch bất thường trong giờ cao điểm. Học viên cần thiết kế pipeline nhận diện giao dịch rủi ro dưới 50ms mà không làm gián đoạn trải nghiệm của khách hàng thật.
-          </p>
+      <div id="aiMktOrderSummaryBox" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:16px;"></div>
+
+      <div id="aiMktOrderFormWrap" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:5px;">Họ và tên học viên *</label>
+          <input type="text" id="aiMktOrderName" placeholder="VD: Nguyễn Văn An" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
         </div>
-
-        <!-- 3 Bước AI Trình Diễn Xử Lý (Step-by-step Execution) -->
-        <div style="display:flex; flex-direction:column; gap:16px;">
-          
-          <!-- Bước 1 -->
-          <div style="border:1px solid #e2e8f0; border-radius:18px; padding:18px 20px; background:#ffffff;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span style="width:24px; height:24px; border-radius:50%; background:#0a5146; color:#ffffff; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center;">1</span>
-                <span style="font-size:14px; font-weight:800; color:#0f172a;">Bước 1: Khám phá &amp; Tiền xử lý dữ liệu (Data Cleaning &amp; Feature Engineering)</span>
-              </div>
-              <button onclick="provAskDemoStep(1)" style="padding:4px 12px; border-radius:9999px; border:1px solid #0d9488; background:#f0fdfa; color:#0d9488; font-size:11.5px; font-weight:700; cursor:pointer;">
-                💬 Hỏi AI về bước này
-              </button>
-            </div>
-            <p style="font-size:12.5px; color:#475569; line-height:1.55; margin:0 0 10px 0;">
-              Lọc bỏ các bản ghi trùng lặp, mã hóa địa chỉ IP và tạo đặc trưng mới: khoảng cách giữa địa chỉ thanh toán và địa chỉ giao hàng, tần suất đặt hàng trong 10 phút.
-            </p>
-            <div style="background:#0f172a; color:#f8fafc; padding:12px 16px; border-radius:12px; font-family:monospace; font-size:12px; overflow-x:auto;">
-              <code>df['ip_velocity'] = df.groupby('user_ip')['timestamp'].diff().dt.total_seconds().fillna(9999)</code>
-            </div>
-            <div style="margin-top:10px; font-size:12px; color:#0d9488; background:#f0fdfa; padding:8px 12px; border-radius:8px;">
-              <strong>💡 AI Rationale:</strong> Dùng `ip_velocity` hiệu quả hơn kiểm tra IP tĩnh vì kẻ gian thường luân chuyển dải IP tự động.
-            </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:5px;">Email nhận link học *</label>
+            <input type="email" id="aiMktOrderEmail" placeholder="email@example.com" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
           </div>
-
-          <!-- Bước 2 -->
-          <div style="border:1px solid #e2e8f0; border-radius:18px; padding:18px 20px; background:#ffffff;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span style="width:24px; height:24px; border-radius:50%; background:#0a5146; color:#ffffff; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center;">2</span>
-                <span style="font-size:14px; font-weight:800; color:#0f172a;">Bước 2: Huấn luyện thuật toán phát hiện bất thường (Isolation Forest Pipeline)</span>
-              </div>
-              <button onclick="provAskDemoStep(2)" style="padding:4px 12px; border-radius:9999px; border:1px solid #0d9488; background:#f0fdfa; color:#0d9488; font-size:11.5px; font-weight:700; cursor:pointer;">
-                💬 Hỏi AI về bước này
-              </button>
-            </div>
-            <p style="font-size:12.5px; color:#475569; line-height:1.55; margin:0 0 10px 0;">
-              Áp dụng thuật toán học không giám sát Isolation Forest để cô lập các giao dịch có độ phân kỳ cao mà không cần nhãn gian lận từ trước.
-            </p>
-            <div style="background:#0f172a; color:#f8fafc; padding:12px 16px; border-radius:12px; font-family:monospace; font-size:12px; overflow-x:auto;">
-              <code>model = IsolationForest(contamination=0.035, random_state=42)<br/>df['fraud_score'] = model.fit_predict(X_scaled)</code>
-            </div>
-            <div style="margin-top:10px; font-size:12px; color:#0d9488; background:#f0fdfa; padding:8px 12px; border-radius:8px;">
-              <strong>💡 AI Rationale:</strong> Thuật toán này có độ phức tạp tính toán O(n log n), tốc độ suy luận dưới 15ms, hoàn toàn đạt yêu cầu thời gian thực.
-            </div>
-          </div>
-
-          <!-- Bước 3 -->
-          <div style="border:1px solid #e2e8f0; border-radius:18px; padding:18px 20px; background:#ffffff;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span style="width:24px; height:24px; border-radius:50%; background:#0a5146; color:#ffffff; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center;">3</span>
-                <span style="font-size:14px; font-weight:800; color:#0f172a;">Bước 3: Đóng gói API RESTful với FastAPI &amp; Kiểm thử tải</span>
-              </div>
-              <button onclick="provAskDemoStep(3)" style="padding:4px 12px; border-radius:9999px; border:1px solid #0d9488; background:#f0fdfa; color:#0d9488; font-size:11.5px; font-weight:700; cursor:pointer;">
-                💬 Hỏi AI về bước này
-              </button>
-            </div>
-            <p style="font-size:12.5px; color:#475569; line-height:1.55; margin:0 0 10px 0;">
-              Tạo endpoint `/api/v1/detect-fraud` nhận payload JSON và trả về quyết định `ALLOW` hoặc `FLAG_FOR_REVIEW` trong 18ms.
-            </p>
-            <div style="background:#0f172a; color:#f8fafc; padding:12px 16px; border-radius:12px; font-family:monospace; font-size:12px; overflow-x:auto;">
-              <code>@app.post('/api/v1/detect-fraud')<br/>async def check_fraud(txn: TransactionSchema): return {'action': 'ALLOW' if score > 0 else 'CHALLENGE'}</code>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Hộp tương tác Q&A trực tiếp cho học viên -->
-        <div style="background:#f8fafc; border-radius:18px; padding:18px 22px; border:1px solid #e2e8f0;">
-          <div style="font-size:13px; font-weight:800; color:#0f172a; margin-bottom:8px;">
-            💬 Đặt câu hỏi thắc mắc cho quy trình trình diễn này:
-          </div>
-          <div style="display:flex; gap:10px;">
-            <input type="text" id="ppdQuestionInput" placeholder="Ví dụ: Tại sao không dùng Random Forest có giám sát ở bước 2?" style="flex:1; padding:10px 18px; border-radius:9999px; border:1.5px solid #cbd5e1; font-size:13px;" onkeyup="if(event.key==='Enter') provSendDemoQuestion()" />
-            <button onclick="provSendDemoQuestion()" style="padding:10px 22px; border-radius:9999px; border:none; background:#0a5146; color:#ffffff; font-size:12.5px; font-weight:800; cursor:pointer;">
-              Hỏi AI
-            </button>
-          </div>
-          <div id="ppdAnswerBox" style="display:none; margin-top:12px; background:#ffffff; border:1px solid #ccfbf1; border-radius:12px; padding:12px 16px; font-size:12.5px; color:#134e4a; line-height:1.6;">
-            <!-- AI Reply rendered here -->
+          <div>
+            <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:5px;">Số điện thoại / Zalo</label>
+            <input type="text" id="aiMktOrderPhone" placeholder="VD: 0901234567" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
           </div>
         </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#94a3b8; border-top:1px solid #f1f5f9; padding-top:14px;">
-          <span>* Bài thực hành dựa trên kiến trúc hệ thống nhằm hỗ trợ học tập.</span>
-          <button onclick="provClosePracticalDemo()" style="padding:8px 22px; border-radius:9999px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">
-            Đóng
-          </button>
+        <div id="aiMktOrderPaymentGroup">
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:5px;">Phương thức thanh toán qua Sàn</label>
+          <select id="aiMktOrderPaymentMethod" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; background:#ffffff;">
+            <option value="zalopay_qr">Ví điện tử / QR ZaloPay qua Sàn</option>
+            <option value="bank_transfer">Chuyển khoản ngân hàng (24/7)</option>
+            <option value="platform_checkout">Thanh toán trực tuyến qua Skill Lens Lab</option>
+          </select>
         </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:5px;">Ghi chú cho giảng viên (tùy chọn)</label>
+          <input type="text" id="aiMktOrderNote" placeholder="Mục tiêu học hoặc câu hỏi cần tư vấn..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button type="button" onclick="aiMktCloseOrderModal()" style="flex:1; background:#f1f5f9; color:#334155; border:none; padding:11px; border-radius:10px; font-size:13.5px; font-weight:700; cursor:pointer;">Hủy</button>
+          <button type="button" id="aiMktOrderSubmitBtn" onclick="aiMktSubmitOrder()" style="flex:2; background:#0fa39e; color:#ffffff; border:none; padding:11px 16px; border-radius:10px; font-size:13.5px; font-weight:800; cursor:pointer;">Xác Nhận Đăng Ký</button>
+        </div>
+      </div>
 
+      <div id="aiMktOrderSuccessBox" style="display:none; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:14px; padding:18px; margin-top:8px;">
+        <div style="font-size:16px; font-weight:900; color:#047857; margin-bottom:6px;">🎉 Đăng ký khóa học thành công!</div>
+        <div id="aiMktOrderSuccessDetails" style="font-size:13px; color:#065f46; line-height:1.6; margin-bottom:14px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a id="aiMktOrderOpenUrl" href="#" target="_blank" rel="noopener noreferrer" style="flex:1; text-align:center; background:#059669; color:#ffffff; text-decoration:none; padding:11px 16px; border-radius:10px; font-size:13.5px; font-weight:800;">Mở Link Học Ngay ↗</a>
+          <button type="button" onclick="aiMktCloseOrderModal(); aiMktSwitchMode('my-courses');" style="background:#ffffff; color:#047857; border:1px solid #6ee7b7; padding:11px 14px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer;">Xem Khóa Đã Đăng Ký</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ══════════════════════════════════════════════════════════════════ -->
-  <!-- MODAL: CHI TIẾT KHÓA HỌC (NHỮNG GÌ SẼ HỌC, SKILLS, CÔNG CỤ)         -->
-  <!-- KHỚP 100% ẢNH MẪU media_1792554350893_c7034fb0.png                 -->
+  <!-- MODAL 3: ĐĂNG BÁN / CHỈNH SỬA KHÓA HỌC (SELLER & ADMIN SYNCED)    -->
   <!-- ══════════════════════════════════════════════════════════════════ -->
-  <div id="courseDetailModal" onclick="if(event.target===this) closeCourseDetailModal()" style="display:none; position:fixed; inset:0; z-index:100020; background:rgba(5, 44, 40, 0.72); backdrop-filter:blur(5px); align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
-    <div style="background:#ffffff; border-radius:28px; width:100%; max-width:680px; max-height:92vh; overflow-y:auto; box-shadow:0 25px 60px -15px rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.4); position:relative; font-family:'Be Vietnam Pro', system-ui, -apple-system, sans-serif;">
-      
-      <!-- HEADER (Nền xanh bạc hà nhạt #e6f7f4) -->
-      <div style="background:linear-gradient(180deg, #e6f7f4 0%, #f0fdfa 100%); padding:24px 28px 20px; border-bottom:1px solid #ccfbf1; border-top-left-radius:28px; border-top-right-radius:28px;">
-        <!-- Hàng 1: Badge Skill + Nút Đóng -->
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-          <span id="cdmSkillBadge" style="background:#ccfbf1; color:#0d9488; font-weight:700; font-size:12.5px; padding:4px 16px; border-radius:9999px; display:inline-block;">
-            Python
-          </span>
-          <button type="button" onclick="closeCourseDetailModal()" style="background:#ffffff; color:#334155; border:1px solid #cbd5e1; font-weight:600; font-size:12.5px; padding:4px 18px; border-radius:9999px; cursor:pointer; transition:all 0.15s; outline:none;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#ffffff'">
-            Đóng
-          </button>
+  <div id="aiMktEditorModal" onclick="if(event.target===this) aiMktCloseEditorModal()" style="display:none; position:fixed; inset:0; z-index:100055; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+    <div style="background:#ffffff; border-radius:20px; width:min(780px, 100%); max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(15,23,42,0.36); border:1px solid #e2e8f0; padding:24px 28px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid #e2e8f0;">
+        <div>
+          <h3 id="aiMktEditorTitleHeading" style="margin:0; font-size:18px; font-weight:900; color:#0f172a;">Đăng Bán Khóa Học AI Mới</h3>
+          <div style="font-size:12.5px; color:#64748b; margin-top:2px;">Dữ liệu đồng bộ trực tiếp lên MySQL cho Học viên và Admin ngay sau khi lưu.</div>
         </div>
+        <button type="button" onclick="aiMktCloseEditorModal()" style="width:32px; height:32px; border-radius:50%; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; font-size:15px; cursor:pointer;">✕</button>
+      </div>
 
-        <!-- Hàng 2: Provider / Đơn vị đào tạo -->
-        <div id="cdmProvider" style="color:#0d9488; font-size:13.5px; font-weight:700; margin-top:14px; display:flex; align-items:center; gap:6px;">
-          Coursera × Univ. of Michigan
+      <input type="hidden" id="aiMktEdId" value="" />
+      <input type="hidden" id="aiMktEdScope" value="seller" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div id="aiMktEdCourseSourceWrap" style="grid-column:1/-1; display:none; background:#f0fdfa; border:1px solid #99f6e4; border-radius:12px; padding:12px 14px;">
+          <label style="display:block; font-size:12.5px; font-weight:800; color:#0f766e; margin-bottom:5px;">Hình thức khóa học (Chọn mô hình)</label>
+          <select id="aiMktEdCourseSource" onchange="aiMktOnEditorSourceChange()" style="width:100%; padding:9px 12px; border:1px solid #5eead4; border-radius:9px; font-size:13px; font-weight:700; background:#ffffff; color:#0f172a;">
+            <option value="platform">🎓 Khóa tự thiết kế trên Web (Phòng học Tương tác + Lab + Quiz · Tạm thời Free 0đ)</option>
+            <option value="seller">🏫 Khóa học Người bán / Đối tác (Trả phí · Đưa link đi vào khóa học &amp; tính hoa hồng)</option>
+          </select>
         </div>
-
-        <!-- Hàng 3: Tiêu đề khóa học -->
-        <h2 id="cdmTitle" style="color:#042f2e; font-size:23px; font-weight:800; line-height:1.3; margin:8px 0 0; letter-spacing:-0.3px;">
-          Python for Everybody Specialization
-        </h2>
-
-        <!-- Hàng 4: Badges (Thời lượng, Học phí) -->
-        <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <span id="cdmDuration" style="background:#ffffff; color:#0f172a; font-weight:700; font-size:12.5px; padding:5px 14px; border-radius:9999px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-            4 tháng
-          </span>
-          <span id="cdmPrice" style="background:#ffffff; color:#0d9488; font-weight:700; font-size:12.5px; padding:5px 14px; border-radius:9999px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-            Miễn phí
-          </span>
+        <div style="grid-column:1/-1;">
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Tên khóa học *</label>
+          <input type="text" id="aiMktEdTitle" placeholder="VD: Làm Chủ AI Agent & n8n Cho Doanh Nghiệp Nhỏ" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Mô tả ngắn (hiển thị trên thẻ khóa học)</label>
+          <input type="text" id="aiMktEdSubtitle" placeholder="VD: Xây dựng quy trình tự động gửi báo cáo, chăm sóc khách hàng không cần nhiều code." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Chủ đề / Danh mục</label>
+          <select id="aiMktEdCategory" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px; background:#ffffff;">
+            <option value="AI Cơ Bản">AI Cơ Bản</option>
+            <option value="Prompt & Văn Phòng">Prompt &amp; Văn Phòng</option>
+            <option value="Lập Trình AI & RAG">Lập Trình AI &amp; RAG</option>
+            <option value="Tự Động Hóa & Agent">Tự Động Hóa &amp; Agent</option>
+            <option value="Dữ Liệu & BI">Dữ Liệu &amp; BI</option>
+            <option value="Marketing & Kinh Doanh AI">Marketing &amp; Kinh Doanh AI</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Trình độ</label>
+          <select id="aiMktEdLevel" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px; background:#ffffff;">
+            <option value="Cơ bản">Cơ bản</option>
+            <option value="Trung cấp">Trung cấp</option>
+            <option value="Nâng cao">Nâng cao</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Giá bán thực tế (VNĐ, nhập 0 nếu Miễn phí)</label>
+          <input type="number" min="0" step="10000" id="aiMktEdPrice" placeholder="VD: 590000" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Giá gốc (VNĐ, để hiện % giảm giá)</label>
+          <input type="number" min="0" step="10000" id="aiMktEdOriginalPrice" placeholder="VD: 990000" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Thời lượng khóa học</label>
+          <input type="text" id="aiMktEdDuration" placeholder="VD: 12 giờ • 16 bài học" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Hình thức học</label>
+          <input type="text" id="aiMktEdFormat" placeholder="VD: Online Video + Code mẫu" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Tên giảng viên</label>
+          <input type="text" id="aiMktEdInstructor" placeholder="VD: ThS. Nguyễn Minh Tuấn" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Trạng thái hiển thị</label>
+          <select id="aiMktEdStatus" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px; background:#ffffff;">
+            <option value="published">Đang mở bán công khai (Published)</option>
+            <option value="draft">Lưu nháp (Draft)</option>
+            <option value="paused">Tạm dừng bán (Paused)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Tên đơn vị / Người bán hiển thị</label>
+          <input type="text" id="aiMktEdSellerName" placeholder="VD: Học Viện Mekong AI" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Thông tin liên hệ hỗ trợ học viên</label>
+          <input type="text" id="aiMktEdSellerContact" placeholder="VD: email@academy.vn · Zalo 0901..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div id="aiMktEdUrlWrap" style="grid-column:1/-1;">
+          <label id="aiMktEdUrlLabel" style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Link đi vào khóa học của Người bán (http/https) *</label>
+          <input type="url" id="aiMktEdUrl" placeholder="https://..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13.5px; box-sizing:border-box;" />
+        </div>
+        <div style="grid-column:1/-1;">
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Mô tả chi tiết khóa học</label>
+          <textarea id="aiMktEdDesc" rows="3" placeholder="Mô tả nội dung, đối tượng phù hợp và giá trị thực tế..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px; box-sizing:border-box;"></textarea>
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Kết quả đạt được (mỗi ý 1 dòng)</label>
+          <textarea id="aiMktEdOutcomes" rows="3" placeholder="Thành thạo Prompting&#10;Xây dựng Chatbot RAG&#10;Triển khai Docker" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px; box-sizing:border-box;"></textarea>
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Đề cương (mỗi dòng: Tên Module | Thời lượng | Bài 1; Bài 2 | Tên Lab)</label>
+          <textarea id="aiMktEdSyllabus" rows="3" placeholder="Module 1: Tổng quan | 3 giờ | Bài 1; Bài 2 | Lab thực hành Prompt" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px; box-sizing:border-box;"></textarea>
+        </div>
+        <div id="aiMktEdPlatformQuizWrap" style="grid-column:1/-1; display:none;">
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#0f766e; margin-bottom:4px;">Câu hỏi Quiz cho Phòng học Web (mỗi dòng: Câu hỏi | Đáp án A; B; C; D | Số đáp án đúng 0-3 | Giải thích)</label>
+          <textarea id="aiMktEdQuiz" rows="3" placeholder="Prompt là gì? | A. Câu lệnh; B. Ảnh; C. Video; D. Hardware | 0 | Prompt là câu lệnh hướng dẫn mô hình AI." style="width:100%; padding:10px 12px; border:1px solid #99f6e4; border-radius:9px; font-size:13px; box-sizing:border-box;"></textarea>
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Kỹ năng đào tạo (phân cách dấu phẩy)</label>
+          <input type="text" id="aiMktEdSkills" placeholder="Prompt Engineering, LangChain, Python" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:4px;">Công cụ sử dụng (phân cách dấu phẩy)</label>
+          <input type="text" id="aiMktEdTools" placeholder="ChatGPT, Gemini, n8n, FastAPI" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; font-size:13px; box-sizing:border-box;" />
         </div>
       </div>
 
-      <!-- BODY NỘI DUNG -->
-      <div style="background:#ffffff; padding:24px 28px 28px; border-bottom-left-radius:28px; border-bottom-right-radius:28px;">
-        
-        <div id="cdmTierFeatureBox" style="margin-bottom:22px;border-radius:18px;padding:16px 20px" hidden></div>
-
-        <!-- Hộp Phân Tích Bù Đắp Khuyết Điểm (Skill Gap Bridge) -->
-        <div id="cdmGapBridgeBox" style="display:none; background:#f0fdfa; border-radius:14px; padding:14px 18px; margin-bottom:20px; border-left:4px solid #0d9488;">
-          <div style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#0f766e; text-transform:uppercase; margin-bottom:4px;">
-            <span>🎯</span> BÙ ĐẮP KHUYẾT ĐIỂM THEO DỮ LIỆU TUYỂN DỤNG THỰC TẾ
+      <!-- ADMIN-ONLY COMMISSION & FEATURED CONTROLS -->
+      <div id="aiMktEditorAdminFields" style="display:none; margin-top:14px; padding:14px 16px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:12px;">
+        <div style="font-size:12px; font-weight:800; color:#0f766e; margin-bottom:10px; text-transform:uppercase;">Thiết lập dành riêng cho Admin</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; align-items:end;">
+          <div id="aiMktEdSellerIdWrap" style="display:none;">
+            <label style="display:block; font-size:12px; font-weight:700; color:#0f172a; margin-bottom:4px;">Thuộc Người bán</label>
+            <select id="aiMktEdSellerId" style="width:100%; padding:8px 10px; border:1px solid #99f6e4; border-radius:8px; font-size:12.5px; background:#ffffff;"></select>
           </div>
-          <div id="cdmGapBridgeText" style="font-size:13px; color:#134e4a; line-height:1.55;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:#0f172a; margin-bottom:4px;">Hoa hồng riêng (% · để trống = mặc định)</label>
+            <input type="number" min="0" max="50" step="0.5" id="aiMktEdCommissionRate" placeholder="VD: 15" style="width:100%; padding:8px 10px; border:1px solid #99f6e4; border-radius:8px; font-size:13px; box-sizing:border-box;" />
           </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:#0f172a; cursor:pointer; padding-bottom:6px;">
+            <input type="checkbox" id="aiMktEdFeatured" style="width:16px; height:16px; accent-color:#0fa39e;" />
+            <span>Đánh dấu Nổi bật (Featured)</span>
+          </label>
         </div>
+      </div>
 
-        <!-- Đề Cương Chi Tiết Từng Module & Dự Án Thực Hành (Syllabus) -->
-        <div id="cdmSyllabusSection" style="margin-bottom:24px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-            <h3 style="font-size:16px; font-weight:900; color:#0f172a; margin:0; display:flex; align-items:center; gap:8px;">
-              <span>📚</span> Đề Cương Chi Tiết Từng Module &amp; Dự Án Thực Hành
-            </h3>
-            <span id="cdmTotalModulesBadge" style="background:#f1f5f9; color:#475569; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px;">
-              4 Modules
-            </span>
-          </div>
-          <div id="cdmSyllabusList" style="display:flex; flex-direction:column; gap:10px;">
-            <!-- Render modules with Week, Title, Lessons, Hands-on Lab -->
-          </div>
-        </div>
-
-        <!-- Mục 1: Những gì bạn sẽ học -->
-        <div style="margin-bottom:22px;">
-          <h3 style="font-size:15.5px; font-weight:800; color:#0f172a; margin:0 0 14px;">
-            Những gì bạn sẽ học
-          </h3>
-          <div id="cdmOutcomesGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:12px 16px;">
-            <!-- Render danh sách checklist dạng dấu tích xanh tròn -->
-          </div>
-        </div>
-
-        <!-- Mục 2: Kỹ năng bạn sẽ đạt được -->
-        <div style="margin-bottom:22px;">
-          <h3 style="font-size:15.5px; font-weight:800; color:#0f172a; margin:0 0 12px;">
-            Kỹ năng bạn sẽ đạt được
-          </h3>
-          <div id="cdmSkillsList" style="display:flex; flex-wrap:wrap; gap:8px;">
-            <!-- Render pills: background: #ccfbf1; color: #0f766e -->
-          </div>
-        </div>
-
-        <!-- Mục 3: Các công cụ bạn sẽ học -->
-        <div style="margin-bottom:24px;">
-          <h3 style="font-size:15.5px; font-weight:800; color:#0f172a; margin:0 0 12px;">
-            Các công cụ bạn sẽ học
-          </h3>
-          <div id="cdmToolsList" style="display:flex; flex-wrap:wrap; gap:8px;">
-            <!-- Render pills: background: #f1f5f9; color: #334155 -->
-          </div>
-        </div>
-
-        <!-- Khối Đặc Quyền Nâng Cấp Khóa Học Thực Chiến (Dành riêng Khóa 2) -->
-        <div id="cdmExclusiveBenefitsSection" style="display:none; margin-bottom:24px; background:linear-gradient(135deg, #f0fdfa 0%, #ecfdf5 100%); border:1.5px solid #0d9488; border-radius:20px; padding:20px; box-shadow:0 4px 18px rgba(13,148,136,0.08);">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="background:#0d9488; color:#ffffff; font-size:11px; font-weight:900; padding:3px 12px; border-radius:9999px; letter-spacing:0.5px;">
-                💎 ĐẶC QUYỀN NÂNG CẤP CHẤT LƯỢNG THỰC CHIẾN
-              </span>
-              <span style="color:#0f766e; font-size:12px; font-weight:800;">Chỉ có tại Skill Lens Lab</span>
-            </div>
-            <span style="font-size:11.5px; font-weight:700; color:#047857; background:#d1fae5; padding:3px 10px; border-radius:9999px;">
-              ✓ Trị giá quà tặng: 2.500.000đ
-            </span>
-          </div>
-          <div id="cdmBenefitsGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-            <!-- Dynamic benefits rendered via JS -->
-          </div>
-        </div>
-
-        <!-- Khối Giảng viên / Mentor Chuyên Gia (Dành riêng cho Khóa PRO & Thực chiến) -->
-        <div id="cdmMentorSection" style="display:none; margin-bottom:26px; background:linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); border:1.5px solid #a855f7; border-radius:20px; padding:22px; box-shadow:0 6px 20px rgba(168,85,247,0.08);">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="background:linear-gradient(135deg, #7c3aed, #9333ea); color:#ffffff; font-size:11px; font-weight:900; padding:3px 12px; border-radius:9999px; letter-spacing:0.5px;">
-                👨‍🏫 HỘI ĐỒNG GIẢNG VIÊN &amp; CỐ VẤN CHUYÊN GIA (INDUSTRY MENTORS)
-              </span>
-              <span style="color:#6d28d9; font-size:12px; font-weight:700;">Học &amp; Cố vấn 1-on-1 trực tiếp</span>
-            </div>
-            <span style="font-size:11.5px; font-weight:700; color:#581c87; background:#ede9fe; padding:3px 10px; border-radius:9999px;">
-              ✓ Đảm bảo chất lượng đào tạo
-            </span>
-          </div>
-          <div id="cdmMentorsList" style="display:flex; flex-direction:column; gap:14px;">
-            <!-- Dynamic mentors rendered via JS -->
-          </div>
-        </div>
-
-        <!-- Nút hành động kép: [⚡ Xem AI Trình diễn Thực chiến] + [VÀO HỌC NGAY] (Mục 9 Mentor Feedback) -->
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <button type="button" id="cdmPracticalDemoBtn" onclick="provOpenPracticalDemo(window.currentCdmCourseId || 1); closeCourseDetailModal();" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; background:linear-gradient(135deg, #7c3aed 0%, #0d9488 100%); color:#ffffff; padding:14px 24px; border-radius:9999px; font-weight:800; font-size:13.5px; border:none; cursor:pointer; letter-spacing:0.5px; text-transform:uppercase; box-shadow:0 4px 14px rgba(124,58,237,0.3); transition:all 0.15s;" onmouseover="this.style.opacity='0.95'">
-            <span>⚡</span> XEM AI TRÌNH DIỄN THỰC CHIẾN (LIVE PRACTICAL DEMO)
-          </button>
-          
-          <a id="cdmActionBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; text-align:center; background:#0a5146; background:linear-gradient(135deg, #0d6e64 0%, #094741 100%); color:#ffffff; padding:13px 24px; border-radius:9999px; font-weight:800; font-size:13px; text-decoration:none; letter-spacing:0.8px; text-transform:uppercase; box-shadow:0 2px 8px rgba(10,81,70,0.2); transition:all 0.15s;">
-            VÀO HỌC NGAY TRÊN NỀN TẢNG
-          </a>
-        </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; padding-top:14px; border-top:1px solid #e2e8f0;">
+        <button type="button" onclick="aiMktCloseEditorModal()" style="background:#f1f5f9; color:#334155; border:none; padding:10px 18px; border-radius:10px; font-size:13.5px; font-weight:700; cursor:pointer;">Hủy bỏ</button>
+        <button type="button" id="aiMktEditorSaveBtn" onclick="aiMktSubmitEditor()" style="background:#0f172a; color:#ffffff; border:none; padding:10px 22px; border-radius:10px; font-size:13.5px; font-weight:800; cursor:pointer;">Lưu &amp; Đồng Bộ Ngay</button>
       </div>
     </div>
   </div>
 
-
-  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!-- CLASSIC BUILT-IN INTERACTIVE CLASSROOM MODALS -->
   <!-- MODAL: PHÒNG HỌC TRỰC TUYẾN & LÀM LAB TƯƠNG TÁC (CLASSROOM STUDIO) -->
   <!-- ══════════════════════════════════════════════════════════════════ -->
   <div id="courseClassroomModal" style="display:none; position:fixed; inset:0; z-index:100060; background:rgba(4, 20, 20, 0.92); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:12px; box-sizing:border-box;">
@@ -910,6 +874,4 @@ Bấm nút [▶️ Chạy Thực Thi AI] ở trên để quan sát mô hình x�
       </div>
 
     </div>
-  </div>"
-
-
+  </div>

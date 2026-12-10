@@ -175,3 +175,189 @@
       box-shadow: 0 4px 12px var(--primary-glow);
     }
 
+    /* ──────────────── AI COURSE MARKETPLACE & SELLER CONSOLE ──────────────── */
+    .ai-mkt-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #132a3a 60%, #0d4a4b 100%);
+      border-radius: 20px;
+      padding: 28px 32px;
+      color: #ffffff;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+    }
+
+    .ai-mkt-nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ai-mkt-tab-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+
+    .ai-mkt-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .ai-mkt-tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .ai-mkt-tab-btn.is-seller {
+      border-color: rgba(20, 184, 166, 0.55);
+      background: rgba(20, 184, 166, 0.2);
+      color: #ccfbf1;
+    }
+
+    .ai-mkt-tab-btn.is-seller.active {
+      background: #14b8a6;
+      border-color: #14b8a6;
+      color: #042f2e;
+    }
+
+    .ai-mkt-filter-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .ai-mkt-pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .ai-mkt-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ai-mkt-pill:hover {
+      border-color: #0fa39e;
+      color: #0f766e;
+    }
+
+    .ai-mkt-pill.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .ai-mkt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 1080px) {
+      .ai-mkt-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .ai-mkt-grid {
+        grid-template-columns: 1fr;
+      }
+      .ai-mkt-hero {
+        padding: 22px 18px;
+      }
+    }
+
+    .ai-mkt-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .ai-mkt-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .ai-mkt-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .ai-mkt-kpi {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 15px 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .ai-mkt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .ai-mkt-badge.published { background: #dcfce7; color: #166534; }
+    .ai-mkt-badge.draft { background: #fef3c7; color: #92400e; }
+    .ai-mkt-badge.paused { background: #f1f5f9; color: #475569; }
+    .ai-mkt-badge.free { background: #ecfdf5; color: #047857; }
+    .ai-mkt-badge.hot { background: #fff7ed; color: #c2410c; }
+    .ai-mkt-badge.settled { background: #dcfce7; color: #166534; }
+    .ai-mkt-badge.unsettled { background: #fef3c7; color: #92400e; }
+
+    .ai-mkt-syllabus-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 760px) {
+      .ai-mkt-detail-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+

@@ -152,7 +152,7 @@
           pubMenuEmp.style.display = (currentRole === 'employer' || currentRole === 'admin') ? 'flex' : 'none';
         }
         if (pubMenuProv) {
-          pubMenuProv.style.display = 'none';
+          pubMenuProv.style.display = (currentRole === 'course_provider' || currentRole === 'provider' || currentRole === 'admin') ? 'flex' : 'none';
         }
         if (pubMenuProfile) {
           pubMenuProfile.style.display = (currentRole === 'admin') ? 'none' : 'flex';
@@ -206,7 +206,7 @@
         if (navEmployers) navEmployers.style.display = 'flex';
         if (navCourses) navCourses.style.display = 'flex';
         if (navDashboard) navDashboard.style.display = 'flex';
-      } else if (userRole === 'provider') {
+      } else if (userRole === 'provider' || userRole === 'course_provider') {
         if (navWorkers) navWorkers.style.display = 'none';
         if (navAdmin) navAdmin.style.display = 'none';
         if (navEmployers) navEmployers.style.display = 'none';

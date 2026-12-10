@@ -3,7 +3,6 @@ Router: Gợi Ý & Quản Lý Khóa Học
 """
 from typing import Optional, List
 from datetime import datetime
-from urllib.parse import urlparse
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
@@ -15,31 +14,10 @@ from src.models.course import CourseRecommendation
 from src.models.skill import SkillCatalog
 from src.models.user import User
 from src.core.security import get_current_user, require_role
+from src.modules.courses.validation import validate_external_url as _validate_external_url
+from src.modules.courses.marketplace import marketplace_router
 
 router = APIRouter()
-
-
-def _validate_external_url(url: Optional[str]) -> str:
-    candidate = (url or "").strip()
-    if not candidate:
-        return "https://coursera.org"
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in candidate):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="URL khóa học chứa ký tự điều khiển không hợp lệ.",
-        )
-    if candidate.startswith("//"):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="URL khóa học phải khai báo rõ giao thức http/https.",
-        )
-    parsed = urlparse(candidate)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.username or parsed.password:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="URL khóa học không hợp lệ (chỉ chấp nhận http/https không chứa userinfo).",
-        )
-    return candidate
 
 
 class CourseCreate(BaseModel):
@@ -89,6 +67,10 @@ class CourseOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# Mount 2-sided AI Courses Marketplace routes BEFORE wildcard /{course_id} routes
+router.include_router(marketplace_router)
 
 
 @router.get("/", response_model=List[CourseOut])

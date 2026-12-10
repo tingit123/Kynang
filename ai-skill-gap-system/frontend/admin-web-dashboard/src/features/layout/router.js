@@ -45,7 +45,7 @@
       else if (path.includes('cv-upload') || path.includes('cv')) activeId = 'pubNavCv';
       else if (path === '/jobs' || path.startsWith('/jobs')) activeId = 'pubNavJobs';
       else if (path.includes('explore-industries') || path.includes('industry')) activeId = 'pubNavOverview';
-      else if (path.includes('courses') || path.includes('learning')) activeId = 'pubNavCourses';
+      else if (path.includes('courses') || path.includes('learning') || path === '/provider' || path.startsWith('/provider/')) activeId = 'pubNavCourses';
       else if (path === '/notifications') activeId = 'pubNavNotifications';
       else if (path.includes('soft-skills') || path.includes('softskills')) activeId = 'pubNavSoft';
 
@@ -695,22 +695,21 @@
 
       const isAdminRoute = currentPath === '/admin' || currentPath.startsWith('/admin/');
       const isEmployerRoute = currentPath === '/employer' || currentPath.startsWith('/employer/');
-      // Redirect any old /provider route directly to the integrated candidate courses page
-      if (currentPath === '/provider' || currentPath.startsWith('/provider/')) {
-        navigate('/courses', true, true);
-        return;
-      }
-      const isProviderRoute = false;
+      const isProviderRoute = currentPath === '/provider' || currentPath.startsWith('/provider/');
 
       // ── 1. GUEST / ROLE GUARD: BẢO VỆ ROUTE ỨNG VIÊN (/) ──
-      // Nếu user là Employer, Admin, Provider mà truy cập vào route '/', tự động chuyển về đúng Dashboard của họ
-      if (!isAdminRoute && !isEmployerRoute && (currentPath === '/' || currentPath === '')) {
+      // Nếu user là Employer, Admin, Course Seller mà truy cập vào route '/', tự động chuyển về đúng Dashboard của họ
+      if (!isAdminRoute && !isEmployerRoute && !isProviderRoute && (currentPath === '/' || currentPath === '')) {
         if (userRole === 'admin') {
           navigate('/admin/dashboard', true, true);
           return;
         }
         if (userRole === 'employer') {
           navigate('/employer/dashboard', true, true);
+          return;
+        }
+        if (userRole === 'course_provider' || userRole === 'provider') {
+          navigate('/provider', true, true);
           return;
         }
       }
@@ -851,7 +850,11 @@
           switchPage('candidate-jobs', null, false);
         } else if (currentPath.includes('explore-industries') || currentPath.includes('industry')) {
           switchPage('industry', null, false);
+        } else if (isProviderRoute) {
+          window.__aiMktRouteMode = 'provider';
+          switchPage('courses', null, false);
         } else if (currentPath.includes('courses') || currentPath.includes('learning')) {
+          window.__aiMktRouteMode = 'courses';
           switchPage('courses', null, false);
         } else if (currentPath.includes('soft-skills') || currentPath.includes('softskills')) {
           switchPage('softskills', null, false);
@@ -1061,8 +1064,6 @@
       if (name === 'workers') renderWorkers();
       if (name === 'employers') renderEmployers();
       if (name === 'courses') {
-        if (typeof provSelectRoleDiagnostic === 'function') provSelectRoleDiagnostic('it');
-        if (typeof provFilterPill === 'function') provFilterPill('all');
         renderCourses();
       }
       if (name === 'admin') renderAdmin();

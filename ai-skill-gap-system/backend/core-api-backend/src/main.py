@@ -94,15 +94,22 @@ def wait_for_db_and_init(max_retries: int = 15, delay: int = 4):
                     ensure_col("course_recommendations", "skills_acquired", "TEXT NULL")
                     ensure_col("course_recommendations", "tools_acquired", "TEXT NULL")
 
+                    # 5. Bổ sung cột nguồn khóa học & quiz vào ai_marketplace_courses
+                    ensure_col("ai_marketplace_courses", "course_source", "VARCHAR(30) NOT NULL DEFAULT 'seller'")
+                    ensure_col("ai_marketplace_courses", "quiz_json", "TEXT NULL")
+
                     conn.commit()
             except Exception as mig_err:
                 log.warning(f"[DB] Bổ sung cột khóa ngoại: {mig_err}")
 
             from src.services.recruitment_migrations import migrate
             from src.services.notification_delivery import recover_interrupted
+            from src.modules.courses.seed import ensure_marketplace_seed
             migrate(engine, SessionLocal)
             with SessionLocal() as notification_db:
                 recover_interrupted(notification_db)
+            with SessionLocal() as courses_db:
+                ensure_marketplace_seed(courses_db)
 
             # NOTE (KG-SEC-001): Do NOT auto-seed a default admin user or log credentials.
             # Provision the initial admin explicitly via `python src/scripts/create_admin.py`.

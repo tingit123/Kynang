@@ -368,77 +368,105 @@
                   <span>📊</span> <span id="adminSkillChartTitle">Đối Sánh Top 10 Kỹ Năng Theo Ngành Toàn Hệ Thống</span>
                 </div>
 
-                <!-- ══ ADMIN COURSE & PAYMENT CONTROL CENTER (ĐỒNG BỘ TOÀN QUYỀN VỚI USER) ══ -->
+                <!-- ══ ADMIN COURSE MARKETPLACE & COMMISSION CONTROL CENTER (ĐỒNG BỘ MYSQL) ══ -->
         <div id="adminCourseStudio" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:20px; padding:26px 28px; margin-bottom:24px; box-shadow:var(--shadow);">
           <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid #f1f5f9;">
             <div>
-              <div style="font-size:11px; font-weight:800; color:#0f766e; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Đồng Bộ Thời Gian Thực Với Giao Diện Học Viên</div>
-              <h2 style="font-size:20px; font-weight:900; color:#0f172a; margin:0 0 4px 0;">Quản Trị Toàn Quyền Khóa Học, ZaloPay &amp; Ánh Xạ Kỹ Năng CV</h2>
-              <p style="font-size:13px; color:#64748b; margin:0;">Mọi thao tác Thêm, Sửa đề cương, Mentor, Đặc quyền, Quiz, Giá học phí hoặc Ẩn/Hiện đều cập nhật ngay lập tức sang trang User.</p>
+              <div style="font-size:11px; font-weight:800; color:#0f766e; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Đồng Bộ Thời Gian Thực: User · Người Bán · Admin</div>
+              <h2 style="font-size:20px; font-weight:900; color:#0f172a; margin:0 0 4px 0;">Quản Trị Sàn Khóa Học AI &amp; Doanh Thu Hoa Hồng</h2>
+              <p style="font-size:13px; color:#64748b; margin:0;">Quản lý tất cả khóa học từ các Người bán, thiết lập % hoa hồng sàn, theo dõi đơn hàng và đối soát doanh thu hoa hồng.</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" onclick="navigate('/courses')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:9px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Xem trang User Khóa học</button>
-              <button type="button" onclick="resetAdminCourseStore()" style="background:#ffffff; color:#64748b; border:1px solid #e2e8f0; padding:9px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">↺ Khôi phục mặc định</button>
-              <button type="button" onclick="adminOpenCourseEditor(null)" style="background:#0f172a; color:#ffffff; border:none; padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">＋ Tạo Khóa Học Mới</button>
+              <button type="button" onclick="navigate('/courses')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:9px 14px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer;">Xem trang User (/courses)</button>
+              <button type="button" onclick="renderAdminCourseStudio()" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; padding:9px 14px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer;">↻ Làm mới</button>
+              <button type="button" onclick="aiMktOpenEditor(null, 'admin', 'platform')" style="background:#0f172a; color:#ffffff; border:none; padding:9px 15px; border-radius:9px; font-size:12.5px; font-weight:800; cursor:pointer;">＋ Tự Thiết Kế Khóa Web (Free)</button>
+              <button type="button" onclick="aiMktOpenEditor(null, 'admin', 'seller')" style="background:#0fa39e; color:#ffffff; border:none; padding:9px 15px; border-radius:9px; font-size:12.5px; font-weight:800; cursor:pointer;">＋ Đăng Khóa Đối Tác (Link ngoài)</button>
             </div>
           </div>
 
-          <!-- 4 Admin Course KPIs -->
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-bottom:20px;">
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;">
-              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Tổng khóa học</div>
-              <div id="adminCsKpiTotal" style="font-size:24px; font-weight:900; color:#0f172a; margin-top:4px;">8</div>
-              <div id="adminCsKpiBreakdown" style="font-size:11.5px; color:#475569; margin-top:2px;">2 Free · 2 Thực chiến · 4 PRO</div>
+          <!-- Platform Commission Config Bar -->
+          <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:14px; padding:14px 18px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div style="font-size:13px; font-weight:800; color:#0f172a;">Tỷ lệ hoa hồng mặc định của Sàn (%)</div>
+              <div style="font-size:12px; color:#0f766e;">Áp dụng cho các khóa học trả phí chưa cài đặt tỷ lệ hoa hồng riêng (0% – 50%).</div>
             </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;">
-              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Đang mở bán (Public)</div>
-              <div id="adminCsKpiPublished" style="font-size:24px; font-weight:900; color:#059669; margin-top:4px;">8</div>
-              <div style="font-size:11.5px; color:#475569; margin-top:2px;">Đồng bộ 100% sang User</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="number" id="adminDefaultCommRate" min="0" max="50" step="0.5" value="15" style="width:92px; padding:8px 10px; border:1px solid #5eead4; border-radius:8px; font-size:14px; font-weight:800; color:#0f172a; text-align:center;" />
+              <span style="font-weight:800; color:#0f766e;">%</span>
+              <button type="button" onclick="aiMktAdminSaveCommissionRate()" style="background:#0f172a; color:#ffffff; border:none; padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">Lưu cấu hình</button>
             </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;">
-              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Đơn ZaloPay đã duyệt</div>
-              <div id="adminCsKpiOrders" style="font-size:24px; font-weight:900; color:#0068ff; margin-top:4px;">0</div>
-              <div id="adminCsKpiRevenue" style="font-size:11.5px; color:#475569; margin-top:2px;">0 VNĐ</div>
+          </div>
+
+          <!-- 5 Admin KPIs -->
+          <div class="ai-mkt-kpi-grid" id="adminCsKpiGrid">
+            <div class="ai-mkt-kpi">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Tổng khóa học AI</div>
+              <div id="adminCsKpiTotal" style="font-size:23px; font-weight:900; color:#0f172a; margin-top:4px;">0</div>
+              <div id="adminCsKpiBreakdown" style="font-size:11.5px; color:#475569; margin-top:2px;">Đang tải...</div>
             </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px;">
-              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Gói Hội Viên Hiện Tại</div>
-              <div id="adminCsKpiPlan" style="font-size:16px; font-weight:900; color:#6d28d9; margin-top:6px;">FREE (0đ)</div>
-              <button type="button" onclick="adminTogglePremiumGlobal()" style="margin-top:6px; background:#ffffff; border:1px solid #cbd5e1; padding:3px 9px; border-radius:6px; font-size:11px; font-weight:700; color:#0f172a; cursor:pointer;">Chuyển Free ↔ Premium</button>
+            <div class="ai-mkt-kpi">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Người bán hoạt động</div>
+              <div id="adminCsKpiSellers" style="font-size:23px; font-weight:900; color:#0fa39e; margin-top:4px;">0</div>
+              <div style="font-size:11.5px; color:#475569; margin-top:2px;">Tài khoản giảng viên / đối tác</div>
+            </div>
+            <div class="ai-mkt-kpi">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Tổng đơn đăng ký</div>
+              <div id="adminCsKpiOrders" style="font-size:23px; font-weight:900; color:#2563eb; margin-top:4px;">0</div>
+              <div id="adminCsKpiGross" style="font-size:11.5px; color:#475569; margin-top:2px;">GMV: 0đ</div>
+            </div>
+            <div class="ai-mkt-kpi" style="background:#ecfdf5; border-color:#a7f3d0;">
+              <div style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase;">Doanh thu Hoa hồng Sàn</div>
+              <div id="adminCsKpiCommission" style="font-size:23px; font-weight:900; color:#047857; margin-top:4px;">0đ</div>
+              <div id="adminCsKpiCommSplit" style="font-size:11.5px; color:#065f46; margin-top:2px;">Đã đối soát: 0đ · Chờ: 0đ</div>
+            </div>
+            <div class="ai-mkt-kpi">
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Phần Người bán nhận (Net)</div>
+              <div id="adminCsKpiSellerNet" style="font-size:23px; font-weight:900; color:#0f172a; margin-top:4px;">0đ</div>
+              <div style="font-size:11.5px; color:#475569; margin-top:2px;">Sau khấu trừ hoa hồng</div>
             </div>
           </div>
 
           <!-- Admin Studio Sub-Tabs -->
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
-            <button type="button" id="adminCsTabBtn_courses" onclick="adminSwitchCsTab('courses')" style="background:#0f172a; color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">Danh sách &amp; Chỉnh sửa Khóa học</button>
-            <button type="button" id="adminCsTabBtn_orders" onclick="adminSwitchCsTab('orders')" style="background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">Giao dịch ZaloPay &amp; Mở khóa User</button>
-            <button type="button" id="adminCsTabBtn_skillmap" onclick="adminSwitchCsTab('skillmap')" style="background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">Luật Ánh Xạ Kỹ Năng CV → Khóa Học</button>
+            <button type="button" id="adminCsTabBtn_courses" onclick="adminSwitchCsTab('courses')" style="background:#0f172a; color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">📚 Tất cả Khóa học</button>
+            <button type="button" id="adminCsTabBtn_orders" onclick="adminSwitchCsTab('orders')" style="background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">💳 Đơn hàng &amp; Đối soát Hoa hồng</button>
+            <button type="button" id="adminCsTabBtn_sellers" onclick="adminSwitchCsTab('sellers')" style="background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">🏫 Thống kê theo Người bán</button>
           </div>
 
-          <!-- Panel 1: Course CRUD Table -->
+          <!-- Panel 1: All Marketplace Courses -->
           <div id="adminCsPanel_courses">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <select id="adminCsTierFilter" onchange="renderAdminCourseStudio()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; font-weight:600; background:#ffffff; color:#0f172a;">
-                  <option value="all">Tất cả gói (Free / Thực chiến / PRO)</option>
-                  <option value="free">Chỉ gói Miễn phí (0đ)</option>
-                  <option value="practice">Chỉ gói Thực chiến</option>
-                  <option value="pro">Chỉ gói Chuyên sâu PRO</option>
+                <select id="adminCsSourceFilter" onchange="renderAdminCourseStudio()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; font-weight:600; background:#ffffff; color:#0f172a;">
+                  <option value="all">Tất cả loại (Web &amp; Người bán)</option>
+                  <option value="platform">Khóa Tự Thiết Kế (Web)</option>
+                  <option value="seller">Khóa Người Bán (Link ngoài)</option>
                 </select>
-                <input type="text" id="adminCsSearchInput" placeholder="Tìm tên khóa học, kỹ năng, ID..." oninput="renderAdminCourseStudio()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; min-width:240px; outline:none;" />
+                <select id="adminCsSellerFilter" onchange="renderAdminCourseStudio()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; font-weight:600; background:#ffffff; color:#0f172a;">
+                  <option value="">Tất cả Người bán</option>
+                </select>
+                <select id="adminCsStatusFilter" onchange="renderAdminCourseStudio()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; font-weight:600; background:#ffffff; color:#0f172a;">
+                  <option value="all">Mọi trạng thái</option>
+                  <option value="published">Đang mở bán</option>
+                  <option value="draft">Bản nháp</option>
+                  <option value="paused">Tạm dừng</option>
+                </select>
+                <input type="text" id="adminCsSearchInput" placeholder="Tìm tên khóa học, người bán, chủ đề..." oninput="aiMktAdminDebouncedLoad()" style="padding:7px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; min-width:240px; outline:none;" />
               </div>
-              <span style="font-size:12px; color:#64748b;" id="adminCsCountLabel">Đang quản lý 8 khóa học</span>
+              <span style="font-size:12px; color:#64748b;" id="adminCsCountLabel">Đang đồng bộ...</span>
             </div>
 
             <div class="table-wrap">
               <table class="data-table" style="width:100%;">
                 <thead>
                   <tr>
-                    <th>Khóa học &amp; Mã ID</th>
-                    <th>Gói</th>
-                    <th>Học phí &amp; Thời lượng</th>
-                    <th>Cấu trúc (Modules / Mentor / Quiz)</th>
-                    <th>Hiển thị User</th>
-                    <th>Hành động Toàn quyền</th>
+                    <th>Khóa học &amp; Chủ đề</th>
+                    <th>Người bán</th>
+                    <th>Học phí</th>
+                    <th>Hoa hồng Sàn</th>
+                    <th>Đơn / GMV</th>
+                    <th>Hiển thị</th>
+                    <th>Thao tác</th>
                   </tr>
                 </thead>
                 <tbody id="adminCoursesTableBody"></tbody>
@@ -446,23 +474,44 @@
             </div>
           </div>
 
-          <!-- Panel 2: ZaloPay Orders & Access Control -->
+          <!-- Panel 2: Orders & Commission Settlement -->
           <div id="adminCsPanel_orders" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-              <div style="font-size:13px; color:#475569;">Quản lý quyền truy cập từng khóa học và lịch sử giao dịch ZaloPay từ người dùng.</div>
-              <button type="button" onclick="adminClearAllEnrollments()" style="background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Reset toàn bộ quyền trả phí về Free</button>
+            <div class="table-wrap">
+              <table class="data-table" style="width:100%;">
+                <thead>
+                  <tr>
+                    <th>Mã đơn &amp; Thời gian</th>
+                    <th>Khóa học / Người bán</th>
+                    <th>Người mua</th>
+                    <th>Giá trị (GMV)</th>
+                    <th>Hoa hồng Sàn</th>
+                    <th>Người bán nhận</th>
+                    <th>Đối soát</th>
+                  </tr>
+                </thead>
+                <tbody id="adminOrdersTableBody"></tbody>
+              </table>
             </div>
-            <div id="adminOrdersAndAccessArea"></div>
           </div>
 
-          <!-- Panel 3: CV Skill Mapping Rules -->
-          <div id="adminCsPanel_skillmap" style="display:none;">
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; background:#f8fafc; padding:14px; border-radius:12px; border:1px solid #e2e8f0;">
-              <input type="text" id="adminMapKeywordInput" placeholder="Từ khóa kỹ năng thiếu (vd: blockchain, power bi, java...)" style="flex:1; min-width:220px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px;" />
-              <select id="adminMapCourseSelect" style="padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; min-width:240px;"></select>
-              <button type="button" onclick="adminAddSkillMappingRule()" style="background:#0f172a; color:#ffffff; border:none; padding:8px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">＋ Thêm / Cập nhật luật gợi ý</button>
+          <!-- Panel 3: Per-Seller Commission Breakdown -->
+          <div id="adminCsPanel_sellers" style="display:none;">
+            <div class="table-wrap">
+              <table class="data-table" style="width:100%;">
+                <thead>
+                  <tr>
+                    <th>Người bán / Đơn vị đào tạo</th>
+                    <th>Số khóa học</th>
+                    <th>Số đơn bán</th>
+                    <th>Tổng doanh thu (GMV)</th>
+                    <th>Hoa hồng Sàn thu</th>
+                    <th>Người bán thực nhận</th>
+                    <th>Hoa hồng chờ đối soát</th>
+                  </tr>
+                </thead>
+                <tbody id="adminSellerBreakdownBody"></tbody>
+              </table>
             </div>
-            <div id="adminSkillMapList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
           </div>
         </div>
 
