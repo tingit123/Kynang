@@ -16,6 +16,7 @@ Safety & ownership guarantees:
 - Strict create-only & idempotent: re-running creates 0 duplicates and never overwrites
   pre-existing user or employer accounts.
 """
+import argparse
 import hashlib
 import json
 import re
@@ -154,8 +155,9 @@ DB_MATCHED_JDS = [
 ]
 
 
-def _hash_slug(slug: str) -> str:
-    return hashlib.md5(slug.encode("utf-8")).hexdigest()
+def _hash_slug(slug: str, employer_id: int | None = None) -> str:
+    raw = f"{slug}:emp:{employer_id}" if employer_id else slug
+    return hashlib.md5(raw.encode("utf-8")).hexdigest()
 
 
 ALLOWED_SEED_PLATFORMS = (SEED_SOURCE_PLATFORM, "synthetic_seed")
@@ -222,19 +224,20 @@ def _is_verified_demo_candidate(db, user: User) -> bool:
         .join(JobPosting, JobPosting.id == JobApplication.job_id)
         .filter(
             JobApplication.candidate_id == user.id,
-            JobPosting.source_platform == SEED_SOURCE_PLATFORM,
-            JobPosting.duplicate_hash.in_(list(SEED_JOB_HASHES)),
+            JobPosting.source_platform.in_(ALLOWED_SEED_PLATFORMS),
         )
         .first()
     )
     return linked is not None
 
 
-def seed_db_matched_demo(db=None) -> dict:
+def seed_db_matched_demo(db=None, employer_email: str | None = None) -> dict:
     owns_session = db is None
     db = db or SessionLocal()
+    custom_target = bool(employer_email and employer_email.strip() and employer_email.strip().lower() != SEED_EMPLOYER_EMAIL)
+    target_email = employer_email.strip() if custom_target else SEED_EMPLOYER_EMAIL
     stats = {
-        "seed_employer_email": SEED_EMPLOYER_EMAIL,
+        "seed_employer_email": target_email,
         "employer_conflict_skipped": 0,
         "users_created": 0,
         "users_existing": 0,
@@ -259,52 +262,59 @@ def seed_db_matched_demo(db=None) -> dict:
                 pw_cache[raw] = get_password_hash(raw)
             return pw_cache[raw]
 
-        # 1. Single dedicated demo employer account (create-only; never mutates external accounts)
-        emp_user = db.query(User).filter_by(email=SEED_EMPLOYER_EMAIL).first()
-        if emp_user:
-            if not _is_verified_demo_employer(db, emp_user):
-                stats["employer_conflict_skipped"] += 1
-                db.commit()
-                return stats
+        # 1. Resolve target employer account (never mutates pre-existing user fields)
+        emp_user = db.query(User).filter_by(email=target_email).first()
+        if custom_target:
+            if not emp_user or emp_user.role != "employer" or emp_user.is_deleted:
+                raise RuntimeError(f"Không tìm thấy tài khoản nhà tuyển dụng đang hoạt động với email: {target_email}")
             stats["users_existing"] += 1
+            active_company_name = (emp_user.company_name or emp_user.full_name or COMPANY_NAME).strip()
         else:
-            emp_user = User(
-                email=SEED_EMPLOYER_EMAIL,
-                password_hash=_pw(SEED_EMPLOYER_PASSWORD),
-                full_name=SEED_EMPLOYER_NAME,
-                role="employer",
-                company_name=COMPANY_NAME,
-                is_active=True,
-                is_deleted=False,
-            )
-            db.add(emp_user)
-            db.flush()
-            stats["users_created"] += 1
-
-        company = db.query(Company).filter_by(name=COMPANY_NAME).first()
-        if not company:
-            company = Company(
-                employer_id=emp_user.id,
-                name=COMPANY_NAME,
-                description=COMPANY_DESC,
-            )
-            db.add(company)
-            db.flush()
-        if not db.query(Employer).filter_by(user_id=emp_user.id).first():
-            db.add(
-                Employer(
-                    user_id=emp_user.id,
-                    company_id=company.id,
-                    contact_name=SEED_EMPLOYER_NAME,
-                    phone=SEED_EMPLOYER_PHONE,
-                    is_verified=True,
+            if emp_user:
+                if not _is_verified_demo_employer(db, emp_user):
+                    stats["employer_conflict_skipped"] += 1
+                    db.commit()
+                    return stats
+                stats["users_existing"] += 1
+            else:
+                emp_user = User(
+                    email=SEED_EMPLOYER_EMAIL,
+                    password_hash=_pw(SEED_EMPLOYER_PASSWORD),
+                    full_name=SEED_EMPLOYER_NAME,
+                    role="employer",
+                    company_name=COMPANY_NAME,
+                    is_active=True,
+                    is_deleted=False,
                 )
-            )
-            db.flush()
+                db.add(emp_user)
+                db.flush()
+                stats["users_created"] += 1
+            active_company_name = COMPANY_NAME
+
+            company = db.query(Company).filter_by(name=COMPANY_NAME).first()
+            if not company:
+                company = Company(
+                    employer_id=emp_user.id,
+                    name=COMPANY_NAME,
+                    description=COMPANY_DESC,
+                )
+                db.add(company)
+                db.flush()
+            if not db.query(Employer).filter_by(user_id=emp_user.id).first():
+                db.add(
+                    Employer(
+                        user_id=emp_user.id,
+                        company_id=company.id,
+                        contact_name=SEED_EMPLOYER_NAME,
+                        phone=SEED_EMPLOYER_PHONE,
+                        is_verified=True,
+                    )
+                )
+                db.flush()
 
         # 2. Create tailored JDs & attach REAL CVs from `skill_intelligence.cvs_raw`
         for spec in DB_MATCHED_JDS:
-            target_hash = _hash_slug(spec["slug"])
+            target_hash = _hash_slug(spec["slug"], employer_id=emp_user.id if custom_target else None)
             job = (
                 db.query(JobPosting)
                 .filter_by(
@@ -320,7 +330,7 @@ def seed_db_matched_demo(db=None) -> dict:
                 job = JobPosting(
                     employer_id=emp_user.id,
                     title=spec["title"],
-                    company=COMPANY_NAME,
+                    company=active_company_name,
                     location=spec["location"],
                     industry=spec["industry"],
                     description=spec["description"],
@@ -463,5 +473,8 @@ def seed_db_matched_demo(db=None) -> dict:
 
 
 if __name__ == "__main__":
-    result = seed_db_matched_demo()
+    parser = argparse.ArgumentParser(description="Seed DB-matched demo JDs and real CVs for an employer account.")
+    parser.add_argument("--employer-email", default=None, help="Existing employer email to attach demo JDs to (defaults to synthetic hr.mekong@example.com)")
+    args = parser.parse_args()
+    result = seed_db_matched_demo(employer_email=args.employer_email)
     print(json.dumps(result, ensure_ascii=False, indent=2))
