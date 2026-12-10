@@ -86,6 +86,7 @@ scripts/*
 !backend/core-api-backend/src/scripts/
 backend/core-api-backend/src/scripts/*
 !backend/core-api-backend/src/scripts/seed_demo_recruitment.py
+!backend/core-api-backend/src/scripts/seed_db_matched_demo.py
 *.bak*
 
 # Local credentials and personal CV uploads

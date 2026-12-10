@@ -17,7 +17,9 @@ def messaging(quick, monkeypatch):
     client, db = quick
     monkeypatch.setattr(d, "SessionLocal", sessionmaker(bind=db.get_bind(), expire_on_commit=False))
     monkeypatch.delenv("NOTIFY_SIMULATE", raising=False)
-    for key in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"):
+    for key in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM",
+                "EMAIL_PROVIDER", "EMAIL_FROM", "EMAIL_BRAND_NAME", "EMAIL_DAILY_QUOTA_PER_EMPLOYER",
+                "RESEND_API_KEY", "SENDGRID_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     def no_network(*args, **kwargs):
         pytest.fail("SMTP must be mocked; no external service in tests")
@@ -127,8 +129,12 @@ def test_all_pages_selection_and_hundred_limit(messaging):
 def test_smtp_disabled_and_defaults_simulation_off(messaging):
     client, _ = messaging
     config = client.get("/api/notifications/capabilities", headers=auth(1)).json()
-    assert config == {"email_enabled": False, "email_error": d.smtp_configuration_error(),
-                      "in_app_enabled": True, "simulated": False}
+    assert config["email_enabled"] is False
+    assert config["email_error"] == d.smtp_configuration_error()
+    assert config["in_app_enabled"] is True
+    assert config["simulated"] is False
+    assert config["email_provider"] == "smtp"
+    assert config["email_quota"]["limit"] == 100 and config["email_quota"]["used"] == 0
     assert "SMTP_PASS" in config["email_error"]
     profile = client.get("/api/jobs/1/filter-profile", headers=auth(1)).json()
     assert client.post("/api/jobs/1/notification-batches/preview", headers=auth(1), json={
@@ -428,3 +434,87 @@ def test_direct_recruitment_never_changes_target_scope(messaging,ids,all_matchin
     client,_=messaging
     r=client.post("/api/jobs/1/notification-batches/preview",headers=auth(1),json={"application_ids":ids,"all_matching":all_matching,"direct_application":True,"action_type":"acknowledge","channels":["in_app"]})
     assert r.status_code==status
+
+
+def test_multi_employer_from_display_and_reply_to_routing(messaging, monkeypatch):
+    enable_smtp(monkeypatch)
+    captured = []
+    class FakeSMTP:
+        def __init__(self, *args, **kwargs): pass
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def starttls(self, **kwargs): pass
+        def login(self, *args): pass
+        def send_message(self, message, to_addrs):
+            captured.append((message, to_addrs))
+            return {}
+    monkeypatch.setattr(d.smtplib, "SMTP", FakeSMTP)
+    client, db = messaging
+    emp = db.get(User, 1)
+    emp.company_name = "Mekong Tech JSC"
+    emp.email = "hr.mekong@company.example"
+    db.commit()
+    evaluate(client)
+    p = preview(client, channels=["email"], action="invite")
+    res = send(client, p)
+    assert get_batch(client, res["id"])["counts"]["sent"] == 1
+    msg, to_addrs = captured[0]
+    assert to_addrs == ["user3@demo.local"]
+    assert "Mekong Tech JSC qua Skill Lens Lab" in str(msg["From"])
+    assert "hr@demo.local" in str(msg["From"])
+    assert "hr.mekong@company.example" in str(msg["Reply-To"])
+    html_part = msg.get_body(preferencelist=("html",))
+    assert html_part is not None and "hr.mekong@company.example" in html_part.get_content()
+
+
+def test_reply_to_header_injection_blocked(messaging, monkeypatch):
+    enable_smtp(monkeypatch)
+    with pytest.raises(d.DeliveryError) as err:
+        d.send_email("one@demo.local", "Title", "Body", reply_to="hr@ok.com\r\nBcc: evil@bad.com")
+    assert err.value.kind == "input" and not err.value.retryable
+
+
+def test_per_employer_daily_email_quota_enforced(messaging, monkeypatch):
+    enable_smtp(monkeypatch)
+    monkeypatch.setenv("EMAIL_DAILY_QUOTA_PER_EMPLOYER", "1")
+    monkeypatch.setattr(d, "send_email", lambda *a, **kw: None)
+    client, _ = messaging
+    evaluate(client)
+    first = send(client, preview(client, [1], channels=["email"]))
+    assert get_batch(client, first["id"])["counts"]["sent"] == 1
+    cap = client.get("/api/notifications/capabilities", headers=auth(1)).json()
+    assert cap["email_quota"]["used"] == 1 and cap["email_quota"]["remaining"] == 0
+    cap_other = client.get("/api/notifications/capabilities", headers=auth(2)).json()
+    assert cap_other["email_quota"]["used"] == 0 and cap_other["email_quota"]["remaining"] == 1
+    profile = client.get("/api/jobs/1/filter-profile", headers=auth(1)).json()
+    over = client.post("/api/jobs/1/notification-batches/preview", headers=auth(1), json={
+        "application_ids": [3], "profile_hash": profile["profile_hash"],
+        "action_type": "acknowledge", "channels": ["email"]})
+    assert over.status_code == 429
+
+
+@pytest.mark.parametrize("provider,env_key", [("resend", "RESEND_API_KEY"), ("sendgrid", "SENDGRID_API_KEY")])
+def test_transactional_email_api_providers(messaging, monkeypatch, provider, env_key):
+    monkeypatch.setenv("EMAIL_PROVIDER", "auto")
+    monkeypatch.setenv(env_key, "test-api-key-123456")
+    monkeypatch.setenv("EMAIL_FROM", "notify@skilllenslab.example")
+    calls = []
+    class FakeResp:
+        status_code = 202
+    def fake_post(url, headers=None, json=None, timeout=None):
+        calls.append((url, headers, json))
+        return FakeResp()
+    monkeypatch.setattr(d.httpx, "post", fake_post)
+    assert d.email_provider() == provider and d.email_enabled()
+    d.send_email("worker@example.com", "Mời phỏng vấn", "Xin chào **Ứng viên**",
+                 sender_name="Công ty ABC", reply_to="hr@abc.example")
+    assert len(calls) == 1
+    url, headers, body = calls[0]
+    assert provider in url and headers["Authorization"] == "Bearer test-api-key-123456"
+    if provider == "resend":
+        assert "Công ty ABC qua Skill Lens Lab" in body["from"]
+        assert "hr@abc.example" in body["reply_to"]
+    else:
+        assert body["from"]["email"] == "notify@skilllenslab.example"
+        assert "Công ty ABC qua Skill Lens Lab" in body["from"]["name"]
+        assert body["reply_to"]["email"] == "hr@abc.example"
