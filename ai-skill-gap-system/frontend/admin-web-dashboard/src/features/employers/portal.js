@@ -1253,29 +1253,23 @@
 
     function renderEmployerProfileTab() {
       try {
-        const raw = localStorage.getItem('current_user');
-        const u = raw ? JSON.parse(raw) : null;
-        if (u && u.company_profile_saved) {
-          if (u.full_name) {
-            const inpRep = document.getElementById('empProfileInputRepresentative');
-            if (inpRep) inpRep.value = u.full_name;
-          }
-          if (u.company_name) {
-            const inpComp = document.getElementById('empProfileInputCompanyName');
-            if (inpComp) inpComp.value = u.company_name;
-          }
-          if (u.company_logo_url) {
-            const inpLogo = document.getElementById('empProfileInputLogoUrl');
-            if (inpLogo) inpLogo.value = u.company_logo_url;
-          }
-          if (u.company_description) {
-            const inpCulture = document.getElementById('empProfileInputCulture');
-            if (inpCulture) inpCulture.value = u.company_description;
-          }
-          if (u.company_phone) {
-            const inpPhone = document.getElementById('empProfileInputPhone');
-            if (inpPhone) inpPhone.value = u.company_phone;
-          }
+        let u = (typeof currentUser !== 'undefined' && currentUser && !currentUser.is_guest) ? currentUser : null;
+        if (!u) {
+          const raw = localStorage.getItem('current_user');
+          u = raw ? JSON.parse(raw) : null;
+        }
+        if (u) {
+          const repVal = u.full_name || u.display_name || '';
+          const inpRep = document.getElementById('empProfileInputRepresentative');
+          if (inpRep) inpRep.value = repVal;
+          const inpComp = document.getElementById('empProfileInputCompanyName');
+          if (inpComp) inpComp.value = u.company_name || '';
+          const inpLogo = document.getElementById('empProfileInputLogoUrl');
+          if (inpLogo) inpLogo.value = u.company_logo_url || '';
+          const inpCulture = document.getElementById('empProfileInputCulture');
+          if (inpCulture) inpCulture.value = u.company_description || '';
+          const inpPhone = document.getElementById('empProfileInputPhone');
+          if (inpPhone) inpPhone.value = u.company_phone || '';
         }
       } catch(e) {}
       empSyncProfilePreview();

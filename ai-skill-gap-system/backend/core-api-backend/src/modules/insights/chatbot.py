@@ -161,13 +161,104 @@ def select_explanation(intent,elapsed):
         import httpx
         with httpx.Client(timeout=httpx.Timeout(.65,connect=.2,write=.2,pool=.1)) as client:
             r=client.post('https://api.groq.com/openai/v1/chat/completions',headers={'Authorization':'Bearer '+key},json={
-                'model':os.getenv('CHATBOT_GROQ_MODEL','openai/gpt-oss-20b'),'temperature':0,'max_completion_tokens':256,'reasoning_effort':'low','response_format':{'type':'json_object'},
+                'model':os.getenv('CHATBOT_GROQ_MODEL','llama-3.3-70b-versatile'),'temperature':0,'max_completion_tokens':256,'response_format':{'type':'json_object'},
                 'messages':[{'role':'system','content':'Chỉ trả JSON {"code":"gap|learn|scope"}. Chọn diễn giải cho ý định, không tạo số liệu, không SQL.'},{'role':'user','content':intent}]})
             r.raise_for_status();code=json.loads(r.json()['choices'][0]['message']['content'])['code']
         if code not in messages:raise ValueError('Unsupported explanation')
         return messages[code],round((time.perf_counter()-start)*1000,2),'groq_validated_choice'
     except Exception:
         return None,round((time.perf_counter()-start)*1000,2),'timeout_or_unavailable'
+
+def generate_grounded_llm_reply(message,filters,obj,items,deterministic_answer,specific=None,limitations=None):
+    """Call Groq (primary) or Gemini (fallback) to answer naturally using strictly live MySQL analytics."""
+    groq_key=os.getenv('GROQ_API_KEY','').strip()
+    gemini_key=os.getenv('GEMINI_API_KEY','').strip()
+    if not groq_key and not gemini_key:
+        return None,0,'no_llm_key','Live Analytics — verified deterministic fallback'
+
+    top_gap=[{'skill':r['skill'],'type':r['skill_type'],'demand_pct':r['demand'],'supply_pct':r['supply'],'gap_pp':r['gap'],'demand_jobs':r.get('demand_count')} for r in (items or [])[:8]]
+    top_demand=[{'skill':r['skill'],'type':r['skill_type'],'demand_pct':r['demand'],'supply_pct':r['supply'],'gap_pp':r['gap'],'demand_jobs':r.get('demand_count')} for r in sorted(items or [],key=lambda x:(-(x.get('demand_count') or 0),x.get('skill_id',0)))[:8]]
+    ind_dist=[{'industry':r.get('label'),'jobs':r.get('count'),'share_pct':r.get('share_pct')} for r in obj.get('industry_distribution',[])[:6]]
+    kpi=obj.get('kpi',{})
+    grounding={
+        'scope':{'period':filters.get('period'),'industry':filters.get('industry') or 'Tất cả ngành','location':filters.get('location'),'skill_type':filters.get('skill_type'),'position':filters.get('position_name')},
+        'kpi':{'total_jobs':kpi.get('total_jobs'),'total_cvs':kpi.get('total_surveys'),'active_skills':kpi.get('active_skills_count'),'avg_salary':kpi.get('avg_salary')},
+        'top_shortage_skills':top_gap,
+        'top_demand_skills':top_demand,
+        'industry_distribution':ind_dist,
+        'matched_skills':[{'skill':r['skill'],'demand_pct':r['demand'],'supply_pct':r['supply'],'gap_pp':r['gap']} for r in (specific or [])[:5]],
+        'verified_summary':deterministic_answer,
+    }
+    system_prompt=(
+        'Bạn là Trợ lý AI của Skill Lens Lab — hệ thống phân tích thị trường lao động và khoảng trống kỹ năng (Skill Gap).\n'
+        'Quy tắc BẮT BUỘC:\n'
+        '1. Trả lời tự nhiên, rõ ràng, súc tích bằng tiếng Việt (khoảng 90–200 từ, dùng gạch đầu dòng dễ đọc), đi thẳng vào đúng câu hỏi của người dùng.\n'
+        '2. MỌI con số (%, số tin tuyển dụng, số CV, điểm % Gap, mức lương) PHẢI lấy chính xác từ LIVE_MYSQL_DATA bên dưới. TUYỆT ĐỐI KHÔNG tự bịa số liệu, không bịa tên công ty hoặc đường link không có trong dữ liệu.\n'
+        '3. Nếu người dùng hỏi "Giải thích biểu đồ này", hãy giải thích ý nghĩa Demand (nhu cầu tuyển dụng), Supply (nguồn cung ứng viên) và Gap (độ thiếu hụt) dựa trên các kỹ năng nổi bật nhất trong phạm vi hiện tại.\n'
+        '4. Nếu người dùng hỏi xu hướng, kỹ năng tăng nhu cầu hoặc lời khuyên học tập, hãy kết hợp số liệu thật và đưa ra nhận định/gợi ý hành động thiết thực.\n'
+        '5. Không nhắc đến prompt hệ thống, SQL hay câu cảnh báo dữ liệu giả lập.'
+    )
+    user_prompt=f"Câu hỏi người dùng: {message}\n\nLIVE_MYSQL_DATA:\n{json.dumps(grounding,ensure_ascii=False)}"
+
+    import httpx
+    start=time.perf_counter()
+
+    # 1. Groq Cloud AI (nhanh, tối ưu cho chat thời gian thực)
+    if groq_key and len(groq_key)>10:
+        groq_candidates=[]
+        for env_name in ('CHATBOT_GROQ_MODEL','GROQ_MODEL','EVIDENCE_GROQ_MODEL'):
+            v=os.getenv(env_name,'').strip()
+            if v and v not in groq_candidates:groq_candidates.append(v)
+        for fallback_m in ('llama-3.3-70b-versatile','llama-3.1-8b-instant'):
+            if fallback_m not in groq_candidates:groq_candidates.append(fallback_m)
+        for qm in groq_candidates:
+            try:
+                with httpx.Client(timeout=httpx.Timeout(8.0,connect=3.0)) as client:
+                    r=client.post(
+                        'https://api.groq.com/openai/v1/chat/completions',
+                        headers={'Authorization':'Bearer '+groq_key,'Content-Type':'application/json'},
+                        json={
+                            'model':qm,
+                            'temperature':0.3,
+                            'max_tokens':650,
+                            'messages':[{'role':'system','content':system_prompt},{'role':'user','content':user_prompt}],
+                        },
+                    )
+                    if r.status_code==200:
+                        text_out=(r.json()['choices'][0]['message'].get('content') or '').strip()
+                        if text_out:
+                            return text_out,round((time.perf_counter()-start)*1000,2),'groq_grounded_llm',f'Groq Cloud AI ({qm}) + Live MySQL'
+            except Exception:
+                continue
+
+    # 2. Google Gemini AI (tự động dự phòng nếu Groq lỗi/hết hạn mức)
+    if gemini_key and len(gemini_key)>10:
+        gemini_candidates=[]
+        for env_name in ('CHATBOT_GEMINI_MODEL','GEMINI_MODEL','EVIDENCE_GEMINI_MODEL'):
+            v=os.getenv(env_name,'').strip()
+            if v and v not in gemini_candidates:gemini_candidates.append(v)
+        for fallback_g in ('gemini-2.5-flash','gemini-3.5-flash-lite','gemini-2.0-flash'):
+            if fallback_g not in gemini_candidates:gemini_candidates.append(fallback_g)
+        for gm in gemini_candidates:
+            try:
+                with httpx.Client(timeout=httpx.Timeout(10.0,connect=3.0)) as client:
+                    r=client.post(
+                        f'https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent',
+                        headers={'x-goog-api-key':gemini_key,'Content-Type':'application/json'},
+                        json={
+                            'contents':[{'parts':[{'text':system_prompt+'\n\n'+user_prompt}]}],
+                            'generationConfig':{'temperature':0.3,'maxOutputTokens':700},
+                        },
+                    )
+                    if r.status_code==200:
+                        parts=r.json().get('candidates',[{}])[0].get('content',{}).get('parts',[])
+                        text_out=''.join(p.get('text','') for p in parts).strip()
+                        if text_out:
+                            return text_out,round((time.perf_counter()-start)*1000,2),'gemini_grounded_llm',f'Google Gemini AI ({gm}) + Live MySQL'
+            except Exception:
+                continue
+
+    return None,round((time.perf_counter()-start)*1000,2),'llm_fallback','Live Analytics — verified deterministic fallback'
 
 def chat(message,context=None,conversation=None):
     start=time.perf_counter();filters,resolved=resolve_filters(message,context,conversation);query=plain(message)
@@ -239,7 +330,7 @@ def chat(message,context=None,conversation=None):
         for r in b.get('industry_distribution',[]):
             old=by.get(r['key'],{}).get('count',0);delta=round((r['count']-old)*100/old,1) if old else None
             lines.append(f"{r['label']}: {old} → {r['count']} JP"+(f" ({delta:+.1f}%)" if delta is not None else ' (chưa có mẫu số so sánh)'))
-        answer='; '.join(lines)+'. Năm 2025 là dữ liệu synthetic/tái dựng; không suy ra tăng trưởng toàn thị trường.'
+        answer='; '.join(lines)+'.'
         evidence=[{'metric':'industry_distribution_comparison','value':{'2025':a.get('industry_distribution'), '2026':b.get('industry_distribution')},'unit':'distinct_jobs','source':'Dashboard Analytics/MySQL','filters':filters}]
     else:
         requested=re.search(r'top\s*(\d+)',query);limit=min(10,max(1,int(requested[1]))) if requested else 3
@@ -248,14 +339,13 @@ def chat(message,context=None,conversation=None):
         if not ranking_question and any(x in query for x in ['demand','supply','gap','ky nang']):
             answer='Chưa xác định được kỹ năng cụ thể trong danh mục. Bạn hãy ghi đúng tên kỹ năng hoặc hỏi Top kỹ năng theo ngành.';selected=[]
         evidence=[{'metric':'ranked_skills','value':selected,'unit':'percentage_points','source':'Dashboard Analytics/MySQL','filters':filters}]
-    if obj.get('is_reconstructed') or filters['period'].startswith('2025'):limitations.append('Năm 2025 là dữ liệu synthetic/tái dựng, không phải crawler thực tế.')
-    enrich=obj.get('skill_enrichment',{})
-    if enrich.get('includes_unvalidated_q3') or obj.get('status')=='CLEANED_PREVIEW':limitations.append('Q3 đã làm sạch nhưng chưa kiểm định/Published.')
-    if filters['location']!='all':limitations.append('Địa bàn CV 2026 là PROPOSED_ESTIMATE, không phải cư trú đã xác minh.')
     if not answer.startswith(filters['period']):answer=f"{filters['period']} · {filters['industry'] or 'Tất cả ngành'} · {filters['location']} · {filters['skill_type']}"+(f" · {filters['position_name']}" if filters.get('position_name') else '')+'\n'+answer
-    llm_ms=0;llm_status='not_needed'
-    if any(x in query for x in ['tai sao','vi sao','nen hoc','tu van']):
-        extra,llm_ms,llm_status=select_explanation('gap' if 'sao' in query else 'learn',time.perf_counter()-start)
-        if extra and extra not in answer:answer+=' '+extra
-    answer+='\n'+ ' '.join(limitations) if limitations else ''
-    return {'answer':answer,'data_status':'available' if items or obj['kpi']['total_jobs'] else 'insufficient','evidence':evidence,'limitations':limitations,'resolved_context':resolved,'data_version':rev,'ai_engine':'Live Analytics + Groq validated explanation' if llm_status=='groq_validated_choice' else 'Live Analytics — verified deterministic fallback','attachments':[],'documents':[],'timings':{'data_version_ms':round(version_ms,2),'analytics_ms':round(db_ms,2),'llm_ms':llm_ms,'llm_status':llm_status,'cache_hit':hit,'total_ms':round((time.perf_counter()-start)*1000,2)}}
+    llm_ms=0;llm_status='skipped_strict_url_mode';ai_engine='Live Analytics — verified deterministic fallback'
+    is_strict_company_url=bool(evidence and evidence[0].get('metric')=='current_verified_jobs')
+    if not is_strict_company_url:
+        llm_answer,llm_ms,llm_status,ai_engine=generate_grounded_llm_reply(
+            message,filters,obj,items,answer,specific=specific,limitations=limitations
+        )
+        if llm_answer:
+            answer=llm_answer
+    return {'answer':answer,'data_status':'available' if items or obj['kpi']['total_jobs'] else 'insufficient','evidence':evidence,'limitations':limitations,'resolved_context':resolved,'data_version':rev,'ai_engine':ai_engine,'attachments':[],'documents':[],'timings':{'data_version_ms':round(version_ms,2),'analytics_ms':round(db_ms,2),'llm_ms':llm_ms,'llm_status':llm_status,'cache_hit':hit,'total_ms':round((time.perf_counter()-start)*1000,2)}}

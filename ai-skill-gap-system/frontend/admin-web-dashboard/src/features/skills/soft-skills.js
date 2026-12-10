@@ -551,13 +551,20 @@
       });
     }
 
-    function renderSoftTable(data) {
+    function renderSoftTable(data, searchQuery = '') {
       const tbody = document.getElementById('softSkillTableBody');
       if (!tbody) return;
       const list = Array.isArray(data) ? data : [];
+      const qTrim = String(searchQuery || '').trim();
       if (list.length === 0) {
-        const msg = (window.liveDashboardData && window.liveDashboardData.data_availability && window.liveDashboardData.data_availability.empty_message)
-          || 'Chưa có dữ liệu kỹ năng mềm cho địa bàn và kỳ báo cáo được lựa chọn.';
+        let msg;
+        if (qTrim) {
+          const safeQ = qTrim.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+          msg = `🔍 Không tìm thấy kỹ năng nào khớp với từ khóa "<strong>${safeQ}</strong>". Hãy thử từ khóa khác.`;
+        } else {
+          msg = (window.liveDashboardData && window.liveDashboardData.data_availability && window.liveDashboardData.data_availability.empty_message)
+            || 'Chưa có dữ liệu kỹ năng mềm cho địa bàn và kỳ báo cáo được lựa chọn.';
+        }
         tbody.innerHTML = `<tr><td colspan="8" style="padding:24px;text-align:center;color:var(--text2)">${msg}</td></tr>`;
         return;
       }
@@ -611,14 +618,18 @@
     }
 
     function filterSoftTable(q) {
-      const qLow = (q || '').toLowerCase();
+      const qLow = (q || '').trim().toLowerCase();
       const currentList = getEffectiveSoftSkills();
+      if (!qLow) {
+        renderSoftTable(currentList, '');
+        return;
+      }
       const filtered = currentList.filter(s => 
         s.skill.toLowerCase().includes(qLow) || 
         (s.industry && s.industry.toLowerCase().includes(qLow)) ||
         (s.shortIndustry && s.shortIndustry.toLowerCase().includes(qLow))
       );
-      renderSoftTable(filtered);
+      renderSoftTable(filtered, q);
     }
 
     // ══════════════════════════════════════════════════════
@@ -631,5 +642,10 @@
       { key: "economics", name: "Kinh tế & Tài chính" }
     ];
 
-    window.exploreSkillTypeFilter = 'HARD';  // Default 'HARD' per Section 11
+    window.exploreSkillTypeFilter = (() => {
+      try {
+        const saved = localStorage.getItem('skillled.exploreSkillType');
+        return ['HARD', 'TOOL', 'KNOWLEDGE', 'CERTIFICATION'].includes(saved) ? saved : 'HARD';
+      } catch (_) { return 'HARD'; }
+    })();
 

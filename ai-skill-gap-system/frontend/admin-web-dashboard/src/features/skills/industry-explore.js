@@ -1,9 +1,18 @@
+    // Khôi phục loại kỹ năng đã chọn sau F5 (HARD / TOOL / KNOWLEDGE / CERTIFICATION)
+    try {
+      const savedExploreType = localStorage.getItem('skillled.exploreSkillType');
+      if (savedExploreType && ['HARD', 'TOOL', 'KNOWLEDGE', 'CERTIFICATION'].includes(savedExploreType)) {
+        window.exploreSkillTypeFilter = savedExploreType;
+      }
+    } catch (_) {}
+
     function selectExploreSkillGroup(group) {
       selectExploreSkillType(group);
     }
 
     function selectExploreSkillType(tcode) {
       window.exploreSkillTypeFilter = tcode || 'HARD';
+      try { localStorage.setItem('skillled.exploreSkillType', window.exploreSkillTypeFilter); } catch (_) {}
       initIndustry(currentIndustry);
     }
 
@@ -339,7 +348,7 @@
           countBadge.style.color = '#0369a1';
           countBadge.style.borderColor = '#7dd3fc';
         }
-        if (tableSub) tableSub.textContent = `Đang hiển thị toàn bộ ${filteredSkills.length} kỹ năng của ngành ${ind.label}. Bấm nút để thu gọn về Top 10.`;
+        if (tableSub) tableSub.textContent = `Đang hiển thị toàn bộ ${filteredSkills.length} kỹ năng của ngành ${ind.label} (xếp theo mức thiếu hụt Gap giảm dần). Bấm nút để thu gọn về Top 10.`;
         if (inlineText) inlineText.textContent = 'Thu gọn Top 10 ↑';
         if (bottomBtnText) bottomBtnText.textContent = 'Thu gọn về Top 10 kỹ năng';
       } else {
@@ -349,7 +358,7 @@
           countBadge.style.color = '#065f46';
           countBadge.style.borderColor = '#a7f3d0';
         }
-        if (tableSub) tableSub.textContent = `Đang hiển thị Top 10 kỹ năng có mức độ yêu cầu cao nhất của ngành ${ind.label}. Bấm "Xem Toàn Bộ" để xem tất cả ${filteredSkills.length} kỹ năng.`;
+        if (tableSub) tableSub.textContent = `Đang hiển thị Top 10 kỹ năng thiếu hụt lớn nhất (xếp theo Gap giảm dần, trùng Gap xếp theo Nhu cầu giảm dần) của ngành ${ind.label}. Bấm "Xem Toàn Bộ" để xem tất cả ${filteredSkills.length} kỹ năng.`;
         if (inlineText) inlineText.textContent = `📋 Xem Toàn Bộ (${filteredSkills.length})`;
         if (bottomBtnText) bottomBtnText.textContent = `Xem chi tiết tất cả ${filteredSkills.length} kỹ năng`;
       }

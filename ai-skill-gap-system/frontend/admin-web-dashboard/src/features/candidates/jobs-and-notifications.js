@@ -405,12 +405,33 @@
       const badgeEl = document.getElementById('candProfileBadge');
       if (badgeEl) {
         const labelSpan = badgeEl.querySelector('span');
-        if (labelSpan) labelSpan.textContent = `${profile.name} (${profile.skills.length} kỹ năng)`;
+        if (labelSpan) {
+          labelSpan.textContent = profile.hasProfileSkills
+            ? `${profile.name} (${profile.skills.length} kỹ năng)`
+            : `${profile.name} · Chưa có kỹ năng đối chiếu`;
+        }
       }
 
       const keyword = (document.getElementById('candSearchKeyword')?.value || '').toLowerCase().trim();
       const industry = document.getElementById('candSearchIndustry')?.value || 'all';
       const locationVal = document.getElementById('candSearchLocation')?.value || 'all';
+
+      const jobsStillLoading = window.CandidateApplications && window.CandidateApplications.jobs === null;
+      if (jobsStillLoading) {
+        const countEl = document.getElementById('candJobsCount');
+        if (countEl) countEl.textContent = 'Đang tải...';
+        listEl.innerHTML = `
+          <div style="background:var(--ux-surface-2);border-radius:20px;border:1px solid var(--ux-line);padding:38px 20px;text-align:center">
+            <div style="font-size:28px;margin-bottom:8px">⏳</div>
+            <div style="font-size:14.5px;font-weight:800;color:var(--ux-ink);margin-bottom:4px">Đang tải danh sách việc làm thật từ hệ thống...</div>
+            <div style="font-size:12px;color:var(--ux-ink-3)">Vui lòng chờ trong giây lát</div>
+          </div>
+        `;
+        if (detailEl) {
+          detailEl.innerHTML = '<div style="text-align:center;padding:36px 16px;color:var(--ux-ink-3);font-size:13px">Đang tải chi tiết việc làm...</div>';
+        }
+        return;
+      }
 
       const allJobs = getAllCandidateJobs();
       const appliedIds = getCandidateAppliedJobIds();
@@ -430,11 +451,13 @@
         return true;
       });
 
-      // Rank by AI skill match % descending, preferring direct employer postings on ties
+      // Rank by AI skill match % descending (when user has profile skills), preferring direct employer postings on ties
       filtered = filtered
         .map(j => ({ job: j, match: calculateJobMatch(j.skills) }))
         .sort((a, b) => {
-          const pctDiff = b.match.matchPct - a.match.matchPct;
+          const aPct = a.match.hasProfileSkills ? a.match.matchPct : -1;
+          const bPct = b.match.hasProfileSkills ? b.match.matchPct : -1;
+          const pctDiff = bPct - aPct;
           if (pctDiff !== 0) return pctDiff;
           return (b.job.isDirectEmployer ? 1 : 0) - (a.job.isDirectEmployer ? 1 : 0);
         })
@@ -473,7 +496,7 @@
           const j = window.CandidateApplications.safeView(rawJob);
           const isSelected = j.id === currentSelectedJobId;
           const isApplied = appliedIds.includes(j.id);
-          const match = calculateJobMatch(j.skills);
+          const match = calculateJobMatch(rawJob.skills);
           const totalReq = (j.skills || []).length;
 
           return `
@@ -491,8 +514,10 @@
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-                  <span class="job-match-chip">${match.matchPct}%</span>
-                  ${renderBookmarkRibbonHtml(j, { size: 'sm', showMeta: false })}
+                  ${match.hasProfileSkills
+                    ? `<span class="job-match-chip">${match.matchPct}%</span>`
+                    : `<span class="job-match-chip" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1;font-size:11px">Chưa đối chiếu</span>`}
+                  ${renderBookmarkRibbonHtml(rawJob, { size: 'sm', showMeta: false })}
                 </div>
               </div>
 
@@ -509,27 +534,35 @@
                 ${isApplied ? `<span class="job-applied-pill">✓ Đã ứng tuyển</span>` : (rawJob.isDirectEmployer ? `<span class="job-source-pill">Tuyển trực tiếp</span>` : '')}
               </div>
 
-              <div class="job-progress-box">
-                <div style="display:flex;align-items:baseline;gap:5px">
-                  <span style="font-size:22px;font-weight:900;letter-spacing:-0.02em;color:var(--ux-ink)">${match.owned.length}</span>
-                  <span style="font-size:16px;font-weight:800;color:var(--ux-ink-2)">/ ${totalReq}</span>
-                  <span style="font-size:11.5px;font-weight:600;color:var(--ux-ink-3);margin-left:2px">kỹ năng yêu cầu</span>
+              ${match.hasProfileSkills ? `
+                <div class="job-progress-box">
+                  <div style="display:flex;align-items:baseline;gap:5px">
+                    <span style="font-size:22px;font-weight:900;letter-spacing:-0.02em;color:var(--ux-ink)">${match.owned.length}</span>
+                    <span style="font-size:16px;font-weight:800;color:var(--ux-ink-2)">/ ${totalReq}</span>
+                    <span style="font-size:11.5px;font-weight:600;color:var(--ux-ink-3);margin-left:2px">kỹ năng yêu cầu</span>
+                  </div>
+                  <div class="job-progress-track">
+                    <div class="job-progress-fill" style="width:${match.matchPct}%"></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:13px;font-weight:500;color:var(--ux-ink-2)">
+                    <strong style="color:var(--ux-ink);font-weight:900">${match.matchPct}%</strong> mức độ đáp ứng
+                  </div>
                 </div>
-                <div class="job-progress-track">
-                  <div class="job-progress-fill" style="width:${match.matchPct}%"></div>
-                </div>
-                <div style="margin-top:8px;font-size:13px;font-weight:500;color:var(--ux-ink-2)">
-                  <strong style="color:var(--ux-ink);font-weight:900">${match.matchPct}%</strong> mức độ đáp ứng
-                </div>
-              </div>
-
-              ${match.missing.length > 0 ? `
-                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:11px">
-                  ${match.missing.slice(0, 4).map(s => `<span class="job-missing-chip">! ${s} - chưa có</span>`).join('')}
-                </div>
+                ${match.missing.length > 0 ? `
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:11px">
+                    ${match.missing.slice(0, 4).map(s => `<span class="job-missing-chip">! ${escAttrSafe(s)} - chưa có</span>`).join('')}
+                  </div>
+                ` : `
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:11px">
+                    <span class="job-owned-chip">✓ Đáp ứng 100% kỹ năng yêu cầu</span>
+                  </div>
+                `}
               ` : `
-                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:11px">
-                  <span class="job-owned-chip">✓ Đáp ứng 100% kỹ năng yêu cầu</span>
+                <div style="margin-top:11px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11.5px;color:#475569">
+                  <div style="font-weight:700;color:#334155;margin-bottom:6px">Yêu cầu ${totalReq} kỹ năng · Đăng nhập hoặc tải CV để tính % phù hợp</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px">
+                    ${(j.skills || []).slice(0, 4).map(s => `<span style="background:#ffffff;border:1px solid #cbd5e1;color:#334155;font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px">${s}</span>`).join('')}
+                  </div>
                 </div>
               `}
             </div>
@@ -585,7 +618,7 @@
       const detailEl = document.getElementById('candJobDetailPanel');
       if (!detailEl) return;
 
-      const match = calculateJobMatch(job.skills);
+      const match = calculateJobMatch(rawJob.skills);
       const totalReq = (job.skills || []).length;
       const externalUrl = rawJob.source_url && /^https?:\/\//i.test(rawJob.source_url) ? escAttrSafe(rawJob.source_url) : '';
 
@@ -609,7 +642,7 @@
             </div>
           </div>
           <div style="flex-shrink:0">
-            ${renderBookmarkRibbonHtml(job, { size: 'md', showMeta: true })}
+            ${renderBookmarkRibbonHtml(rawJob, { size: 'md', showMeta: true })}
           </div>
         </div>
 
@@ -632,54 +665,67 @@
         </div>
 
         <div class="jobs-gap-card">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
-            <div style="display:flex;align-items:baseline;gap:6px">
-              <span style="font-size:24px;font-weight:900;letter-spacing:-0.02em;color:var(--ux-ink)">${match.owned.length}</span>
-              <span style="font-size:18px;font-weight:800;color:var(--ux-ink-2)">/ ${totalReq}</span>
-              <span style="font-size:12px;font-weight:600;color:var(--ux-ink-3);margin-left:3px">kỹ năng yêu cầu</span>
+          ${match.hasProfileSkills ? `
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+              <div style="display:flex;align-items:baseline;gap:6px">
+                <span style="font-size:24px;font-weight:900;letter-spacing:-0.02em;color:var(--ux-ink)">${match.owned.length}</span>
+                <span style="font-size:18px;font-weight:800;color:var(--ux-ink-2)">/ ${totalReq}</span>
+                <span style="font-size:12px;font-weight:600;color:var(--ux-ink-3);margin-left:3px">kỹ năng yêu cầu</span>
+              </div>
+              <span class="job-match-chip">${match.matchPct}%</span>
             </div>
-            <span class="job-match-chip">${match.matchPct}%</span>
-          </div>
 
-          <div class="job-progress-track" style="margin-bottom:16px">
-            <div class="job-progress-fill" style="width:${match.matchPct}%"></div>
-          </div>
+            <div class="job-progress-track" style="margin-bottom:16px">
+              <div class="job-progress-fill" style="width:${match.matchPct}%"></div>
+            </div>
 
-          <div style="font-size:12px;font-weight:900;color:var(--ux-mint);margin-bottom:8px">
-            KỸ NĂNG BẠN ĐÃ CÓ (${match.owned.length}):
-          </div>
-          ${match.owned.length > 0 ? `
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
-              ${match.owned.map(s => `<span class="job-owned-chip">${s}</span>`).join('')}
+            <div style="font-size:12px;font-weight:900;color:var(--ux-mint);margin-bottom:8px">
+              KỸ NĂNG BẠN ĐÃ CÓ (${match.owned.length}):
+            </div>
+            ${match.owned.length > 0 ? `
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+                ${match.owned.map(s => `<span class="job-owned-chip">${escAttrSafe(s)}</span>`).join('')}
+              </div>
+            ` : `
+              <div style="font-size:12px;color:var(--ux-ink-3);margin-bottom:14px">Chưa khớp kỹ năng nào trong nhóm yêu cầu của tin này.</div>
+            `}
+
+            <div style="font-size:12px;font-weight:900;color:#e11d48;margin-bottom:10px">
+              KỸ NĂNG CẦN BỔ SUNG (${match.missing.length}):
+            </div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              ${match.missing.length === 0 ? `
+                <div style="font-size:12.5px;color:var(--ux-mint);font-weight:700">🎉 Hồ sơ của bạn đã đáp ứng 100% kỹ năng yêu cầu cho vị trí này!</div>
+              ` : match.missing.map(s => {
+                const rec = SKILL_COURSE_RECOMMENDATIONS[s] || { title: `Khóa học chuyên sâu về ${s}`, provider: 'Skill Lens Lab Academy', duration: '4 tuần' };
+                const safeSkillArg = escAttrSafe(s).replace(/'/g, '&#39;');
+                return `
+                  <div class="jobs-course-row">
+                    <div style="font-size:11.5px;line-height:1.55;color:var(--ux-ink-2);flex:1;min-width:200px">
+                      <span class="job-missing-chip" style="margin-right:6px">${escAttrSafe(s)}</span>
+                      <span style="color:var(--ux-ink-3)">Khóa đề xuất: </span>
+                      <strong style="color:var(--ux-ink)">${escAttrSafe(rec.title)}</strong>
+                      <span style="color:var(--ux-ink-3)"> (${escAttrSafe(rec.provider)})</span>
+                    </div>
+                    <button type="button" onclick="openCourseForJobSkill('${safeSkillArg}')" class="jobs-course-btn">
+                      Xem khóa học →
+                    </button>
+                  </div>
+                `;
+              }).join('')}
             </div>
           ` : `
-            <div style="font-size:12px;color:var(--ux-ink-3);margin-bottom:14px">Chưa khớp kỹ năng nào trong nhóm yêu cầu của tin này.</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+              <div>
+                <div style="font-size:14px;font-weight:900;color:var(--ux-ink)">Kỹ năng yêu cầu của tin tuyển dụng (${totalReq})</div>
+                <div style="font-size:12px;color:var(--ux-ink-3);margin-top:2px">Hãy đăng nhập, tải CV hoặc thực hiện Chẩn đoán để tính điểm phù hợp cá nhân của bạn.</div>
+              </div>
+              <button type="button" onclick="navigate('/cv-upload')" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--ux-accent);background:#fff;color:var(--ux-accent);font-size:12px;font-weight:800;cursor:pointer">Tải CV đối chiếu →</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              ${(job.skills || []).map(s => `<span style="background:#f8fafc;border:1px solid #cbd5e1;color:#334155;font-size:12px;font-weight:700;padding:4px 10px;border-radius:9999px">${s}</span>`).join('')}
+            </div>
           `}
-
-          <div style="font-size:12px;font-weight:900;color:#e11d48;margin-bottom:10px">
-            KỸ NĂNG CẦN BỔ SUNG (${match.missing.length}):
-          </div>
-          <div style="display:flex;flex-direction:column;gap:9px">
-            ${match.missing.length === 0 ? `
-              <div style="font-size:12.5px;color:var(--ux-mint);font-weight:700">🎉 Hồ sơ của bạn đã đáp ứng 100% kỹ năng yêu cầu cho vị trí này!</div>
-            ` : match.missing.map(s => {
-              const rec = SKILL_COURSE_RECOMMENDATIONS[s] || { title: `Khóa học chuyên sâu về ${s}`, provider: 'Skill Lens Lab Academy', duration: '4 tuần' };
-              const safeSkillArg = escAttrSafe(s).replace(/'/g, '&#39;');
-              return `
-                <div class="jobs-course-row">
-                  <div style="font-size:11.5px;line-height:1.55;color:var(--ux-ink-2);flex:1;min-width:200px">
-                    <span class="job-missing-chip" style="margin-right:6px">${s}</span>
-                    <span style="color:var(--ux-ink-3)">Khóa đề xuất: </span>
-                    <strong style="color:var(--ux-ink)">${escAttrSafe(rec.title)}</strong>
-                    <span style="color:var(--ux-ink-3)"> (${escAttrSafe(rec.provider)})</span>
-                  </div>
-                  <button type="button" onclick="openCourseForJobSkill('${safeSkillArg}')" class="jobs-course-btn">
-                    Xem khóa học →
-                  </button>
-                </div>
-              `;
-            }).join('')}
-          </div>
         </div>
 
         <div id="candJobDescriptionSection" class="jobs-desc-block">
@@ -756,7 +802,7 @@
       if (typeof renderSavedJobsList === 'function') renderSavedJobsList();
     }
 
-    function openSavedJobsDrawer() {
+    async function openSavedJobsDrawer() {
       if (isCandidateGuest()) {
         alert('Vui lòng đăng nhập tài khoản Người tìm việc để xem danh sách việc làm đã lưu!');
         openAuthModal('login');
@@ -764,8 +810,30 @@
       }
       const drawer = document.getElementById('candidateSavedJobsDrawer');
       if (!drawer) return;
-      renderSavedJobsList();
       drawer.style.display = 'flex';
+      if (window.CandidateApplications && window.CandidateApplications.jobs === null && typeof window.CandidateApplications.load === 'function') {
+        const container = document.getElementById('candidateSavedJobsList');
+        if (container) container.innerHTML = '<div style="padding:32px;text-align:center;color:#64748b;font-size:13px">⏳ Đang tải danh sách tin tuyển dụng thật...</div>';
+        await window.CandidateApplications.load();
+      }
+      renderSavedJobsList();
+    }
+
+    function openSavedJobDetail(jobId) {
+      currentSelectedJobId = jobId;
+      currentCandidateCategory = 'all';
+      const indEl = document.getElementById('candSearchIndustry');
+      if (indEl) indEl.value = 'all';
+      const locEl = document.getElementById('candSearchLocation');
+      if (locEl) locEl.value = 'all';
+      const kwEl = document.getElementById('candSearchKeyword');
+      if (kwEl) kwEl.value = '';
+      closeSavedJobsDrawer();
+      navigate('/jobs');
+      setTimeout(() => {
+        renderCandidateJobs();
+        selectCandidateJob(jobId);
+      }, 40);
     }
 
     function closeSavedJobsDrawer() {
@@ -805,20 +873,21 @@
         return;
       }
 
-      container.innerHTML = savedJobs.map(job => {
+      container.innerHTML = savedJobs.map(rawJob => {
+        const job = window.CandidateApplications.safeView(rawJob);
         const isApplied = appliedIds.includes(job.id);
-        const match = calculateJobMatch(job.skills);
+        const match = calculateJobMatch(rawJob.skills);
         return `
           <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,0.03);gap:14px;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:12px">
               <div style="width:44px;height:44px;border-radius:12px;background:${job.avatarBg || '#0d9488'};color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0">
-                ${job.avatar || job.company.charAt(0)}
+                ${job.avatar || (job.company || 'D').charAt(0)}
               </div>
               <div>
                 <h4 style="font-size:15px;font-weight:800;color:#0f172a;margin:0 0 3px">${job.title}</h4>
                 <div style="font-size:12.5px;color:#64748b;margin-bottom:4px">🏢 ${job.company} · 📍 ${job.location} · 💰 ${job.salary}</div>
                 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-                  <span style="background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:11px;font-weight:800;padding:2px 8px;border-radius:9999px">Phù hợp ${match.matchPct}%</span>
+                  ${match.hasProfileSkills ? `<span style="background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:11px;font-weight:800;padding:2px 8px;border-radius:9999px">Phù hợp ${match.matchPct}%</span>` : ''}
                   ${(job.skills || []).slice(0, 3).map(s => `<span style="background:#f1f5f9;color:#475569;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:9999px">${s}</span>`).join('')}
                 </div>
               </div>
@@ -826,10 +895,10 @@
             <div style="display:flex;align-items:center;gap:8px">
               ${isApplied ? `
                 <span style="background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:800;padding:7px 14px;border-radius:10px">✓ Đã ứng tuyển</span>
-              ` : `
+              ` : (rawJob.isDirectEmployer || rawJob.canApply !== false ? `
                 <button onclick="closeSavedJobsDrawer();openCandidateApplyModal(${job.id})" style="background:#0a5146;color:#ffffff;border:none;font-size:12.5px;font-weight:800;padding:8px 16px;border-radius:10px;cursor:pointer">Ứng tuyển ngay</button>
-              `}
-              <button onclick="closeSavedJobsDrawer();navigate('/jobs');selectCandidateJob(${job.id})" style="background:#f8fafc;border:1px solid #cbd5e1;color:#334155;font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;cursor:pointer">Xem</button>
+              ` : '')}
+              <button onclick="openSavedJobDetail(${job.id})" style="background:#f8fafc;border:1px solid #cbd5e1;color:#334155;font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;cursor:pointer">Xem</button>
               <button onclick="toggleSaveJob(${job.id})" title="Bỏ lưu việc làm này" style="background:#fee2e2;border:none;color:#ef4444;font-size:12px;font-weight:800;padding:7px 10px;border-radius:10px;cursor:pointer">✕</button>
             </div>
           </div>

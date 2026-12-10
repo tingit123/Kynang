@@ -260,9 +260,14 @@ document.addEventListener('DOMContentLoaded', () => {
           showStatus('Vui lòng nhập đầy đủ tên công ty, người liên hệ và số điện thoại.', 'error');
           return;
         }
+        const cleanPhone = phone.replace(/[\s.\-()]+/g, '');
+        if (!/^(?:0|\+84)[235789]\d{8,9}$/.test(cleanPhone)) {
+          showStatus('Số điện thoại không hợp lệ (cần đúng định dạng số Việt Nam 10–11 chữ số, ví dụ 0901234567).', 'error');
+          return;
+        }
         payload.company_name = companyName;
         payload.contact_name = contactName;
-        payload.phone = phone;
+        payload.phone = cleanPhone;
       } else if (selectedRole === 'course_provider') {
         const providerName = (document.getElementById('reg-provider-name')?.value || '').trim();
         const website = (document.getElementById('reg-website')?.value || '').trim();

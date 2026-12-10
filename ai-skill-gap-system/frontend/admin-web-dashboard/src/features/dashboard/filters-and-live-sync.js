@@ -769,10 +769,14 @@
 
     // Chế độ nguồn dữ liệu hiển thị trên Dashboard: mặc định kết nối trực tiếp MySQL 3NF Thực Tế
     window.dashboardDataMode = 'mysql';
-    window.currentGlobalSkillType = 'ALL';
+    window.currentGlobalSkillType = (() => {
+      try { return localStorage.getItem('skillled.reportingSkillType') || 'ALL'; }
+      catch (_) { return 'ALL'; }
+    })();
 
     function setGlobalSkillType(type, btn) {
       window.currentGlobalSkillType = type || 'ALL';
+      try { localStorage.setItem('skillled.reportingSkillType', window.currentGlobalSkillType); } catch (_) {}
       document.querySelectorAll('.skill-type-filter-btn').forEach(b => {
         b.classList.remove('active');
         b.style.background = '#ffffff';

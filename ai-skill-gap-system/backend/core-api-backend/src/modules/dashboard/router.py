@@ -220,15 +220,25 @@ def get_industry_shift_jp(year: int = 2026):
     }
 
     source = CrawlerDataSource()
-    # Đồng bộ tuyệt đối với phương pháp đếm Skill Gap theo từng năm (toàn năm, không lọc theo quý)
+    # Đồng bộ tuyệt đối với phương pháp đếm Phân bố ngành 2026 (compute_observed_analytics) — không lệch 2.998 vs 3.000
     obs_2026 = compute_observed_analytics(source, "2026_ALL")
+    obs_2026_q2 = compute_observed_analytics(source, "2026_Q2")
     obs_details = obs_2026.get("industries_detail", {})
+    obs_q2_details = obs_2026_q2.get("industries_detail", {})
     top_skills_2026 = {}
+    jp_2026_total_by_code = {}
+    jp_2026_q2 = {}
+    jp_2026_q3 = {}
     for code, _, _, _, obs_key in industries_meta:
         items_2026 = obs_details.get(obs_key, {}).get("skills", [])
         hard_2026 = [s for s in items_2026 if s.get("main_group") == "Kỹ năng cứng" and int(s.get("demand_count") or 0) > 0]
         ranked_2026 = sorted(hard_2026, key=lambda x: (-int(x.get("demand_count") or 0), int(x.get("skill_id") or 0)))[:3]
         top_skills_2026[code] = [s["skill"] for s in ranked_2026]
+        c26_all = int(obs_details.get(obs_key, {}).get("jobs") or 0)
+        c26_q2_val = int(obs_q2_details.get(obs_key, {}).get("jobs") or 0)
+        jp_2026_total_by_code[code] = c26_all
+        jp_2026_q2[code] = c26_q2_val
+        jp_2026_q3[code] = max(0, c26_all - c26_q2_val)
 
     with source.connection() as conn:
         rows_2025 = conn.execute(text(
@@ -236,23 +246,6 @@ def get_industry_shift_jp(year: int = 2026):
             "FROM historical_jobs_2025 WHERE reporting_year = 2025 GROUP BY industry_code"
         )).mappings()
         jp_2025 = {r["industry_code"]: int(r["cnt"]) for r in rows_2025}
-
-        rows_2026 = conn.execute(text(
-            "SELECT jr.batch_id, i.industry_code, COUNT(DISTINCT j.job_id) AS cnt "
-            "FROM jobs j "
-            "JOIN jobs_raw jr ON j.raw_job_id = jr.job_id "
-            "JOIN positions p ON j.position_id = p.position_id "
-            "JOIN industries i ON p.industry_id = i.industry_id "
-            "WHERE j.status = 'active' "
-            "  AND jr.batch_id IN ('BATCH_2026_Q2_VERIFIED', 'BATCH_2026_Q3_RAW') "
-            "GROUP BY jr.batch_id, i.industry_code"
-        )).mappings()
-        jp_2026_q2, jp_2026_q3 = {}, {}
-        for r in rows_2026:
-            if r["batch_id"] == "BATCH_2026_Q2_VERIFIED":
-                jp_2026_q2[r["industry_code"]] = int(r["cnt"])
-            else:
-                jp_2026_q3[r["industry_code"]] = int(r["cnt"])
 
         skill_rows_2025 = conn.execute(text(
             "SELECT j.industry_code, sk.skill_id, sk.skill_name, COUNT(DISTINCT js.job_id) AS cnt "
@@ -274,7 +267,7 @@ def get_industry_shift_jp(year: int = 2026):
     top_skills = top_skills_2025 if target_year == 2025 else top_skills_2026
 
     tot_2025 = sum(jp_2025.get(code, 0) for code, *_ in industries_meta)
-    tot_2026 = sum(jp_2026_q2.get(code, 0) + jp_2026_q3.get(code, 0) for code, *_ in industries_meta)
+    tot_2026 = sum(jp_2026_total_by_code.get(code, 0) for code, *_ in industries_meta)
     tot_2026_q2 = sum(jp_2026_q2.get(code, 0) for code, *_ in industries_meta)
     tot_2026_q3 = sum(jp_2026_q3.get(code, 0) for code, *_ in industries_meta)
     tot_2027 = sum(forecast_2027[code]["count"] for code, *_ in industries_meta)
@@ -284,7 +277,7 @@ def get_industry_shift_jp(year: int = 2026):
         c25 = jp_2025.get(code, 0)
         c26_q2 = jp_2026_q2.get(code, 0)
         c26_q3 = jp_2026_q3.get(code, 0)
-        c26 = c26_q2 + c26_q3
+        c26 = jp_2026_total_by_code.get(code, 0)
         c27 = forecast_2027[code]["count"]
 
         p25 = round(c25 * 100.0 / tot_2025, 2) if tot_2025 else 0.0

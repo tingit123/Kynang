@@ -494,6 +494,7 @@
       }
       renderYearShiftData(periodKey);
       buildIndustryShiftCompareChart(periodKey);
+      buildIndustryTrendLineChart(periodKey);
     }
 
     function toggleSourceReportsPanel() {
@@ -636,7 +637,7 @@
       }
     }
 
-    function buildIndustryTrendLineChart() {
+    function buildIndustryTrendLineChart(periodKey) {
       const ctx = document.getElementById('industryTrendLineChart');
       if (!ctx) return;
       if (industryTrendLineInst) {
@@ -645,7 +646,11 @@
       }
       clearChartEmptyState(ctx);
 
-      let activeScrubIdx = MULTI_YEAR_LINE_DATA.labels.length - 1;
+      const activePeriod = periodKey || currentShiftPeriodKey || '2025-2026';
+      const labelsList = MULTI_YEAR_LINE_DATA.labels || [];
+      let activeScrubIdx = activePeriod === '2025-2026'
+        ? Math.min(1, Math.max(0, labelsList.length - 1))
+        : Math.max(0, labelsList.length - 1);
       const linePalette = ['#1D63ED', '#F59E0B', '#0EA885', '#7B42F6'];
 
       const updateLineScrubSummary = (idx) => {
@@ -662,20 +667,19 @@
 
         const tbody = document.getElementById('shiftLineSummaryTbody');
         if (tbody) {
-          const rowStartIdx = 0;
-          const rowEndIdx = safeIdx === 0 ? Math.min(1, labels.length - 1) : safeIdx;
           const makeRow = (rIdx, isActive) => {
             const yr = labels[rIdx];
             const cells = dsList.slice(0, 4).map(ds =>
               `<td style="padding:5px 6px; font-weight:800; color:#16151B">${Number(ds.data[rIdx] || 0).toLocaleString('vi-VN')}</td>`
             ).join('');
             const yrColor = isActive ? '#6A57F2' : '#57535F';
-            return `<tr style="${isActive ? 'background:rgba(106,87,242,0.06);border-radius:8px' : ''}">
+            return `<tr style="${isActive ? 'background:rgba(106,87,242,0.08);border-radius:8px' : ''}">
               <td style="text-align:left; padding:5px 6px; font-weight:800; color:${yrColor}">${yr}</td>
               ${cells}
             </tr>`;
           };
-          tbody.innerHTML = makeRow(rowStartIdx, safeIdx === 0) + (rowEndIdx !== rowStartIdx ? makeRow(rowEndIdx, safeIdx === rowEndIdx) : '');
+          // Luôn hiển thị đầy đủ tất cả các năm (2025, 2026, 2027) để không bao giờ bị thiếu hàng 2026
+          tbody.innerHTML = labels.map((_, rIdx) => makeRow(rIdx, rIdx === safeIdx)).join('');
         }
       };
 

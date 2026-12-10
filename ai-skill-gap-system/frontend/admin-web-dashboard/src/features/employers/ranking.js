@@ -6,7 +6,13 @@
       try { window.print(); } catch (error) { cleanup(); throw error; }
     }
 
-    const employerRankingState = {industry:'all', key:null, sequence:0, controller:null, detailSequence:0, detailController:null, chartInst:null};
+    const employerRankingState = {
+      industry: (() => {
+        try { return localStorage.getItem('skillled.employerRankingIndustry') || 'all'; }
+        catch (_) { return 'all'; }
+      })(),
+      key:null, sequence:0, controller:null, detailSequence:0, detailController:null, chartInst:null
+    };
     function employerText(value) {
       return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
@@ -41,6 +47,7 @@
     }
     function setEmployerRankingIndustry(industry) {
       employerRankingState.industry = industry || 'all';
+      try { localStorage.setItem('skillled.employerRankingIndustry', employerRankingState.industry); } catch (_) {}
       syncEmployerRankingFiltersUI();
       loadEmployerRankings(true);
     }

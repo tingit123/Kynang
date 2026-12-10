@@ -3,7 +3,8 @@
   const prompts = [
     { label: 'Giải thích biểu đồ', question: 'Giải thích biểu đồ này' },
     { label: 'Kỹ năng tăng cầu', question: 'Kỹ năng nào đang tăng nhu cầu?' },
-    { label: 'Xu hướng chú ý', question: 'Tôi nên chú ý xu hướng nào?' }
+    { label: 'Xu hướng chú ý', question: 'Tôi nên chú ý xu hướng nào?' },
+    { label: 'Nên học gì trước?', question: 'Tôi nên ưu tiên học những kỹ năng nào trước?' }
   ];
 
   function renderPrompts() {

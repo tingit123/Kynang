@@ -1282,38 +1282,36 @@
     let applyingJobId = null;
 
     function getCandidateProfileSummary() {
-      try {
-        const raw = localStorage.getItem('current_user');
-        if (raw) {
-          const u = JSON.parse(raw);
-          if (u && Array.isArray(u.skills) && u.skills.length > 0) {
-            return { name: u.full_name || u.display_name || CANDIDATE_PROFILE.name, skills: u.skills };
-          }
-          if (typeof selectedSkills !== 'undefined' && selectedSkills && selectedSkills.size > 0 && u && (u.full_name || u.display_name)) {
-            return { name: u.full_name || u.display_name, skills: Array.from(selectedSkills) };
-          }
+      const isLoggedIn = typeof currentUser !== 'undefined' && currentUser && !currentUser.is_guest && (currentUser.id || currentUser.user_id);
+      if (isLoggedIn) {
+        if (Array.isArray(currentUser.skills) && currentUser.skills.length > 0) {
+          return { name: currentUser.full_name || currentUser.display_name || currentUser.email, skills: currentUser.skills, hasProfileSkills: true };
         }
-      } catch (e) {}
+        try {
+          const raw = localStorage.getItem('current_user');
+          if (raw) {
+            const u = JSON.parse(raw);
+            if (u && String(u.id || u.user_id) === String(currentUser.id || currentUser.user_id) && Array.isArray(u.skills) && u.skills.length > 0) {
+              return { name: u.full_name || u.display_name || currentUser.full_name, skills: u.skills, hasProfileSkills: true };
+            }
+          }
+        } catch (e) {}
+        if (typeof selectedSkills !== 'undefined' && selectedSkills && selectedSkills.size > 0) {
+          return { name: currentUser.full_name || currentUser.display_name || currentUser.email, skills: Array.from(selectedSkills), hasProfileSkills: true };
+        }
+        return {
+          name: (currentUser.full_name || currentUser.display_name || currentUser.email || 'Ứng viên').trim(),
+          skills: [],
+          hasProfileSkills: false
+        };
+      }
+      // Khách chưa đăng nhập: CHỈ tính % phù hợp nếu khách tự chọn kỹ năng thủ công ở Chẩn đoán, KHÔNG tự gán hồ sơ mẫu giả 100%!
       if (typeof selectedSkills !== 'undefined' && selectedSkills && selectedSkills.size > 0) {
         const recNameEl = document.getElementById('recName');
         const customName = recNameEl && recNameEl.value ? recNameEl.value.trim() : '';
-        const authName = (typeof currentUser !== 'undefined' && currentUser && !currentUser.is_guest)
-          ? (currentUser.full_name || currentUser.display_name || currentUser.email || '').trim()
-          : '';
-        return { name: customName || authName || CANDIDATE_PROFILE.name, skills: Array.from(selectedSkills) };
+        return { name: customName || 'Kỹ năng bạn đã chọn', skills: Array.from(selectedSkills), hasProfileSkills: true };
       }
-      if (typeof currentUser !== 'undefined' && currentUser && !currentUser.is_guest) {
-        const authName = (currentUser.full_name || currentUser.display_name || currentUser.email || '').trim();
-        if (authName) {
-          return {
-            name: authName,
-            skills: Array.isArray(currentUser.skills) && currentUser.skills.length > 0
-              ? currentUser.skills
-              : [...CANDIDATE_PROFILE.skills]
-          };
-        }
-      }
-      return { name: CANDIDATE_PROFILE.name, skills: [...CANDIDATE_PROFILE.skills] };
+      return { name: 'Khách (chưa có hồ sơ)', skills: [], hasProfileSkills: false };
     }
 
     function getCandidateSkills() {
@@ -1321,7 +1319,13 @@
     }
 
     function calculateJobMatch(jobSkills) {
-      const candidateSkills = getCandidateSkills();
+      const profile = getCandidateProfileSummary();
+      const candidateSkills = profile.skills || [];
+      const hasProfileSkills = Boolean(profile.hasProfileSkills && candidateSkills.length > 0);
+      const total = (jobSkills || []).length;
+      if (!hasProfileSkills) {
+        return { owned: [], missing: [...(jobSkills || [])], matchPct: null, hasProfileSkills: false, total };
+      }
       const cSkillsLower = candidateSkills.map(s => (s || '').toLowerCase());
       const owned = [];
       const missing = [];
@@ -1332,9 +1336,9 @@
           missing.push(s);
         }
       });
-      const total = (jobSkills || []).length || 1;
-      const matchPct = Math.round((owned.length / total) * 100);
-      return { owned, missing, matchPct, total };
+      const denom = total || 1;
+      const matchPct = Math.round((owned.length / denom) * 100);
+      return { owned, missing, matchPct, hasProfileSkills: true, total };
     }
 
     function normalizeIndustryKey(ind) {
@@ -1349,55 +1353,9 @@
     }
 
     function getAllCandidateJobs() {
-      if (window.CandidateApplications?.jobs !== null && window.CandidateApplications?.jobs) return window.CandidateApplications.jobs;
-      let list = [...CANDIDATE_SEED_JOBS];
-      try {
-        const raw = localStorage.getItem('global_job_postings');
-        if (raw) {
-          const extra = JSON.parse(raw);
-          if (Array.isArray(extra)) {
-            extra.forEach(ej => {
-              const exists = list.find(x => x.id === ej.id);
-              if (!exists) {
-                const normInd = normalizeIndustryKey(ej.industry);
-                list.unshift({
-                  id: ej.id,
-                  title: ej.title,
-                  company: ej.company || 'Doanh nghiệp Cần Thơ',
-                  companyFull: ej.companyFull || ej.company || 'Doanh nghiệp Cần Thơ',
-                  avatar: (ej.company || 'D').charAt(0).toUpperCase(),
-                  avatarBg: '#0d9488',
-                  salary: ej.salary_text || (ej.salary_min && ej.salary_max ? `${(ej.salary_min/1000000).toFixed(0)}–${(ej.salary_max/1000000).toFixed(0)} triệu` : 'Thỏa thuận'),
-                  salaryDetail: ej.salary_text ? `${ej.salary_text} / tháng` : 'Thỏa thuận theo năng lực',
-                  location: ej.location || 'TP. Cần Thơ',
-                  postedTime: 'Mới đăng',
-                  postedDate: ej.posted_date || new Date().toLocaleDateString('vi-VN'),
-                  industry: normInd,
-                  industryLabel: ej.industry || 'IT & Công nghệ',
-                  jobType: 'Toàn thời gian',
-                  skills: Array.isArray(ej.skills) && ej.skills.length ? ej.skills : ['Kỹ năng số', 'Làm việc nhóm'],
-                  description: ej.description || 'Chúng tôi đang tìm kiếm nhân tài gia nhập đội ngũ phát triển sản phẩm.',
-                  requirements: [
-                    'Có tinh thần trách nhiệm cao, chủ động trong công việc',
-                    'Nắm vững các kỹ năng chuyên môn yêu cầu cho vị trí tuyển dụng',
-                    'Khả năng làm việc độc lập và phối hợp tốt với đội ngũ'
-                  ],
-                  benefits: [
-                    'Mức lương cạnh tranh theo thỏa thuận và năng lực thực tế',
-                    'Đầy đủ chế độ bảo hiểm xã hội, thưởng lễ tết và du lịch công ty',
-                    'Môi trường làm việc cởi mở, khuyến khích sáng tạo và phát triển'
-                  ],
-                  companyAbout: ej.companyAbout || `${ej.company || 'Doanh nghiệp'} là đơn vị uy tín hoạt động trong lĩnh vực ${ej.industry || 'công nghệ'} tại TP. Cần Thơ.`,
-                  companyAddress: ej.companyAddress || ej.location || 'TP. Cần Thơ',
-                  companyWebsite: ej.companyWebsite || 'https://example.com',
-                  applications_count: ej.applications_count || 0
-                });
-              }
-            });
-          }
-        }
-      } catch (e) {}
-      return list;
+      // Tuyệt đối không hiển thị 5 tin mẫu giả (CANDIDATE_SEED_JOBS) trước khi dữ liệu MySQL thật tải xong
+      if (Array.isArray(window.CandidateApplications?.jobs)) return window.CandidateApplications.jobs;
+      return [];
     }
 
     function isCandidateGuest() {

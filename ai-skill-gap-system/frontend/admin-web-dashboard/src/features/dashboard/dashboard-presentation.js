@@ -24,7 +24,7 @@ function dashboardDataNote(data,period) {
 }
 function dashboardAvailabilityText(availability) {
   if(availability?.has_data===false)return 'Chưa có dữ liệu cho bộ lọc này.';
-  return availability?.partial_notice ? 'Các chỉ số mang tính tham khảo.' : '';
+  return '';
 }
 window.dashboardSkillChartAxis={industry:'x',admin:'x',employer:'x'};
 window.dashboardSkillChartGroup={industry:'top',admin:'top',employer:'top'};

@@ -1,3 +1,55 @@
+    function saveRecommendationSessionState(viewMode) {
+      try {
+        const state = {
+          major: document.getElementById('recMajor')?.value || '',
+          name: document.getElementById('recName')?.value || '',
+          prevRole: document.getElementById('recPrevRole')?.value || '',
+          targetRole: document.getElementById('recTargetRole')?.value || '',
+          level: document.getElementById('recLevel')?.value || '',
+          skills: Array.isArray(selectedSkills) ? [...selectedSkills] : Array.from(selectedSkills || []),
+          view: viewMode || 'form',
+          savedAt: Date.now()
+        };
+        sessionStorage.setItem('skillled.recState', JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function restoreRecommendationFromSession() {
+      try {
+        const raw = sessionStorage.getItem('skillled.recState');
+        if (!raw) return false;
+        const st = JSON.parse(raw);
+        if (!st || !st.major || !Array.isArray(st.skills) || st.skills.length === 0) return false;
+        const majorEl = document.getElementById('recMajor');
+        if (majorEl) {
+          majorEl.value = st.major;
+          onMajorChange(st.major);
+        }
+        const nameEl = document.getElementById('recName');
+        if (nameEl && st.name) nameEl.value = st.name;
+        const prevEl = document.getElementById('recPrevRole');
+        if (prevEl && st.prevRole) prevEl.value = st.prevRole;
+        const targetEl = document.getElementById('recTargetRole');
+        if (targetEl && st.targetRole) targetEl.value = st.targetRole;
+        const levelEl = document.getElementById('recLevel');
+        if (levelEl && st.level) {
+          levelEl.value = st.level;
+          if (typeof onRecLevelChange === 'function') onRecLevelChange(st.level);
+        }
+        if (Array.isArray(selectedSkills)) {
+          selectedSkills.length = 0;
+          st.skills.forEach(sk => selectedSkills.push(sk));
+        }
+        renderSelectedTags();
+        if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
+        if (st.view === 'result' && !(typeof isCandidateGuest === 'function' && isCandidateGuest())) {
+          runRecommendation({ silentRestore: true });
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     function initRecommend() {
       const majorEl = document.getElementById('recMajor');
       const major = majorEl ? majorEl.value : '';
@@ -5,6 +57,8 @@
       const levelEl = document.getElementById('recLevel');
       if (typeof onRecLevelChange === 'function') onRecLevelChange(levelEl ? levelEl.value : '');
       renderSelectedTags();
+
+      if (restoreRecommendationFromSession()) return;
 
       // Mặc định hiển thị Form nếu chưa có kết quả
       const jobCards = document.getElementById('recJobCards');
@@ -750,6 +804,7 @@
           }
         }
       } else {
+        saveRecommendationSessionState('form');
         if (resultCard) resultCard.style.display = 'none';
         if (formCard) {
           formCard.style.display = 'block';
@@ -760,11 +815,13 @@
       }
     }
 
-    function runRecommendation() {
+    function runRecommendation(opts = {}) {
       // 🔒 YÊU CẦU ĐĂNG NHẬP: Người dùng bắt buộc phải đăng nhập tài khoản mới được sử dụng tính năng Chẩn đoán
       if (typeof isCandidateGuest === 'function' && isCandidateGuest()) {
-        alert('🔒 Bạn cần đăng nhập tài khoản để sử dụng tính năng Chẩn đoán kỹ năng!');
-        if (typeof openAuthModal === 'function') openAuthModal('login');
+        if (!opts.silentRestore) {
+          alert('🔒 Bạn cần đăng nhập tài khoản để sử dụng tính năng Chẩn đoán kỹ năng!');
+          if (typeof openAuthModal === 'function') openAuthModal('login');
+        }
         return;
       }
 
@@ -774,8 +831,10 @@
       const targetRoleName = (document.getElementById('recTargetRole') ? document.getElementById('recTargetRole').value : '') || '';
       const level = document.getElementById('recLevel');
       const levelTxt = level ? level.options[level.selectedIndex].text : 'Năm 1';
-      if (!major) { alert('Vui lòng chọn chuyên ngành!'); return; }
-      if (selectedSkills.length === 0) { alert('Vui lòng chọn ít nhất 1 kỹ năng bạn đang có!'); return; }
+      if (!major) { if (!opts.silentRestore) alert('Vui lòng chọn chuyên ngành!'); return; }
+      if (selectedSkills.length === 0) { if (!opts.silentRestore) alert('Vui lòng chọn ít nhất 1 kỹ năng bạn đang có!'); return; }
+
+      saveRecommendationSessionState('result');
 
       const jobs = JOB_REQUIREMENTS[major] || [];
       const userSkillsLow = selectedSkills.map(s => s.toLowerCase());

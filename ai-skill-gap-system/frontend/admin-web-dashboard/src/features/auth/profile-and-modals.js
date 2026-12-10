@@ -110,31 +110,53 @@
 
       const started = performance.now();
       const payload = {
-        full_name: document.getElementById('profileFullName').value.trim(),
-        phone: document.getElementById('profilePhone').value.trim()
+        full_name: document.getElementById('profileFullName').value.trim()
       };
+      if (!payload.full_name) {
+        if (b) { b.dataset.s = 'idle'; b.removeAttribute('aria-busy'); b.removeAttribute('aria-disabled'); b.style.setProperty('--w', _u438ProfileState.full + 'px'); }
+        alert('Vui lòng nhập họ và tên.');
+        return;
+      }
       if (currentUser.role === 'employer') {
+        const phoneVal = (document.getElementById('profilePhone')?.value || '').trim();
         payload.company_name = document.getElementById('profileCompanyName').value.trim();
         payload.company_description = document.getElementById('profileCompanyDesc').value.trim();
+        if (phoneVal) payload.company_phone = phoneVal;
       }
 
       let updatedFromApi = false;
+      let apiErrorMsg = '';
       try {
         const res = await fetch(`${API_BASE}/api/auth/profile`, {
           method: 'PUT',
+          credentials: 'include',
           headers: getAuthHeaders(),
           body: JSON.stringify(payload)
         });
+        const data = await res.json().catch(() => ({}));
         if (res.ok) {
-          Object.assign(currentUser, await res.json());
+          Object.assign(currentUser, data);
           currentUser.display_name = currentUser.full_name;
           updatedFromApi = true;
+        } else {
+          apiErrorMsg = typeof data?.detail === 'string'
+            ? data.detail
+            : (Array.isArray(data?.detail) && data.detail[0]?.msg ? data.detail[0].msg : `Không thể lưu hồ sơ (HTTP ${res.status}).`);
         }
-      } catch(e) {}
+      } catch(e) {
+        apiErrorMsg = 'Không thể kết nối máy chủ để lưu hồ sơ.';
+      }
 
       if (!updatedFromApi) {
-        currentUser.full_name = payload.full_name || currentUser.full_name;
-        if (payload.company_name) currentUser.company_name = payload.company_name;
+        if (b) {
+          b.dataset.s = 'idle';
+          b.removeAttribute('aria-busy');
+          b.removeAttribute('aria-disabled');
+          b.style.setProperty('--w', _u438ProfileState.full + 'px');
+          if (live) live.textContent = 'Lưu thất bại';
+        }
+        alert(apiErrorMsg || 'Lưu hồ sơ thất bại. Vui lòng thử lại.');
+        return;
       }
       localStorage.setItem('current_user', JSON.stringify(currentUser));
       updateUserUI();
@@ -191,8 +213,44 @@
       if (modal) modal.classList.remove('open');
     }
 
-    function submitChangePassword() {
-      alert('Đổi mật khẩu chưa khả dụng vì máy chủ chưa có API cho chức năng này.');
+    async function submitChangePassword() {
+      const current_password = (document.getElementById('pwdCurrent')?.value || '').trim();
+      const new_password = (document.getElementById('pwdNew')?.value || '').trim();
+      const confirm_password = (document.getElementById('pwdConfirm')?.value || '').trim();
+
+      if (!current_password || !new_password || !confirm_password) {
+        alert('Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu.');
+        return;
+      }
+      if (new_password.length < 8) {
+        alert('Mật khẩu mới phải có ít nhất 8 ký tự.');
+        return;
+      }
+      if (new_password !== confirm_password) {
+        alert('Mật khẩu mới và xác nhận mật khẩu không khớp.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/change-password`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ current_password, new_password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = typeof data?.detail === 'string'
+            ? data.detail
+            : (Array.isArray(data?.detail) && data.detail[0]?.msg ? data.detail[0].msg : `Đổi mật khẩu thất bại (HTTP ${res.status}).`);
+          alert(msg);
+          return;
+        }
+        alert(data.message || 'Đổi mật khẩu thành công!');
+        closeChangePasswordModal();
+      } catch (err) {
+        alert('Không thể kết nối máy chủ để đổi mật khẩu.');
+      }
     }
 
     function switchAuthTab(tab) {
@@ -554,6 +612,7 @@
       fetchLiveDBData();
       await initAuth();
       handleRouting();
+      if (typeof restoreRecommendationFromSession === 'function') restoreRecommendationFromSession();
       if (typeof syncCustomSelectMenus === 'function') syncCustomSelectMenus();
       if (typeof initU430RoleSelectors === 'function') initU430RoleSelectors();
       if (typeof updateAppliedCountBadge === 'function') updateAppliedCountBadge();
