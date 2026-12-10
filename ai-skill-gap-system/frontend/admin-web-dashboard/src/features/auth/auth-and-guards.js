@@ -152,7 +152,7 @@
           pubMenuEmp.style.display = (currentRole === 'employer' || currentRole === 'admin') ? 'flex' : 'none';
         }
         if (pubMenuProv) {
-          pubMenuProv.style.display = 'none';
+          pubMenuProv.style.display = (currentRole === 'provider' || currentRole === 'course_provider' || currentRole === 'admin') ? 'flex' : 'none';
         }
         if (pubMenuProfile) {
           pubMenuProfile.style.display = (currentRole === 'admin') ? 'none' : 'flex';

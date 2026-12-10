@@ -4,7 +4,7 @@
           <div style="font-size:13px; font-weight:700; color:#0f172a;">Bạn đang xem trước trang Khóa học của Học viên từ chế độ Quản trị (Admin).</div>
           <div style="display:flex; gap:8px;">
             <button type="button" onclick="adminOpenCourseEditor(null)" style="background:#0068ff; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">＋ Tạo Khóa Học Mới</button>
-            <button type="button" onclick="switchPage('admin', document.getElementById('nav-admin')); setTimeout(()=>{document.getElementById('adminCourseStudio')?.scrollIntoView({behavior:'smooth'});}, 120);" style="background:#0f172a; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Mở Studio Quản Trị Toàn Quyền →</button>
+            <button type="button" onclick="if (typeof openAdminCourseStudioPage === 'function') { openAdminCourseStudioPage(document.getElementById('nav-admin-courses')); } else { switchPage('admin', document.getElementById('nav-admin-courses')); if (typeof switchAdminSubtab === 'function') switchAdminSubtab('courses'); }" style="background:#0f172a; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Mở Studio Quản Trị Toàn Quyền →</button>
           </div>
         </div>
         

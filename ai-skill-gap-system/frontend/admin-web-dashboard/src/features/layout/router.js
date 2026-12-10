@@ -225,7 +225,7 @@
     }
 
     function syncCustomSelectMenus() {
-      ['candSearchIndustry', 'candSearchLocation', 'courseSkillSelect', 'recMajor', 'recTargetRole', 'recLevel', 'empLocationSelect', 'adminPageLocationSelect', 'jobModalCompanySize', 'jobModalIndustry', 'jobModalCity', 'rc-industry'].forEach(ensureCustomListboxForSelect);
+      ['candSearchIndustry', 'candSearchLocation', 'courseSkillSelect', 'recMajor', 'recTargetRole', 'recLevel', 'empLocationSelect', 'adminPageLocationSelect', 'jobModalCompanySize', 'jobModalIndustry', 'jobModalCity', 'rc-industry', 'provModalIndustry', 'provModalPriority'].forEach(ensureCustomListboxForSelect);
 
       const pairs = [
         { selectId: 'publicLocationSelect', menuId: 'customLocMenu', labelId: 'customLocLabel', boxId: 'customLocBox' },
@@ -249,7 +249,9 @@
         { selectId: 'jobModalCompanySize', menuId: 'u031_menu_jobModalCompanySize', labelId: 'u031_lbl_jobModalCompanySize', boxId: 'u031_box_jobModalCompanySize' },
         { selectId: 'jobModalIndustry', menuId: 'u031_menu_jobModalIndustry', labelId: 'u031_lbl_jobModalIndustry', boxId: 'u031_box_jobModalIndustry', searchable: false },
         { selectId: 'rc-industry', menuId: 'u031_menu_rc-industry', labelId: 'u031_lbl_rc-industry', boxId: 'u031_box_rc-industry', searchable: false },
-        { selectId: 'jobModalCity', menuId: 'u031_menu_jobModalCity', labelId: 'u031_lbl_jobModalCity', boxId: 'u031_box_jobModalCity' }
+        { selectId: 'jobModalCity', menuId: 'u031_menu_jobModalCity', labelId: 'u031_lbl_jobModalCity', boxId: 'u031_box_jobModalCity' },
+        { selectId: 'provModalIndustry', menuId: 'u031_menu_provModalIndustry', labelId: 'u031_lbl_provModalIndustry', boxId: 'u031_box_provModalIndustry', searchable: false },
+        { selectId: 'provModalPriority', menuId: 'u031_menu_provModalPriority', labelId: 'u031_lbl_provModalPriority', boxId: 'u031_box_provModalPriority', searchable: false }
       ];
       const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       pairs.forEach(({ selectId, menuId, labelId, boxId, searchable = true }) => {
@@ -695,22 +697,21 @@
 
       const isAdminRoute = currentPath === '/admin' || currentPath.startsWith('/admin/');
       const isEmployerRoute = currentPath === '/employer' || currentPath.startsWith('/employer/');
-      // Redirect any old /provider route directly to the integrated candidate courses page
-      if (currentPath === '/provider' || currentPath.startsWith('/provider/')) {
-        navigate('/courses', true, true);
-        return;
-      }
-      const isProviderRoute = false;
+      const isProviderRoute = currentPath === '/provider' || currentPath.startsWith('/provider/');
 
       // ── 1. GUEST / ROLE GUARD: BẢO VỆ ROUTE ỨNG VIÊN (/) ──
       // Nếu user là Employer, Admin, Provider mà truy cập vào route '/', tự động chuyển về đúng Dashboard của họ
-      if (!isAdminRoute && !isEmployerRoute && (currentPath === '/' || currentPath === '')) {
+      if (!isAdminRoute && !isEmployerRoute && !isProviderRoute && (currentPath === '/' || currentPath === '')) {
         if (userRole === 'admin') {
           navigate('/admin/dashboard', true, true);
           return;
         }
         if (userRole === 'employer') {
           navigate('/employer/dashboard', true, true);
+          return;
+        }
+        if (userRole === 'provider' || userRole === 'course_provider') {
+          navigate('/provider/market', true, true);
           return;
         }
       }
@@ -733,6 +734,18 @@
 
       // ── 3. AUTH GUARD: BẢO VỆ ROUTE DOANH NGHIỆP (/employer) ──
       if (isEmployerRoute && userRole !== 'employer' && userRole !== 'admin') {
+        if (isGuest) {
+          openAuthModal('login');
+          navigate('/', true, true);
+          return;
+        } else {
+          navigate('/', true, true);
+          return;
+        }
+      }
+
+      // ── 3b. AUTH GUARD: BẢO VỆ ROUTE ĐƠN VỊ ĐÀO TẠO (/provider) ──
+      if (isProviderRoute && userRole !== 'provider' && userRole !== 'course_provider' && userRole !== 'admin') {
         if (isGuest) {
           openAuthModal('login');
           navigate('/', true, true);
@@ -776,6 +789,24 @@
         return;
       }
 
+      if (isProviderRoute) {
+        // ── GIAO DIỆN RIÊNG DÀNH CHO ĐƠN VỊ ĐÀO TẠO / NHÀ KHÓA HỌC ──
+        document.body.classList.remove('candidate-purple-theme');
+        if (publicLayout) publicLayout.style.display = 'none';
+        if (adminLayout) adminLayout.style.display = 'none';
+        if (employerLayout) employerLayout.style.display = 'none';
+        if (publicNavbar) publicNavbar.style.display = 'none';
+        if (providerLayout) {
+          providerLayout.style.display = 'flex';
+          if (typeof updateProviderPortalInfo === 'function') updateProviderPortalInfo();
+          if (typeof loadProviderCoursesFromAPI === 'function') loadProviderCoursesFromAPI();
+          const cleanProv = currentPath.replace(/^\/provider\/?/, '');
+          const provPart = cleanProv.split('/').filter(Boolean)[0] || 'market';
+          if (typeof switchProvTab === 'function') switchProvTab(provPart);
+        }
+        return;
+      }
+
 
 
       // Ẩn employerLayout & providerLayout khi không ở route tương ứng
@@ -810,6 +841,11 @@
             if (subPage === 'jobs') subPage = 'employers';
             if (subPage === 'system') subPage = 'admin';
             if (subPage === 'learning') subPage = 'courses';
+            if (subPage === 'course-studio' || subPage === 'admin-courses') {
+              switchPage('admin', document.getElementById('nav-admin-courses'), false);
+              if (typeof switchAdminSubtab === 'function') switchAdminSubtab('courses');
+              return;
+            }
             if (!PAGE_LABELS[subPage]) subPage = 'dashboard';
           }
 
@@ -1000,7 +1036,7 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       const pg = document.getElementById('page-' + name);
       if (pg) pg.classList.add('active');
-      const nav = document.getElementById('nav-' + name);
+      const nav = (el && el.classList && el.classList.contains('nav-item')) ? el : document.getElementById('nav-' + name);
       if (nav) nav.classList.add('active');
       const bc = document.getElementById('breadcrumbText');
       if (bc) bc.textContent = PAGE_LABELS[name] || name;
@@ -1034,7 +1070,8 @@
           else if (name === 'courses') navigate('/courses', true, false);
           else if (name === 'softskills') navigate('/soft-skills', true, false);
         } else {
-          const routeName = (name === 'employers' ? 'jobs' : (name === 'admin' ? 'system' : name));
+          const isStudioNav = (el && el.id === 'nav-admin-courses');
+          const routeName = isStudioNav ? 'course-studio' : (name === 'employers' ? 'jobs' : (name === 'admin' ? 'system' : name));
           navigate(`/admin/${routeName}`, true, false);
         }
       }
@@ -1063,6 +1100,7 @@
       if (name === 'courses') {
         if (typeof provSelectRoleDiagnostic === 'function') provSelectRoleDiagnostic('it');
         if (typeof provFilterPill === 'function') provFilterPill('all');
+        if (typeof loadApprovedCoursesForUsers === 'function') loadApprovedCoursesForUsers();
         renderCourses();
       }
       if (name === 'admin') renderAdmin();

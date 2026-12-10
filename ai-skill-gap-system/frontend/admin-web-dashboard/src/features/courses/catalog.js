@@ -248,6 +248,73 @@
       };
     }
 
+    async function loadApprovedCoursesForUsers() {
+      try {
+        const apiBase = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : ((typeof window.getApiBase === 'function') ? window.getApiBase() : '');
+        const res = await fetch(`${apiBase}/api/courses/?status=active`, {
+          method: 'GET',
+          credentials: 'include'
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return;
+
+        // Xóa các item MySQL đã sync trước đó để luôn đồng bộ trạng thái mới nhất (ẩn nếu Admin thu hồi)
+        for (let i = COURSES_DATA.length - 1; i >= 0; i--) {
+          if (COURSES_DATA[i] && COURSES_DATA[i]._fromMysql) {
+            COURSES_DATA.splice(i, 1);
+          }
+        }
+
+        const existingTitles = new Set(COURSES_DATA.map(c => String(c.title || '').trim().toLowerCase()));
+        rows.forEach(r => {
+          const title = String(r.course_name || '').trim();
+          if (!title || existingTitles.has(title.toLowerCase())) return;
+          existingTitles.add(title.toLowerCase());
+
+          const itemId = 'MYSQL-' + r.id;
+          const ind = r.industry || 'IT';
+          COURSES_DATA.unshift({
+            id: itemId,
+            mysqlId: r.id,
+            _fromMysql: true,
+            title: title,
+            skill: r.skill_name || 'Kỹ năng chuyên môn',
+            group: ind,
+            industry: ind,
+            provider: r.platform || 'Đơn vị đào tạo',
+            platform: r.platform || 'Đơn vị đào tạo',
+            duration: 'Theo lộ trình',
+            price: 'Liên hệ / Miễn phí',
+            rating: 4.9,
+            color: '#0d9488',
+            url: r.url || '#'
+          });
+
+          if (typeof COURSE_DETAILS_DATA !== 'undefined' && COURSE_DETAILS_DATA) {
+            const splitLines = (v, fallback) => {
+              const arr = String(v || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+              return arr.length ? arr : fallback;
+            };
+            COURSE_DETAILS_DATA[itemId] = {
+              outcomes: splitLines(r.outcomes, ['Trang bị kiến thức và kỹ năng thực hành theo nhu cầu tuyển dụng.']),
+              skills: splitLines(r.skills_acquired, [r.skill_name || 'Chuyên môn']),
+              tools: splitLines(r.tools_acquired, ['Công cụ thực hành chuyên ngành'])
+            };
+          }
+        });
+
+        coursesSkillDropdownPopulated = false;
+        if (document.getElementById('courseGrid')) {
+          renderCourses();
+        }
+      } catch (err) {
+        console.warn('loadApprovedCoursesForUsers warning:', err);
+      }
+    }
+    window.loadApprovedCoursesForUsers = loadApprovedCoursesForUsers;
+    document.addEventListener('DOMContentLoaded', loadApprovedCoursesForUsers);
+
     function renderCourses() {
       const grid = document.getElementById('courseGrid');
       if (!grid) return;

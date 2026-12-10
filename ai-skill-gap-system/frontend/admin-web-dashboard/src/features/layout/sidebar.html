@@ -74,7 +74,7 @@
           </svg>
           Khóa Học
         </div>
-        <div class="nav-item" id="nav-admin-courses" onclick="switchPage('admin', document.getElementById('nav-admin')); setTimeout(() => { const s = document.getElementById('adminCourseStudio'); if (s) s.scrollIntoView({behavior:'smooth'}); }, 120);">
+        <div class="nav-item" id="nav-admin-courses" onclick="if (typeof openAdminCourseStudioPage === 'function') { openAdminCourseStudioPage(this); } else { switchPage('admin', this); if (typeof switchAdminSubtab === 'function') switchAdminSubtab('courses'); }">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2L2 7l10 5 10-5-10-5z"/>
             <path d="M2 17l10 5 10-5"/>

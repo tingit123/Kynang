@@ -1265,8 +1265,7 @@
 
     function provSelectRoleDiagnostic(roleKey) {
       ['it', 'data', 'mkt', 'ops'].forEach(k => {
-        const btn = document.getElementById('btnDiagRole_' + k);
-        if (btn) {
+        document.querySelectorAll('[id="btnDiagRole_' + k + '"]').forEach(btn => {
           if (k === roleKey) {
             btn.style.background = '#0d9488';
             btn.style.borderColor = '#0d9488';
@@ -1276,14 +1275,14 @@
             btn.style.borderColor = '#cbd5e1';
             btn.style.color = '#334155';
           }
-        }
+        });
       });
 
       const d = PROV_DIAGNOSTIC_DATA[roleKey] || PROV_DIAGNOSTIC_DATA.it;
-      const card = document.getElementById('provDiagnosticCard');
-      if (!card) return;
+      const cards = document.querySelectorAll('[id="provDiagnosticCard"]');
+      if (!cards.length) return;
 
-      card.innerHTML = `
+      const cardHtml = `
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center;">
           <div>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
@@ -1317,6 +1316,7 @@
           </div>
         </div>
       `;
+      cards.forEach(c => { c.innerHTML = cardHtml; });
     }
 
     function provFilterPill(cat) {
@@ -1408,199 +1408,7 @@
     }
 
     
-    // ══════════════════════════════════════════════════════════════════
-    // PACKAGE-AWARE COURSE DESIGNER & DETAIL VIEW ENGINE
-    // ══════════════════════════════════════════════════════════════════
-    
-    // Switch between 3 packages in the Course Designer Modal
-    function provSelectPackage(pkg) {
-      document.getElementById('provModalPackage').value = pkg;
-      
-      const cardFree = document.getElementById('cardPkg_free');
-      const cardPractice = document.getElementById('cardPkg_practice');
-      const cardPro = document.getElementById('cardPkg_pro');
-      
-      const cfgFree = document.getElementById('provPkgConfig_free');
-      const cfgPractice = document.getElementById('provPkgConfig_practice');
-      const cfgPro = document.getElementById('provPkgConfig_pro');
-      
-      const priceInput = document.getElementById('provModalPrice');
-      const policyInput = document.getElementById('provModalPolicy');
-      
-      // Reset styles
-      [cardFree, cardPractice, cardPro].forEach(c => {
-        if (c) {
-          c.style.border = '1.5px solid #cbd5e1';
-          c.style.background = '#ffffff';
-        }
-      });
-      [cfgFree, cfgPractice, cfgPro].forEach(cfg => {
-        if (cfg) cfg.style.display = 'none';
-      });
-
-      if (pkg === 'free') {
-        if (cardFree) {
-          cardFree.style.border = '2px solid #10b981';
-          cardFree.style.background = '#f0fdf4';
-        }
-        if (cfgFree) cfgFree.style.display = 'block';
-        if (priceInput) {
-          priceInput.value = '0 VNĐ';
-          priceInput.style.color = '#10b981';
-          priceInput.readOnly = true;
-        }
-        if (policyInput) policyInput.value = 'Miễn phí 100% trọn đời';
-      } else if (pkg === 'practice') {
-        if (cardPractice) {
-          cardPractice.style.border = '2px solid #f59e0b';
-          cardPractice.style.background = '#fffbeb';
-        }
-        if (cfgPractice) cfgPractice.style.display = 'block';
-        if (priceInput) {
-          priceInput.value = '550.000 VNĐ';
-          priceInput.style.color = '#d97706';
-          priceInput.readOnly = false;
-        }
-        if (policyInput) policyInput.value = 'Học thử Free 1 buổi + Tặng Dataset';
-      } else if (pkg === 'pro') {
-        if (cardPro) {
-          cardPro.style.border = '2px solid #7c3aed';
-          cardPro.style.background = '#f5f3ff';
-        }
-        if (cfgPro) cfgPro.style.display = 'block';
-        if (priceInput) {
-          priceInput.value = '2.450.000 VNĐ';
-          priceInput.style.color = '#7c3aed';
-          priceInput.readOnly = false;
-        }
-        if (policyInput) policyInput.value = 'Trả góp 0% · Học bổng 30%';
-      }
-    }
-
-    // Enhance provOpenAddCourseModal to support Package selection
-    const _origProvOpenAddCourseModal = window.provOpenAddCourseModal;
-    window.provOpenAddCourseModal = function(prefillSkill = '', defaultPkg = 'free') {
-      const modal = document.getElementById('provAddCourseModal');
-      if (!modal) return;
-
-      document.getElementById('provModalHeading').textContent = 'Thiết kế khóa học mới theo gói';
-      document.getElementById('provModalSubheading').textContent = 'Chọn gói đào tạo và cấu hình quyền lợi phù hợp với đối tượng học viên.';
-      document.getElementById('provModalSubmitBtn').textContent = 'LƯU THIẾT KẾ KHÓA HỌC';
-      document.getElementById('provModalEditId').value = '';
-
-      // Default fields
-      document.getElementById('provModalTitle').value = '';
-      document.getElementById('provModalUrl').value = 'https://mekongskills.vn/khoa-hoc-ai';
-      document.getElementById('provModalPlatform').value = 'Mekong Skills';
-      document.getElementById('provModalOutcomes').value = '';
-      document.getElementById('provModalSkillsAcquired').value = '';
-      document.getElementById('provModalToolsAcquired').value = '';
-
-      if (prefillSkill) {
-        const skillSelect = document.getElementById('provModalSkill');
-        if (skillSelect) {
-          for (let i = 0; i < skillSelect.options.length; i++) {
-            if (skillSelect.options[i].value.toLowerCase().includes(prefillSkill.toLowerCase())) {
-              skillSelect.selectedIndex = i;
-              break;
-            }
-          }
-        }
-      }
-
-      provSelectPackage(defaultPkg);
-      modal.style.display = 'flex';
-    };
-
-    // Enhance provOpenEditCourseModal to populate package data
-    window.provOpenEditCourseModal = function(courseId) {
-      const course = provCoursesList.find(c => c.id === courseId);
-      if (!course) return;
-
-      const modal = document.getElementById('provAddCourseModal');
-      if (!modal) return;
-
-      document.getElementById('provModalHeading').textContent = 'Chỉnh sửa thiết kế khóa học';
-      document.getElementById('provModalSubheading').textContent = 'Cập nhật lại quyền lợi gói và nội dung khóa học.';
-      document.getElementById('provModalSubmitBtn').textContent = 'LƯU CẬP NHẬT';
-      document.getElementById('provModalEditId').value = course.id;
-
-      document.getElementById('provModalTitle').value = course.title || '';
-      document.getElementById('provModalPlatform').value = course.platform || 'Mekong Skills';
-      document.getElementById('provModalUrl').value = course.url || '';
-
-      const pkg = course.package || (course.price === '0 VNĐ' ? 'free' : (course.price && course.price.includes('2.') ? 'pro' : 'practice'));
-      provSelectPackage(pkg);
-
-      const priceInput = document.getElementById('provModalPrice');
-      if (priceInput && course.price) priceInput.value = course.price;
-
-      modal.style.display = 'flex';
-    };
-
-    // Override provSubmitNewCourse to store package information
-    window.provSubmitNewCourse = function(e) {
-      e.preventDefault();
-      const editId = document.getElementById('provModalEditId').value;
-      const title = document.getElementById('provModalTitle').value.trim();
-      const skill = document.getElementById('provModalSkill').value;
-      const industry = document.getElementById('provModalIndustry').value;
-      const pkg = document.getElementById('provModalPackage').value;
-      const price = document.getElementById('provModalPrice').value;
-      const platform = document.getElementById('provModalPlatform').value.trim() || 'Mekong Skills';
-      const url = document.getElementById('provModalUrl').value.trim();
-      const outcomes = document.getElementById('provModalOutcomes').value.split('\n').filter(Boolean);
-      const skills = document.getElementById('provModalSkillsAcquired').value.split('\n').filter(Boolean);
-      const tools = document.getElementById('provModalToolsAcquired').value.split('\n').filter(Boolean);
-
-      const themeMap = {
-        free: { bg: '#e6f7f5', titleColor: '#0a5146', badgeColor: '#0a5146' },
-        practice: { bg: '#fffbeb', titleColor: '#92400e', badgeColor: '#b45309' },
-        pro: { bg: '#f5f3ff', titleColor: '#581c87', badgeColor: '#6d28d9' }
-      };
-
-      if (editId) {
-        // Edit existing
-        const idx = provCoursesList.findIndex(c => c.id == editId);
-        if (idx !== -1) {
-          provCoursesList[idx].title = title;
-          provCoursesList[idx].skill = skill.split('·')[0].trim();
-          provCoursesList[idx].industry = industry;
-          provCoursesList[idx].package = pkg;
-          provCoursesList[idx].price = price;
-          provCoursesList[idx].platform = platform;
-          provCoursesList[idx].url = url;
-          provCoursesList[idx].theme = themeMap[pkg] || themeMap.free;
-        }
-      } else {
-        // Create new
-        const newCourse = {
-          id: Date.now(),
-          title: title,
-          skill: skill.split('·')[0].trim(),
-          industry: industry,
-          package: pkg,
-          price: price,
-          platform: platform,
-          status: 'active',
-          statusLabel: 'Đang phân phối',
-          priority: pkg === 'pro' ? '1 (VIP)' : '2',
-          clicks: 0,
-          date: new Date().toLocaleDateString('vi-VN'),
-          url: url,
-          theme: themeMap[pkg] || themeMap.free,
-          outcomes: outcomes,
-          skills: skills,
-          tools: tools
-        };
-        provCoursesList.unshift(newCourse);
-      }
-
-      provCloseAddCourseModal();
-      if (typeof renderProviderCourses === 'function') renderProviderCourses();
-      alert('🎉 Lưu thiết kế khóa học thành công! Khóa học đã được phân loại đúng gói và sẵn sàng phục vụ học viên.');
-    };
-
+    // Course Detail Modal package-aware preview (provAddCourseModal CRUD lives in src/features/provider/courses-crud.js)
     // Override openCourseDetailModal to tailor view based on Package
     const _origOpenCourseDetailModal = window.openCourseDetailModal;
     window.openCourseDetailModal = function(courseId) {

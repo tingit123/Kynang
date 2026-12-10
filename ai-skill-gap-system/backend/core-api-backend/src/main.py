@@ -254,6 +254,7 @@ from src.modules.skills import router as skills  # noqa
 from src.modules.surveys import router as surveys  # noqa
 from src.modules.crawler import data_router as crawler_data, admin_router as crawler_admin  # noqa
 from src.modules.courses import router as courses  # noqa
+from src.modules.provider import router as provider_portal  # noqa
 from src.modules.cv_analyzer import router as cv_analyzer  # noqa
 from src.modules.insights import router as insights  # noqa
 from src.modules.dashboard import router as dashboard  # noqa
@@ -279,6 +280,7 @@ app.include_router(crawler_admin.router, prefix="/api/crawler", tags=["Admin Aut
 app.include_router(crawler_data.router, prefix="/api/crawler",  tags=["Dữ Liệu Cào"])
 app.include_router(courses.router,      prefix="/api/courses",  tags=["Gợi Ý Khóa Học"])
 app.include_router(courses.router,      prefix="/api/v1/courses", tags=["Gợi Ý Khóa Học (v1)"])
+app.include_router(provider_portal.router, prefix="/api/provider", tags=["Cổng Đơn Vị Đào Tạo (Course Provider)"])
 app.include_router(cv_analyzer.router,   prefix="/api/cv",       tags=["Phân Tích CV & Lộ Trình Học"])
 
 

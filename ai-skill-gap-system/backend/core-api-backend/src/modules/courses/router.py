@@ -91,6 +91,26 @@ class CourseOut(BaseModel):
         from_attributes = True
 
 
+def _to_course_out(db_course: CourseRecommendation, skill: Optional[SkillCatalog]) -> CourseOut:
+    return CourseOut(
+        id=db_course.id,
+        provider_id=db_course.provider_id,
+        skill_id=db_course.skill_id,
+        skill_name=skill.skill_name if skill else "Chung",
+        industry=db_course.industry or (skill.industry if skill else "IT"),
+        course_name=db_course.course_name,
+        platform=db_course.platform,
+        url=db_course.url,
+        priority=db_course.priority or 1,
+        status=db_course.status or "pending",
+        click_count=db_course.click_count or 0,
+        outcomes=db_course.outcomes,
+        skills_acquired=db_course.skills_acquired,
+        tools_acquired=db_course.tools_acquired,
+        created_at=db_course.created_at or "12/10/2026",
+    )
+
+
 @router.get("/", response_model=List[CourseOut])
 def list_courses(
     q: Optional[str] = Query(None, description="Tìm kiếm theo tên khóa học, nền tảng, kỹ năng"),
@@ -330,23 +350,7 @@ def update_course(
 
     skill = db.query(SkillCatalog).filter(SkillCatalog.id == db_course.skill_id).first()
 
-    return CourseOut(
-        id=db_course.id,
-        provider_id=db_course.provider_id,
-        skill_id=db_course.skill_id,
-        skill_name=skill.skill_name if skill else "Chung",
-        industry=db_course.industry or (skill.industry if skill else "IT"),
-        course_name=db_course.course_name,
-        platform=db_course.platform,
-        url=db_course.url,
-        priority=db_course.priority or 1,
-        status=db_course.status,
-        click_count=db_course.click_count or 0,
-        outcomes=db_course.outcomes,
-        skills_acquired=db_course.skills_acquired,
-        tools_acquired=db_course.tools_acquired,
-        created_at=db_course.created_at,
-    )
+    return _to_course_out(db_course, skill)
 
 
 @router.delete("/{course_id}")

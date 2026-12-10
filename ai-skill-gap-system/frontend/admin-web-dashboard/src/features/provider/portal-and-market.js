@@ -56,11 +56,10 @@
     }
 
     function switchProvTab(tab) {
-      if (!tab || tab === 'market') tab = 'hub';
+      if (!tab || tab === 'hub') tab = 'market';
 
       const tabMap = {
-        'hub': { title: 'Tổng quan Khóa học AI & Kỹ năng (MVP)', nav: 'provDrawerNavHub', view: 'provTabHub' },
-        'market': { title: 'Tổng quan Khóa học AI & Kỹ năng (MVP)', nav: 'provDrawerNavHub', view: 'provTabHub' },
+        'market': { title: 'Thị trường khóa học', nav: 'provDrawerNavMarket', view: 'provTabMarket' },
         'courses': { title: 'Khóa học của tôi', nav: 'provDrawerNavCourses', view: 'provTabCourses' },
         'gap-analytics': { title: 'Phân tích kỹ năng', nav: 'provDrawerNavGap', view: 'provTabGapAnalytics' },
         'analytics': { title: 'Thống kê lượt click', nav: 'provDrawerNavAnalytics', view: 'provTabClicks' },
@@ -76,7 +75,7 @@
       if (subTitleEl) subTitleEl.textContent = selected.title;
 
       // Drawer nav item highlights
-      ['provDrawerNavHub', 'provDrawerNavCourses', 'provDrawerNavGap', 'provDrawerNavAnalytics'].forEach(id => {
+      ['provDrawerNavMarket', 'provDrawerNavCourses', 'provDrawerNavGap', 'provDrawerNavAnalytics'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           if (id === selected.nav) {
@@ -90,7 +89,7 @@
       });
 
       // Show selected view, hide others
-      ['provTabHub', 'provTabMarket', 'provTabCourses', 'provTabGapAnalytics', 'provTabClicks', 'provTabCenterInfo', 'provTabProfile'].forEach(id => {
+      ['provTabMarket', 'provTabCourses', 'provTabGapAnalytics', 'provTabClicks', 'provTabCenterInfo', 'provTabProfile'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
       });
@@ -129,9 +128,10 @@
       const result = [];
       const seenTitles = new Set();
 
-      // 1. Khóa học của chính đơn vị hiện tại (Mekong Skills / provCoursesList)
+      // 1. Khóa học đã được Admin duyệt của chính đơn vị hiện tại (provCoursesList)
       if (Array.isArray(provCoursesList) && provCoursesList.length > 0) {
         provCoursesList.forEach((c, idx) => {
+          if (c.status !== 'active') return;
           const rawTitle = (c.title || c.course_name || '').trim();
           if (!rawTitle || seenTitles.has(rawTitle.toLowerCase())) return;
           seenTitles.add(rawTitle.toLowerCase());

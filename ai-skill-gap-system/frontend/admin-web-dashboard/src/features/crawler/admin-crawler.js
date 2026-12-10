@@ -1,6 +1,6 @@
     function switchAdminSubtab(tabKey) {
       currentAdminSubtab = tabKey;
-      ['crawler', 'skills', 'users'].forEach(k => {
+      ['crawler', 'skills', 'users', 'courses'].forEach(k => {
         const btn = document.getElementById('adminTabBtn' + k.charAt(0).toUpperCase() + k.slice(1));
         const view = document.getElementById('adminSubtabView' + k.charAt(0).toUpperCase() + k.slice(1));
         if (btn) {
@@ -28,8 +28,32 @@
       } else if (tabKey === 'skills') {
         renderAdminIndustryPills();
         renderAdminIndustryChart(currentAdminIndustry || 'IT');
+      } else if (tabKey === 'courses') {
+        if (typeof loadAdminProviderCoursesFromAPI === 'function') loadAdminProviderCoursesFromAPI();
+        if (typeof renderAdminCourseStudio === 'function') renderAdminCourseStudio();
       }
     }
+
+    function openAdminCourseStudioPage(navEl) {
+      const targetNav = navEl || document.getElementById('nav-admin-courses');
+      if (typeof switchPage === 'function') {
+        try {
+          switchPage('admin', targetNav, true);
+        } catch (err) {
+          console.warn('switchPage(admin) warning:', err);
+          document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+          document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+          const pg = document.getElementById('page-admin');
+          if (pg) pg.classList.add('active');
+          if (targetNav) targetNav.classList.add('active');
+        }
+      }
+      switchAdminSubtab('courses');
+      const bc = document.getElementById('breadcrumbText');
+      if (bc) bc.textContent = 'Quản Trị Khóa Học';
+    }
+    window.openAdminCourseStudioPage = openAdminCourseStudioPage;
+    window.switchAdminSubtab = switchAdminSubtab;
 
     async function initAdminCrawlerView() {
       await refreshCrawlerStatus();

@@ -356,8 +356,8 @@
     let currentMvpTierFilter = 'all';
 
     function renderUserMvpCourseCards() {
-      const grid = document.getElementById('provCoursesGridMvp');
-      if (!grid) return;
+      const grids = document.querySelectorAll('[id="provCoursesGridMvp"]');
+      if (!grids.length) return;
 
       const searchQ = (document.getElementById('mvpCourseSearchInput')?.value || '').trim().toLowerCase();
       const sortMode = document.getElementById('mvpCourseSortSelect')?.value || 'recommended';
@@ -383,19 +383,21 @@
       }
 
       const allPublishedCount = Object.values(MVP_COURSES_DETAILED).filter(c => c && c.id !== 'premium_all_access' && c.published !== false).length;
-      const pillAll = document.getElementById('pillAll');
-      if (pillAll) pillAll.textContent = `Tất cả (${allPublishedCount})`;
+      document.querySelectorAll('[id="pillAll"]').forEach(pillAll => {
+        pillAll.textContent = `Tất cả (${allPublishedCount})`;
+      });
 
       if (list.length === 0) {
-        grid.innerHTML = `
+        const emptyHtml = `
           <div style="grid-column:1/-1; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:14px; padding:40px; text-align:center; color:#64748b;">
             <div style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:4px;">Không tìm thấy khóa học phù hợp</div>
             <div style="font-size:12.5px;">Thử đổi từ khóa tìm kiếm hoặc chọn bộ lọc cấp độ khác.</div>
           </div>`;
+        grids.forEach(g => { g.innerHTML = emptyHtml; });
         return;
       }
 
-      grid.innerHTML = list.map(c => {
+      const cardsHtml = list.map(c => {
         const tierStyle = {
           free: { label: 'NỀN TẢNG · MIỄN PHÍ', tagBg: '#ecfdf5', tagColor: '#047857', accent: '#10b981', defaultLvl: 'Cơ bản · Không cần code' },
           practice: { label: 'THỰC CHIẾN DOANH NGHIỆP', tagBg: '#fffbeb', tagColor: '#b45309', accent: '#f59e0b', defaultLvl: 'Trung cấp · Lab Code' },
@@ -466,14 +468,14 @@
             </div>
           </div>`;
       }).join('');
+      grids.forEach(g => { g.innerHTML = cardsHtml; });
     }
 
     // Override provFilterPill cleanly so it works with dynamic grid
     window.provFilterPill = function(cat) {
       currentMvpTierFilter = cat || 'all';
       ['All', 'Free', 'Practice', 'Pro'].forEach(k => {
-        const el = document.getElementById('pill' + k);
-        if (el) {
+        document.querySelectorAll('[id="pill' + k + '"]').forEach(el => {
           if (k.toLowerCase() === currentMvpTierFilter.toLowerCase()) {
             el.style.background = '#0f172a';
             el.style.borderColor = '#0f172a';
@@ -483,7 +485,7 @@
             el.style.borderColor = '#cbd5e1';
             el.style.color = k === 'Free' ? '#047857' : (k === 'Practice' ? '#b45309' : (k === 'Pro' ? '#6d28d9' : '#334155'));
           }
-        }
+        });
       });
       renderUserMvpCourseCards();
     };
@@ -1081,7 +1083,218 @@
       renderUserMvpCourseCards();
       updatePremiumPlanUI();
       if (document.getElementById('adminCoursesTableBody')) renderAdminCourseStudio();
+      if (document.getElementById('adminProviderCoursesTbody')) loadAdminProviderCoursesFromAPI();
     });
+
+    // ══════════════════════════════════════════════════════════════════
+    //  ADMIN APPROVAL PANEL FOR PROVIDER COURSES (MYSQL BACKEND)
+    // ══════════════════════════════════════════════════════════════════
+    let adminProviderCoursesList = [];
+    let adminProviderCourseFilter = 'all';
+
+    async function loadAdminProviderCoursesFromAPI() {
+      const msgEl = document.getElementById('adminProvCourseStatusMsg');
+      if (msgEl) msgEl.textContent = 'Đang tải danh sách từ MySQL...';
+      try {
+        const apiBase = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : ((typeof window.getApiBase === 'function') ? window.getApiBase() : '');
+        const res = await fetch(`${apiBase}/api/courses/?status=all`, {
+          method: 'GET',
+          credentials: 'include'
+        });
+        if (!res.ok) {
+          if (msgEl) msgEl.textContent = `Không thể tải khóa học (HTTP ${res.status})`;
+          return;
+        }
+        const data = await res.json();
+        adminProviderCoursesList = Array.isArray(data) ? data : [];
+        renderAdminProviderCoursesTable();
+        if (msgEl) msgEl.textContent = `Đã đồng bộ ${adminProviderCoursesList.length} khóa học từ MySQL`;
+      } catch (err) {
+        console.warn('loadAdminProviderCoursesFromAPI error:', err);
+        if (msgEl) msgEl.textContent = 'Lỗi kết nối API khóa học.';
+      }
+    }
+
+    function setAdminProviderCourseFilter(status) {
+      adminProviderCourseFilter = status || 'all';
+      ['all', 'pending', 'active'].forEach(k => {
+        const btn = document.getElementById('adminProvFilter_' + k);
+        if (!btn) return;
+        const isActive = (k === adminProviderCourseFilter);
+        btn.style.background = isActive ? '#0f172a' : '#ffffff';
+        btn.style.color = isActive ? '#ffffff' : (k === 'pending' ? '#b45309' : (k === 'active' ? '#047857' : '#334155'));
+        btn.style.border = isActive ? 'none' : '1px solid #cbd5e1';
+      });
+      renderAdminProviderCoursesTable();
+    }
+
+    function renderAdminProviderCoursesTable() {
+      const allCount = adminProviderCoursesList.length;
+      const pendingCount = adminProviderCoursesList.filter(c => (c.status || 'pending') !== 'active').length;
+      const activeCount = adminProviderCoursesList.filter(c => c.status === 'active').length;
+
+      const cAll = document.getElementById('adminProvCount_all');
+      const cPend = document.getElementById('adminProvCount_pending');
+      const cAct = document.getElementById('adminProvCount_active');
+      if (cAll) cAll.textContent = allCount;
+      if (cPend) cPend.textContent = pendingCount;
+      if (cAct) cAct.textContent = activeCount;
+
+      const tbody = document.getElementById('adminProviderCoursesTbody');
+      if (!tbody) return;
+
+      const filtered = adminProviderCoursesList.filter(c => {
+        if (adminProviderCourseFilter === 'all') return true;
+        if (adminProviderCourseFilter === 'active') return c.status === 'active';
+        return (c.status || 'pending') !== 'active';
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:26px; color:#64748b;">Không có khóa học nào trong mục này.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const isApproved = (c.status === 'active');
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:800; color:#0f172a; font-size:13.5px;">${c.course_name || ''}</div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:2px;">ID #${c.id} · ${c.platform || 'Đơn vị đào tạo'}</div>
+              ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener noreferrer" style="font-size:11px; color:#0284c7; text-decoration:none; word-break:break-all;">${c.url}</a>` : ''}
+            </td>
+            <td>
+              <div style="font-size:12px; font-weight:700; color:#0f766e;">${c.skill_name || 'Chung'}</div>
+              <div style="font-size:11px; color:#64748b;">Ngành: ${c.industry || 'IT'} · Ưu tiên: ${c.priority || 1}</div>
+            </td>
+            <td style="font-size:12px; color:#334155;">
+              <div>${c.created_at || '—'}</div>
+              <div style="font-size:11px; color:#64748b;">${c.click_count || 0} lượt click</div>
+            </td>
+            <td>
+              ${isApproved
+                ? '<span style="display:inline-flex; align-items:center; gap:4px; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; padding:4px 10px; border-radius:9999px; font-size:11.5px; font-weight:800;">✓ Đã duyệt</span>'
+                : '<span style="display:inline-flex; align-items:center; gap:4px; background:#fffbeb; color:#b45309; border:1px solid #fde68a; padding:4px 10px; border-radius:9999px; font-size:11.5px; font-weight:800;">⏳ Chờ duyệt</span>'
+              }
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" onclick="adminViewProviderCourseDetail(${c.id})" style="background:#ffffff; color:#334155; border:1px solid #cbd5e1; padding:5px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;">Xem</button>
+                ${isApproved
+                  ? `<button type="button" onclick="adminSetProviderCourseStatus(${c.id}, 'pending')" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a; padding:5px 11px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;">Thu hồi</button>`
+                  : `<button type="button" onclick="adminSetProviderCourseStatus(${c.id}, 'active')" style="background:#0a5146; color:#ffffff; border:none; padding:6px 13px; border-radius:8px; font-size:11.5px; font-weight:800; cursor:pointer;">✓ Duyệt khóa học</button>`
+                }
+                <button type="button" onclick="adminDeleteProviderCourse(${c.id})" style="background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:5px 10px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;">Xóa</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function adminViewProviderCourseDetail(courseId) {
+      const c = adminProviderCoursesList.find(item => String(item.id) === String(courseId));
+      if (!c) return;
+      const modal = document.getElementById('courseDetailModal');
+      if (modal) {
+        const badge = document.getElementById('cdmSkillBadge');
+        if (badge) badge.textContent = c.skill_name || 'Khóa học';
+        const prov = document.getElementById('cdmProvider');
+        if (prov) prov.textContent = c.platform || 'Đơn vị đào tạo';
+        const title = document.getElementById('cdmTitle');
+        if (title) title.textContent = c.course_name || '';
+        const dur = document.getElementById('cdmDuration');
+        if (dur) dur.textContent = c.industry ? `Ngành: ${c.industry}` : 'Đào tạo thực hành';
+        const price = document.getElementById('cdmPrice');
+        if (price) price.textContent = c.status === 'active' ? 'Đã duyệt công khai' : 'Đang chờ duyệt';
+
+        const splitLines = (txt) => String(txt || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+        const outcomesArr = splitLines(c.outcomes);
+        const skillsArr = splitLines(c.skills_acquired);
+        const toolsArr = splitLines(c.tools_acquired);
+
+        const outcomesGrid = document.getElementById('cdmOutcomesGrid');
+        if (outcomesGrid) {
+          outcomesGrid.innerHTML = (outcomesArr.length ? outcomesArr : ['Chưa nhập mục tiêu học tập.']).map(item => `
+            <div style="display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#1e293b;font-weight:500;line-height:1.45;">
+              <span style="width:19px;height:19px;border-radius:50%;background:#ccfbf1;color:#0d9488;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;margin-top:1px;">✓</span>
+              <span>${item}</span>
+            </div>
+          `).join('');
+        }
+        const skillsList = document.getElementById('cdmSkillsList');
+        if (skillsList) {
+          skillsList.innerHTML = (skillsArr.length ? skillsArr : [c.skill_name || 'Chưa nhập']).map(s => `<span style="background:#ccfbf1;color:#0f766e;border-radius:9999px;padding:6px 14px;font-size:12.5px;font-weight:700;">${s}</span>`).join('');
+        }
+        const toolsList = document.getElementById('cdmToolsList');
+        if (toolsList) {
+          toolsList.innerHTML = (toolsArr.length ? toolsArr : ['Chưa nhập công cụ']).map(t => `<span style="background:#f1f5f9;color:#334155;border-radius:9999px;padding:6px 14px;font-size:12.5px;font-weight:700;">${t}</span>`).join('');
+        }
+        const enrollLink = document.getElementById('cdmEnrollLink');
+        if (enrollLink && c.url) {
+          enrollLink.textContent = 'MỞ TRANG KHÓA HỌC';
+          enrollLink.href = c.url;
+          enrollLink.onclick = null;
+        }
+        modal.style.display = 'flex';
+      } else {
+        alert(`${c.course_name}\nKỹ năng: ${c.skill_name}\nNội dung:\n${c.outcomes || '(Trống)'}`);
+      }
+    }
+
+    async function adminSetProviderCourseStatus(courseId, newStatus) {
+      try {
+        const apiBase = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : ((typeof window.getApiBase === 'function') ? window.getApiBase() : '');
+        const res = await fetch(`${apiBase}/api/courses/${courseId}`, {
+          method: 'PUT',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || `Không thể cập nhật trạng thái (HTTP ${res.status})`);
+          return;
+        }
+        const updated = await res.json();
+        adminProviderCoursesList = adminProviderCoursesList.map(c => String(c.id) === String(courseId) ? updated : c);
+        renderAdminProviderCoursesTable();
+        if (typeof loadApprovedCoursesForUsers === 'function') loadApprovedCoursesForUsers();
+        alert(newStatus === 'active'
+          ? `Đã duyệt khóa học "${updated.course_name}"! Người dùng hiện đã có thể thấy khóa học này.`
+          : `Đã chuyển khóa học "${updated.course_name}" về trạng thái Chờ duyệt.`);
+      } catch (err) {
+        console.warn('adminSetProviderCourseStatus error:', err);
+        alert('Lỗi kết nối khi cập nhật trạng thái khóa học.');
+      }
+    }
+
+    async function adminDeleteProviderCourse(courseId) {
+      if (!confirm('Bạn có chắc chắn muốn xóa khóa học này?')) return;
+      try {
+        const apiBase = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : ((typeof window.getApiBase === 'function') ? window.getApiBase() : '');
+        const res = await fetch(`${apiBase}/api/courses/${courseId}`, {
+          method: 'DELETE',
+          credentials: 'include'
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || `Không thể xóa khóa học (HTTP ${res.status})`);
+          return;
+        }
+        adminProviderCoursesList = adminProviderCoursesList.filter(c => String(c.id) !== String(courseId));
+        renderAdminProviderCoursesTable();
+        if (typeof loadApprovedCoursesForUsers === 'function') loadApprovedCoursesForUsers();
+      } catch (err) {
+        console.warn('adminDeleteProviderCourse error:', err);
+      }
+    }
+
+    window.loadAdminProviderCoursesFromAPI = loadAdminProviderCoursesFromAPI;
+    window.setAdminProviderCourseFilter = setAdminProviderCourseFilter;
+    window.adminViewProviderCourseDetail = adminViewProviderCourseDetail;
+    window.adminSetProviderCourseStatus = adminSetProviderCourseStatus;
+    window.adminDeleteProviderCourse = adminDeleteProviderCourse;
 
 
     // ══════════════════════════════════════════════════════
