@@ -2638,7 +2638,7 @@
           icon: "🌐",
           level: "Toàn ngành",
           salary: "15–35 triệu/tháng",
-          desc: "Xem toàn cảnh 10 kỹ năng trọng yếu và tỷ lệ thiếu hụt chung trong ngành Công nghệ Thông tin tại Cần Thơ & ĐBSCL.",
+          desc: "Xem toàn cảnh 10 kỹ năng trọng yếu và tỷ lệ thiếu hụt chung trong ngành Công nghệ Thông tin trên toàn quốc.",
           mustSkills: [],
           niceSkills: []
         },
@@ -2711,7 +2711,7 @@
           icon: "🌐",
           level: "Toàn ngành",
           salary: "8–18 triệu/tháng",
-          desc: "Xem toàn cảnh 10 kỹ năng nghề cốt lõi của ngành Du lịch, Lữ hành & Khách sạn tại trung tâm du lịch sông nước Cần Thơ.",
+          desc: "Xem toàn cảnh 10 kỹ năng nghề cốt lõi của ngành Du lịch, Lữ hành & Khách sạn trên toàn quốc.",
           mustSkills: [],
           niceSkills: []
         },
@@ -2784,7 +2784,7 @@
           icon: "🌐",
           level: "Toàn ngành",
           salary: "10–22 triệu/tháng",
-          desc: "Xem toàn cảnh 10 kỹ năng chuỗi cung ứng, kho vận và xuất nhập khẩu tại cảng Cái Cui và cụm công nghiệp Cần Thơ.",
+          desc: "Xem toàn cảnh 10 kỹ năng chuỗi cung ứng, kho vận và xuất nhập khẩu tại các cảng biển và cụm công nghiệp toàn quốc.",
           mustSkills: [],
           niceSkills: []
         },
@@ -2834,7 +2834,7 @@
           icon: "🚢",
           level: "Fresher – Senior",
           salary: "10–24 triệu/tháng",
-          desc: "Book cước container đường biển/đường sông, làm việc với hãng tàu tại Cần Thơ & Cát Lái, giám sát hành trình giao hàng đa phương thức.",
+          desc: "Book cước container đường biển/đường sông, làm việc với hãng tàu trên toàn quốc, giám sát hành trình giao hàng đa phương thức.",
           mustSkills: ["Freight Forwarding", "Tiếng Anh thương mại", "Đàm phán & Thương lượng", "Incoterms 2020"],
           niceSkills: ["Xuất nhập khẩu"]
         }
@@ -2847,7 +2847,7 @@
           icon: "🌐",
           level: "Toàn ngành",
           salary: "10–25 triệu/tháng",
-          desc: "Xem toàn cảnh 10 kỹ năng phân tích tài chính, kế toán kiểm toán và kinh doanh số trong doanh nghiệp tại Cần Thơ.",
+          desc: "Xem toàn cảnh 10 kỹ năng phân tích tài chính, kế toán kiểm toán và kinh doanh số trong doanh nghiệp trên toàn quốc.",
           mustSkills: [],
           niceSkills: []
         },

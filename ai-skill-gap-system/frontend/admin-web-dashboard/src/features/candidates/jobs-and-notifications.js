@@ -1100,7 +1100,7 @@
       {
         id: 2,
         title: '📋 Hồ sơ đã được xét duyệt',
-        message: 'FPT Software Cần Thơ đã mở xem CV ứng tuyển vị trí DevOps & Cloud Engineer của bạn.',
+        message: 'FPT Software đã mở xem CV ứng tuyển vị trí DevOps & Cloud Engineer của bạn.',
         time: '2 giờ trước',
         timestamp: Date.now() - 7200000,
         type: 'review',

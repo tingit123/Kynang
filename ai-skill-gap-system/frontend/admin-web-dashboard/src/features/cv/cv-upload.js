@@ -358,7 +358,7 @@ KỸ NĂNG:
             ? data.all_detected_skills
             : ['Kỹ năng chuyên môn'];
 
-        const candidateCity = (document.getElementById('selectedLocationText')?.textContent?.trim()) || 'Cần Thơ';
+        const candidateCity = (document.getElementById('selectedLocationText')?.textContent?.trim()) || 'Toàn quốc';
         const candName = data.candidate_name || 'Ứng Viên Nộp CV';
         const candCode = data.student_code || `CV26-${Date.now().toString().slice(-4)}`;
         const candRole = data.target_role || data.previous_role || 'Chuyên viên';

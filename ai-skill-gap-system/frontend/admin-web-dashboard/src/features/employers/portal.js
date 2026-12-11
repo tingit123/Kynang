@@ -426,7 +426,7 @@
       {
         id: 1,
         title: 'Python Backend Developer',
-        location: 'Quận Ninh Kiều, Cần Thơ',
+        location: 'Toàn quốc',
         salary_min: 15000000,
         salary_max: 25000000,
         salary_text: '15–25 triệu',
@@ -437,7 +437,7 @@
       {
         id: 2,
         title: 'Data Analyst / BI Specialist',
-        location: 'Quận Ninh Kiều, Cần Thơ',
+        location: 'Toàn quốc',
         salary_min: 15000000,
         salary_max: 25000000,
         salary_text: '15–25 triệu',
@@ -448,7 +448,7 @@
       {
         id: 3,
         title: 'DevOps & Cloud Engineer',
-        location: 'Quận Ninh Kiều, Cần Thơ',
+        location: 'Toàn quốc',
         salary_min: 15000000,
         salary_max: 25000000,
         salary_text: '15–25 triệu',
@@ -489,7 +489,7 @@
             <h3 style="font-size:16px; font-weight:800; color:#0f172a">${escapeHtml(j.title)}</h3>
             <span class="emp-status-badge ${statusClass}">${statusText}</span>
           </div>
-          <div style="font-size:12px; color:#64748b; margin-bottom:12px">${escapeHtml(j.location || 'Cần Thơ')} · ${j.salary_text || 'Thỏa thuận'} · Đăng ${j.posted_date}</div>
+          <div style="font-size:12px; color:#64748b; margin-bottom:12px">${escapeHtml(j.location || 'Toàn quốc')} · ${j.salary_text || 'Thỏa thuận'} · Đăng ${j.posted_date}</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px">
             ${(j.skills || []).map(s => `<span style="background:#dcfce7; color:#0f766e; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:9999px">${escapeHtml(s)}</span>`).join('')}
           </div>
@@ -593,7 +593,7 @@
       const formValue = id => document.getElementById(id)?.value.trim() || '';
       const title = formValue('empJobTitleInput');
       const company = formValue('empJobCompanyInput');
-      const location = formValue('empJobLocationInput') || 'Cần Thơ';
+      const location = formValue('empJobLocationInput') || 'Toàn quốc';
       const industry = formValue('empJobIndustryInput') || 'Công nghệ thông tin';
       const salaryMinRaw = formValue('empJobSalaryMinInput');
       const salaryMaxRaw = formValue('empJobSalaryMaxInput');
@@ -1145,7 +1145,7 @@
       const comp = document.getElementById('empProfileInputCompanyName')?.value || 'Mekong Tech';
       const culture = document.getElementById('empProfileInputCulture')?.value || '';
       const size = document.getElementById('empProfileInputSize')?.value || '51-200 nhân viên';
-      const address = document.getElementById('empProfileInputAddress')?.value || 'Cần Thơ';
+      const address = document.getElementById('empProfileInputAddress')?.value || 'Toàn quốc';
       const perks = document.getElementById('empProfileInputPerks')?.value || '';
       const logoUrl = document.getElementById('empProfileInputLogoUrl')?.value || '';
 
@@ -1157,17 +1157,17 @@
 
       const metaEl = document.getElementById('empPreviewMeta');
       if (metaEl) {
-        metaEl.textContent = `🏢 ${size} · 📍 ${address.split(',').pop()?.trim() || 'Cần Thơ'}`;
+        metaEl.textContent = `🏢 ${size} · 📍 ${address.split(',').pop()?.trim() || 'Toàn quốc'}`;
       }
 
       const descEl = document.getElementById('empPreviewDescription');
       if (descEl) {
-        descEl.textContent = culture || 'Mekong Tech là công ty phần mềm tại Cần Thơ, hơn 80 kỹ sư...';
+        descEl.textContent = culture || 'Mekong Tech là công ty phần mềm hoạt động trên toàn quốc, hơn 80 kỹ sư...';
       }
 
       const subEl = document.getElementById('empPreviewJobSub');
       if (subEl) {
-        subEl.textContent = `${comp} · Cần Thơ · 15–25 triệu`;
+        subEl.textContent = `${comp} · Toàn quốc · 15–25 triệu`;
       }
 
       const logoBox = document.getElementById('empPreviewLogoBox');

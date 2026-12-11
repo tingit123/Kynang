@@ -95,7 +95,7 @@
           <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; min-height:110px;">
             <div>
               <label for="jobModalCompany" style="font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; display:block;">Tên thương hiệu / Công ty <span style="color:#ef4444">*</span></label>
-              <input id="jobModalCompany" type="text" placeholder="VD: FPT Software, TMA Solutions, VNPT Cần Thơ..." style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'">
+              <input id="jobModalCompany" type="text" placeholder="VD: FPT Software, TMA Solutions, VNPT..." style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'">
             </div>
           </div>
         </div>
@@ -147,10 +147,11 @@
           <label for="jobModalCity" style="font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; display:block;">Địa điểm <span style="color:#ef4444">*</span></label>
           <div style="position:relative; width:100%;">
             <select id="jobModalCity" style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; background:#ffffff; cursor:pointer; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'">
-              <option value="Cần Thơ" selected>Cần Thơ</option>
+              <option value="Toàn quốc" selected>Toàn quốc</option>
               <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
               <option value="Hà Nội">Hà Nội</option>
               <option value="Đà Nẵng">Đà Nẵng</option>
+              <option value="Cần Thơ">Cần Thơ</option>
               <option value="Long Xuyên">Long Xuyên</option>
               <option value="Vĩnh Long">Vĩnh Long</option>
               <option value="Sóc Trăng">Sóc Trăng</option>
@@ -163,7 +164,7 @@
         <!-- Full office address with counter -->
         <div style="margin-bottom:16px;">
           <label for="jobModalAddress" style="font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; display:block;">Địa chỉ đầy đủ</label>
-          <textarea id="jobModalAddress" rows="2" maxlength="255" placeholder="VD: Tòa nhà FPT, Số 1 Đường 30/4, Phường Xuân Khánh, Quận Ninh Kiều, Cần Thơ" oninput="document.getElementById('jobModalAddressCounter').innerText = this.value.length + ' / 255'" style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; resize:vertical; font-family:inherit; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'"></textarea>
+          <textarea id="jobModalAddress" rows="2" maxlength="255" placeholder="VD: Số 1 Đại lộ Thăng Long / Quận 1, TP.HCM / Toàn quốc" oninput="document.getElementById('jobModalAddressCounter').innerText = this.value.length + ' / 255'" style="width:100%; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 16px; font-size:14px; color:#0f172a; outline:none; resize:vertical; font-family:inherit; transition:border-color 0.15s ease; box-sizing:border-box;" onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='#e2e8f0'"></textarea>
           <div style="display:flex; justify-content:flex-end; align-items:center; margin-top:4px;">
             <span id="jobModalAddressCounter" style="font-size:12px; color:#94a3b8; font-weight:500;">0 / 255</span>
           </div>

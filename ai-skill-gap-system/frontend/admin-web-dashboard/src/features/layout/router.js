@@ -868,10 +868,10 @@
       if (path === '/' || path === '' || path.startsWith('/jobs')) {
         // Trang 1: Tìm Việc Làm (Candidate)
         const jobCards = (DB_JOBS && DB_JOBS.length > 0 ? DB_JOBS : [
-          { title: 'Frontend Developer (ReactJS)', company: 'TMA Solutions', location: 'Cần Thơ', salary: '15 - 25 Triệu', skills: ['ReactJS', 'JavaScript', 'HTML/CSS'] },
-          { title: 'Python Backend Engineer', company: 'VNG Corporation', location: 'Cần Thơ', salary: '20 - 35 Triệu', skills: ['Python', 'FastAPI', 'MySQL'] },
-          { title: 'Data Analyst', company: 'Viettel Digital Cần Thơ', location: 'Cần Thơ', salary: '14 - 22 Triệu', skills: ['SQL', 'Power BI', 'Python'] },
-          { title: 'Chuyên Viên Logistics', company: 'DHL Express Cần Thơ', location: 'Cần Thơ', salary: '10 - 18 Triệu', skills: ['Logistics', 'Tiếng Anh', 'Excel'] },
+          { title: 'Frontend Developer (ReactJS)', company: 'TMA Solutions', location: 'Toàn quốc', salary: '15 - 25 Triệu', skills: ['ReactJS', 'JavaScript', 'HTML/CSS'] },
+          { title: 'Python Backend Engineer', company: 'VNG Corporation', location: 'Toàn quốc', salary: '20 - 35 Triệu', skills: ['Python', 'FastAPI', 'MySQL'] },
+          { title: 'Data Analyst', company: 'Viettel Digital', location: 'Toàn quốc', salary: '14 - 22 Triệu', skills: ['SQL', 'Power BI', 'Python'] },
+          { title: 'Chuyên Viên Logistics', company: 'DHL Express', location: 'Toàn quốc', salary: '10 - 18 Triệu', skills: ['Logistics', 'Tiếng Anh', 'Excel'] },
         ]).map(j => `
           <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between;gap:12px;transition:all 0.2s">
             <div>
@@ -879,7 +879,7 @@
               <h3 style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:6px">${j.title}</h3>
               <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:4px">🏢 ${j.company}</div>
               <div style="font-size:12px;color:var(--text3);display:flex;gap:12px;margin-bottom:10px">
-                <span>📍 ${j.location || 'Cần Thơ'}</span>
+                <span>📍 ${j.location || 'Toàn quốc'}</span>
                 <span>💰 ${j.salary_min ? (j.salary_min / 1000000) + ' - ' + (j.salary_max / 1000000) + ' Triệu' : (j.salary || 'Thỏa thuận')}</span>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:4px">
@@ -893,7 +893,7 @@
         container.innerHTML = `
           <div style="max-width:1160px;margin:0 auto">
             <div style="background:linear-gradient(135deg,rgba(15,163,158,0.1),rgba(15,163,158,0.02));border:1px solid rgba(15,163,158,0.25);border-radius:18px;padding:36px 28px;text-align:center;margin-bottom:30px">
-              <span class="chip green" style="font-size:12px;padding:4px 12px;margin-bottom:12px;display:inline-block">🎓 Cổng Thông Tin Việc Làm &amp; Kỹ Năng Cần Thơ</span>
+              <span class="chip green" style="font-size:12px;padding:4px 12px;margin-bottom:12px;display:inline-block">🎓 Cổng Thông Tin Việc Làm &amp; Kỹ Năng Toàn quốc</span>
               <h1 style="font-size:28px;font-weight:800;color:var(--text);margin-bottom:10px">Khám Phá Cơ Hội Nghề Nghiệp Dành Cho Bạn</h1>
               <p style="color:var(--text2);font-size:14px;max-width:620px;margin:0 auto 20px;line-height:1.6">
                 Hệ thống AI phân tích yêu cầu từ hơn 1,000+ tin tuyển dụng thực tế và đối chiếu với hồ sơ của bạn để tìm ra công việc phù hợp nhất.
@@ -907,7 +907,7 @@
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
               <div>
                 <h2 style="font-size:20px;font-weight:800;color:var(--text)">💼 Danh Sách Việc Làm Mới Nhất</h2>
-                <p style="font-size:13px;color:var(--text3)">Cập nhật liên tục từ các doanh nghiệp tại TP. Cần Thơ</p>
+                <p style="font-size:13px;color:var(--text3)">Cập nhật liên tục từ các doanh nghiệp trên Toàn quốc</p>
               </div>
               <button class="btn" onclick="fetchLiveDBData(); renderPublicRoute('/jobs');" style="border:1px solid var(--border2);background:var(--bg2);font-size:12px">🔄 Làm Mới</button>
             </div>
@@ -953,7 +953,7 @@
             <h2 style="font-size:22px;font-weight:800;color:var(--text);margin-bottom:8px">🎯 Khảo Sát &amp; Kê Đơn Khóa Học Bù Đắp Kỹ Năng</h2>
             <p style="color:var(--text2);font-size:13.5px;margin-bottom:20px">Hệ thống chẩn đoán các kỹ năng bạn còn thiếu và đề xuất lộ trình học từ Coursera, edX, Udemy.</p>
             <div style="background:var(--bg3);padding:20px;border-radius:12px;border:1px solid var(--border2);margin-bottom:20px">
-              <div style="font-weight:700;color:var(--text);margin-bottom:6px">📘 Lộ trình đào tạo đề xuất cho sinh viên Cần Thơ:</div>
+              <div style="font-weight:700;color:var(--text);margin-bottom:6px">📘 Lộ trình đào tạo đề xuất cho sinh viên Toàn quốc:</div>
               <ul style="padding-left:20px;font-size:13px;color:var(--text2);line-height:1.8">
                 <li>Giai đoạn 1: Bổ sung <strong>Kỹ năng số &amp; Phân tích dữ liệu</strong> (Python, SQL cơ bản)</li>
                 <li>Giai đoạn 2: Nâng chuẩn <strong>Tiếng Anh Giao Tiếp &amp; Đọc Hiểu Tài Liệu Kỹ Thuật</strong></li>
