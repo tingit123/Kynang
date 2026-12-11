@@ -190,7 +190,7 @@
     const viewer = applicationViewer();
     state.applications = null;
     try {
-      const jobs = await request('/jobs/?limit=1000');
+      const jobs = await request('/jobs/?limit=1000&source=employer');
       if (version !== generation) return;
       // Deduplicate crawled/employer rows by (title, company, location) preferring direct employer_id postings
       const sortedRaw = [...(Array.isArray(jobs) ? jobs : [])].sort((a, b) => {

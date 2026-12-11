@@ -186,16 +186,24 @@ def _query_unified_jobs(
     q: Optional[str] = None,
     limit: int = 50,
     offset: int = 0,
+    source: Optional[str] = None,
 ) -> tuple[int, List[JobOut]]:
     """
     Canonical SQL UNION across active native `job_postings` and unmirrored active 3NF `jobs`.
-    - Deduplicates mirrored jobs via `job_postings.source_3nf_job_id` (deleted mirrors stay hidden).
-    - Uses collision-free canonical IDs (`id` for ORM rows, `1_000_000 + job_id` for 3NF catalog).
-    - Performs filter, exact total count, deterministic ordering, and LIMIT/OFFSET inside SQL.
-    - Preserves truthful nullable location/industry/ai_classified provenance (zero fabricated defaults).
+    - When `source == "employer"`, returns ONLY active native employer-owned `job_postings`
+      (excludes unowned catalog/3NF rows so the candidate Jobs portal shows direct employer postings).
+    - Otherwise deduplicates mirrored jobs via `job_postings.source_3nf_job_id` (deleted mirrors stay hidden),
+      uses collision-free canonical IDs (`id` for ORM rows, `1_000_000 + job_id` for 3NF catalog),
+      performs filter, exact total count, deterministic ordering, and LIMIT/OFFSET inside SQL,
+      and preserves truthful nullable location/industry/ai_classified provenance.
     """
-    if not _has_3nf_jobs_table(db):
+    source_norm = source.strip().lower() if isinstance(source, str) else "all"
+    employer_only = source_norm == "employer"
+
+    if employer_only or not _has_3nf_jobs_table(db):
         query = db.query(JobPosting).filter(JobPosting.is_deleted == False)
+        if employer_only:
+            query = query.filter(JobPosting.employer_id.isnot(None))
         if industry and industry.strip() and industry.strip() != "Tất cả":
             code = _INDUSTRY_CODE_MAP.get(industry.strip().lower())
             if code:
@@ -500,11 +508,13 @@ def list_jobs(
     q: Optional[str] = Query(None, description="Tìm kiếm từ khóa"),
     limit: int = Query(50, ge=1, le=2000),
     offset: int = Query(0, ge=0),
+    source: Optional[str] = Query(None, description="Nguồn tin: 'all' (mặc định) hoặc 'employer' (chỉ tin nhà tuyển dụng tự đăng)"),
     db: Session = Depends(get_db),
 ):
-    """Lấy danh sách tin tuyển dụng hợp nhất (ORM + 3NF) có kèm kỹ năng trích xuất."""
-    effective_limit = min(limit, 250) if _has_3nf_jobs_table(db) else limit
-    _, items = _query_unified_jobs(db, industry=industry, q=q, limit=effective_limit, offset=offset)
+    """Lấy danh sách tin tuyển dụng hợp nhất (ORM + 3NF) hoặc riêng tin nhà tuyển dụng (`source=employer`)."""
+    source_norm = source.strip().lower() if isinstance(source, str) else "all"
+    effective_limit = limit if source_norm == "employer" or not _has_3nf_jobs_table(db) else min(limit, 250)
+    _, items = _query_unified_jobs(db, industry=industry, q=q, limit=effective_limit, offset=offset, source=source_norm)
     return items
 
 
@@ -516,16 +526,18 @@ def list_jobs_paged(
     offset: Optional[int] = Query(None, ge=0, description="Bỏ qua số bản ghi (offset)"),
     industry: Optional[str] = None,
     q: Optional[str] = None,
+    source: Optional[str] = Query(None, description="Nguồn tin: 'all' (mặc định) hoặc 'employer' (chỉ tin nhà tuyển dụng tự đăng)"),
     db: Session = Depends(get_db),
 ):
-    """Phân trang tin tuyển dụng hợp nhất (ORM + 3NF) cho giao diện người dùng."""
+    """Phân trang tin tuyển dụng hợp nhất (ORM + 3NF) hoặc riêng tin nhà tuyển dụng (`source=employer`)."""
     if offset is not None:
         actual_offset = max(0, offset)
         page = (actual_offset // limit) + 1
     else:
         actual_offset = (page - 1) * limit
 
-    total, items = _query_unified_jobs(db, industry=industry, q=q, limit=limit, offset=actual_offset)
+    source_norm = source.strip().lower() if isinstance(source, str) else "all"
+    total, items = _query_unified_jobs(db, industry=industry, q=q, limit=limit, offset=actual_offset, source=source_norm)
     return JobListResponse(total=total, page=page, limit=limit, items=items)
 
 
