@@ -207,8 +207,8 @@ def prepare(db, job, payload, lock=False):
         profile = saved_profile(db, job.id, lock)
     if payload.profile_hash != profile.profile_hash and not (payload.direct_application and payload.profile_hash is None):
         raise HTTPException(409, "Bộ lọc đã thay đổi. Hãy xem trước lại.")
-    if "email" in payload.channels and not delivery.smtp_enabled():
-        raise HTTPException(422, delivery.smtp_configuration_error())
+    if "email" in payload.channels and not delivery.email_enabled():
+        raise HTTPException(422, delivery.email_configuration_error())
     values = all_results(db, job.id, profile, lock)
     lookup = {row["application_id"]: row for row in values}
     if payload.all_matching:
@@ -371,9 +371,29 @@ def download_attachment(
 
 
 @router.get("/notifications/capabilities")
-def capabilities(user: User = Depends(allowed_user)):
-    return {"email_enabled": delivery.smtp_enabled(), "email_error": delivery.smtp_configuration_error(),
-            "in_app_enabled": True, "simulated": delivery.simulated()}
+def capabilities(db: Session = Depends(get_db), user: User = Depends(allowed_user)):
+    return {
+        "email_enabled": delivery.email_enabled(),
+        "email_error": delivery.email_configuration_error(),
+        "in_app_enabled": True,
+        "simulated": delivery.simulated(),
+        "email_provider": delivery.email_provider(),
+        "sender_identity": delivery.resolve_employer_sender(db, user),
+        "email_quota": delivery.get_employer_email_quota(db, user.id),
+    }
+
+
+def _enforce_email_quota(db: Session, user: User, channels: list[str], rows: list[dict]) -> dict:
+    quota = delivery.get_employer_email_quota(db, user.id)
+    if "email" not in channels or quota["limit"] <= 0:
+        return quota
+    to_send = sum(1 for row in rows if not row["missing_email"])
+    if to_send > 0 and quota["used"] + to_send > quota["limit"]:
+        raise HTTPException(
+            429,
+            f"Vượt hạn mức gửi email của tài khoản nhà tuyển dụng ({quota['used']}/{quota['limit']} email trong 24 giờ; còn lại {quota['remaining']}).",
+        )
+    return quota
 
 
 @router.post("/jobs/{job_id}/notification-batches/preview")
@@ -390,6 +410,8 @@ def preview(job_id: int, payload: PreviewRequest, db: Session = Depends(get_db),
         if not file_att or (user.role != "admin" and file_att.owner_id != user.id):
             raise HTTPException(404, "Không tìm thấy tệp mẫu đính kèm đã tải lên")
     profile, rows = prepare(db, job, payload)
+    quota = _enforce_email_quota(db, user, payload.channels, rows)
+    sender_identity = delivery.resolve_employer_sender(db, user, job=job, reply_contact_field=payload.fields.reply_contact)
     content_hash = digest(json.dumps(content_data(payload), sort_keys=True, ensure_ascii=False))
     token = jwt.encode({"purpose": "notification-preview", "sub": str(user.id), "job_id": job.id,
                        "profile_hash": profile.profile_hash, "content_hash": content_hash,
@@ -397,6 +419,8 @@ def preview(job_id: int, payload: PreviewRequest, db: Session = Depends(get_db),
                        "exp": datetime.now(timezone.utc) + timedelta(minutes=10)}, PREVIEW_KEY, algorithm=ALGORITHM)
     return {"profile": profile_data(profile), "applications": rows, "preview_token": token,
             "simulated": delivery.simulated(),
+            "sender_identity": sender_identity,
+            "email_quota": quota,
             "logo": serialize_attachment(logo_att) if payload.include_company_logo and logo_att else ({"url": payload.logo_url} if payload.include_company_logo and payload.logo_url else None),
             "attachment": serialize_attachment(file_att),
             "warnings": {
@@ -422,6 +446,8 @@ def create_batch(job_id: int, payload: BatchRequest, background: BackgroundTasks
     except (JWTError, ValueError):
         raise HTTPException(409, "Bản xem trước không hợp lệ hoặc hết hạn")
     profile, rows = prepare(db, job, payload, True)
+    _enforce_email_quota(db, user, payload.channels, rows)
+    sender_identity = delivery.resolve_employer_sender(db, user, job=job, reply_contact_field=payload.fields.reply_contact)
     content_hash = digest(json.dumps(content_data(payload), sort_keys=True, ensure_ascii=False))
     if content_hash != claims.get("content_hash"):
         raise HTTPException(409, "Nội dung đã thay đổi. Hãy xem trước lại.")
@@ -430,7 +456,7 @@ def create_batch(job_id: int, payload: BatchRequest, background: BackgroundTasks
     if changed:
         raise HTTPException(409, {"message": "Số mục đạt hoặc dữ liệu hồ sơ đã đổi sau xem trước. Chưa gửi; hãy xem trước lại.", "changed_application_ids": changed})
     batch = NotificationBatch(job_id=job.id, actor_id=user.id, action_type=payload.action_type, channels=list(dict.fromkeys(payload.channels)),
-        content={"message": content_data(payload), "profile": {k: v for k, v in profile_data(profile).items() if k != "updated_at"},
+        content={"message": content_data(payload), "sender": sender_identity, "profile": {k: v for k, v in profile_data(profile).items() if k != "updated_at"},
                  "selection": {str(row["application_id"]): {"x": row["x"], "y": row["y"]} for row in rows}},
         status="processing", idempotency_key=payload.idempotency_key, request_hash=request_hash, simulated=delivery.simulated())
     db.add(batch)

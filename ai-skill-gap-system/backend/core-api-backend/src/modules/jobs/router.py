@@ -273,21 +273,34 @@ def _query_unified_jobs(
     if total == 0:
         return 0, []
 
+    is_mysql = getattr(getattr(db, "bind", None), "dialect", None) is not None and db.bind.dialect.name == "mysql"
+
+    def _u(expr: str) -> str:
+        return f"CONVERT({expr} USING utf8mb4) COLLATE utf8mb4_unicode_ci" if is_mysql else expr
+
+    c_company_expr = _u("COALESCE(c.company_name, 'Chưa xác định')")
+    c_loc_expr = _u(
+        "(SELECT GROUP_CONCAT(DISTINCT pr.province_name) "
+        "FROM job_locations jl JOIN provinces pr ON jl.province_id = pr.province_id "
+        "WHERE jl.job_id = j.job_id)"
+    )
+    c_source_expr = _u("'Skill Intelligence 3NF'")
+
     union_stmt = text(
         f"SELECT * FROM ("
         f"  SELECT "
         f"    jp.id AS canonical_id, "
         f"    jp.employer_id AS employer_id, "
-        f"    jp.title AS title, "
-        f"    jp.company AS company_name, "
-        f"    jp.location AS location_name, "
-        f"    jp.industry AS industry_name, "
-        f"    jp.description AS description, "
+        f"    {_u('jp.title')} AS title, "
+        f"    {_u('jp.company')} AS company_name, "
+        f"    {_u('jp.location')} AS location_name, "
+        f"    {_u('jp.industry')} AS industry_name, "
+        f"    {_u('jp.description')} AS description, "
         f"    jp.salary_min AS salary_min, "
         f"    jp.salary_max AS salary_max, "
         f"    jp.posted_date AS posted_date, "
-        f"    jp.source_url AS source_url, "
-        f"    jp.source_platform AS source_platform, "
+        f"    {_u('jp.source_url')} AS source_url, "
+        f"    {_u('jp.source_platform')} AS source_platform, "
         f"    CASE WHEN jp.ai_classified THEN 1 ELSE 0 END AS ai_classified, "
         f"    jp.source_3nf_job_id AS source_3nf_job_id, "
         f"    1 AS is_native, "
@@ -298,19 +311,16 @@ def _query_unified_jobs(
         f"  SELECT "
         f"    (j.job_id + :id_offset) AS canonical_id, "
         f"    j.posted_by_employer_id AS employer_id, "
-        f"    j.title AS title, "
-        f"    COALESCE(c.company_name, 'Chưa xác định') AS company_name, "
-        f"    (SELECT GROUP_CONCAT(DISTINCT pr.province_name) "
-        f"     FROM job_locations jl "
-        f"     JOIN provinces pr ON jl.province_id = pr.province_id "
-        f"     WHERE jl.job_id = j.job_id) AS location_name, "
-        f"    i.industry_name_vi AS industry_name, "
-        f"    j.description AS description, "
+        f"    {_u('j.title')} AS title, "
+        f"    {c_company_expr} AS company_name, "
+        f"    {c_loc_expr} AS location_name, "
+        f"    {_u('i.industry_name_vi')} AS industry_name, "
+        f"    {_u('j.description')} AS description, "
         f"    j.salary_min_vnd AS salary_min, "
         f"    j.salary_max_vnd AS salary_max, "
         f"    j.posted_date AS posted_date, "
         f"    NULL AS source_url, "
-        f"    'Skill Intelligence 3NF' AS source_platform, "
+        f"    {c_source_expr} AS source_platform, "
         f"    CASE WHEN EXISTS (SELECT 1 FROM job_skills js2 WHERE js2.job_id = j.job_id) THEN 1 ELSE 0 END AS ai_classified, "
         f"    j.job_id AS source_3nf_job_id, "
         f"    0 AS is_native, "
