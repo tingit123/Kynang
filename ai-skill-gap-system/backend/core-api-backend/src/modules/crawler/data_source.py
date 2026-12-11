@@ -541,18 +541,14 @@ class CrawlerDataSource:
                     "Python (AI/Backend)",
                     "Python cơ bản",
                 ),
-                "Data Analysis": (
-                    "Data Analysis (Phân tích dữ liệu)",
-                    "Data Analysis",
-                ),
-                "ReactJS": (
-                    "ReactJS & Mobile App",
-                    "ReactJS / Frontend",
-                    "ReactJS Web Frontend thông thường",
-                ),
             }
             it_alias_skip_set = {
                 alias for aliases in it_alias_groups.values() for alias in aliases
+            }
+            it_display_renames: Dict[str, str] = {
+                "Data Analysis": "Business Analysis (Phân tích nghiệp vụ)",
+                "ReactJS & Mobile App": "React Native (Mobile App)",
+                "ReactJS / Frontend": "ReactJS (Frontend)",
             }
             ind_name_map = {
                 "IT": "IT & Công nghệ",
@@ -663,6 +659,8 @@ class CrawlerDataSource:
                     sname = str(r["skill_name"])
                     if ind_code_filter == "IT" and sname in it_alias_skip_set:
                         continue
+                    if ind_code_filter == "IT":
+                        sname = it_display_renames.get(sname, sname)
                     dp = float(r["demand_pct"]) if r["demand_pct"] is not None else None
                     sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
                     gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 2) if (dp is not None and sp is not None) else None)
@@ -712,6 +710,8 @@ class CrawlerDataSource:
                         sname = str(r["skill_name"])
                         if icode == "IT" and sname in it_alias_skip_set:
                             continue
+                        if icode == "IT":
+                            sname = it_display_renames.get(sname, sname)
                         d_denom = int(ind_jobs_map.get(icode, 0))
                         s_denom = int(ind_cvs_map.get(icode, 0))
                         dp = float(r["demand_pct"]) if r["demand_pct"] is not None else None
@@ -879,6 +879,8 @@ class CrawlerDataSource:
                     sname = str(r["skill_name"])
                     if db_ind_code == "IT" and sname in it_alias_skip_set:
                         continue
+                    if db_ind_code == "IT":
+                        sname = it_display_renames.get(sname, sname)
                     dp = float(r["demand_pct"]) if r["demand_pct"] is not None else 0.0
                     sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
                     gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 2) if (dp is not None and sp is not None) else None)

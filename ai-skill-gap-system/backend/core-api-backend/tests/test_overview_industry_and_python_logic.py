@@ -152,36 +152,37 @@ class TestOverviewIndustryAndPythonLogic(unittest.TestCase):
         out = ds.historical_analytics(location="all", period="2025_ALL", industry="IT", skill_type="HARD")
 
         names = [x["skill"] for x in out["all_skills"]]
-        self.assertEqual(names.count("Data Analysis"), 1)
-        self.assertEqual(names.count("ReactJS"), 1)
         self.assertEqual(names.count("Python"), 1)
-        for raw_alias in (
-            "Data Analysis (Phân tích dữ liệu)",
-            "ReactJS & Mobile App",
-            "ReactJS / Frontend",
-            "ReactJS Web Frontend thông thường",
-            "Python (AI & Phân tích dữ liệu)",
-        ):
-            self.assertNotIn(raw_alias, names)
+        self.assertEqual(names.count("Data Analysis (Phân tích dữ liệu)"), 1)
+        self.assertEqual(names.count("Business Analysis (Phân tích nghiệp vụ)"), 1)
+        self.assertEqual(names.count("React Native (Mobile App)"), 1)
+        self.assertEqual(names.count("ReactJS (Frontend)"), 1)
+        self.assertNotIn("Data Analysis", names)
+        self.assertNotIn("ReactJS & Mobile App", names)
+        self.assertNotIn("ReactJS / Frontend", names)
+        self.assertNotIn("Python (AI & Phân tích dữ liệu)", names)
 
-        da = next(x for x in out["all_skills"] if x["skill"] == "Data Analysis")
-        self.assertEqual(da["demand_count"], 4)
-        self.assertEqual(da["supply_count"], 2)
-        self.assertEqual(da["demand"], 40.0)
-        self.assertEqual(da["supply"], 40.0)
-        self.assertEqual(da["gap"], 0.0)
+        da = next(x for x in out["all_skills"] if x["skill"] == "Data Analysis (Phân tích dữ liệu)")
+        self.assertEqual(da["demand"], 30.0)
+        self.assertEqual(da["supply"], 20.0)
+        self.assertEqual(da["gap"], 10.0)
 
-        rj = next(x for x in out["all_skills"] if x["skill"] == "ReactJS")
-        self.assertEqual(rj["demand_count"], 4)
-        self.assertEqual(rj["supply_count"], 1)
-        self.assertEqual(rj["demand"], 40.0)
-        self.assertEqual(rj["supply"], 20.0)
-        self.assertEqual(rj["gap"], 20.0)
+        ba = next(x for x in out["all_skills"] if x["skill"] == "Business Analysis (Phân tích nghiệp vụ)")
+        self.assertEqual(ba["demand"], 20.0)
+        self.assertEqual(ba["supply"], 40.0)
+        self.assertEqual(ba["gap"], -20.0)
+
+        rn = next(x for x in out["all_skills"] if x["skill"] == "React Native (Mobile App)")
+        self.assertEqual(rn["demand"], 20.0)
+        rf = next(x for x in out["all_skills"] if x["skill"] == "ReactJS (Frontend)")
+        self.assertEqual(rf["demand"], 20.0)
 
         detail_names = [x["skill"] for x in out["industries_detail"]["IT"]["skills"]]
-        self.assertEqual(detail_names.count("Data Analysis"), 1)
-        self.assertEqual(detail_names.count("ReactJS"), 1)
-        self.assertNotIn("Data Analysis (Phân tích dữ liệu)", detail_names)
+        self.assertIn("Data Analysis (Phân tích dữ liệu)", detail_names)
+        self.assertIn("Business Analysis (Phân tích nghiệp vụ)", detail_names)
+        self.assertIn("React Native (Mobile App)", detail_names)
+        self.assertIn("ReactJS (Frontend)", detail_names)
+        self.assertNotIn("Data Analysis", detail_names)
 
 
 if __name__ == "__main__":
