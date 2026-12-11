@@ -308,7 +308,7 @@ def _build_gmail_html(title, body, *, sender_name="", sender_email="", recipient
     )
 
 
-def _send_via_resend(address, title, plain_body, html_doc, *, from_header, reply_to_header=None, file_attachment=None):
+def _send_via_resend(address, title, plain_body, html_doc, *, from_header, reply_to_header=None, file_attachment=None, logo_attachment=None, logo_cid=None):
     api_key = os.environ["RESEND_API_KEY"].strip()
     payload = {
         "from": from_header,
@@ -319,13 +319,24 @@ def _send_via_resend(address, title, plain_body, html_doc, *, from_header, reply
     }
     if reply_to_header:
         payload["reply_to"] = reply_to_header
+    attachments = []
+    if logo_attachment and logo_cid:
+        logo_name, logo_mime, logo_bytes = logo_attachment
+        attachments.append({
+            "filename": logo_name,
+            "content": base64.b64encode(logo_bytes).decode("ascii"),
+            "content_type": logo_mime or "image/png",
+            "content_id": logo_cid,
+        })
     if file_attachment:
         att_name, att_mime, att_bytes = file_attachment
-        payload["attachments"] = [{
+        attachments.append({
             "filename": att_name,
             "content": base64.b64encode(att_bytes).decode("ascii"),
             "content_type": att_mime or "application/octet-stream",
-        }]
+        })
+    if attachments:
+        payload["attachments"] = attachments
     try:
         resp = httpx.post(
             os.getenv("RESEND_API_URL", "https://api.resend.com/emails"),
@@ -346,7 +357,7 @@ def _send_via_resend(address, title, plain_body, html_doc, *, from_header, reply
     raise DeliveryError(f"Dịch vụ Resend tạm thời từ chối ({resp.status_code})", kind="temporary", retryable=True)
 
 
-def _send_via_sendgrid(address, title, plain_body, html_doc, *, from_email, sender_name="", reply_to=None, file_attachment=None):
+def _send_via_sendgrid(address, title, plain_body, html_doc, *, from_email, sender_name="", reply_to=None, file_attachment=None, logo_attachment=None, logo_cid=None):
     api_key = os.environ["SENDGRID_API_KEY"].strip()
     brand = platform_brand_name()
     clean_name = sanitize_header_text(sender_name, max_len=90)
@@ -365,14 +376,26 @@ def _send_via_sendgrid(address, title, plain_body, html_doc, *, from_email, send
     }
     if reply_to:
         payload["reply_to"] = {"email": reply_to, **({"name": clean_name} if clean_name else {})}
+    attachments = []
+    if logo_attachment and logo_cid:
+        logo_name, logo_mime, logo_bytes = logo_attachment
+        attachments.append({
+            "content": base64.b64encode(logo_bytes).decode("ascii"),
+            "type": logo_mime or "image/png",
+            "filename": logo_name,
+            "disposition": "inline",
+            "content_id": logo_cid,
+        })
     if file_attachment:
         att_name, att_mime, att_bytes = file_attachment
-        payload["attachments"] = [{
+        attachments.append({
             "content": base64.b64encode(att_bytes).decode("ascii"),
             "type": att_mime or "application/octet-stream",
             "filename": att_name,
             "disposition": "attachment",
-        }]
+        })
+    if attachments:
+        payload["attachments"] = attachments
     try:
         resp = httpx.post(
             os.getenv("SENDGRID_API_URL", "https://api.sendgrid.com/v3/mail/send"),
@@ -411,7 +434,8 @@ def send_email(address, title, body, *, logo_attachment=None, logo_url=None, fil
     plain_body = tpl_conv.render_body_plain(body)
 
     if provider in {"resend", "sendgrid"}:
-        logo_src = html_escape(str(logo_url)) if logo_url else None
+        logo_cid_raw = (make_msgid(domain=from_email.split("@")[-1])[1:-1] if logo_attachment else None)
+        logo_src = f"cid:{logo_cid_raw}" if logo_cid_raw else (html_escape(str(logo_url)) if logo_url else None)
         html_doc = _build_gmail_html(
             title, body,
             sender_name=sender_name,
@@ -427,11 +451,16 @@ def send_email(address, title, body, *, logo_attachment=None, logo_url=None, fil
                 from_header=format_from_utf8(sender_name, from_email),
                 reply_to_header=reply_to,
                 file_attachment=file_attachment,
+                logo_attachment=logo_attachment,
+                logo_cid=logo_cid_raw,
             )
         else:
             _send_via_sendgrid(
                 address, title, plain_body, html_doc,
-                from_email=from_email, sender_name=sender_name, reply_to=reply_to, file_attachment=file_attachment,
+                from_email=from_email, sender_name=sender_name, reply_to=reply_to,
+                file_attachment=file_attachment,
+                logo_attachment=logo_attachment,
+                logo_cid=logo_cid_raw,
             )
         return
 

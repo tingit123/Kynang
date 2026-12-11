@@ -9,11 +9,16 @@
   const r=await fetch(api+path,config);
   if(!r.ok){const d=await r.json().catch(()=>({}));const error=Error(typeof d.detail==='string'?d.detail:d.detail?.message||d.detail?.map?.(x=>x.msg).join('; ')||'Không tải được dữ liệu. Thử lại.');error.status=r.status;throw error;}return r.json();
  }
- function profileLogoUrl(){try{const u=JSON.parse(localStorage.getItem('current_user')||'null');const v=(u?.company_logo_url||'').trim();return /^https?:\/\//i.test(v)?v:null;}catch(_){return null;}}
+ function _resolveAuthUser(){
+  if(typeof window!=='undefined'&&window.currentUser&&!window.currentUser.is_guest){return window.currentUser;}
+  try{return JSON.parse(localStorage.getItem('current_user')||'null');}catch(_){return null;}
+ }
+ function profileLogoUrl(){const u=_resolveAuthUser();const v=(u?.company_logo_url||'').trim();return /^https?:\/\//i.test(v)?v:null;}
  function senderInfo(s){
   const id=s?.preview?.sender_identity||s?.cap?.sender_identity;
   if(id){return {name:id.sender_name||id.from_display||'Nhà tuyển dụng',fromDisplay:id.from_display||id.sender_name||'',email:id.reply_to||id.from_email||'',replyTo:id.reply_to||''};}
-  try{const u=JSON.parse(localStorage.getItem('current_user')||'null')||{};return {name:u.company_name||u.full_name||'Nhà tuyển dụng',fromDisplay:u.company_name||u.full_name||'',email:u.email||'',replyTo:u.email||''};}catch(_){return {name:'Nhà tuyển dụng',fromDisplay:'',email:'',replyTo:''};}
+  const u=_resolveAuthUser()||{};
+  return {name:u.company_name||u.full_name||'Nhà tuyển dụng',fromDisplay:u.company_name||u.full_name||'',email:u.email||'',replyTo:u.email||''};
  }
  function initials(name){const parts=String(name||'N').trim().split(/\s+/).filter(Boolean);return (parts.length>=2?parts[0][0]+parts[parts.length-1][0]:(parts[0]||'N').slice(0,2)).toUpperCase();}
  function fmtSize(n){return n==null?'':(n<1024*1024?`${(n/1024).toFixed(1)} KB`:`${(n/1024/1024).toFixed(2)} MB`);}
@@ -394,7 +399,7 @@
    if(t.hasAttribute('data-r-channel')){t.checked?s.form.channels.push(t.dataset.rChannel):s.form.channels=s.form.channels.filter(v=>v!==t.dataset.rChannel);invalidatePreview();render();}
    if(t.hasAttribute('data-r-include-logo')){s.form.include_company_logo=t.checked;if(t.checked&&!s.form.logo_attachment_id&&!s.form.logo_url){const u=profileLogoUrl();if(u){s.form.logo_url=u;s.logoPreviewUrl=u;}}invalidatePreview();render();return;}
    if(t.hasAttribute('data-r-import-template')){
-    const file=t.files[0];if(!file)return;
+    const file=t.files[0];t.value='';if(!file)return;
     s.uploadBusy=true;s.uploadError='';render();
     try{
      const body=new FormData();body.append('file',file);
@@ -408,7 +413,7 @@
     return;
    }
    if(t.hasAttribute('data-r-upload-logo')||t.hasAttribute('data-r-upload-file')){
-    const file=t.files[0];if(!file)return;
+    const file=t.files[0];t.value='';if(!file)return;
     const kind=t.hasAttribute('data-r-upload-logo')?'logo':'template_file';
     s.uploadBusy=true;s.uploadError='';render();
     try{

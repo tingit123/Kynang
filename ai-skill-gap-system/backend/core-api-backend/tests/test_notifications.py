@@ -507,10 +507,15 @@ def test_transactional_email_api_providers(messaging, monkeypatch, provider, env
     monkeypatch.setattr(d.httpx, "post", fake_post)
     assert d.email_provider() == provider and d.email_enabled()
     d.send_email("worker@example.com", "Mời phỏng vấn", "Xin chào **Ứng viên**",
-                 sender_name="Công ty ABC", reply_to="hr@abc.example")
+                 sender_name="Công ty ABC", reply_to="hr@abc.example",
+                 logo_attachment=("logo.png", "image/png", b"PNGDATA"))
     assert len(calls) == 1
     url, headers, body = calls[0]
     assert provider in url and headers["Authorization"] == "Bearer test-api-key-123456"
+    assert len(body["attachments"]) == 1
+    assert body["attachments"][0]["filename"] == "logo.png"
+    html_out = body["html"] if provider == "resend" else body["content"][1]["value"]
+    assert body["attachments"][0]["content_id"] in html_out
     if provider == "resend":
         assert "Công ty ABC qua Skill Lens Lab" in body["from"]
         assert "hr@abc.example" in body["reply_to"]
@@ -518,3 +523,4 @@ def test_transactional_email_api_providers(messaging, monkeypatch, provider, env
         assert body["from"]["email"] == "notify@skilllenslab.example"
         assert "Công ty ABC qua Skill Lens Lab" in body["from"]["name"]
         assert body["reply_to"]["email"] == "hr@abc.example"
+        assert body["attachments"][0]["disposition"] == "inline"
