@@ -312,31 +312,47 @@
         });
       });
 
-      let sx = 0, sl = 0, v = 0, lx = 0, dragging = false;
+      let sx = 0, sl = 0, v = 0, lx = 0, dragging = false, moved = false, dragPid = null;
       pages.addEventListener('pointerdown', (e) => {
         if (e.pointerType !== 'mouse' || e.button !== 0) return;
-        if (e.target.closest('input, textarea, select, button, a, label, [contenteditable], .rc-row')) return;
+        if (e.target.closest('input, textarea, select, button, a, label, [contenteditable], .rc-row, .pp-person, [data-pp-card], .ev-row, .ev-app, .ev-card, .pp-panel, .pp-filters')) return;
         dragging = true;
+        moved = false;
+        dragPid = e.pointerId;
         sx = lx = e.clientX;
         sl = pages.scrollLeft;
         v = 0;
-        pages.classList.add('drag');
-        try { pages.setPointerCapture(e.pointerId); } catch (_) {}
       });
       pages.addEventListener('pointermove', (e) => {
         if (!dragging) return;
+        if (!moved) {
+          if (Math.abs(e.clientX - sx) <= 6) return;
+          moved = true;
+          pages.classList.add('drag');
+          try { if (dragPid !== null) pages.setPointerCapture(dragPid); } catch (_) {}
+        }
         v = e.clientX - lx;
         lx = e.clientX;
         pages.scrollLeft = sl - (e.clientX - sx);
       });
       function end() {
         if (!dragging) return;
+        const didMove = moved;
+        const prevAct = act;
         dragging = false;
+        moved = false;
+        dragPid = null;
+        if (!didMove) {
+          pages.classList.remove('drag');
+          return;
+        }
         const w = pages.clientWidth || 1;
         const f = pages.scrollLeft / w;
         const n = Math.abs(v) > 4 ? (v < 0 ? Math.ceil(f) : Math.floor(f)) : Math.round(f);
         goTo(n, false, false);
-        activateEmpTabContent(EMP_TAB_KEYS[n] || 'dashboard', true);
+        if (n !== prevAct) {
+          activateEmpTabContent(EMP_TAB_KEYS[n] || 'dashboard', true);
+        }
         const done = () => {
           pages.removeEventListener('scrollend', done);
           clearTimeout(tm);

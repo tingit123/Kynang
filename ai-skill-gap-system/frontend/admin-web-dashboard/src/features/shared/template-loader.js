@@ -54,7 +54,7 @@
       '/src/features/crawler/admin-crawler.js?v=20261202-v1',
       '/src/features/employers/job-modal-and-live-db.js?v=20261204-v8',
       '/src/features/auth/auth-and-guards.js?v=20261204-v2',
-      '/src/features/employers/portal.js?v=20261209-v18',
+      '/src/features/employers/portal.js?v=20261212-v19',
       '/src/features/provider/portal-and-market.js?v=20261202-v1',
       '/src/features/courses/classroom-and-cert.js?v=20261202-v1',
       '/src/features/provider/courses-crud.js?v=20261202-v1',
