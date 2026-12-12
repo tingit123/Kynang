@@ -545,6 +545,10 @@
         if (!sel || provinces.length === 0) return;
         const prevVal = sel.value;
         sel.innerHTML = '';
+        const nationwideOpt = document.createElement('option');
+        nationwideOpt.value = 'Toàn quốc';
+        nationwideOpt.textContent = 'Toàn quốc';
+        sel.appendChild(nationwideOpt);
         provinces.forEach(loc => {
           const opt = document.createElement('option');
           opt.value = loc.name;
@@ -552,7 +556,7 @@
           sel.appendChild(opt);
         });
         const hasPrev = Array.from(sel.options).some(o => o.value === prevVal);
-        if (hasPrev) sel.value = prevVal;
+        sel.value = hasPrev ? prevVal : 'Toàn quốc';
       });
     }
 

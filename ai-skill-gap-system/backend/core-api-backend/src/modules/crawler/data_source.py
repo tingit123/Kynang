@@ -10,7 +10,7 @@ import os
 from contextlib import contextmanager
 from typing import Any, Dict, Iterator, List
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import bindparam, create_engine, text
 from sqlalchemy.engine import Connection, URL
 from src.services.reporting_scope import job_period_predicate, worker_batch
 
@@ -535,11 +535,21 @@ class CrawlerDataSource:
             ), {"quarter": quarter, "loc": loc_key}).mappings().all()
             ind_cvs_map = {str(r["industry_code"]): int(r["cnt"]) for r in ind_cv_rows}
 
-            python_aliases = (
-                "Python (AI & Phân tích dữ liệu)",
-                "Python (AI/Backend)",
-                "Python cơ bản",
-            )
+            it_alias_groups: Dict[str, tuple[str, ...]] = {
+                "Python": (
+                    "Python (AI & Phân tích dữ liệu)",
+                    "Python (AI/Backend)",
+                    "Python cơ bản",
+                ),
+            }
+            it_alias_skip_set = {
+                alias for aliases in it_alias_groups.values() for alias in aliases
+            }
+            it_display_renames: Dict[str, str] = {
+                "Data Analysis": "Business Analysis (Phân tích nghiệp vụ)",
+                "ReactJS & Mobile App": "React Native (Mobile App)",
+                "ReactJS / Frontend": "ReactJS (Frontend)",
+            }
             ind_name_map = {
                 "IT": "IT & Công nghệ",
                 "TOURISM": "Du lịch & Khách sạn",
@@ -548,36 +558,51 @@ class CrawlerDataSource:
                 "ALL": "Liên ngành (4 ngành)",
             }
 
-            def _build_merged_python_entry() -> Optional[Dict[str, Any]]:
+            def _build_merged_it_alias_entry(
+                canonical_name: str, aliases: tuple[str, ...]
+            ) -> Optional[Dict[str, Any]]:
+                """Deduplicate IT 2025 skill aliases via DISTINCT job_id / worker_id."""
                 it_j = int(ind_jobs_map.get("IT", 0))
                 it_w = int(ind_cvs_map.get("IT", 0))
-                if it_j <= 0:
+                if it_j <= 0 or not aliases:
                     return None
-                py_jd = int(conn.execute(text(
+                alias_list = list(aliases)
+                jd_stmt = text(
                     "SELECT COUNT(DISTINCT js.job_id) "
                     "FROM historical_job_skills_2025 js "
                     "JOIN historical_jobs_2025 j ON j.job_id = js.job_id "
                     "WHERE j.industry_code = 'IT' "
                     "AND (:quarter = 'ALL' OR j.reporting_quarter = :quarter) "
                     "AND (:loc = 'all' OR j.location_id = :loc) "
-                    "AND js.skill_name IN ('Python (AI & Phân tích dữ liệu)', 'Python (AI/Backend)', 'Python cơ bản')"
-                ), {"quarter": quarter, "loc": loc_key}).scalar_one() or 0)
-                py_cv = int(conn.execute(text(
-                    "SELECT COUNT(DISTINCT ws.worker_id) "
-                    "FROM historical_worker_skills_2025 ws "
-                    "JOIN historical_workers_2025 w ON w.worker_id = ws.worker_id "
-                    "WHERE w.industry_code = 'IT' "
-                    "AND (:quarter = 'ALL' OR w.reporting_quarter = :quarter) "
-                    "AND (:loc = 'all' OR w.location_id = :loc) "
-                    "AND ws.skill_name IN ('Python (AI & Phân tích dữ liệu)', 'Python (AI/Backend)', 'Python cơ bản')"
-                ), {"quarter": quarter, "loc": loc_key}).scalar_one() or 0) if it_w > 0 else 0
-                dp = round((py_jd * 100.0) / it_j, 2)
-                sp = round((py_cv * 100.0) / it_w, 2) if it_w > 0 else None
+                    "AND js.skill_name IN :aliases"
+                ).bindparams(bindparam("aliases", expanding=True))
+                skill_jd = int(conn.execute(
+                    jd_stmt, {"quarter": quarter, "loc": loc_key, "aliases": alias_list}
+                ).scalar_one() or 0)
+                if it_w > 0:
+                    cv_stmt = text(
+                        "SELECT COUNT(DISTINCT ws.worker_id) "
+                        "FROM historical_worker_skills_2025 ws "
+                        "JOIN historical_workers_2025 w ON w.worker_id = ws.worker_id "
+                        "WHERE w.industry_code = 'IT' "
+                        "AND (:quarter = 'ALL' OR w.reporting_quarter = :quarter) "
+                        "AND (:loc = 'all' OR w.location_id = :loc) "
+                        "AND ws.skill_name IN :aliases"
+                    ).bindparams(bindparam("aliases", expanding=True))
+                    skill_cv = int(conn.execute(
+                        cv_stmt, {"quarter": quarter, "loc": loc_key, "aliases": alias_list}
+                    ).scalar_one() or 0)
+                else:
+                    skill_cv = 0
+                if skill_jd == 0 and skill_cv == 0:
+                    return None
+                dp = round((skill_jd * 100.0) / it_j, 2)
+                sp = round((skill_cv * 100.0) / it_w, 2) if it_w > 0 else None
                 gp = round(dp - sp, 2) if sp is not None else None
                 return {
                     "skill_id": 0,
-                    "skill": "Python",
-                    "skill_name": "Python",
+                    "skill": canonical_name,
+                    "skill_name": canonical_name,
                     "type": "HARD",
                     "skill_type": "HARD",
                     "type_vi": "Chuyên môn",
@@ -586,13 +611,17 @@ class CrawlerDataSource:
                     "demand": dp,
                     "supply": sp,
                     "gap": gp,
-                    "demand_count": py_jd,
-                    "supply_count": py_cv if it_w > 0 else None,
+                    "demand_count": skill_jd,
+                    "supply_count": skill_cv if it_w > 0 else None,
                     "demand_denom": it_j,
                     "supply_denom": it_w,
                 }
 
-            merged_python_entry = _build_merged_python_entry()
+            merged_it_entries = [
+                entry
+                for canonical_name, aliases in it_alias_groups.items()
+                if (entry := _build_merged_it_alias_entry(canonical_name, aliases)) is not None
+            ]
 
             # 3. Skills (Top shortage & all skills)
             tvi_map = {
@@ -628,8 +657,10 @@ class CrawlerDataSource:
                 s_denom = int(ind_cvs_map.get(ind_code_filter, total_cvs))
                 for r in skill_db_rows:
                     sname = str(r["skill_name"])
-                    if ind_code_filter == "IT" and sname in python_aliases:
+                    if ind_code_filter == "IT" and sname in it_alias_skip_set:
                         continue
+                    if ind_code_filter == "IT":
+                        sname = it_display_renames.get(sname, sname)
                     dp = float(r["demand_pct"]) if r["demand_pct"] is not None else None
                     sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
                     gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 2) if (dp is not None and sp is not None) else None)
@@ -651,8 +682,8 @@ class CrawlerDataSource:
                         "supply_denom": s_denom,
                         "demand_denom": d_denom,
                     })
-                if ind_code_filter == "IT" and merged_python_entry and (not skill_type or skill_type in ("ALL", "HARD")):
-                    skills_list.append(dict(merged_python_entry))
+                if ind_code_filter == "IT" and merged_it_entries and (not skill_type or skill_type in ("ALL", "HARD")):
+                    skills_list.extend(dict(entry) for entry in merged_it_entries)
             else:
                 # Overview rule:
                 # - Technical / domain skills (non-SOFT): evaluated per industry (IT, TOURISM, LOGISTICS, ACCOUNTING)
@@ -677,8 +708,10 @@ class CrawlerDataSource:
                     for r in tech_rows:
                         icode = str(r["industry_code"])
                         sname = str(r["skill_name"])
-                        if icode == "IT" and sname in python_aliases:
+                        if icode == "IT" and sname in it_alias_skip_set:
                             continue
+                        if icode == "IT":
+                            sname = it_display_renames.get(sname, sname)
                         d_denom = int(ind_jobs_map.get(icode, 0))
                         s_denom = int(ind_cvs_map.get(icode, 0))
                         dp = float(r["demand_pct"]) if r["demand_pct"] is not None else None
@@ -702,8 +735,8 @@ class CrawlerDataSource:
                             "supply_denom": s_denom,
                             "demand_denom": d_denom,
                         })
-                    if merged_python_entry and (not skill_type or skill_type in ("ALL", "HARD")):
-                        skills_list.append(dict(merged_python_entry))
+                    if merged_it_entries and (not skill_type or skill_type in ("ALL", "HARD")):
+                        skills_list.extend(dict(entry) for entry in merged_it_entries)
 
                 if not skill_type or skill_type in ("ALL", "SOFT"):
                     soft_rows = conn.execute(text("""
@@ -844,8 +877,10 @@ class CrawlerDataSource:
                 ind_skills_list = []
                 for r in ind_skills_rows:
                     sname = str(r["skill_name"])
-                    if db_ind_code == "IT" and sname in python_aliases:
+                    if db_ind_code == "IT" and sname in it_alias_skip_set:
                         continue
+                    if db_ind_code == "IT":
+                        sname = it_display_renames.get(sname, sname)
                     dp = float(r["demand_pct"]) if r["demand_pct"] is not None else 0.0
                     sp = float(r["supply_pct"]) if r["supply_pct"] is not None else None
                     gp = float(r["gap_pct"]) if r["gap_pct"] is not None else (round(dp - sp, 2) if (dp is not None and sp is not None) else None)
@@ -865,8 +900,8 @@ class CrawlerDataSource:
                         "demand_denom": ind_jobs,
                         "supply_denom": ind_cvs,
                     })
-                if db_ind_code == "IT" and merged_python_entry:
-                    ind_skills_list.append(dict(merged_python_entry))
+                if db_ind_code == "IT" and merged_it_entries:
+                    ind_skills_list.extend(dict(entry) for entry in merged_it_entries)
                     ind_skills_list.sort(
                         key=lambda x: (
                             x["gap"] if x["gap"] is not None else -9999.0,

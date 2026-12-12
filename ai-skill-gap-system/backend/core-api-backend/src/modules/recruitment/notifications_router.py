@@ -446,6 +446,9 @@ def create_batch(job_id: int, payload: BatchRequest, background: BackgroundTasks
     except (JWTError, ValueError):
         raise HTTPException(409, "Bản xem trước không hợp lệ hoặc hết hạn")
     profile, rows = prepare(db, job, payload, True)
+    if "email" in payload.channels:
+        # Serialize concurrent outbound batches per employer row under InnoDB
+        db.query(User).filter(User.id == user.id).with_for_update().first()
     _enforce_email_quota(db, user, payload.channels, rows)
     sender_identity = delivery.resolve_employer_sender(db, user, job=job, reply_contact_field=payload.fields.reply_contact)
     content_hash = digest(json.dumps(content_data(payload), sort_keys=True, ensure_ascii=False))

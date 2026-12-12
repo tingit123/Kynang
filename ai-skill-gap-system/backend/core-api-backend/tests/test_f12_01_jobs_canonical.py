@@ -214,3 +214,37 @@ def test_f12_01_apply_honesty_and_mirror_deduplication_preserves_total():
         assert set(detail.skills) == {"Python", "SQL"}
     finally:
         db.close()
+
+
+def test_f12_01_employer_source_excludes_3nf_and_unowned_rows():
+    db, _, _ = _setup_mixed_db()
+    try:
+        # Insert an unowned job_postings row (e.g., legacy mirror / crawler ingest with employer_id=None)
+        unowned_orm = JobPosting(
+            id=99,
+            employer_id=None,
+            title="Tin 3NF hoặc crawler không có nhà tuyển dụng",
+            company="Cong Ty Unowned",
+            location="Hà Nội",
+            industry="Công nghệ thông tin",
+            source_platform="Skill Intelligence 3NF",
+            is_deleted=False,
+        )
+        db.add(unowned_orm)
+        db.commit()
+
+        # source="employer" returns ONLY active native employer-owned JobPosting rows (id=1)
+        emp_list = list_jobs(industry=None, q=None, limit=100, offset=0, source="employer", db=db)
+        assert [j.id for j in emp_list] == [1]
+        assert emp_list[0].employer_id == 10
+        assert emp_list[0].source_origin == "employer"
+
+        emp_paged = list_jobs_paged(page=1, limit=12, offset=None, industry=None, q=None, source="employer", db=db)
+        assert emp_paged.total == 1
+        assert [j.id for j in emp_paged.items] == [1]
+
+        # Default unified endpoints remain completely unaffected (id=1 + id=99 + 3 active unmirrored 3NF rows = 5)
+        all_paged = list_jobs_paged(page=1, limit=12, offset=None, industry=None, q=None, db=db)
+        assert all_paged.total == 5
+    finally:
+        db.close()

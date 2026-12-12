@@ -615,7 +615,7 @@
     // ── THÔNG TIN TRUNG TÂM CONTROLLER (KHỚP 100% ẢNH 3) ──
     function initProvCenterInfoForm() {
       const company = currentUser.company_name || 'Mekong Skills';
-      const about = currentUser.company_about || 'Mekong Skills là trung tâm đào tạo kỹ năng nghề tại Cần Thơ, tập trung vào lập trình, phân tích dữ liệu và ngoại ngữ cho sinh viên và người đi làm khu vực ĐBSCL.';
+      const about = currentUser.company_about || 'Mekong Skills là trung tâm đào tạo kỹ năng nghề trên toàn quốc, tập trung vào lập trình, phân tích dữ liệu và ngoại ngữ cho sinh viên và người đi làm.';
       const logoUrl = currentUser.company_logo || 'https://mekongskills.vn/logo.png';
 
       const inpName = document.getElementById('provCenterNameInput');

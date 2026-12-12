@@ -440,7 +440,7 @@
         const payload = {
           title: formValue('jobModalTitle'),
           company: formValue('jobModalCompany'),
-          location: [formValue('jobModalAddress'), formValue('jobModalCity')].filter(Boolean).join(', ') || 'Cần Thơ',
+          location: [formValue('jobModalAddress'), formValue('jobModalCity')].filter(Boolean).join(', ') || 'Toàn quốc',
           industry: formValue('jobModalIndustry') || 'IT',
           salary_min: employerSalary(formValue('jobModalSalaryMin')),
           salary_max: employerSalary(formValue('jobModalSalaryMax')),
@@ -529,7 +529,7 @@
           if (jobs.length > 0) {
             RAW_JOBS = jobs.map(j => {
               const sal = j.salary_min ? `${(j.salary_min / 1000000).toFixed(0)}–${(j.salary_max / 1000000).toFixed(0)}tr/th` : 'Thương lượng';
-              const loc = (j.location && j.location.trim() && j.location !== 'Chưa cập nhật') ? j.location : 'Cần Thơ';
+              const loc = (j.location && j.location.trim() && j.location !== 'Chưa cập nhật') ? j.location : 'Toàn quốc';
               return {
                 id: `JB${String(j.id).padStart(4, '0')}`,
                 dbId: j.id,
@@ -677,7 +677,7 @@
 
       grid.innerHTML = pagedList.map(j => {
         const rating = (Math.random() * (5.0 - 4.5) + 4.5).toFixed(1);
-        const finalLocation = (j.location && j.location.trim() && j.location !== 'Chưa cập nhật') ? j.location : 'Cần Thơ';
+        const finalLocation = (j.location && j.location.trim() && j.location !== 'Chưa cập nhật') ? j.location : 'Toàn quốc';
         let finalSalary = j.salary;
         if (!finalSalary || finalSalary.trim() === '' || finalSalary.toLowerCase() === 'thỏa thuận') {
           finalSalary = 'Thỏa thuận';

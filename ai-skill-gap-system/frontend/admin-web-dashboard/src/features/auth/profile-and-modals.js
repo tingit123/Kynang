@@ -411,7 +411,7 @@
       if (role === 'employer') {
         if (compGroup) compGroup.style.display = 'block';
         if (compLabel) compLabel.textContent = 'Tên Công ty / Doanh nghiệp';
-        if (compInput) compInput.placeholder = 'VD: Công ty TNHH ABC Cần Thơ';
+        if (compInput) compInput.placeholder = 'VD: Công ty TNHH ABC Việt Nam';
         if (phoneGroup) phoneGroup.style.display = 'block';
         if (webGroup) webGroup.style.display = 'none';
       } else if (role === 'provider' || role === 'course_provider') {

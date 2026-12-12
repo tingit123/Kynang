@@ -902,7 +902,7 @@
     <!-- Thanh tiến độ phù hợp -->
     <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:18px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <span style="font-size:13px;font-weight:700;color:var(--text)">Mức độ đáp ứng tiêu chuẩn tuyển dụng Cần Thơ:</span>
+        <span style="font-size:13px;font-weight:700;color:var(--text)">Mức độ đáp ứng tiêu chuẩn tuyển dụng Toàn quốc:</span>
         <span style="font-size:16px;font-weight:800;color:${targetPctColor}">${targetJob.pct}% Phù Hợp</span>
       </div>
       <div class="diag-progress-track" style="height:10px;border-radius:10px">
@@ -936,7 +936,7 @@
               <span style="font-size:10px;font-weight:700;background:rgba(239,68,68,0.12);color:var(--red);padding:2px 8px;border-radius:10px">${sk.importance}</span>
             </div>
             <div style="font-size:11px;color:var(--text2);margin-top:4px;line-height:1.4">
-              📌 <em>Lý do thiếu hụt:</em> Doanh nghiệp tại Cần Thơ yêu cầu ứng viên vị trí <strong>${targetJob.job}</strong> phải sử dụng thành thạo để giải quyết công việc thực tế.
+              📌 <em>Lý do thiếu hụt:</em> Doanh nghiệp trên Toàn quốc yêu cầu ứng viên vị trí <strong>${targetJob.job}</strong> phải sử dụng thành thạo để giải quyết công việc thực tế.
             </div>
           </div>
         `).join('')}
