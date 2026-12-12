@@ -6,7 +6,7 @@ let aiChatboxState = {
   cvSessionToken: null, cvConsent: false, pendingFile: null, previewUrl: null,
   lastFailedMessage: null, lastTarget: null,
   streamTimers: [], abortController: null, activeXhr: null, stopStreamingFn: null,
-  messages: [{id:'welcome_msg',sender:'ai',text:'Xin chào! Tôi là AI Chatbox của Skill Lens Lab. Tôi có thể giúp bạn giải thích biểu đồ, phân tích xu hướng kỹ năng, so sánh dữ liệu và đưa ra những gợi ý dựa trên thông tin hiện có. Bạn muốn tìm hiểu điều gì?',time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),evidence:null}]
+  messages: [{id:'welcome_msg',sender:'ai',text:'Xin chào! Tôi là AI Chatbot của Skill Lens Lab. Tôi có thể giúp bạn giải thích biểu đồ, phân tích xu hướng kỹ năng, so sánh dữ liệu và đưa ra những gợi ý dựa trên thông tin hiện có. Bạn muốn tìm hiểu điều gì?',time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),evidence:null}]
 };
 
 function getAIChatContext() {
@@ -91,7 +91,7 @@ function resetAIChatbox() {
   aiChatboxState.cvSessionToken=null;aiChatboxState.cvConsent=false;aiChatboxState.lastTarget=null;
   aiChatboxState.conversationContext=null;aiChatboxState.conversationId='conv_'+Date.now();aiChatboxState.lastFailedMessage=null;
   aiChatboxState.lastQuery=null;
-  aiChatboxState.messages=[{id:'welcome_msg_'+Date.now(),sender:'ai',text:'Xin chào! Tôi là AI Chatbox của Skill Lens Lab. Tôi có thể giúp bạn giải thích biểu đồ, phân tích xu hướng kỹ năng, so sánh dữ liệu và đưa ra những gợi ý dựa trên thông tin hiện có. Bạn muốn tìm hiểu điều gì?',time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),evidence:null}];
+  aiChatboxState.messages=[{id:'welcome_msg_'+Date.now(),sender:'ai',text:'Xin chào! Tôi là AI Chatbot của Skill Lens Lab. Tôi có thể giúp bạn giải thích biểu đồ, phân tích xu hướng kỹ năng, so sánh dữ liệu và đưa ra những gợi ý dựa trên thông tin hiện có. Bạn muốn tìm hiểu điều gì?',time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),evidence:null}];
   renderAIChatMessages();
   updateAIChatControlState();
 }

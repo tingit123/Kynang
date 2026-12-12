@@ -2405,7 +2405,7 @@ function toggleAIChatMicrophone() {
           const ans = String(data.answer || 'Đã phân tích xong dữ liệu.');
           botReply.textContent = ans.length > 260 ? ans.slice(0, 257) + '...' : ans;
         } catch (err) {
-          botReply.textContent = 'Đã tiếp nhận câu hỏi. Nhấn nút mở rộng ở góc trên để mở AI Chatbox đầy đủ.';
+          botReply.textContent = 'Đã tiếp nhận câu hỏi. Nhấn nút mở rộng ở góc trên để mở AI Chatbot đầy đủ.';
         }
         msgs.scrollTop = msgs.scrollHeight;
         });

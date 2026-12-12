@@ -40,7 +40,7 @@
 
     const scripts = [
       '/src/features/chatbot/ai-chat-prompts.js?v=20261210-v3',
-      '/src/features/chatbot/chatbox-cv.js?v=20261204-v1',
+      '/src/features/chatbot/chatbox-cv.js?v=20261212-v2',
       '/src/features/admin/admin-boot.js?v=20261202-v1',
       '/src/features/shared/core-state.js?v=20261211-v2',
       '/src/features/layout/router.js?v=20261211-v2',
@@ -61,7 +61,7 @@
       '/src/features/auth/profile-and-modals.js?v=20261211-v2',
       '/src/features/cv/cv-upload.js?v=20261211-v2',
       '/src/features/courses/zalopay-and-studio.js?v=20261202-v1',
-      '/src/features/dashboard/filters-and-live-sync.js?v=20261211-v2',
+      '/src/features/dashboard/filters-and-live-sync.js?v=20261212-v3',
       '/src/features/shared/u419-hero-title.js?v=20261204-v4',
     ];
 
